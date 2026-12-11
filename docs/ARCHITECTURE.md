@@ -1,0 +1,48 @@
+# Architecture and portability
+
+## Two kinds of portability
+
+Development harness (Codex, Copilot, Claude Code) supplies tools, approvals, context discovery and model selection. Instructions belong to the harness, not GPT or Claude weights. Model switching inside Copilot does not change repo files. Switching harnesses may change context loading, tool access, shell, permissions, sessions and sandbox; do not assume a shared transcript. Use the same checkout, explicit guide read and status log. Avoid simultaneous writes; commit/review first or use separate branches/worktrees. Claude Code import syntax is specific to that harness; other stubs explicitly direct agents to read the shared files.
+
+Runtime models are independent of development tools. Reasoning (OpenAI/Anthropic, optionally Gemini) and image editing (Gemini initially, optional OpenAI image adapter later) are separate. Claude reasoning/vision input is not a replacement for an image-output editor. A paid ChatGPT/Copilot/Claude subscription does not automatically grant runtime API access. Do not hardcode model IDs; verify the selected ID, capability and endpoint against current provider docs and user's account. The previously suggested `gemini-nano-banana-3` ID was not verified; do not use it without confirmation.
+
+## Proposed source layout (not yet implemented)
+
+```text
+src/iconpress/
+  domain/          # Pydantic models and enums; no SDKs or GUI
+  policy/          # load rules, validate evidence, pure decision logic
+  discovery/       # Openverse adapter, approved source verifier
+  providers/       # reasoning factory, Gemini image edit adapter
+  orchestration/   # LangChain structured intent and controlled tool calls
+  services/        # search/classify, gated transform, export/provenance
+  clients/windows/ # UI only, background tasks and user preferences
+  credentials/     # keyring adapter, env during development
+policy/            # versioned rules (included as package data when built)
+tests/             # synthetic fixtures, offline unit/integration tests
+```
+
+Keep dependency direction UI -> services -> domain/interfaces; adapters implement interfaces. Domain and policy never import LangChain or provider SDKs. Windows UI stays responsive using worker execution and main-thread updates. No API server now; future iOS can use a reviewed server API or native implementation. Avoid promising Python reuse on iOS without a separate design decision.
+
+## Contracts (conceptual, implement using typed classes)
+
+- `Intent`: search_terms, edit_prompt, intended_use, software_license_label, accepts_credit, accepts_share_alike.
+- `Asset`: discovery_id, canonical_source_id, source_page_url, verified_media_url, creator, title, declared_license_uri, dimensions, media_type.
+- `Evidence`: source_id, source revision/version, source license URI, rights/restrictions, retrieved_at_utc, source metadata snapshot or digest with retained snapshot, provider, source media identity; source verification outcome and reason.
+- `Decision`: status (eligible/review/blocked), reason_codes, obligations, policy_version, asset_id, evidence reference, intent fingerprint. Only deterministic code constructs authorization.
+- `VerifiedAsset`: source bytes and SHA-256, evidence, matching source ID, fresh policy decision. Core service constructs; no user-supplied approved boolean. Reject changed asset/evidence, policy or intent; recheck immediately before sending.
+- `ReasoningProvider.parse_intent(text, preferences) -> SearchIntent`: LangChain structured output with schema validation; explicit failure or literal search fallback. No arbitrary tool invocation from remote metadata.
+- `ImageEditor.edit(verified_image_bytes, edit_prompt) -> ImageResult`: normalized bytes, media_type, provider, exact model ID, optional request ID. Provider does not authorize image; gated service checks before invoking. No silent fallback, no transfer to another provider without user choice.
+- `ExportService`: validates image bytes, creates PNG/ICO, per-file SHA-256, JSON record, applicable license/notice files. Use temporary directory then atomic finalization where practical.
+
+## Runtime implementation
+
+Use LangChain `init_chat_model` or explicit `ChatOpenAI` / `ChatAnthropic` adapters with `with_structured_output` if the tested model supports it; validate returned schema. Install only needed provider extras (`langchain-openai`, `langchain-anthropic`); Google reasoning optional (`langchain-google-genai`). Use Google native `google-genai` SDK behind a controlled LangChain tool/service if wrapper cannot return image bytes. LangChain orchestration may be a deterministic sequence; no unrestricted autonomous agent needed. Separate configuration values in `.env.example`. Do not copy a model ID from examples without current documentation and an opt-in smoke test.
+
+## Data and network controls
+
+Bound initial search (e.g. 10–20 records), per-request timeout, total concurrency, maximum response bytes and decoded pixels. Verify exact source file ID/revision and byte identity from original API; validate scheme/host at every redirect, reject private/local IP destinations and non-approved media hosts, disable arbitrary URL downloads. Use approved raster types only for MVP. Do not execute SVG/HTML. Escape metadata in UI and notices; treat all external text as data. No image or key logging. Capture the metadata needed for audit, not entire unrelated responses. Respect rate limits and provider terms; use a suitable User-Agent. If source evidence changes, invalidate approval.
+
+## Testing and dependency policy
+
+Use pytest and injected mock transport/adapters; fixtures synthetic and explicitly labeled. Run offline tests by default, separately gate paid/live calls using opt-in. Test model switching at interface boundaries and verify capability on live services separately. Candidate stack Python 3.12, Tk/CustomTkinter, Pydantic, requests/httpx, Pillow, keyring, LangChain, pytest, PyInstaller. Resolve and pin compatible versions, review licenses and known vulnerabilities, document build commands. Avoid pandas/Matplotlib unless needed for a real feature.

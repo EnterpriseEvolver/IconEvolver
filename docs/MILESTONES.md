@@ -1,0 +1,16 @@
+# Development milestones
+
+Complete in order; each stage has a testable outcome. Times are deliberately not commitments. Stop feature work early enough to record the submission. P0 is the homework-critical path.
+
+| Stage | Goal | Exit evidence |
+|---|---|---|
+| M0 | Environment and baseline | Git status, Python version, isolated environment, starter committed by user; no secrets |
+| M1 (P0) | Live discovery + normalized data | DATA-01/02; fixtures and live opt-in query with real metadata; show errors and empty results |
+| M2 (P0) | Source corroboration and policy | DATA-03, POL-01/02/03, SEC-01; exact-file verifier and policy tests; demonstrate accepted and rejected cases |
+| M3 (P0) | Advisor UI | UI-01; real result list, counts, filters, evidence, preferences and reason codes; screenshot |
+| M4 (P0) | LangChain intent + interchangeable reasoning | AI-01, PORT-01; mocked OpenAI/Anthropic adapter contract tests; one live opt-in if key available |
+| M5 (P1) | Gated image editing and export | AI-02, EXP-01/02; only eligible bytes reach editor; live edit if access available; notices and hashes |
+| M6 (P1) | Windows packaging | PKG-01; one-folder first, single exe if reliable; clean Windows smoke test if available |
+| M7 (P0) | Course submission | DOC-01; Google Doc, screenshots, <=5 min live demo, GitHub link; actual limitations stated |
+
+At each milestone: inspect diff; run offline tests; update status and log; capture one useful screenshot; user commits. If M5/M6 block, keep working data application runnable via Python and document limitations; do not fake generated images. M7 is mandatory regardless of other progress. Optional screening and public release follow the deadline.
