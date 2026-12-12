@@ -1,0 +1,123 @@
+"""Small HTTPS transport: fixed endpoints, public pinned DNS, no redirects/proxy."""
+
+import http.client
+import ipaddress
+import socket
+import ssl
+import time
+from urllib.parse import parse_qsl, unquote, urlsplit
+
+MAX_METADATA = 2_000_000
+MAX_MEDIA = 10_000_000
+
+
+class NetworkError(Exception):
+    """Sanitized network/validation failure; never include response bodies."""
+
+
+def approved_url(url: str, media: bool = False):
+    try:
+        parsed = urlsplit(url)
+        if parsed.scheme != "https" or parsed.fragment or parsed.username or parsed.password:
+            raise ValueError
+        if media:
+            path = unquote(parsed.path)
+            tracking = parse_qsl(parsed.query, keep_blank_values=True)
+            known_tracking = {"utm_source": "commons.wikimedia.org", "utm_campaign": "imageinfo", "utm_content": "original"}
+            if (parsed.netloc != "upload.wikimedia.org"
+                    or (tracking and (len(tracking) != 3 or dict(tracking) != known_tracking))
+                    or (parsed.query and not tracking)
+                    or not path.startswith("/wikipedia/commons/")
+                    or "\\" in path or any(ord(char) < 32 for char in path)
+                    or "/thumb/" in path or any(part in {".", ".."} for part in path.split("/"))
+                    or not path.lower().endswith((".png", ".jpg", ".jpeg"))):
+                raise ValueError
+        elif (parsed.netloc, parsed.path) not in {
+            ("commons.wikimedia.org", "/w/api.php"),
+            ("api.openverse.org", "/v1/images/"),
+        }:
+            raise ValueError
+        if any(ord(char) < 33 or ord(char) > 126 for char in url) or "\\" in url:
+            raise ValueError
+        return parsed
+    except (TypeError, ValueError):
+        raise NetworkError("URL is not an approved HTTPS endpoint.") from None
+
+
+def canonical_media_url(url: str) -> str:
+    """Discard only the source API's exact, known original-file tracking tuple."""
+    return approved_url(url, media=True)._replace(query="").geturl()
+
+
+def public_address(host: str) -> str:
+    addresses = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+    if not addresses or any(not ipaddress.ip_address(item[4][0]).is_global for item in addresses):
+        raise NetworkError("Non-public network destination refused.")
+    return addresses[0][4][0]
+
+
+class PinnedHTTPS(http.client.HTTPSConnection):
+    def __init__(self, host: str, address: str, timeout: float):
+        super().__init__(host, timeout=timeout, context=ssl.create_default_context())
+        self.address = address
+
+    def connect(self):
+        # Connect to the checked address, preserving the original TLS hostname.
+        raw = socket.create_connection((self.address, 443), self.timeout)
+        try:
+            self.sock = self._context.wrap_socket(raw, server_hostname=self.host)
+        except Exception:
+            raw.close()
+            raise
+
+
+def fetch(url: str, *, media: bool = False) -> bytes:
+    parsed = approved_url(url, media)
+    connection = None
+    try:
+        deadline = time.monotonic() + 15
+        address = public_address(parsed.hostname)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError
+        connection = PinnedHTTPS(parsed.hostname, address, remaining)
+        connection.request("GET", parsed.path + ("?" + parsed.query if parsed.query else ""), headers={
+            "User-Agent": "IconPress/0.1 (license metadata research; https://EnterpriseEvolver.ai/iconpress)",
+            "Accept": "image/png,image/jpeg" if media else "application/json",
+            "Accept-Encoding": "identity",
+        })
+        response = connection.getresponse()
+        if 300 <= response.status < 400:
+            raise NetworkError("Source redirect refused; exact identity must be reviewed.")
+        if response.status != 200:
+            raise NetworkError(f"Source HTTP {response.status}; retry later.")
+        content_type = response.getheader("Content-Type", "").split(";", 1)[0].strip().lower()
+        if content_type not in ({"image/png", "image/jpeg"} if media else {"application/json"}):
+            raise NetworkError("Source returned an unsupported content type.")
+        if response.getheader("Content-Encoding", "identity") != "identity":
+            raise NetworkError("Compressed HTTP responses are not accepted.")
+        maximum = MAX_MEDIA if media else MAX_METADATA
+        size = response.getheader("Content-Length")
+        if size is not None and (not size.isdecimal() or int(size) > maximum):
+            raise NetworkError("Source response exceeded the size limit.")
+        data = bytearray()
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError
+            if connection.sock:
+                connection.sock.settimeout(remaining)
+            chunk = response.read1(min(65536, maximum + 1 - len(data)))
+            if not chunk:
+                break
+            data.extend(chunk)
+            if len(data) > maximum:
+                raise NetworkError("Source response exceeded the size limit.")
+        if size is not None and len(data) != int(size):
+            raise NetworkError("Source response was truncated.")
+        return bytes(data)
+    except (OSError, http.client.HTTPException, ValueError):
+        raise NetworkError("Source unavailable or timed out; retry later.") from None
+    finally:
+        if connection:
+            connection.close()

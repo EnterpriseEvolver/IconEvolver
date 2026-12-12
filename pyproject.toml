@@ -3,10 +3,10 @@ name = "iconpress"
 version = "0.1.0"
 description = "License-aware image discovery for IconPress"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = ["pillow==13.0.0"]
 
 [dependency-groups]
-dev = ["pytest==8.3.5"]
+dev = ["pytest==9.2.0"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

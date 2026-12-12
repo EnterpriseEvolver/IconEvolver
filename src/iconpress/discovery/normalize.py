@@ -1,36 +1,14 @@
 """Normalize exact claims without inferring licenses or verified identity."""
 
 import re
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from iconpress.domain.assets import Asset
+from iconpress.domain.licenses import license_uri
 
 
 def text(value: object) -> str | None:
     return value.strip() or None if isinstance(value, str) else None
-
-
-def license_uri(value: object) -> str | None:
-    """Recognize canonical CC URI variants, retaining every exact version."""
-    value = text(value)
-    if not value:
-        return None
-    try:
-        url = urlsplit(value)
-        if (url.scheme not in {"http", "https"}
-                or url.netloc.lower() not in {"creativecommons.org", "www.creativecommons.org"}
-                or url.query or url.fragment):
-            return None
-        path = url.path.rstrip("/")
-        path = re.sub(r"/(legalcode|deed(?:\.[a-zA-Z_-]+)?)$", "", path)
-        if not re.fullmatch(
-            r"/(?:licenses/(?:by|by-sa|by-nc|by-nd|by-nc-sa|by-nc-nd)/[1-4]\.0"
-            r"|publicdomain/(?:zero|mark)/1\.0)", path
-        ):
-            return None
-        return f"https://creativecommons.org{path}/"
-    except ValueError:
-        return None
 
 
 def source_identity(page: str | None) -> str | None:
@@ -42,6 +20,12 @@ def source_identity(page: str | None) -> str | None:
         if url.scheme not in {"http", "https"} or url.username or url.password:
             return None
         if url.netloc.lower() == "commons.wikimedia.org":
+            if url.path == "/w/index.php" and not url.fragment:
+                params = parse_qs(url.query, keep_blank_values=True)
+                if set(params) == {"curid"} and len(params["curid"]) == 1:
+                    number = params["curid"][0]
+                    if re.fullmatch(r"[1-9][0-9]{0,11}", number):
+                        return f"commons:pageid:{number}"
             title = unquote(url.path.removeprefix("/wiki/"))
             if url.path.startswith("/wiki/") and title.startswith("File:"):
                 title = title.replace("_", " ")

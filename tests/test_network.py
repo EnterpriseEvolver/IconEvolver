@@ -1,0 +1,99 @@
+"""All DNS, sockets and HTTP responses are mocked; no network calls."""
+
+from unittest.mock import MagicMock, patch
+import socket
+
+import pytest
+
+from iconpress.discovery.network import NetworkError, PinnedHTTPS, approved_url, canonical_media_url, fetch, public_address
+
+
+@pytest.mark.parametrize("url,media", [
+    ("https://127.0.0.1/w/api.php", False),
+    ("http://commons.wikimedia.org/w/api.php", False),
+    ("https://commons.wikimedia.org.evil.test/w/api.php", False),
+    ("https://user@commons.wikimedia.org/w/api.php", False),
+    ("https://commons.wikimedia.org:444/w/api.php", False),
+    ("https://upload.wikimedia.org/wikipedia/commons/a/ab/file.svg", True),
+    ("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/file.png", True),
+    ("https://upload.wikimedia.org/wikipedia/commons/a/ab/file.png?url=http://localhost", True),
+    ("https://upload.wikimedia.org/wikipedia/commons/%2e%2e/file.png", True),
+    ("https://upload.wikimedia.org/wikipedia/commons/a/ab/file.png#fragment", True),
+    ("https://upload.wikimedia.org/wikipedia/commons/a/ab/file.png\n", True),
+])
+def test_url_refusals(url, media):
+    with pytest.raises(NetworkError): approved_url(url, media)
+
+
+def test_known_tracking_only():
+    url = "https://upload.wikimedia.org/wikipedia/commons/a/ab/file.png"
+    assert canonical_media_url(url + "?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original") == url
+    with pytest.raises(NetworkError):
+        canonical_media_url(url + "?utm_source=other&utm_campaign=imageinfo&utm_content=original")
+
+
+@pytest.mark.parametrize("address", ["127.0.0.1", "10.0.0.1", "169.254.169.254", "::1", "fe80::1", "::ffff:127.0.0.1"])
+def test_nonpublic_dns_rejected(address):
+    with patch("socket.getaddrinfo", return_value=[(None, None, None, None, (address, 443))]):
+        with pytest.raises(NetworkError, match="Non-public"):
+            public_address("commons.wikimedia.org")
+
+
+def test_mixed_dns_rejected():
+    with patch("socket.getaddrinfo", return_value=[(None, None, None, None, ("1.1.1.1", 443)), (None, None, None, None, ("10.0.0.1", 443))]):
+        with pytest.raises(NetworkError): public_address("commons.wikimedia.org")
+
+
+def test_pinned_connection_keeps_tls_hostname():
+    conn = PinnedHTTPS("commons.wikimedia.org", "1.1.1.1", 15)
+    conn._context = MagicMock()
+    with patch("socket.create_connection") as connect:
+        conn.connect()
+        connect.assert_called_once_with(("1.1.1.1", 443), 15)
+        conn._context.wrap_socket.assert_called_once_with(connect.return_value, server_hostname="commons.wikimedia.org")
+
+
+def response(status=200, headers=None, data=b"{}"):
+    result = MagicMock()
+    result.status = status
+    result.getheader.side_effect = lambda key, default=None: (headers or {"Content-Type": "application/json"}).get(key, default)
+    result.read1.side_effect = [data, b""]
+    return result
+
+
+@pytest.mark.parametrize("status,headers,data", [
+    (302, {"Location": "http://127.0.0.1"}, b""),
+    (429, {}, b""), (503, {}, b""),
+    (200, {"Content-Type": "text/html"}, b"<html>"),
+    (200, {"Content-Type": "application/json", "Content-Encoding": "gzip"}, b"data"),
+    (200, {"Content-Type": "application/json", "Content-Length": "2000001"}, b"data"),
+    (200, {"Content-Type": "application/json", "Content-Length": "nonsense"}, b"data"),
+    (200, {"Content-Type": "application/json", "Content-Length": "30"}, b"{}"),
+], ids=["redirect", "rate-limit", "server", "html", "encoding", "oversized", "bad-size", "truncated"])
+def test_bad_http_fail_closed(status, headers, data):
+    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch("iconpress.discovery.network.PinnedHTTPS") as conn:
+        conn.return_value.getresponse.return_value = response(status, headers, data)
+        with pytest.raises(NetworkError): fetch("https://commons.wikimedia.org/w/api.php?action=query")
+        conn.return_value.request.assert_called_once()  # redirect never followed
+        conn.return_value.close.assert_called_once()
+
+
+def test_response_size_without_header():
+    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch("iconpress.discovery.network.PinnedHTTPS") as conn, patch("iconpress.discovery.network.MAX_METADATA", 1):
+        conn.return_value.getresponse.return_value = response(data=b"{}")
+        with pytest.raises(NetworkError, match="size limit"):
+            fetch("https://commons.wikimedia.org/w/api.php")
+
+
+def test_success_and_timeout():
+    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch("iconpress.discovery.network.PinnedHTTPS") as conn:
+        conn.return_value.getresponse.return_value = response()
+        assert fetch("https://commons.wikimedia.org/w/api.php") == b"{}"
+        conn.return_value.request.side_effect = TimeoutError("sensitive details")
+        with pytest.raises(NetworkError, match="unavailable or timed out"):
+            fetch("https://commons.wikimedia.org/w/api.php")
+
+
+def test_deadline_rejected():
+    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch("iconpress.discovery.network.time.monotonic", side_effect=[0, 16]):
+        with pytest.raises(NetworkError): fetch("https://commons.wikimedia.org/w/api.php")

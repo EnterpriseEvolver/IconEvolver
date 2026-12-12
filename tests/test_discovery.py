@@ -1,14 +1,14 @@
 """All records are synthetic. No HTTP, artwork or model calls in these tests."""
 
 import json
-from urllib.error import HTTPError, URLError
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 from iconpress.__main__ import main
 from iconpress.discovery.normalize import license_uri, normalize, source_identity
-from iconpress.discovery.openverse import DiscoveryError, MAX_BYTES, NoRedirects, OpenverseClient, fetch
+from iconpress.discovery.openverse import DiscoveryError, MAX_BYTES, OpenverseClient, fetch
+from iconpress.discovery.network import NetworkError
 
 
 @pytest.fixture
@@ -104,36 +104,19 @@ def test_duplicate_conflicting_claims_remain_visible(record):
     assert all("LICENSE_CONFLICT" in asset.warnings for asset in result.assets)
 
 
-@pytest.mark.parametrize("error,message", [(TimeoutError(), "timed out"), (URLError("private details"), "Cannot reach"), (HTTPError("url", 429, "msg", {}, None), "rate limit"), (HTTPError("url", 503, "msg", {}, None), "HTTP 503")])
-def test_transport_errors(error, message):
-    with patch("iconpress.discovery.openverse.build_opener") as opener:
-        opener.return_value.open.side_effect = error
+@pytest.mark.parametrize("message", ["Source unavailable or timed out", "Source HTTP 429", "Source HTTP 503", "Source redirect refused"])
+def test_transport_errors(message):
+    with patch("iconpress.discovery.openverse.bounded_fetch", side_effect=NetworkError(message)):
         with pytest.raises(DiscoveryError, match=message):
             fetch("https://api.openverse.org/v1/images/", 15)
 
 
-def test_redirect_refused():
-    with pytest.raises(DiscoveryError, match="redirect refused"):
-        NoRedirects().redirect_request(None, None, 302, "", {}, "http://127.0.0.1/")
-
-
 @pytest.mark.parametrize("url", ["http://api.openverse.org/v1/images/", "https://api.openverse.org.evil.test/v1/images/", "http://127.0.0.1/", "https://api.openverse.org/v1/images/1/thumb/"])
 def test_arbitrary_endpoints_refused(url):
-    with patch("iconpress.discovery.openverse.build_opener") as opener:
+    with patch("iconpress.discovery.openverse.bounded_fetch") as opener:
         with pytest.raises(DiscoveryError, match="approved"):
             fetch(url, 15)
         opener.assert_not_called()
-
-
-@pytest.mark.parametrize("content_type,data", [("text/html", b"{}"), ("application/json", b"x" * (MAX_BYTES + 1))], ids=["html", "oversized"])
-def test_transport_content_and_size(content_type, data):
-    response = MagicMock()
-    response.headers.get_content_type.return_value = content_type
-    response.read.return_value = data
-    with patch("iconpress.discovery.openverse.build_opener") as opener:
-        opener.return_value.open.return_value.__enter__.return_value = response
-        with pytest.raises(DiscoveryError):
-            fetch("https://api.openverse.org/v1/images/", 15)
 
 
 def test_cli_empty_and_error(capsys):

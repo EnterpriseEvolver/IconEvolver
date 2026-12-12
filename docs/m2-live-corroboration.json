@@ -1,0 +1,176 @@
+{
+  "query": "red panda",
+  "retrieved_at_utc": "2026-12-11T22:18:15.530623+00:00",
+  "records": [
+    {
+      "asset": {
+        "discovery_id": "cfdf3c58-973e-4ffc-a43c-b881702252ac",
+        "canonical_source_id": "commons:pageid:49492464",
+        "source_page_url": "https://commons.wikimedia.org/w/index.php?curid=49492464",
+        "media_url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Red_Panda_at_Singalila_National_Park.jpg",
+        "thumbnail_url": "https://api.openverse.org/v1/images/cfdf3c58-973e-4ffc-a43c-b881702252ac/thumb/",
+        "provider": "wikimedia",
+        "source": "wikimedia",
+        "title": "Red Panda at Singalila National Park",
+        "creator": "Biswabrata Dey",
+        "declared_license_uri": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "normalized_license_uri": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "license_code": "by-sa",
+        "license_version": "4.0",
+        "width": 3512,
+        "height": 2284,
+        "attribution": "\"Red Panda at Singalila National Park\" by Biswabrata Dey is licensed under CC BY-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/4.0/.",
+        "indexed_on": "2020-02-17T12:10:06.563663Z",
+        "restrictions": [],
+        "warnings": []
+      },
+      "evidence": {
+        "asset_fingerprint": "5063a05c7c21901cf6cd660359ed40ceff862393d88aa030ca2c389205664d94",
+        "source_id": "commons:pageid:49492464",
+        "provider": "wikimedia_commons",
+        "page_id": 49492464,
+        "revision": 1290230660,
+        "media_timestamp": "2019-09-28T21:13:28Z",
+        "media_url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Red_Panda_at_Singalila_National_Park.jpg",
+        "media_sha1": "69d2e68d16ffe4e8f57e660f6111389b85575dd6",
+        "media_type": "image/jpeg",
+        "width": 3512,
+        "height": 2284,
+        "license_uri": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "creator": "Biswabrata Dey",
+        "attribution": "Biswabrata Dey",
+        "restrictions": [],
+        "retrieved_at_utc": "2026-12-11T22:18:15.530623+00:00",
+        "snapshot": "{\"continue\": {\"continue\": \"||\", \"iistart\": \"2016-06-16T06:54:19Z\", \"rvcontinue\": \"20260227142736|1172816491\"}, \"query\": {\"pages\": [{\"imageinfo\": [{\"descriptionshorturl\": \"https://commons.wikimedia.org/wiki/Special:Redirect/page/49492464\", \"descriptionurl\": \"https://commons.wikimedia.org/wiki/File:Red_Panda_at_Singalila_National_Park.jpg\", \"extmetadata\": {\"Artist\": {\"source\": \"commons-desc-page\", \"value\": \"<a href=\\\"//commons.wikimedia.org/w/index.php?title=User:Biswabratadey&amp;action=edit&amp;redlink=1\\\" class=\\\"new\\\" title=\\\"User:Biswabratadey (page does not exist)\\\">Biswabrata Dey</a>\"}, \"AttributionRequired\": {\"hidden\": \"\", \"source\": \"commons-desc-page\", \"value\": \"true\"}, \"Copyrighted\": {\"hidden\": \"\", \"source\": \"commons-desc-page\", \"value\": \"True\"}, \"Credit\": {\"source\": \"commons-desc-page\", \"value\": \"<span class=\\\"int-own-work\\\" lang=\\\"en\\\">Own work</span>\"}, \"License\": {\"hidden\": \"\", \"source\": \"commons-templates\", \"value\": \"cc-by-sa-4.0\"}, \"LicenseShortName\": {\"hidden\": \"\", \"source\": \"commons-desc-page\", \"value\": \"CC BY-SA 4.0\"}, \"LicenseUrl\": {\"source\": \"commons-desc-page\", \"value\": \"https://creativecommons.org/licenses/by-sa/4.0\"}, \"Restrictions\": {\"hidden\": \"\", \"source\": \"commons-desc-page\", \"value\": \"\"}, \"UsageTerms\": {\"source\": \"commons-desc-page\", \"value\": \"Creative Commons Attribution-Share Alike 4.0\"}}, \"height\": 2284, \"mime\": \"image/jpeg\", \"sha1\": \"69d2e68d16ffe4e8f57e660f6111389b85575dd6\", \"size\": 4899106, \"timestamp\": \"2019-09-28T21:13:28Z\", \"url\": \"https://upload.wikimedia.org/wikipedia/commons/2/28/Red_Panda_at_Singalila_National_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original\", \"width\": 3512}], \"imagerepository\": \"local\", \"ns\": 6, \"pageid\": 49492464, \"revisions\": [{\"parentid\": 1172816491, \"revid\": 1290230660, \"timestamp\": \"2026-10-22T09:26:41Z\"}], \"title\": \"File:Red Panda at Singalila National Park.jpg\"}]}}",
+        "snapshot_sha256": "a0b664f3cc9a259803d9f57cf2ce9fe7df8a91944256f979a11508122404e75d",
+        "reasons": []
+      },
+      "decision": {
+        "status": "eligible",
+        "reason_codes": [
+          "ELIGIBLE"
+        ],
+        "obligations": [
+          "PRESERVE_PROVENANCE",
+          "CREDIT_CREATOR",
+          "LINK_SOURCE_AND_LICENSE",
+          "PRESERVE_NOTICES",
+          "INDICATE_MODIFICATIONS",
+          "SHARE_ALIKE_ASSET_SAME_LICENSE"
+        ],
+        "policy_version": "0.1.0",
+        "policy_sha256": "f6caa79a8d24392ec2720d399945f1609d90bf32594b527ef02c4b48f2ce600b",
+        "asset_fingerprint": "5063a05c7c21901cf6cd660359ed40ceff862393d88aa030ca2c389205664d94",
+        "evidence_fingerprint": "fc1d733e912b5477498e1aa48b56d2f01884f5ed9690e30def1d4309e62a0133",
+        "intent_fingerprint": "d973878d2816d90bbfe529b48085fcdbc673cc2d3eb6907230986f9eaa0ca2f0",
+        "screening_status": "not screened",
+        "explanations": [
+          "Source metadata and current preferences satisfy policy; ownership and trademark rights are not guaranteed."
+        ]
+      }
+    }
+  ],
+  "preferences": {
+    "intended_use": "private",
+    "software_license_label": "unspecified",
+    "accepts_credit": true,
+    "accepts_share_alike": true
+  },
+  "preference_examples": [
+    {
+      "preferences": {
+        "intended_use": "private",
+        "software_license_label": "unspecified",
+        "accepts_credit": false,
+        "accepts_share_alike": false
+      },
+      "decision": {
+        "status": "blocked",
+        "reason_codes": [
+          "ATTRIBUTION_DECLINED",
+          "SHARE_ALIKE_DECLINED"
+        ],
+        "obligations": [
+          "PRESERVE_PROVENANCE",
+          "CREDIT_CREATOR",
+          "LINK_SOURCE_AND_LICENSE",
+          "PRESERVE_NOTICES",
+          "INDICATE_MODIFICATIONS",
+          "SHARE_ALIKE_ASSET_SAME_LICENSE"
+        ],
+        "policy_version": "0.1.0",
+        "policy_sha256": "f6caa79a8d24392ec2720d399945f1609d90bf32594b527ef02c4b48f2ce600b",
+        "asset_fingerprint": "5063a05c7c21901cf6cd660359ed40ceff862393d88aa030ca2c389205664d94",
+        "evidence_fingerprint": "fc1d733e912b5477498e1aa48b56d2f01884f5ed9690e30def1d4309e62a0133",
+        "intent_fingerprint": "eb249c6f71ae743d7c028be81f7279a6d4a5371f0c25013e05a22aa62b93885a",
+        "screening_status": "not screened",
+        "explanations": [
+          "This asset requires acceptance of attribution and notice obligations.",
+          "This adapted artwork requires acceptance of the same share-alike asset license."
+        ]
+      }
+    },
+    {
+      "preferences": {
+        "intended_use": "private",
+        "software_license_label": "unspecified",
+        "accepts_credit": true,
+        "accepts_share_alike": false
+      },
+      "decision": {
+        "status": "blocked",
+        "reason_codes": [
+          "SHARE_ALIKE_DECLINED"
+        ],
+        "obligations": [
+          "PRESERVE_PROVENANCE",
+          "CREDIT_CREATOR",
+          "LINK_SOURCE_AND_LICENSE",
+          "PRESERVE_NOTICES",
+          "INDICATE_MODIFICATIONS",
+          "SHARE_ALIKE_ASSET_SAME_LICENSE"
+        ],
+        "policy_version": "0.1.0",
+        "policy_sha256": "f6caa79a8d24392ec2720d399945f1609d90bf32594b527ef02c4b48f2ce600b",
+        "asset_fingerprint": "5063a05c7c21901cf6cd660359ed40ceff862393d88aa030ca2c389205664d94",
+        "evidence_fingerprint": "fc1d733e912b5477498e1aa48b56d2f01884f5ed9690e30def1d4309e62a0133",
+        "intent_fingerprint": "bee9601e1fb4c0c08513af6e43d1bc377967663fa89a8f45c2b0b77122246ffa",
+        "screening_status": "not screened",
+        "explanations": [
+          "This adapted artwork requires acceptance of the same share-alike asset license."
+        ]
+      }
+    },
+    {
+      "preferences": {
+        "intended_use": "brand",
+        "software_license_label": "unspecified",
+        "accepts_credit": true,
+        "accepts_share_alike": true
+      },
+      "decision": {
+        "status": "review",
+        "reason_codes": [
+          "BRAND_REVIEW"
+        ],
+        "obligations": [
+          "PRESERVE_PROVENANCE",
+          "CREDIT_CREATOR",
+          "LINK_SOURCE_AND_LICENSE",
+          "PRESERVE_NOTICES",
+          "INDICATE_MODIFICATIONS",
+          "SHARE_ALIKE_ASSET_SAME_LICENSE"
+        ],
+        "policy_version": "0.1.0",
+        "policy_sha256": "f6caa79a8d24392ec2720d399945f1609d90bf32594b527ef02c4b48f2ce600b",
+        "asset_fingerprint": "5063a05c7c21901cf6cd660359ed40ceff862393d88aa030ca2c389205664d94",
+        "evidence_fingerprint": "fc1d733e912b5477498e1aa48b56d2f01884f5ed9690e30def1d4309e62a0133",
+        "intent_fingerprint": "af382ef407dc0f6bee71cb7acddad32edb4fc3c84d698e64ab0bb596adbe41d7",
+        "screening_status": "not screened",
+        "explanations": [
+          "Brand use requires separate review of trademark and nonexclusive rights; editing is disabled."
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,277 @@
+{
+  "started_at_utc": "2026-12-11T23:25:07.834810+00:00",
+  "checks": {
+    "discovery_cli": {
+      "command": [
+        "D:\\git\\IconPress\\.venv\\Scripts\\python.exe",
+        "-m",
+        "iconpress",
+        "cat",
+        "--limit",
+        "3",
+        "--live"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    "offline_suite": {
+      "command": [
+        "D:\\git\\IconPress\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp=C:\\Users\\jonat\\AppData\\Local\\Temp\\iconpress-owner-qa-efoowtuk/tests"
+      ],
+      "exit": 0,
+      "stdout": "........................................................................ [ 50%]\n.......................................................................  [100%]\n143 passed in 0.34s\n",
+      "stderr": ""
+    }
+  },
+  "source": {
+    "asset": {
+      "discovery_id": "cfdf3c58-973e-4ffc-a43c-b881702252ac",
+      "canonical_source_id": "commons:pageid:49492464",
+      "source_page_url": "https://commons.wikimedia.org/w/index.php?curid=49492464",
+      "media_url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Red_Panda_at_Singalila_National_Park.jpg",
+      "thumbnail_url": "https://api.openverse.org/v1/images/cfdf3c58-973e-4ffc-a43c-b881702252ac/thumb/",
+      "provider": "wikimedia",
+      "source": "wikimedia",
+      "title": "Red Panda at Singalila National Park",
+      "creator": "Biswabrata Dey",
+      "declared_license_uri": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "normalized_license_uri": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "license_code": "by-sa",
+      "license_version": "4.0",
+      "width": 3512,
+      "height": 2284,
+      "attribution": "\"Red Panda at Singalila National Park\" by Biswabrata Dey is licensed under CC BY-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/4.0/.",
+      "indexed_on": "2020-02-17T12:10:06.563663Z",
+      "restrictions": [],
+      "warnings": []
+    },
+    "evidence": {
+      "asset_fingerprint": "5063a05c7c21901cf6cd660359ed40ceff862393d88aa030ca2c389205664d94",
+      "source_id": "commons:pageid:49492464",
+      "provider": "wikimedia_commons",
+      "page_id": 49492464,
+      "revision": 1290230660,
+      "media_timestamp": "2019-09-28T21:13:28Z",
+      "media_url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Red_Panda_at_Singalila_National_Park.jpg",
+      "media_sha1": "69d2e68d16ffe4e8f57e660f6111389b85575dd6",
+      "media_type": "image/jpeg",
+      "width": 3512,
+      "height": 2284,
+      "license_uri": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "creator": "Biswabrata Dey",
+      "attribution": "Biswabrata Dey",
+      "restrictions": [],
+      "retrieved_at_utc": "2026-12-11T23:25:08.687519+00:00",
+      "snapshot": "{\"continue\": {\"continue\": \"||\", \"iistart\": \"2016-06-16T06:54:19Z\", \"rvcontinue\": \"20260227142736|1172816491\"}, \"query\": {\"pages\": [{\"imageinfo\": [{\"descriptionshorturl\": \"https://commons.wikimedia.org/wiki/Special:Redirect/page/49492464\", \"descriptionurl\": \"https://commons.wikimedia.org/wiki/File:Red_Panda_at_Singalila_National_Park.jpg\", \"extmetadata\": {\"Artist\": {\"source\": \"commons-desc-page\", \"value\": \"<a href=\\\"//commons.wikimedia.org/w/index.php?title=User:Biswabratadey&amp;action=edit&amp;redlink=1\\\" class=\\\"new\\\" title=\\\"User:Biswabratadey (page does not exist)\\\">Biswabrata Dey</a>\"}, \"AttributionRequired\": {\"hidden\": \"\", \"source\": \"commons-desc-page\", \"value\": \"true\"}, \"Copyrighted\": {\"hidden\": \"\", \"source\": \"commons-desc-page\", \"value\": \"True\"}, \"Credit\": {\"source\": \"commons-desc-page\", \"value\": \"<span class=\\\"int-own-work\\\" lang=\\\"en\\\">Own work</span>\"}, \"License\": {\"hidden\": \"\", \"source\": \"commons-templates\", \"value\": \"cc-by-sa-4.0\"}, \"LicenseShortName\": {\"hidden\": \"\", \"source\": \"commons-desc-page\", \"value\": \"CC BY-SA 4.0\"}, \"LicenseUrl\": {\"source\": \"commons-desc-page\", \"value\": \"https://creativecommons.org/licenses/by-sa/4.0\"}, \"Restrictions\": {\"hidden\": \"\", \"source\": \"commons-desc-page\", \"value\": \"\"}, \"UsageTerms\": {\"source\": \"commons-desc-page\", \"value\": \"Creative Commons Attribution-Share Alike 4.0\"}}, \"height\": 2284, \"mime\": \"image/jpeg\", \"sha1\": \"69d2e68d16ffe4e8f57e660f6111389b85575dd6\", \"size\": 4899106, \"timestamp\": \"2019-09-28T21:13:28Z\", \"url\": \"https://upload.wikimedia.org/wikipedia/commons/2/28/Red_Panda_at_Singalila_National_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original\", \"width\": 3512}], \"imagerepository\": \"local\", \"ns\": 6, \"pageid\": 49492464, \"revisions\": [{\"parentid\": 1172816491, \"revid\": 1290230660, \"timestamp\": \"2026-10-22T09:26:41Z\"}], \"title\": \"File:Red Panda at Singalila National Park.jpg\"}]}}",
+      "snapshot_sha256": "a0b664f3cc9a259803d9f57cf2ce9fe7df8a91944256f979a11508122404e75d",
+      "reasons": []
+    }
+  },
+  "decisions": [
+    {
+      "scenario": "Commercial; credit + share-alike accepted",
+      "expected": "eligible",
+      "pass": true,
+      "decision": {
+        "status": "eligible",
+        "reason_codes": [
+          "ELIGIBLE"
+        ],
+        "obligations": [
+          "PRESERVE_PROVENANCE",
+          "CREDIT_CREATOR",
+          "LINK_SOURCE_AND_LICENSE",
+          "PRESERVE_NOTICES",
+          "INDICATE_MODIFICATIONS",
+          "SHARE_ALIKE_ASSET_SAME_LICENSE"
+        ],
+        "policy_version": "0.1.0",
+        "policy_sha256": "f6caa79a8d24392ec2720d399945f1609d90bf32594b527ef02c4b48f2ce600b",
+        "asset_fingerprint": "5063a05c7c21901cf6cd660359ed40ceff862393d88aa030ca2c389205664d94",
+        "evidence_fingerprint": "9f6af32298838e1ed33eed335ae7cdad4dd4b441140df65f4e8c49bf9a5d41cf",
+        "intent_fingerprint": "881fa4dcc48ad11963258e6285b6dc344d51b2fa1119872f7e54bcdee9481c3f",
+        "screening_status": "not screened",
+        "explanations": [
+          "Source metadata and current preferences satisfy policy; ownership and trademark rights are not guaranteed."
+        ]
+      }
+    },
+    {
+      "scenario": "Credit declined",
+      "expected": "blocked",
+      "pass": true,
+      "decision": {
+        "status": "blocked",
+        "reason_codes": [
+          "ATTRIBUTION_DECLINED"
+        ],
+        "obligations": [
+          "PRESERVE_PROVENANCE",
+          "CREDIT_CREATOR",
+          "LINK_SOURCE_AND_LICENSE",
+          "PRESERVE_NOTICES",
+          "INDICATE_MODIFICATIONS",
+          "SHARE_ALIKE_ASSET_SAME_LICENSE"
+        ],
+        "policy_version": "0.1.0",
+        "policy_sha256": "f6caa79a8d24392ec2720d399945f1609d90bf32594b527ef02c4b48f2ce600b",
+        "asset_fingerprint": "5063a05c7c21901cf6cd660359ed40ceff862393d88aa030ca2c389205664d94",
+        "evidence_fingerprint": "9f6af32298838e1ed33eed335ae7cdad4dd4b441140df65f4e8c49bf9a5d41cf",
+        "intent_fingerprint": "15c62f5d42dfb3f69d94757e91cf82628a6e5b8e1c7255f4738ade03d7219d2c",
+        "screening_status": "not screened",
+        "explanations": [
+          "This asset requires acceptance of attribution and notice obligations."
+        ]
+      }
+    },
+    {
+      "scenario": "Share-alike declined",
+      "expected": "blocked",
+      "pass": true,
+      "decision": {
+        "status": "blocked",
+        "reason_codes": [
+          "SHARE_ALIKE_DECLINED"
+        ],
+        "obligations": [
+          "PRESERVE_PROVENANCE",
+          "CREDIT_CREATOR",
+          "LINK_SOURCE_AND_LICENSE",
+          "PRESERVE_NOTICES",
+          "INDICATE_MODIFICATIONS",
+          "SHARE_ALIKE_ASSET_SAME_LICENSE"
+        ],
+        "policy_version": "0.1.0",
+        "policy_sha256": "f6caa79a8d24392ec2720d399945f1609d90bf32594b527ef02c4b48f2ce600b",
+        "asset_fingerprint": "5063a05c7c21901cf6cd660359ed40ceff862393d88aa030ca2c389205664d94",
+        "evidence_fingerprint": "9f6af32298838e1ed33eed335ae7cdad4dd4b441140df65f4e8c49bf9a5d41cf",
+        "intent_fingerprint": "25d3532755ec948fb59fa4b4943e2e4bd844521539a22d1fe30a92739d25f0ba",
+        "screening_status": "not screened",
+        "explanations": [
+          "This adapted artwork requires acceptance of the same share-alike asset license."
+        ]
+      }
+    },
+    {
+      "scenario": "Brand identity requested",
+      "expected": "review",
+      "pass": true,
+      "decision": {
+        "status": "review",
+        "reason_codes": [
+          "BRAND_REVIEW"
+        ],
+        "obligations": [
+          "PRESERVE_PROVENANCE",
+          "CREDIT_CREATOR",
+          "LINK_SOURCE_AND_LICENSE",
+          "PRESERVE_NOTICES",
+          "INDICATE_MODIFICATIONS",
+          "SHARE_ALIKE_ASSET_SAME_LICENSE"
+        ],
+        "policy_version": "0.1.0",
+        "policy_sha256": "f6caa79a8d24392ec2720d399945f1609d90bf32594b527ef02c4b48f2ce600b",
+        "asset_fingerprint": "5063a05c7c21901cf6cd660359ed40ceff862393d88aa030ca2c389205664d94",
+        "evidence_fingerprint": "9f6af32298838e1ed33eed335ae7cdad4dd4b441140df65f4e8c49bf9a5d41cf",
+        "intent_fingerprint": "5f5de4fa5d201e4f289d550ca580a2e66f86f66bfb8b06128a176b751303122c",
+        "screening_status": "not screened",
+        "explanations": [
+          "Brand use requires separate review of trademark and nonexclusive rights; editing is disabled."
+        ]
+      }
+    },
+    {
+      "scenario": "Missing source evidence (controlled negative)",
+      "expected": "review",
+      "pass": true,
+      "decision": {
+        "status": "review",
+        "reason_codes": [
+          "SOURCE_UNAVAILABLE",
+          "LICENSE_MISSING"
+        ],
+        "obligations": [
+          "PRESERVE_PROVENANCE",
+          "CREDIT_CREATOR",
+          "LINK_SOURCE_AND_LICENSE",
+          "PRESERVE_NOTICES",
+          "INDICATE_MODIFICATIONS",
+          "SHARE_ALIKE_ASSET_SAME_LICENSE"
+        ],
+        "policy_version": "0.1.0",
+        "policy_sha256": "f6caa79a8d24392ec2720d399945f1609d90bf32594b527ef02c4b48f2ce600b",
+        "asset_fingerprint": "5063a05c7c21901cf6cd660359ed40ceff862393d88aa030ca2c389205664d94",
+        "evidence_fingerprint": null,
+        "intent_fingerprint": "881fa4dcc48ad11963258e6285b6dc344d51b2fa1119872f7e54bcdee9481c3f",
+        "screening_status": "not screened",
+        "explanations": [
+          "Required source evidence is missing, invalid or unavailable; retry source verification.",
+          "Required license or attribution evidence is missing."
+        ]
+      }
+    },
+    {
+      "scenario": "Expired evidence (controlled negative)",
+      "expected": "review",
+      "pass": true,
+      "decision": {
+        "status": "review",
+        "reason_codes": [
+          "EVIDENCE_STALE"
+        ],
+        "obligations": [
+          "PRESERVE_PROVENANCE",
+          "CREDIT_CREATOR",
+          "LINK_SOURCE_AND_LICENSE",
+          "PRESERVE_NOTICES",
+          "INDICATE_MODIFICATIONS",
+          "SHARE_ALIKE_ASSET_SAME_LICENSE"
+        ],
+        "policy_version": "0.1.0",
+        "policy_sha256": "f6caa79a8d24392ec2720d399945f1609d90bf32594b527ef02c4b48f2ce600b",
+        "asset_fingerprint": "5063a05c7c21901cf6cd660359ed40ceff862393d88aa030ca2c389205664d94",
+        "evidence_fingerprint": "bb5ad23132d60a783de82e5d6283bfb2066b306f5319c2e7a8a26f9de98250d1",
+        "intent_fingerprint": "881fa4dcc48ad11963258e6285b6dc344d51b2fa1119872f7e54bcdee9481c3f",
+        "screening_status": "not screened",
+        "explanations": [
+          "Evidence is expired, future-dated or identifies a newer replacement; verify again."
+        ]
+      }
+    },
+    {
+      "scenario": "Invalid policy (controlled negative)",
+      "expected": "blocked",
+      "pass": true,
+      "decision": {
+        "status": "blocked",
+        "reason_codes": [
+          "POLICY_INVALID"
+        ],
+        "obligations": [
+          "PRESERVE_PROVENANCE",
+          "CREDIT_CREATOR",
+          "LINK_SOURCE_AND_LICENSE",
+          "PRESERVE_NOTICES",
+          "INDICATE_MODIFICATIONS",
+          "SHARE_ALIKE_ASSET_SAME_LICENSE"
+        ],
+        "policy_version": null,
+        "policy_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "asset_fingerprint": "5063a05c7c21901cf6cd660359ed40ceff862393d88aa030ca2c389205664d94",
+        "evidence_fingerprint": "9f6af32298838e1ed33eed335ae7cdad4dd4b441140df65f4e8c49bf9a5d41cf",
+        "intent_fingerprint": "881fa4dcc48ad11963258e6285b6dc344d51b2fa1119872f7e54bcdee9481c3f",
+        "screening_status": "not screened",
+        "explanations": [
+          "Policy is missing, malformed or unsupported; approval is disabled."
+        ]
+      }
+    }
+  ],
+  "finished_at_utc": "2026-12-11T23:25:09.529332+00:00"
+}

@@ -1,0 +1,17 @@
+IconPress M2 - actual offline test session
+Captured UTC: 2026-12-11T22:29:33.9729732Z
+Command: .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider
+         --basetemp=<fresh temporary directory>
+Exit code: 0
+
+........................................................................ [ 50%]
+.......................................................................  [100%]
+143 passed in 0.31s
+
+Synthetic fixtures and mocked adapters; no paid/model calls.
+Checks: source identity, licensing, accepted/rejected decisions,
+        editor authorization, safe networking, discovery.
+
+Earlier default run: 142 passed, 1 temp-permission setup error.
+Fresh temp directory and disabled cache avoid existing ACL issues.
+Live source metadata is historical: docs/m2-live-corroboration.json

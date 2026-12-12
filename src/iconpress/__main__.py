@@ -6,6 +6,9 @@ import json
 import sys
 
 from iconpress.discovery.openverse import DiscoveryError, OpenverseClient
+from iconpress.discovery.commons import CommonsVerifier
+from iconpress.domain.verification import Preferences
+from iconpress.policy.engine import Policy, evaluate
 
 
 def main(argv=None) -> int:
@@ -13,16 +16,37 @@ def main(argv=None) -> int:
     parser.add_argument("query")
     parser.add_argument("--limit", type=int, default=20)
     parser.add_argument("--live", action="store_true", help="allow a free live Openverse request")
+    parser.add_argument("--source", choices=["wikimedia"])
+    parser.add_argument("--verify", action="store_true", help="corroborate Commons files and evaluate policy")
+    parser.add_argument("--use", choices=["private", "noncommercial", "commercial", "brand"], default="private")
+    parser.add_argument("--software-license", default="unspecified")
+    parser.add_argument("--accept-credit", action="store_true")
+    parser.add_argument("--accept-share-alike", action="store_true")
     args = parser.parse_args(argv)
     if not args.live:
         parser.error("Pass --live to allow a network request.")
     try:
-        results = OpenverseClient().search(args.query, args.limit)
+        preferences = Preferences(args.use, args.software_license, args.accept_credit, args.accept_share_alike)
+        client = OpenverseClient()
+        results = client.search(args.query, args.limit, source=args.source) if args.source else client.search(args.query, args.limit)
     except (DiscoveryError, ValueError) as exc:
         print(f"Search failed: {exc}", file=sys.stderr)
         return 1
     data = asdict(results)
-    data["message"] = "No results found. Try another keyword." if not results.assets else "Discovery claims only; source verification and eligibility are pending M2."
+    data["message"] = "No results found. Try another keyword." if not results.assets else "Unverified discovery claims; use --verify for source corroboration and policy classification."
+    if args.verify:
+        policy, verifier = Policy.load(), CommonsVerifier()
+        records = []
+        counts = {"eligible": 0, "review": 0, "blocked": 0}
+        for asset in results.assets:
+            evidence = verifier.verify(asset)
+            decision = evaluate(asset, evidence, preferences, policy)
+            counts[decision.status] += 1
+            records.append({"asset": asdict(asset), "evidence": asdict(evidence), "decision": asdict(decision)})
+        data.update(records=records, counts=counts, preferences=asdict(preferences),
+                    policy_version="0.1.0" if policy.validated() else None)
+        if results.assets:
+            data["message"] = "Policy classification based on source metadata; not ownership or trademark clearance."
     print(json.dumps(data, indent=2, ensure_ascii=True))
     return 0
 

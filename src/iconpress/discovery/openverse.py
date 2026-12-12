@@ -4,9 +4,9 @@ from datetime import datetime, timezone
 from dataclasses import replace
 import json
 import socket
-from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
-from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+from iconpress.discovery.network import NetworkError, fetch as bounded_fetch
 
 from iconpress.discovery.normalize import normalize
 from iconpress.domain.assets import SearchResults
@@ -19,53 +19,35 @@ class DiscoveryError(Exception):
     """An actionable, sanitized search failure."""
 
 
-class NoRedirects(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise DiscoveryError("Openverse redirected the request; redirect refused.")
-
-
 def fetch(url: str, timeout: float) -> bytes:
     parsed = urlsplit(url)
     if (parsed.scheme != "https" or parsed.netloc != "api.openverse.org"
             or parsed.path != "/v1/images/" or parsed.fragment):
         raise DiscoveryError("Only the approved Openverse search endpoint is allowed.")
-    # No external metadata URL is ever passed here. Disable ambient proxies and
-    # redirects so this adapter only contacts the fixed HTTPS API endpoint.
-    request = Request(url, headers={
-        "User-Agent": "IconPress/0.1 (metadata discovery)",
-        "Accept": "application/json",
-    })
     try:
-        with build_opener(ProxyHandler({}), NoRedirects()).open(request, timeout=timeout) as response:
-            if response.headers.get_content_type() != "application/json":
-                raise DiscoveryError("Openverse returned a non-JSON response.")
-            data = response.read(MAX_BYTES + 1)
-            if len(data) > MAX_BYTES:
-                raise DiscoveryError("Openverse response exceeded the size limit.")
-            return data
-    except HTTPError as exc:
-        if exc.code == 429:
-            raise DiscoveryError("Openverse rate limit reached; try again later.") from None
-        raise DiscoveryError(f"Openverse HTTP {exc.code}; try again later.") from None
-    except (TimeoutError, socket.timeout):
-        raise DiscoveryError("Openverse timed out; retry the search.") from None
-    except (URLError, OSError):
-        raise DiscoveryError("Cannot reach Openverse; check your connection and retry.") from None
+        return bounded_fetch(url)
+    except NetworkError as exc:
+        raise DiscoveryError(str(exc)) from None
 
 
 class OpenverseClient:
     def __init__(self, transport=fetch):
         self.transport = transport
 
-    def search(self, query: str, limit: int = 20) -> SearchResults:
+    def search(self, query: str, limit: int = 20, *, source: str | None = None) -> SearchResults:
         if not isinstance(query, str) or not 1 <= len(query.strip()) <= 200:
             raise ValueError("Search must contain 1 to 200 characters.")
         if any(ord(char) < 32 for char in query):
             raise ValueError("Search cannot contain control characters.")
         if type(limit) is not int or not 1 <= limit <= 20:
             raise ValueError("Result limit must be between 1 and 20.")
+        if source not in {None, "wikimedia"}:
+            raise ValueError("The optional source filter must be wikimedia.")
         query = query.strip()
-        url = ENDPOINT + "?" + urlencode({"q": query, "page_size": limit, "page": 1})
+        params = {"q": query, "page_size": limit, "page": 1}
+        if source:
+            params["source"] = source
+        url = ENDPOINT + "?" + urlencode(params)
         try:
             raw = self.transport(url, 15.0)
             if len(raw) > MAX_BYTES:
