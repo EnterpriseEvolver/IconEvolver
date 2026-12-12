@@ -1,0 +1,128 @@
+"""Offline advisor workflows. Synthetic source, bytes and injected transports."""
+
+from dataclasses import replace
+from datetime import timedelta
+from hashlib import sha1, sha256
+from io import BytesIO
+from unittest.mock import MagicMock
+
+from PIL import Image
+import pytest
+
+from iconpress.discovery.normalize import normalize
+from iconpress.discovery.openverse import DiscoveryError
+from iconpress.domain.assets import SearchResults
+from iconpress.domain.verification import Evidence, Preferences, fingerprint, utcnow
+from iconpress.policy.engine import Policy
+from iconpress.services.advisor import AdvisorError, AdvisorRecord, AdvisorResults, AdvisorService, AdvisorSession, display
+from iconpress.services.guard import AuthorizationError
+
+
+@pytest.fixture
+def record():
+    buffer = BytesIO()
+    Image.new("RGB", (80, 40), "teal").save(buffer, format="PNG")
+    data = buffer.getvalue()
+    asset = normalize(dict(id="synthetic-advisor", title="Synthetic rectangle", creator="Synthetic Creator",
+        foreign_landing_url="https://commons.wikimedia.org/wiki/File:Synthetic.png",
+        url="https://upload.wikimedia.org/wikipedia/commons/a/ab/Synthetic.png",
+        license_url="https://creativecommons.org/licenses/by-sa/4.0/", license="by-sa", license_version="4.0",
+        source="wikimedia", provider="wikimedia", width=80, height=40))
+    evidence = Evidence(fingerprint(asset), asset.canonical_source_id, "wikimedia_commons", 123, 456,
+        "2026-01-01T00:00:00+00:00", asset.media_url, sha1(data).hexdigest(), "image/png", 80, 40,
+        asset.declared_license_uri, "Synthetic Creator", "Synthetic Creator", (), utcnow().isoformat(),
+        "{}", sha256(b"{}").hexdigest(), ())
+    return AdvisorRecord(asset, evidence), data
+
+
+def session_with(record, policy_loader=Policy.load):
+    session = AdvisorSession(policy_loader)
+    session.results = AdvisorResults("synthetic", (record,), 1, 0, utcnow().isoformat())
+    session.preferences = Preferences("commercial", "MIT", True, True)
+    return session
+
+
+def test_reclassification_and_counts_do_not_refetch(record):
+    item, _ = record
+    discovery, verifier = MagicMock(), MagicMock()
+    discovery.search.return_value = SearchResults("synthetic", (item.asset,), 1, 0, utcnow().isoformat())
+    verifier.verify.return_value = item.evidence
+    service = AdvisorService(discovery, verifier)
+    progress = MagicMock()
+    session = session_with(item)
+    session.results = service.search("synthetic", 1, progress=progress)
+    assert session.counts() == dict(eligible=1, review=0, blocked=0)
+    session.preferences = replace(session.preferences, accepts_credit=False)
+    assert session.rows("eligible") == []
+    assert session.counts() == dict(eligible=0, review=0, blocked=1)
+    assert "ATTRIBUTION_DECLINED" in session.rows("blocked")[0][2].reason_codes
+    session.preferences = Preferences("brand", "MIT", True, True)
+    assert session.counts() == dict(eligible=0, review=1, blocked=0)
+    discovery.search.assert_called_once_with("synthetic", 1, source="wikimedia")
+    verifier.verify.assert_called_once_with(item.asset)
+    progress.assert_called_once()
+
+
+def test_expiry_and_invalid_policy_reclassified(record):
+    item, _ = record
+    expired = replace(item, evidence=replace(item.evidence, retrieved_at_utc=(utcnow()-timedelta(hours=1)).isoformat()))
+    assert "EVIDENCE_STALE" in session_with(expired).rows()[0][2].reason_codes
+    assert session_with(item, lambda: Policy("{}")).counts()["blocked"] == 1
+
+
+def test_mixed_counts_filters_and_missing_evidence(record):
+    item, _ = record
+    missing = replace(item, evidence=None)
+    blocked = replace(item, asset=replace(item.asset, declared_license_uri="https://creativecommons.org/licenses/by-nc/4.0/"))
+    session = session_with(item)
+    session.results = replace(session.results, records=(item, missing, blocked), returned_count=50)
+    assert session.counts() == dict(eligible=1, review=1, blocked=1)
+    assert len(session.rows("all")) == 3  # counts reflect evaluated records, not remote total
+    assert session.rows("review")[0][0] == 1
+    with pytest.raises(ValueError): session.rows("approved")
+
+
+def test_empty_and_search_failure():
+    discovery = MagicMock()
+    discovery.search.return_value = SearchResults("none", (), 0, 0, utcnow().isoformat())
+    service = AdvisorService(discovery, MagicMock())
+    session = AdvisorSession()
+    session.results = service.search("none")
+    assert session.rows() == [] and sum(session.counts().values()) == 0
+    service.verifier.verify.assert_not_called()
+    discovery.search.side_effect = DiscoveryError("Openverse timed out; retry the search.")
+    with pytest.raises(AdvisorError, match="timed out"): service.search("none")
+
+
+def test_verified_preview_is_reduced_locally(record):
+    item, data = record
+    verifier, fetch = MagicMock(), MagicMock(return_value=data)
+    verifier.verify.return_value = item.evidence
+    service = AdvisorService(verifier=verifier, media_fetch=fetch)
+    output = service.preview(item, Preferences(accepts_credit=True, accepts_share_alike=True))
+    with Image.open(BytesIO(output)) as image:
+        assert image.format == "PNG" and image.size == (80, 40)
+    fetch.assert_called_once_with(item.evidence.media_url, media=True)
+
+
+@pytest.mark.parametrize("case", ["declined", "missing", "changed", "bytes", "policy-change"])
+def test_preview_fail_closed(record, case):
+    item, data = record
+    verifier, fetch = MagicMock(), MagicMock(return_value=data)
+    verifier.verify.return_value = item.evidence
+    prefs = Preferences(accepts_credit=True, accepts_share_alike=True)
+    loader = MagicMock(return_value=Policy.load())
+    if case == "declined": prefs = replace(prefs, accepts_credit=False)
+    if case == "missing": item = replace(item, evidence=None)
+    if case == "changed": verifier.verify.return_value = replace(item.evidence, revision=999, snapshot="changed")
+    if case == "bytes": fetch.return_value = b"<svg>not raster</svg>"
+    if case == "policy-change": loader.side_effect = [Policy.load(), Policy("{}")]
+    service = AdvisorService(verifier=verifier, media_fetch=fetch, policy_loader=loader)
+    with pytest.raises(AuthorizationError): service.preview(item, prefs)
+    if case in {"declined", "missing", "changed"}: fetch.assert_not_called()
+
+
+def test_display_inert_bounded_control_free():
+    assert display(None) == "Unknown"
+    assert display("abc\x00\u202edef", 5) == "abcde"
+    assert display("<script>text</script>") == "<script>text</script>"

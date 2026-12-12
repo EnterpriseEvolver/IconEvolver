@@ -1,0 +1,341 @@
+"""Tk advisor: worker-only network operations, main-thread-only widget updates."""
+
+from concurrent.futures import ThreadPoolExecutor
+from io import BytesIO
+import json
+import queue
+import tkinter as tk
+from tkinter import ttk
+import webbrowser
+
+from PIL import Image, ImageTk
+
+from iconpress.domain.verification import Preferences
+from iconpress.services.advisor import AdvisorError, AdvisorService, AdvisorSession, display
+
+USES = {"Private use": "private", "Noncommercial sharing": "noncommercial",
+        "Commercial / public software": "commercial", "Brand identity": "brand"}
+FILTERS = {"Policy eligible": "eligible", "All results": "all", "Review required": "review", "Blocked": "blocked"}
+LABELS = {"eligible": "Policy eligible", "review": "Review required", "blocked": "Blocked"}
+
+
+class AdvisorApp:
+    def __init__(self, root, service=None):
+        self.root = root
+        self.service = service if service is not None else AdvisorService()
+        self.session = AdvisorSession(self.service.policy_loader)
+        self.executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="iconpress")
+        self.events = queue.Queue()
+        self.generation = 0
+        self.busy = False
+        self.preview_busy = False
+        self.closed = False
+        self.photos = {}
+        self.thumbnails = {}
+        self.preview_errors = {}
+        self.preview_photo = None
+        self._last_decisions = ()
+        self.query = tk.StringVar(value="red panda")
+        self.limit = tk.StringVar(value="10")
+        self.source = tk.StringVar(value="Wikimedia Commons")
+        self.use = tk.StringVar(value="Private use")
+        self.software = tk.StringVar(value="Unspecified")
+        self.credit = tk.BooleanVar(value=False)
+        self.share = tk.BooleanVar(value=False)
+        self.filter = tk.StringVar(value="Policy eligible")
+        self.status = tk.StringVar(value="Search for an image to inspect its source and licensing obligations.")
+        self.summary = tk.StringVar(value="0 evaluated   ·   0 policy eligible   ·   0 review required   ·   0 blocked")
+        self.result_message = tk.StringVar(value="No search yet. Search makes free metadata requests; no API key needed.")
+        self.preview_message = tk.StringVar(value="Select a result to inspect it.")
+        self._build()
+        for variable in (self.use, self.software, self.credit, self.share):
+            variable.trace_add("write", self._preferences_changed)
+        self.filter.trace_add("write", lambda *_: self.render())
+        root.protocol("WM_DELETE_WINDOW", self.close)
+        root.after(80, self._poll)
+        root.after(30000, self._refresh_age)
+
+    def _build(self):
+        root = self.root
+        root.title("IconPress · License Compatibility Advisor")
+        root.geometry("1320x920")
+        root.minsize(1080, 760)
+        root.configure(bg="#eef3f7")
+        style = ttk.Style(root)
+        style.theme_use("clam")
+        style.configure("TFrame", background="#eef3f7")
+        style.configure("TLabel", background="#eef3f7", foreground="#172c40", font=("Segoe UI", 10))
+        style.configure("TCheckbutton", background="#eef3f7", font=("Segoe UI", 10))
+        style.configure("TButton", padding=(12, 7), font=("Segoe UI", 10))
+        style.configure("Accent.TButton", foreground="white", background="#126d76")
+        style.configure("Treeview", font=("Segoe UI", 10), rowheight=64, background="white", fieldbackground="white")
+        style.configure("Treeview.Heading", font=("Segoe UI", 10, "bold"), padding=7)
+        top = ttk.Frame(root, padding=(20, 14))
+        top.pack(fill="x")
+        ttk.Label(top, text="IconPress", font=("Segoe UI", 23, "bold")).pack(side="left")
+        ttk.Label(top, text="Create with AI. Publish with provenance.", padding=(18, 0)).pack(side="left")
+        self.policy_label = ttk.Label(top, text="Policy 0.1.0 · Draft")
+        self.policy_label.pack(side="right")
+        search = ttk.Frame(root, padding=(20, 0, 20, 10))
+        search.pack(fill="x")
+        ttk.Label(search, text="Find a source image", font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(0, 6))
+        self.query_entry = ttk.Entry(search, textvariable=self.query, font=("Segoe UI", 12))
+        self.query_entry.pack(side="left", fill="x", expand=True, padx=(0, 10))
+        self.query_entry.bind("<Return>", lambda _: self.search())
+        ttk.Combobox(search, textvariable=self.source, values=("Wikimedia Commons", "All sources"), state="readonly", width=21).pack(side="left", padx=5)
+        ttk.Label(search, text="Limit").pack(side="left", padx=(10, 3))
+        ttk.Spinbox(search, from_=1, to=20, textvariable=self.limit, width=4).pack(side="left", padx=(0, 10))
+        self.search_button = ttk.Button(search, text="Search & verify", style="Accent.TButton", command=self.search)
+        self.search_button.pack(side="left")
+        prefs = ttk.LabelFrame(root, text="Your intended use", padding=12)
+        prefs.pack(fill="x", padx=20, pady=(0, 10))
+        ttk.Combobox(prefs, textvariable=self.use, values=tuple(USES), state="readonly", width=28).grid(row=0, column=0, padx=(0, 14), sticky="w")
+        ttk.Label(prefs, text="Software license (context only)").grid(row=0, column=1, padx=(0, 6))
+        ttk.Combobox(prefs, textvariable=self.software, values=("Unspecified", "MIT", "Apache-2.0", "GPL", "Proprietary"), state="readonly", width=16).grid(row=0, column=2, sticky="w")
+        ttk.Checkbutton(prefs, text="I accept attribution and notice obligations", variable=self.credit).grid(row=1, column=0, columnspan=2, sticky="w", pady=(10, 0))
+        ttk.Checkbutton(prefs, text="I accept share-alike terms for adapted artwork", variable=self.share).grid(row=1, column=2, sticky="w", pady=(10, 0))
+        ttk.Label(root, textvariable=self.summary, font=("Segoe UI", 12, "bold"), padding=(20, 0, 20, 5)).pack(anchor="w")
+        tools = ttk.Frame(root, padding=(20, 0, 20, 8))
+        tools.pack(fill="x")
+        ttk.Label(tools, text="Show").pack(side="left", padx=(0, 6))
+        ttk.Combobox(tools, textvariable=self.filter, values=tuple(FILTERS), width=19, state="readonly").pack(side="left", padx=(0, 12))
+        ttk.Label(tools, textvariable=self.result_message, wraplength=780).pack(side="left")
+        split = ttk.Panedwindow(root, orient="horizontal")
+        split.pack(fill="both", expand=True, padx=20, pady=(0, 10))
+        left, right = ttk.Frame(split), ttk.Frame(split)
+        split.add(left, weight=3)
+        split.add(right, weight=2)
+        self.tree = ttk.Treeview(left, columns=("title", "source", "license", "status"), selectmode="browse", height=6)
+        self.tree.heading("#0", text="Preview")
+        self.tree.column("#0", width=72, minwidth=65, stretch=False)
+        for name, title, width in (("title", "Image", 235), ("source", "Source", 95), ("license", "License", 105), ("status", "Policy status", 120)):
+            self.tree.heading(name, text=title)
+            self.tree.column(name, width=width, minwidth=70)
+        scroll = ttk.Scrollbar(left, command=self.tree.yview)
+        self.tree.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        self.tree.pack(fill="both", expand=True)
+        self.tree.tag_configure("eligible", foreground="#08635b")
+        self.tree.tag_configure("review", foreground="#8a5600")
+        self.tree.tag_configure("blocked", foreground="#a12639")
+        self.tree.bind("<<TreeviewSelect>>", lambda _: self.inspect())
+        self.preview = ttk.Label(right, anchor="center")
+        self.preview.pack(fill="x", pady=(0, 4))
+        ttk.Label(right, textvariable=self.preview_message, wraplength=480).pack(fill="x", padx=10)
+        actions = ttk.Frame(right, padding=(8, 6))
+        actions.pack(fill="x")
+        self.preview_button = ttk.Button(actions, text="Load verified preview", command=self.load_preview, state="disabled")
+        self.preview_button.pack(side="left", padx=(0, 8))
+        self.source_button = ttk.Button(actions, text="Open Commons source ↗", command=self.open_source, state="disabled")
+        self.source_button.pack(side="left")
+        tabs = ttk.Notebook(right)
+        tabs.pack(fill="both", expand=True, padx=(8, 0))
+        self.details = {}
+        for name in ("Decision & obligations", "Source evidence"):
+            panel = ttk.Frame(tabs)
+            tabs.add(panel, text=name)
+            text = tk.Text(panel, wrap="word", font=("Segoe UI", 10), bg="white", fg="#172c40", relief="flat", padx=12, pady=10, width=48, height=8)
+            scroll = ttk.Scrollbar(panel, command=text.yview)
+            text.configure(yscrollcommand=scroll.set)
+            scroll.pack(side="right", fill="y")
+            text.pack(fill="both", expand=True)
+            self.details[name] = text
+        ttk.Label(root, textvariable=self.status, wraplength=1250, padding=(20, 5)).pack(fill="x")
+        ttk.Label(root, text="Metadata corroboration is not ownership or trademark clearance. AI screening: not screened. Editing/export arrive in a later milestone.", foreground="#536577", padding=(20, 0, 20, 12)).pack(fill="x")
+        self.render()
+
+    def _preferences_changed(self, *_):
+        self.session.preferences = Preferences(USES[self.use.get()], self.software.get(), self.credit.get(), self.share.get())
+        self.render()
+
+    def search(self):
+        if self.busy:
+            return
+        try:
+            limit = int(self.limit.get())
+            if not 1 <= limit <= 20 or not 1 <= len(self.query.get().strip()) <= 200:
+                raise ValueError
+        except ValueError:
+            self.status.set("Enter a search of 1–200 characters and a limit from 1 to 20.")
+            return
+        self.generation += 1
+        token = self.generation
+        self.session.results = None
+        self.photos.clear()
+        self.thumbnails.clear()
+        self.preview_errors.clear()
+        self.preview_busy = False
+        self.busy = True
+        self.search_button.configure(state="disabled")
+        self.status.set("Searching Openverse… You can change preferences while verification runs.")
+        self.render()
+        query, source = self.query.get(), "wikimedia" if self.source.get() == "Wikimedia Commons" else None
+        def work():
+            try:
+                def progress(message):
+                    if self.closed:
+                        raise RuntimeError("Window closed")
+                    self.events.put((token, "progress", message))
+                found = self.service.search(query, limit, source, progress)
+                self.events.put((token, "results", found))
+            except Exception as exc:
+                # No remote response body or traceback is surfaced in the UI.
+                message = str(exc) if isinstance(exc, (AdvisorError, ValueError)) else "Search could not complete. Check connectivity and retry."
+                self.events.put((token, "error", message))
+        self.executor.submit(work)
+
+    def _poll(self):
+        while not self.events.empty():
+            token, kind, payload = self.events.get_nowait()
+            if token != self.generation:
+                continue
+            if kind == "progress":
+                self.status.set(payload)
+            elif kind in {"results", "error"}:
+                self.busy = False
+                self.search_button.configure(state="normal")
+                if kind == "results":
+                    self.session.results = payload
+                    self.status.set("Source checks complete. Preferences reclassify these records without refetching.")
+                else:
+                    self.status.set("Search failed: " + display(payload))
+                self.render()
+            elif kind in {"preview", "preview_error"}:
+                self.preview_busy = False
+                index, value = payload
+                if kind == "preview" and self.session.rows()[index][2].status != "eligible":
+                    kind, value = "preview_error", "Preferences changed or evidence expired. Preview was not displayed."
+                if kind == "preview":
+                    with Image.open(BytesIO(value)) as image:
+                        self.photos[index] = ImageTk.PhotoImage(image)
+                        image.thumbnail((56, 56))
+                        self.thumbnails[index] = ImageTk.PhotoImage(image)
+                    self.preview_errors.pop(index, None)
+                else:
+                    self.preview_errors[index] = value
+                if self.selected() == index:
+                    if kind == "preview_error":
+                        self.preview_message.set(display(value))
+                    self.inspect(keep_message=kind == "preview_error")
+                self.render(keep_selection=True, keep_preview_message=kind == "preview_error")
+        if not self.closed:
+            self.root.after(80, self._poll)
+
+    def selected(self):
+        items = self.tree.selection()
+        return int(items[0]) if items else None
+
+    def render(self, keep_selection=True, keep_preview_message=False):
+        selected = self.selected() if keep_selection else None
+        policy = self.service.policy_loader().validated()
+        self.policy_label.configure(text="Policy 0.1.0 · Draft" if policy else "Policy invalid · approval disabled")
+        counts = self.session.counts()
+        self._last_decisions = tuple((d.status, d.reason_codes, d.policy_sha256) for _, _, d in self.session.rows())
+        total = sum(counts.values())
+        self.summary.set(f"{total} evaluated   ·   {counts['eligible']} policy eligible   ·   {counts['review']} review required   ·   {counts['blocked']} blocked")
+        self.tree.delete(*self.tree.get_children())
+        rows = self.session.rows(FILTERS[self.filter.get()])
+        for index, record, decision in rows:
+            a = record.asset
+            kwargs = {"image": self.thumbnails[index]} if index in self.thumbnails else {}
+            self.tree.insert("", "end", iid=str(index), text="—", values=(display(a.title, 120), display(a.source, 30), display(f"{a.license_code or '?'} {a.license_version or ''}", 35), LABELS[decision.status]), tags=(decision.status,), **kwargs)
+        if self.busy:
+            message = "Searching and checking source evidence…"
+        elif self.session.results is None:
+            message = "No results loaded."
+        elif total == 0:
+            message = "No results found. Try another keyword."
+        elif not rows:
+            message = "No matches for this filter. Choose All results to inspect reasons."
+        else:
+            message = f"Showing {len(rows)} of {total} evaluated records (not the remote catalog)."
+        self.result_message.set(message)
+        ids = {str(index) for index, _, _ in rows}
+        if selected is not None and str(selected) in ids:
+            self.tree.selection_set(str(selected))
+        elif rows:
+            self.tree.selection_set(str(rows[0][0]))
+        self.inspect(keep_message=keep_preview_message)
+
+    def inspect(self, keep_message=False):
+        index = self.selected()
+        self.preview.configure(image="")
+        self.preview_photo = None
+        for text in self.details.values():
+            text.configure(state="normal")
+            text.delete("1.0", "end")
+        self.preview_button.configure(state="disabled")
+        self.source_button.configure(state="disabled")
+        if index is None:
+            self.preview_message.set("Select a result. Use All results to inspect excluded images.")
+        else:
+            _, record, decision = self.session.rows()[index]
+            asset, evidence = record.asset, record.evidence
+            if index in self.photos:
+                self.preview_photo = self.photos[index]
+                self.preview.configure(image=self.preview_photo)
+                self.preview_message.set(f"Preview · {display(evidence.creator if evidence else asset.creator, 100)} · {display(asset.license_code, 20).upper()} {display(asset.license_version, 15)}")
+            elif index in self.preview_errors:
+                self.preview_message.set(self.preview_errors[index])
+            elif not keep_message:
+                self.preview_message.set("Preview available on request for policy-eligible PNG/JPEG originals." if decision.status == "eligible" else "Preview disabled. Review the decision and obligations below.")
+            self.preview_button.configure(state="normal" if decision.status == "eligible" and not self.preview_busy else "disabled")
+            if evidence and evidence.page_id:
+                self.source_button.configure(state="normal")
+            explanation = [display(asset.title), LABELS[decision.status].upper(), "", *decision.explanations, "", "Reason codes", *decision.reason_codes, "", "Obligations", *decision.obligations, "", f"Creator: {display(evidence.creator if evidence else asset.creator)}", f"Declared license: {display(asset.declared_license_uri)}", f"Corroborated license: {display(evidence.license_uri if evidence else None)}", "", "Software license is context only; artwork retains its own terms.", "AI screening: not screened"]
+            self.details["Decision & obligations"].insert("end", "\n".join(explanation))
+            facts = [f"Source page: {display(asset.source_page_url)}", f"Identity: {display(asset.canonical_source_id)}", f"Discovery retrieved: {self.session.results.retrieved_at_utc}", f"Policy: {decision.policy_version or 'invalid'}", f"Intent fingerprint: {decision.intent_fingerprint}"]
+            if evidence:
+                facts += [f"Page ID: {evidence.page_id}", f"Revision: {evidence.revision}", f"Retrieved UTC: {evidence.retrieved_at_utc}", f"Media: {display(evidence.media_url)}", f"Media SHA-1: {display(evidence.media_sha1)}", f"Snapshot SHA-256: {evidence.snapshot_sha256}", "", "Captured metadata (inert text)", json.dumps(json.loads(evidence.snapshot), indent=2, ensure_ascii=True)]
+            self.details["Source evidence"].insert("end", "\n".join(facts))
+        for text in self.details.values():
+            text.configure(state="disabled")
+
+    def load_preview(self):
+        index = self.selected()
+        if index is None or self.preview_busy:
+            return
+        record = self.session.results.records[index]
+        self.preview_errors.pop(index, None)
+        preferences, token = self.session.preferences, self.generation
+        self.preview_busy = True
+        self.preview_button.configure(state="disabled")
+        self.preview_message.set("Verifying and loading a bounded original raster…")
+        def work():
+            try:
+                value = self.service.preview(record, preferences)
+                self.events.put((token, "preview", (index, value)))
+            except Exception:
+                self.events.put((token, "preview_error", (index, "Preview unavailable or source changed. Retry the search; approval has not been granted by this preview.")))
+        self.executor.submit(work)
+
+    def open_source(self):
+        index = self.selected()
+        if index is not None:
+            evidence = self.session.results.records[index].evidence
+            if evidence and type(evidence.page_id) is int and evidence.page_id > 0:
+                # Reconstruct fixed-host original source link; never open a metadata-supplied URL.
+                webbrowser.open(f"https://commons.wikimedia.org/w/index.php?curid={evidence.page_id}")
+
+    def _refresh_age(self):
+        current = tuple((d.status, d.reason_codes, d.policy_sha256) for _, _, d in self.session.rows())
+        if current != self._last_decisions:
+            self.render()
+        if not self.closed:
+            self.root.after(30000, self._refresh_age)
+
+    def close(self):
+        self.closed = True
+        self.generation += 1
+        self.executor.shutdown(wait=False, cancel_futures=True)
+        self.root.destroy()
+
+
+def main():
+    root = tk.Tk()
+    AdvisorApp(root)
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()

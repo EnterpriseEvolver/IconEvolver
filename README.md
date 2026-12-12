@@ -1,6 +1,62 @@
 # IconPress — implementation starter v0.1.0
 
-M1/M2 implement Openverse discovery, exact-file Commons corroboration, deterministic license policy and a command-line interface. A core guard validates source bytes before an injected editor can receive them; no live AI provider, GUI or export exists yet. See `docs/STATUS.md` for verified results.
+M1–M3 implement Openverse discovery, exact-file Commons corroboration, deterministic license policy, a command-line interface and a Windows-first advisor UI. A core guard validates source bytes before an injected editor can receive them; no live AI provider or export exists yet. See `docs/STATUS.md` for verified results.
+
+## Run the M3 advisor (PowerShell)
+
+```powershell
+$env:PYTHONPATH = 'src'
+.venv/Scripts/python.exe -m iconpress.clients.windows
+```
+
+Use the environment setup below if `.venv` does not exist. The UI uses standard
+Tk/ttk plus the already pinned Pillow dependency; no additional package is needed.
+Search explicitly makes free Openverse/Commons metadata requests. It does not
+contact a model. The default source is Commons, the limit is 10 (maximum 20),
+and the default view shows policy-eligible records.
+
+1. Enter a keyword and select **Search & verify**. Source checks run in a worker;
+   preferences and the window remain responsive.
+2. Set intended use, software-license context and notice preferences. Changing
+   these re-evaluates the same records without refetching. Credit/share-alike
+   default to declined; **All results** exposes excluded records and explanations.
+3. Select a row to inspect reason codes, obligations, attribution, exact licenses,
+   source identity/revision, timestamps, hashes and the captured metadata snapshot.
+4. For a policy-eligible record, **Load verified preview** refreshes source metadata,
+   downloads only the approved original PNG/JPEG under the existing byte/pixel limits,
+   verifies its source hash and decodes it safely. The preview and row thumbnail are
+   reduced locally. Index thumbnail URLs are never fetched. Failed previews stay explicit.
+
+Only selected previews are fetched, on request. Loaded previews remain locally
+viewable when preferences change, but another download is disabled for excluded
+records. Eligibility is rechecked periodically for expired evidence and on each
+preview request. This UI never authorizes editing through a stored approval flag;
+the core editor guard remains separate. Source links are reconstructed on the fixed
+Commons host. There are no live AI, editing or export controls in M3.
+
+Counts cover only evaluated records, not the remote catalog. Empty searches,
+filtered-out results and request failures have distinct messages; starting a new
+search clears previous results. Verification is sequential and can take time on a
+slow network (each request is bounded; OS DNS timing remains OS-controlled).
+
+Evidence: [M3 UI screenshots and acceptance record](docs/screenshots/m3-advisor/README.md).
+
+### Offline validation
+
+```powershell
+# Default headless suite; actual Tk widget checks are opt-in.
+.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider
+
+# With a working desktop Tk runtime: include the five actual widget checks.
+$env:ICONPRESS_TEST_TK = '1'
+.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider
+```
+
+The full suite uses only synthetic metadata/rasters and mocked HTTP. On this
+development host the sandbox could not load the installed Tcl scripts; launching
+from a normal user PowerShell worked. Existing pytest temp/cache ACLs were avoided
+with disabled cache and a fresh `--basetemp=<new temporary directory>`. No ACL changes
+or runtime reinstalls were made. This is not clean-machine/package verification.
 
 ## Run M1 on Windows (PowerShell)
 
