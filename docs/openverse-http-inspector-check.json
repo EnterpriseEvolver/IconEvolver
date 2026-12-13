@@ -1,0 +1,34 @@
+{
+  "summary": {
+    "tested_at_utc": "2026-12-13T18:15:03.961307+00:00",
+    "query": "cat",
+    "url": "https://api.openverse.org/v1/images/?q=cat&page_size=5",
+    "limit": 5,
+    "source": null,
+    "credentials_supplied": false,
+    "existing_token_supplied": false,
+    "anonymous_search": {
+      "http_status": 200,
+      "json_response": true,
+      "challenge_header": false
+    },
+    "result_count": 5,
+    "outcome": "Anonymous search succeeded."
+  },
+  "exchange_count": 1,
+  "request_headers_present": true,
+  "response_headers_present": true,
+  "query_params": [
+    [
+      "q",
+      "cat"
+    ],
+    [
+      "page_size",
+      "5"
+    ]
+  ],
+  "timing_present": true,
+  "displayed_result_count": 5,
+  "exchange_absent_from_saved_summary": true
+}

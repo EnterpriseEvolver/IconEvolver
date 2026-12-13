@@ -1,0 +1,7 @@
+{
+  "retrieved_at_utc": "2026-12-12T15:56:09.655784+00:00",
+  "sources": {
+    "OpenSSL-LICENSE.txt": "https://raw.githubusercontent.com/openssl/openssl/openssl-3.5.10/LICENSE.txt",
+    "Python-license-and-third-party.html": "https://docs.python.org/3.12/license.html"
+  }
+}

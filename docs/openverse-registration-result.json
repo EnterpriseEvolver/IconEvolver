@@ -1,0 +1,13 @@
+{
+  "attempted_at_utc": "2026-12-12T18:19:25.600223+00:00",
+  "application_name": "IconPress-desktop-M3-d4d7bab4eedd",
+  "registration_created": false,
+  "credentials_stored": false,
+  "secure_storage_ready": true,
+  "response": {
+    "http_status": 403,
+    "json_response": false,
+    "challenge_header": true
+  },
+  "outcome": "Registration not completed; endpoint rejected or challenged the request."
+}

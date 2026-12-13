@@ -9,6 +9,7 @@ from urllib.parse import parse_qsl, unquote, urlsplit
 
 MAX_METADATA = 2_000_000
 MAX_MEDIA = 10_000_000
+USER_AGENT = "IconPress/0.1 (license metadata research; https://EnterpriseEvolver.ai/iconpress)"
 
 
 class NetworkError(Exception):
@@ -82,13 +83,21 @@ def fetch(url: str, *, media: bool = False) -> bytes:
             raise TimeoutError
         connection = PinnedHTTPS(parsed.hostname, address, remaining)
         connection.request("GET", parsed.path + ("?" + parsed.query if parsed.query else ""), headers={
-            "User-Agent": "IconPress/0.1 (license metadata research; https://EnterpriseEvolver.ai/iconpress)",
+            "User-Agent": USER_AGENT,
             "Accept": "image/png,image/jpeg" if media else "application/json",
             "Accept-Encoding": "identity",
         })
         response = connection.getresponse()
         if 300 <= response.status < 400:
             raise NetworkError("Source redirect refused; exact identity must be reviewed.")
+        if parsed.hostname == "api.openverse.org":
+            if response.status == 403:
+                raise NetworkError("Openverse HTTP 403: access blocked by the service or its security protection. "
+                                   "A bearer token is not a proven fix. Retry later; if this persists, contact Openverse support.")
+            if response.status == 429:
+                wait = response.getheader("Retry-After", "")
+                delay = f"Wait {int(wait)} seconds before searching again." if wait.isascii() and wait.isdecimal() and len(wait) <= 6 else "Wait before searching again."
+                raise NetworkError("Openverse HTTP 429: request limit reached. " + delay)
         if response.status != 200:
             raise NetworkError(f"Source HTTP {response.status}; retry later.")
         content_type = response.getheader("Content-Type", "").split(";", 1)[0].strip().lower()

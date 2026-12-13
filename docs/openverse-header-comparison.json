@@ -1,0 +1,30 @@
+{
+  "tested_at_utc": "2026-12-13T17:50:55.848186+00:00",
+  "url": "https://api.openverse.org/v1/images/?q=cat&page_size=5",
+  "authorization": false,
+  "cookies": false,
+  "cases": [
+    {
+      "user_agent": "IconPress/0.1 (license metadata research; https://EnterpriseEvolver.ai/iconpress)",
+      "accept": "application/json",
+      "status": 200,
+      "content_type": "application/json",
+      "challenge": false,
+      "cache_status": "HIT",
+      "age": "210561",
+      "cache_control": null,
+      "result_count": 5
+    },
+    {
+      "user_agent": "IconPress/0.1.0 (contact: https://EnterpriseEvolver.ai/iconpress)",
+      "accept": "application/json",
+      "status": 200,
+      "content_type": "application/json",
+      "challenge": false,
+      "cache_status": "HIT",
+      "age": "210561",
+      "cache_control": null,
+      "result_count": 5
+    }
+  ]
+}

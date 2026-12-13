@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 import json
 import queue
+from uuid import UUID
 import tkinter as tk
 from tkinter import ttk
 import webbrowser
@@ -12,11 +13,24 @@ from PIL import Image, ImageTk
 
 from iconpress.domain.verification import Preferences
 from iconpress.services.advisor import AdvisorError, AdvisorService, AdvisorSession, display
+from iconpress.version import DISPLAY_NAME
 
 USES = {"Private use": "private", "Noncommercial sharing": "noncommercial",
         "Commercial / public software": "commercial", "Brand identity": "brand"}
 FILTERS = {"Policy eligible": "eligible", "All results": "all", "Review required": "review", "Blocked": "blocked"}
 LABELS = {"eligible": "Policy eligible", "review": "Review required", "blocked": "Blocked"}
+
+
+def image_page(record):
+    """Reconstruct fixed-host browser links independently of license eligibility."""
+    evidence = record.evidence
+    if evidence and type(evidence.page_id) is int and evidence.page_id > 0:
+        return f"https://commons.wikimedia.org/w/index.php?curid={evidence.page_id}"
+    try:
+        identifier = UUID(record.asset.discovery_id)
+    except (ValueError, TypeError, AttributeError):
+        return None
+    return f"https://openverse.org/image/{identifier}/"
 
 
 class AdvisorApp:
@@ -57,7 +71,7 @@ class AdvisorApp:
 
     def _build(self):
         root = self.root
-        root.title("IconPress · License Compatibility Advisor")
+        root.title(f"{DISPLAY_NAME} · License Compatibility Advisor")
         root.geometry("1320x920")
         root.minsize(1080, 760)
         root.configure(bg="#eef3f7")
@@ -72,7 +86,7 @@ class AdvisorApp:
         style.configure("Treeview.Heading", font=("Segoe UI", 10, "bold"), padding=7)
         top = ttk.Frame(root, padding=(20, 14))
         top.pack(fill="x")
-        ttk.Label(top, text="IconPress", font=("Segoe UI", 23, "bold")).pack(side="left")
+        ttk.Label(top, text=DISPLAY_NAME, font=("Segoe UI", 23, "bold")).pack(side="left")
         ttk.Label(top, text="Create with AI. Publish with provenance.", padding=(18, 0)).pack(side="left")
         self.policy_label = ttk.Label(top, text="Policy 0.1.0 · Draft")
         self.policy_label.pack(side="right")
@@ -126,8 +140,9 @@ class AdvisorApp:
         actions.pack(fill="x")
         self.preview_button = ttk.Button(actions, text="Load verified preview", command=self.load_preview, state="disabled")
         self.preview_button.pack(side="left", padx=(0, 8))
-        self.source_button = ttk.Button(actions, text="Open Commons source ↗", command=self.open_source, state="disabled")
+        self.source_button = ttk.Button(actions, text="View image online ↗", command=self.open_source, state="disabled")
         self.source_button.pack(side="left")
+        ttk.Label(right, text="Opens in your browser for any license status; viewing does not grant permission to use.", wraplength=480).pack(fill="x", padx=10, pady=(0, 6))
         tabs = ttk.Notebook(right)
         tabs.pack(fill="both", expand=True, padx=(8, 0))
         self.details = {}
@@ -280,7 +295,7 @@ class AdvisorApp:
             elif not keep_message:
                 self.preview_message.set("Preview available on request for policy-eligible PNG/JPEG originals." if decision.status == "eligible" else "Preview disabled. Review the decision and obligations below.")
             self.preview_button.configure(state="normal" if decision.status == "eligible" and not self.preview_busy else "disabled")
-            if evidence and evidence.page_id:
+            if image_page(record):
                 self.source_button.configure(state="normal")
             explanation = [display(asset.title), LABELS[decision.status].upper(), "", *decision.explanations, "", "Reason codes", *decision.reason_codes, "", "Obligations", *decision.obligations, "", f"Creator: {display(evidence.creator if evidence else asset.creator)}", f"Declared license: {display(asset.declared_license_uri)}", f"Corroborated license: {display(evidence.license_uri if evidence else None)}", "", "Software license is context only; artwork retains its own terms.", "AI screening: not screened"]
             self.details["Decision & obligations"].insert("end", "\n".join(explanation))
@@ -312,10 +327,9 @@ class AdvisorApp:
     def open_source(self):
         index = self.selected()
         if index is not None:
-            evidence = self.session.results.records[index].evidence
-            if evidence and type(evidence.page_id) is int and evidence.page_id > 0:
-                # Reconstruct fixed-host original source link; never open a metadata-supplied URL.
-                webbrowser.open(f"https://commons.wikimedia.org/w/index.php?curid={evidence.page_id}")
+            url = image_page(self.session.results.records[index])
+            if url:
+                webbrowser.open(url)
 
     def _refresh_age(self):
         current = tuple((d.status, d.reason_codes, d.policy_sha256) for _, _, d in self.session.rows())

@@ -1,0 +1,15 @@
+{
+  "version": "0.1.2",
+  "milestone": "M3",
+  "frozen": true,
+  "checks": {
+    "bundled_policy": true,
+    "pillow_imagetk": true,
+    "tk_ttk": true
+  },
+  "tk_version": "8.6.15",
+  "passed": true,
+  "zip_sha256": "889361f99a9e17c05a67f13e6e4f72a1035a7fe31f890df3eb44a354139f395c",
+  "zip_bytes": 18365069,
+  "verified_files": 969
+}

@@ -129,3 +129,35 @@ def test_preference_change_during_preview_does_not_display_late_image(app, recor
     app.root.update()
     assert app.preview_photo is None and not app.photos
     assert "Preview was not displayed" in app.preview_message.get()
+
+
+def test_image_link_works_for_blocked_review_and_unverified_results(app, record, monkeypatch):
+    from iconpress.clients.windows import app as ui
+    opened = []
+    monkeypatch.setattr(ui.webbrowser, "open", opened.append)
+    app.filter.set("All results")
+    app.search()
+    finish(app, lambda: not app.busy)
+    assert "1 blocked" in app.summary.get()
+    assert str(app.source_button["state"]) == "normal"
+    app.source_button.invoke()
+    assert opened[-1] == "https://commons.wikimedia.org/w/index.php?curid=123"
+    app.credit.set(True)
+    app.share.set(True)
+    app.use.set("Brand identity")
+    assert "1 review required" in app.summary.get()
+    assert str(app.source_button["state"]) == "normal"
+    assert str(app.preview_button["state"]) == "disabled"
+    app.source_button.invoke()
+    item = replace(record[0], evidence=None, asset=replace(record[0].asset,
+                   discovery_id="12345678-1234-4234-8234-123456789abc", source="flickr"))
+    app.session.results = replace(app.session.results, records=(item,))
+    app.render()
+    assert str(app.source_button["state"]) == "normal"
+    app.source_button.invoke()
+    assert opened[-1] == "https://openverse.org/image/12345678-1234-4234-8234-123456789abc/"
+    app.service.preview.assert_not_called()
+    assert ui.image_page(replace(item, asset=replace(item.asset, discovery_id="https://evil.invalid"))) is None
+    app.session.results = None
+    app.render()
+    assert str(app.source_button["state"]) == "disabled"

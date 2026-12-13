@@ -97,3 +97,28 @@ def test_success_and_timeout():
 def test_deadline_rejected():
     with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch("iconpress.discovery.network.time.monotonic", side_effect=[0, 16]):
         with pytest.raises(NetworkError): fetch("https://commons.wikimedia.org/w/api.php")
+
+
+def test_openverse_headers_support_anonymous_json_search():
+    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch("iconpress.discovery.network.PinnedHTTPS") as conn:
+        conn.return_value.getresponse.return_value = response(data=b'{"results":[]}')
+        assert fetch("https://api.openverse.org/v1/images/?q=cat&page_size=5") == b'{"results":[]}'
+        headers = conn.return_value.request.call_args.kwargs["headers"]
+        assert headers["User-Agent"].startswith("IconPress/")
+        assert headers["Accept"] == "application/json"
+        assert "Authorization" not in headers and "Cookie" not in headers
+
+
+@pytest.mark.parametrize("status,headers,message", [
+    (403, {"cf-mitigated": "challenge"}, "bearer token is not a proven fix"),
+    (429, {"Retry-After": "45"}, "Wait 45 seconds"),
+    (429, {"Retry-After": "sensitive remote text"}, "Wait before searching"),
+])
+def test_openverse_actionable_access_errors(status, headers, message):
+    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch("iconpress.discovery.network.PinnedHTTPS") as conn:
+        reply = response(status, headers)
+        conn.return_value.getresponse.return_value = reply
+        with pytest.raises(NetworkError, match=message):
+            fetch("https://api.openverse.org/v1/images/?q=cat")
+        reply.read1.assert_not_called()
+        conn.return_value.request.assert_called_once()

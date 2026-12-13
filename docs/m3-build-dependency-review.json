@@ -1,0 +1,67 @@
+[
+  {
+    "package": "pyinstaller",
+    "version": "6.22.3",
+    "license": "GPLv2-or-later with a special exception which allows to use PyInstaller to build and distribute non-free programs (including commercial ones)",
+    "vulnerabilities": [],
+    "retrieved_at_utc": "2026-12-12T16:03:38.451187+00:00",
+    "metadata_url": "https://pypi.org/pypi/pyinstaller/6.22.3/json"
+  },
+  {
+    "package": "pyinstaller-hooks-contrib",
+    "version": "2026.11",
+    "license": null,
+    "vulnerabilities": [],
+    "retrieved_at_utc": "2026-12-12T16:03:38.451187+00:00",
+    "metadata_url": "https://pypi.org/pypi/pyinstaller-hooks-contrib/2026.11/json",
+    "review_note": "PyPI license field empty; installed LICENSE: standard hooks GPL-2.0-or-later; bundled runtime hooks Apache-2.0. Full notice retained."
+  },
+  {
+    "package": "altgraph",
+    "version": "0.17.5",
+    "license": "MIT",
+    "vulnerabilities": [],
+    "retrieved_at_utc": "2026-12-12T16:03:38.451187+00:00",
+    "metadata_url": "https://pypi.org/pypi/altgraph/0.17.5/json"
+  },
+  {
+    "package": "packaging",
+    "version": "26.4",
+    "license": "Apache-2.0 OR BSD-2-Clause",
+    "vulnerabilities": [],
+    "retrieved_at_utc": "2026-12-12T16:03:38.451187+00:00",
+    "metadata_url": "https://pypi.org/pypi/packaging/26.4/json"
+  },
+  {
+    "package": "pefile",
+    "version": "2024.8.26",
+    "license": "MIT",
+    "vulnerabilities": [],
+    "retrieved_at_utc": "2026-12-12T16:03:38.451187+00:00",
+    "metadata_url": "https://pypi.org/pypi/pefile/2024.8.26/json"
+  },
+  {
+    "package": "pywin32-ctypes",
+    "version": "0.2.3",
+    "license": "BSD-3-Clause",
+    "vulnerabilities": [],
+    "retrieved_at_utc": "2026-12-12T16:03:38.451187+00:00",
+    "metadata_url": "https://pypi.org/pypi/pywin32-ctypes/0.2.3/json"
+  },
+  {
+    "package": "setuptools",
+    "version": "84.2.1",
+    "license": "MIT",
+    "vulnerabilities": [],
+    "retrieved_at_utc": "2026-12-12T16:03:38.451187+00:00",
+    "metadata_url": "https://pypi.org/pypi/setuptools/84.2.1/json"
+  },
+  {
+    "package": "pillow",
+    "version": "13.0.0",
+    "license": "MIT-CMU",
+    "vulnerabilities": [],
+    "retrieved_at_utc": "2026-12-12T16:03:38.451187+00:00",
+    "metadata_url": "https://pypi.org/pypi/pillow/13.0.0/json"
+  }
+]

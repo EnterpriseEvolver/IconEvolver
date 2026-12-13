@@ -1,0 +1,18 @@
+{
+  "tested_at_utc": "2026-12-12T18:46:07.791852+00:00",
+  "query": "cat",
+  "limit": 1,
+  "source": "wikimedia",
+  "credentials_supplied": true,
+  "anonymous_search": {
+    "http_status": 403,
+    "json_response": false,
+    "challenge_header": true
+  },
+  "token_endpoint": {
+    "http_status": 403,
+    "json_response": false,
+    "challenge_header": true
+  },
+  "outcome": "Token endpoint blocked/challenged; authenticated search not attempted."
+}

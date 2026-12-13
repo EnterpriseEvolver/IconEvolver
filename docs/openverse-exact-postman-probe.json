@@ -1,0 +1,15 @@
+{
+  "tested_at_utc": "2026-12-13T17:58:43.021561+00:00",
+  "query": "cat",
+  "url": "https://api.openverse.org/v1/images/?q=cat&page_size=1&page=1&source=wikimedia",
+  "limit": 1,
+  "source": "wikimedia",
+  "credentials_supplied": false,
+  "existing_token_supplied": true,
+  "anonymous_search": {
+    "http_status": 200,
+    "json_response": true,
+    "challenge_header": false
+  },
+  "outcome": "Diagnostic could not complete; no credential/error-body details retained."
+}

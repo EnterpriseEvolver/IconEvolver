@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0",
+  "milestone": "M3",
+  "frozen": true,
+  "checks": {
+    "bundled_policy": true,
+    "pillow_imagetk": true,
+    "tk_ttk": true
+  },
+  "policy_path": "<TEMP>\\IconPress portable smoke 82fce63b05784108bc19c82fcc6ddbfa\\IconPress-0.1.0-M3\\_internal\\policy\\license_rules.v0.1.0.json",
+  "tk_version": "8.6.15",
+  "passed": true,
+  "path_note": "User profile prefix redacted; actual self-test ran from the extracted folder outside the checkout."
+}

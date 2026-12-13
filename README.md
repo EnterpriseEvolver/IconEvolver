@@ -2,6 +2,38 @@
 
 M1–M3 implement Openverse discovery, exact-file Commons corroboration, deterministic license policy, a command-line interface and a Windows-first advisor UI. A core guard validates source bytes before an injected editor can receive them; no live AI provider or export exists yet. See `docs/STATUS.md` for verified results.
 
+## Portable M3 executable
+
+The latest private Windows x64 snapshot is `dist/IconPress-0.1.2-M3-windows-x64.zip`.
+Extract the whole ZIP wherever you want, launch the executable inside its folder,
+and create a desktop shortcut named **IconPress M3**. Keep `_internal` and notices
+beside the executable. Both the version and milestone appear in the UI.
+No installer is needed; later versions can live in separate folders.
+
+See [packaging instructions, checksum and actual test results](docs/PACKAGING.md).
+The original December 12 build encountered HTTP 403; December 13 anonymous
+searches now return results. See the latest recorded package checks in the
+packaging guide. This is an unsigned development-PC build, not M6 clean-machine
+verification. ZIPs stay outside Git; Maven is not used.
+
+### Connecting to Openverse
+
+Normal searches need internet access but **no registration or bearer token**.
+IconPress supplies its descriptive `User-Agent` and `Accept: application/json`;
+users do not configure headers. This matches Openverse's documented anonymous
+access: [authentication and limits](https://api.openverse.org/v1/#tag/auth).
+Headers identify the client and desired format; they cannot guarantee access
+through a service outage or security challenge.
+
+For HTTP 429, wait before trying again; the app displays a safe numeric
+`Retry-After` value when available. For HTTP 403, retry later and contact
+Openverse support if persistent. Earlier tests showed that bearer authentication
+also encountered the security challenge, so registering is not a proven cure.
+Optional registered access is for higher usage limits; M3 does not implement
+credential storage or automatic token refresh. Do not share a developer secret
+with desktop users or bundle it in the executable. No token setup is required
+for the normal installation path.
+
 ## Run the M3 advisor (PowerShell)
 
 ```powershell
@@ -22,6 +54,9 @@ and the default view shows policy-eligible records.
    default to declined; **All results** exposes excluded records and explanations.
 3. Select a row to inspect reason codes, obligations, attribution, exact licenses,
    source identity/revision, timestamps, hashes and the captured metadata snapshot.
+   **View image online** in the right-hand pane opens its Commons or Openverse
+   page in your browser for any license status, including blocked/review results.
+   Choose **All results** to see excluded images.
 4. For a policy-eligible record, **Load verified preview** refreshes source metadata,
    downloads only the approved original PNG/JPEG under the existing byte/pixel limits,
    verifies its source hash and decodes it safely. The preview and row thumbnail are
@@ -32,7 +67,8 @@ viewable when preferences change, but another download is disabled for excluded
 records. Eligibility is rechecked periodically for expired evidence and on each
 preview request. This UI never authorizes editing through a stored approval flag;
 the core editor guard remains separate. Source links are reconstructed on the fixed
-Commons host. There are no live AI, editing or export controls in M3.
+Commons host or the fixed Openverse host with a validated image identifier.
+There are no live AI, editing or export controls in M3.
 
 Counts cover only evaluated records, not the remote catalog. Empty searches,
 filtered-out results and request failures have distinct messages; starting a new

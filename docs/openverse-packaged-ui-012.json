@@ -1,0 +1,18 @@
+{
+  "version": "0.1.2",
+  "milestone": "M3",
+  "frozen": true,
+  "tested_at_utc": "2026-12-13T22:31:20.931362+00:00",
+  "query": "Red Panda at Singalila National Park",
+  "authentication": "anonymous",
+  "passed": true,
+  "returned_count": 4,
+  "displayed_rows": 4,
+  "counts": {
+    "eligible": 3,
+    "review": 1,
+    "blocked": 0
+  },
+  "status": "Source checks complete. Preferences reclassify these records without refetching.",
+  "timed_out": false
+}

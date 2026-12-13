@@ -1,0 +1,42 @@
+{
+  "tested_at_utc": "2026-12-13T17:51:15.392353+00:00",
+  "authorization": false,
+  "cases": [
+    {
+      "query": "cat",
+      "source": null,
+      "limit": 5,
+      "returned": 5
+    },
+    {
+      "query": "Red Panda at Singalila National Park",
+      "source": "wikimedia",
+      "limit": 5,
+      "returned": 4,
+      "first_source_decision": {
+        "status": "eligible",
+        "reason_codes": [
+          "ELIGIBLE"
+        ],
+        "obligations": [
+          "PRESERVE_PROVENANCE",
+          "CREDIT_CREATOR",
+          "LINK_SOURCE_AND_LICENSE",
+          "PRESERVE_NOTICES",
+          "INDICATE_MODIFICATIONS",
+          "SHARE_ALIKE_ASSET_SAME_LICENSE"
+        ],
+        "policy_version": "0.1.0",
+        "policy_sha256": "f6caa79a8d24392ec2720d399945f1609d90bf32594b527ef02c4b48f2ce600b",
+        "asset_fingerprint": "5063a05c7c21901cf6cd660359ed40ceff862393d88aa030ca2c389205664d94",
+        "evidence_fingerprint": "624c84b26f69a0f6e65c628b2bf16ec48262f700381b203c8659477c7345a3c7",
+        "intent_fingerprint": "d973878d2816d90bbfe529b48085fcdbc673cc2d3eb6907230986f9eaa0ca2f0",
+        "screening_status": "not screened",
+        "explanations": [
+          "Source metadata and current preferences satisfy policy; ownership and trademark rights are not guaranteed."
+        ]
+      },
+      "source_page": "https://commons.wikimedia.org/w/index.php?curid=49492464"
+    }
+  ]
+}

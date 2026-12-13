@@ -1,0 +1,16 @@
+{
+  "version": "0.1.1",
+  "milestone": "M3",
+  "frozen": true,
+  "checks": {
+    "bundled_policy": true,
+    "pillow_imagetk": true,
+    "tk_ttk": true
+  },
+  "tk_version": "8.6.15",
+  "passed": true,
+  "zip_sha256": "36651b32ca8254873c55d011568913ebd8ba8b30bf852ef52ba7cd640cf45ba6",
+  "zip_bytes": 18284380,
+  "verified_files": 966,
+  "manifest_lock_matches": true
+}

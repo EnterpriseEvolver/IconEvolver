@@ -9,8 +9,9 @@ from pathlib import Path
 from iconpress.domain.assets import Asset
 from iconpress.domain.licenses import license_uri
 from iconpress.domain.verification import Decision, Evidence, Preferences, fingerprint, utcnow
+from iconpress.resources import resource_root
 
-DEFAULT_POLICY = Path(__file__).resolve().parents[3] / "policy" / "license_rules.v0.1.0.json"
+DEFAULT_POLICY = resource_root() / "policy" / "license_rules.v0.1.0.json"
 
 # Supported schema semantics. Widening these requires a reviewed policy version.
 EXPECTED = {
