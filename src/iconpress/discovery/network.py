@@ -7,9 +7,11 @@ import ssl
 import time
 from urllib.parse import parse_qsl, unquote, urlsplit
 
+from iconpress.version import VERSION
+
 MAX_METADATA = 2_000_000
 MAX_MEDIA = 10_000_000
-USER_AGENT = "IconPress/0.1 (license metadata research; https://EnterpriseEvolver.ai/iconpress)"
+USER_AGENT = f"IconPress/{VERSION} (license metadata research; https://EnterpriseEvolver.ai/iconpress)"
 
 
 class NetworkError(Exception):
@@ -93,7 +95,7 @@ def fetch(url: str, *, media: bool = False) -> bytes:
         if parsed.hostname == "api.openverse.org":
             if response.status == 403:
                 raise NetworkError("Openverse HTTP 403: access blocked by the service or its security protection. "
-                                   "A bearer token is not a proven fix. Retry later; if this persists, contact Openverse support.")
+                                   "A bearer token is not a proven fix. Select Commons direct and search again.")
             if response.status == 429:
                 wait = response.getheader("Retry-After", "")
                 delay = f"Wait {int(wait)} seconds before searching again." if wait.isascii() and wait.isdecimal() and len(wait) <= 6 else "Wait before searching again."

@@ -34,6 +34,8 @@ def editor(app, record):
     app.search();finish(app, lambda: not app.busy)
     window = app.open_editor()
     assert window is not None
+    assert window.provider.get() == "Local"
+    window.provider.set("Google")
     yield window, provider
     if not window.closed: window.close()
 
@@ -94,7 +96,8 @@ def test_failed_regeneration_clears_previous_result(editor):
     assert window.result
     provider.edit.side_effect = RuntimeError("synthetic-key private failure")
     window.generate();finish_edit(window)
-    assert window.result is None and not window.photos
+    assert window.result is None and len(window.photos) == 1
+    assert "failed" in window.image_labels[1]["text"]
     assert str(window.export_button["state"]) == "disabled"
     assert "synthetic-key" not in window.message.get()
 
@@ -155,3 +158,52 @@ def test_close_during_request_blocks_late_result(editor):
     while window.events.empty() and time.monotonic() < deadline:
         window.parent.root.update();time.sleep(.01)
     assert not window.service._edits and not window.parent.editing_active
+
+
+def test_openai_key_setup_and_switch_prevents_stale_export(editor):
+    from tkinter import ttk
+    from dataclasses import replace
+    window, provider = editor
+    window.provider.set("OpenAI")
+    assert window.model.get().startswith("gpt-image-")
+    dialog = window.setup_key()
+    controls = dialog.winfo_children()[0].winfo_children()
+    entry = next(w for w in controls if isinstance(w, ttk.Entry))
+    assert entry["show"] == "*"
+    entry.insert(0, "synthetic-openai-key")
+    next(w for w in controls if isinstance(w, ttk.Button)).invoke()
+    assert window.service.credentials.get("openai") == "synthetic-openai-key"
+    assert window.service.credentials.get("google") == "synthetic-key"
+    provider.edit.assert_not_called()
+    provider.edit.return_value = replace(provider.edit.return_value, provider="openai", requested_model=window.model.get())
+    window.generate_button.invoke()
+    finish_edit(window)
+    assert window.result.provider == "openai" and window.export_button.instate(["!disabled"])
+    window.provider.set("Google")
+    assert window.export_button.instate(["disabled"])
+    provider.edit.assert_called_once()
+
+
+@pytest.mark.parametrize("style", ["Rounded square", "Circle", "Square crop"])
+def test_free_edit_export_without_keys_or_upload(editor, tmp_path, style):
+    import json
+    window, provider = editor
+    window.service.credentials.get = MagicMock(side_effect=AssertionError("no key access"))
+    window.provider.set("Local")
+    window.model.set(style)
+    assert window.key_button.instate(["disabled"]) and window.model_box.instate(["readonly"])
+    window.generate_button.invoke()
+    finish_edit(window)
+    assert window.result.provider == "local"
+    assert len(window.photos) == 2
+    dest = tmp_path / "free"
+    window.export_to(dest)
+    finish_edit(window)
+    with Image.open(dest / "edited.png") as icon:
+        assert icon.size == (1024, 1024)
+        assert icon.getpixel((0, 0))[3] == (255 if style == "Square crop" else 0)
+    data = json.loads((dest / "provenance.json").read_text())
+    assert data["provider"] == "local" and style in data["modifications"][0]
+    assert "AI-assisted" not in (dest / "ATTRIBUTION.txt").read_text()
+    provider.edit.assert_not_called()
+    window.service.credentials.get.assert_not_called()

@@ -11,6 +11,7 @@ TEXT_MODELS = {
     "openai": ("gpt-6-luna", "gpt-6.2-sol", "gpt-6.3-astra"),
     "anthropic": ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"),
 }
+OPENAI_IMAGE_MODELS = ("gpt-image-2.5-sunburst", "gpt-image-2.5-flare")
 GOOGLE_IMAGE_MODELS = ("gemini-nano-banana-3", "gemini-nano-banana-2.1", "gemini-3.1-flash-image", "gemini-2.5-flash-image")
 SETUP = {
     "google": {

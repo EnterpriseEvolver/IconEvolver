@@ -122,3 +122,18 @@ def test_openverse_actionable_access_errors(status, headers, message):
             fetch("https://api.openverse.org/v1/images/?q=cat")
         reply.read1.assert_not_called()
         conn.return_value.request.assert_called_once()
+
+
+@pytest.mark.parametrize("media,host,path,kind", [
+    (False, "commons.wikimedia.org", "/w/api.php?pageids=123", "application/json"),
+    (True, "upload.wikimedia.org", "/wikipedia/commons/a/ab/Example.png", "image/png"),
+])
+def test_individual_file_request_headers(media, host, path, kind):
+    from iconpress.version import VERSION
+    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch("iconpress.discovery.network.PinnedHTTPS") as conn:
+        conn.return_value.getresponse.return_value = response(headers={"Content-Type": kind})
+        fetch("https://" + host + path, media=media)
+        headers = conn.return_value.request.call_args.kwargs["headers"]
+        assert headers["User-Agent"].startswith("IconPress/" + VERSION)
+        assert kind in headers["Accept"]
+        assert "Authorization" not in headers and "Cookie" not in headers

@@ -356,3 +356,42 @@ def test_dual_template_and_missing_discovery_license(sample):
 @pytest.mark.parametrize("kwargs", [{"intended_use": "unknown"}, {"accepts_credit": "yes"}, {"accepts_share_alike": 1}])
 def test_invalid_preferences(kwargs):
     with pytest.raises(ValueError): Preferences(**kwargs)
+
+
+@pytest.mark.parametrize("template", ["cc0", "cc-zero", "cc-by-4.0"])
+def test_real_commons_cc0_template_and_conflict(sample, template):
+    record, payload, _ = sample
+    uri = "https://creativecommons.org/publicdomain/zero/1.0/deed.en/"
+    record.update(license="cc0", license_version="1.0", license_url=uri)
+    meta = payload["query"]["pages"][0]["imageinfo"][0]["extmetadata"]
+    meta.update(License={"value": template}, LicenseShortName={"value": "CC0"},
+                UsageTerms={"value": "Creative Commons Zero, Public Domain Dedication"},
+                LicenseUrl={"value": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"})
+    asset, _, evidence, prefs = ready(sample)
+    decision = evaluate(asset, evidence, prefs, Policy.load())
+    if template == "cc-by-4.0":
+        assert "LICENSE_CONFLICT" in decision.reason_codes
+    else:
+        assert decision.status == "eligible"
+
+
+@pytest.mark.parametrize("changed", [False, True])
+def test_direct_search_rechecks_file_without_openverse(sample, changed):
+    from iconpress.discovery.commons_search import CommonsSearch
+    from iconpress.services.advisor import AdvisorService
+    _, payload, _ = sample
+    search = deepcopy(payload)
+    page = search["query"]["pages"][0]
+    page["index"] = 1
+    page["imageinfo"][0]["size"] = 100
+    if changed:
+        payload["query"]["pages"][0]["imageinfo"][0]["extmetadata"]["LicenseUrl"]["value"] = "https://creativecommons.org/licenses/by-sa/4.0/"
+    transport = MagicMock(return_value=json.dumps(search).encode())
+    discovery = MagicMock()
+    prefs = Preferences(accepts_credit=True)
+    service = AdvisorService(discovery, verifier(payload), commons_search=CommonsSearch(transport))
+    row, = service.search("cat & dog", 1, "commons_direct", editing_preferences=prefs).records
+    assert transport.call_args.args[0].startswith("https://commons.wikimedia.org/w/api.php?")
+    assert "cat+%26+dog" in transport.call_args.args[0]
+    discovery.search.assert_not_called()
+    assert (evaluate(row.asset, row.evidence, prefs, Policy.load()).status == "eligible") == (not changed)

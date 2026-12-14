@@ -1,21 +1,32 @@
 # IconPress - source v0.3.0 (M5)
 
-IconPress combines Openverse discovery, exact-file Commons corroboration and deterministic license policy with a Windows advisor. M4 adds configured reasoning adapters; M5 adds gated Google image editing, comparison and PNG/ICO export with provenance and notices. Google text intent has a real smoke check; image editing is offline-tested only. See `docs/STATUS.md` for verified results.
+IconPress combines Openverse discovery, exact-file Commons corroboration and deterministic license policy with a Windows advisor. M4 adds configured reasoning adapters; M5 adds local icon styles and gated Google and OpenAI image editing, comparison and PNG/ICO export with provenance and notices. Google text intent has a real smoke check; local editing and export were verified on a real Commons photo. Paid image generation has only passed mocked tests. See `docs/STATUS.md` for verified results.
 
 ## M5: gated editing and export (source version 0.3.0)
 
-Select an eligible image, then **Edit & export selected image…**. Configure a
-Google image-model key in **AI settings**, enter instructions, compare the result
+Choose **Commons direct** to search Wikimedia without Openverse, or **Find
+for editing** to search Commons via Openverse. Click **Search & verify**.
+Neither requires a key. Both start with CC0 images. If you can meet the
+obligations, accept attribution to include BY 4.0, and both attribution and
+share-alike to include BY-SA 4.0. Search again to expand the candidates.
+The 1-20 limit is a maximum. Use **Wikimedia Commons** or **All sources**
+for broader research and **All results** to see reasons for exclusions.
+
+Select an eligible image, then **Edit & export selected image…**. The editor starts in
+**Local** mode. Pick Rounded square, Circle or Square crop and click **Apply
+style (free)** to center crop on this PC. Source checks require internet.
+For custom AI edits choose Google or OpenAI and use **Set up key** if needed. Enter instructions, compare the result
 and export a new bundle containing a 1024-square PNG, multi-size ICO, exact
 source/result bytes, attribution, artwork terms, evidence, provenance and hashes.
 Source, policy and preferences are checked again before upload and export.
 
-**283 offline tests passed**, including real Tk widgets and mocked Google SDK HTTP.
+**315 offline tests passed**, including real Tk widgets and mocked Google and OpenAI HTTP.
 A labeled synthetic desktop demo displayed both images and exported a verified
 bundle. Those offline checks used no paid access. On December14, after the user
 reported enabling prepaid billing, one live image request returned HTTP400; no
-edited image/export was accepted. Model metadata lookup succeeded. Live image
-acceptance remains blocked pending the detailed Google error; no retry was made.
+edited image/export was accepted. Model metadata lookup succeeded. A later user-run
+edit showed Nano Banana 3 rejected max_output_tokens. The adapter now omits
+that field for this model. Live success after the fix remains unverified.
 The updated editor provides **Error details** with masked Google messages,
 rejected fields, actual request endpoint/options and response headers. Restart
 the source app to load it; no additional paid call was made for this patch.
@@ -40,7 +51,7 @@ free-tier/credit, plan/billing and model links. Google is the default starting p
 Keys remain in memory unless explicitly saved in Windows Credential Manager.
 Clicking Interpret sends your description to the selected provider and may
 incur charges; that action sends no image bytes. M5's separate explicit Edit action
-sends the verified original and prompt to Google. Provider contracts and UI are tested
+sends the verified original and prompt to the chosen image provider. Provider contracts and UI are tested
 offline; one real Google Gemini intent-to-search smoke check has passed (10 returned/displayed results). See [M4 setup and acceptance](docs/M4_LANGCHAIN_SETUP.md).
 Current ZIPs below remain M3; no M4 executable has been built.
 

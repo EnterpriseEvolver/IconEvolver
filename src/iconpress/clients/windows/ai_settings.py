@@ -120,7 +120,7 @@ def show_settings(app):
     image_settings = ttk.LabelFrame(panel, text="Google image editing - M5", padding=10)
     image_settings.grid(row=9, column=0, columnspan=2, sticky="ew", pady=(12, 0))
     ttk.Combobox(image_settings, textvariable=image_model, values=GOOGLE_IMAGE_MODELS, state="normal", width=55).pack(fill="x")
-    ttk.Label(image_settings, text="Separate from intent parsing. Nano Banana 3 requires paid API access. Only Edit with Google sends the selected verified image; applying settings makes no image call.", wraplength=480).pack(fill="x", pady=(6, 0))
+    ttk.Label(image_settings, text="Choose Google or OpenAI in the editor. Use Set up key there for image editing alone. Applying settings makes no image call.", wraplength=480).pack(fill="x", pady=(6, 0))
     ttk.Label(image_settings, text="Google image API key (blank reuses your existing Google key)", wraplength=480).pack(anchor="w", pady=(6, 2))
     ttk.Entry(image_settings, textvariable=google_key, show="*", width=55).pack(fill="x")
     ttk.Checkbutton(image_settings, text="Save Google key in Windows Credential Manager", variable=remember_google).pack(anchor="w", pady=4)

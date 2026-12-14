@@ -7,6 +7,7 @@ from PIL import Image
 
 from iconpress.discovery.commons import CommonsVerifier
 from iconpress.discovery.network import fetch
+from iconpress.discovery.commons_search import CommonsSearch
 from iconpress.discovery.openverse import OpenverseClient
 from iconpress.domain.assets import Asset
 from iconpress.domain.verification import Evidence, Preferences
@@ -34,21 +35,43 @@ class AdvisorResults:
 
 
 class AdvisorService:
-    def __init__(self, discovery=None, verifier=None, policy_loader=Policy.load, media_fetch=fetch):
+    def __init__(self, discovery=None, verifier=None, policy_loader=Policy.load, media_fetch=fetch, commons_search=None):
+        self.commons_search = commons_search if commons_search is not None else CommonsSearch()
         self.discovery = discovery if discovery is not None else OpenverseClient()
         self.verifier = verifier if verifier is not None else CommonsVerifier()
         self.policy_loader, self.media_fetch = policy_loader, media_fetch
 
-    def search(self, query, limit=10, source="wikimedia", progress=None):
+    def search(self, query, limit=10, source="wikimedia", progress=None, *, editing_preferences=None):
         from iconpress.discovery.openverse import DiscoveryError
         try:
-            found = self.discovery.search(query, limit, source=source)
+            if source == "commons_direct" and editing_preferences is None:
+                editing_preferences = Preferences()
+            if editing_preferences is None:
+                found = self.discovery.search(query, limit, source=source)
+                candidates = found.assets
+            else:
+                if type(limit) is not int or not 1 <= limit <= 20:
+                    raise ValueError("Result limit must be between 1 and 20.")
+                versions = {"cc0": "1.0"}
+                if editing_preferences.accepts_credit:
+                    versions["by"] = "4.0"
+                    if editing_preferences.accepts_share_alike:
+                        versions["by-sa"] = "4.0"
+                # Narrow only after discovery has marked conflicting duplicate claims.
+                if source == "commons_direct":
+                    found = self.commons_search.search(query, tuple(versions))
+                else:
+                    found = self.discovery.search(query, 20, source="wikimedia", licenses=tuple(versions))
+                candidates = [a for a in found.assets if a.license_code in versions
+                              and a.license_version == versions[a.license_code]
+                              and a.width and a.height and a.width * a.height <= 16_000_000]
+                candidates = candidates[:limit]
         except (DiscoveryError, ValueError) as exc:
             raise AdvisorError(str(exc)) from None
         records = []
-        for number, asset in enumerate(found.assets, 1):
+        for number, asset in enumerate(candidates, 1):
             if progress:
-                progress(f"Checking original source {number} of {len(found.assets)}…")
+                progress(f"Checking original source {number} of {len(candidates)}…")
             records.append(AdvisorRecord(asset, self.verifier.verify(asset)))
         return AdvisorResults(found.query, tuple(records), found.returned_count,
                               found.duplicates_removed, found.retrieved_at_utc)

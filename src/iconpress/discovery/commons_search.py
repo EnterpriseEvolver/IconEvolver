@@ -1,0 +1,88 @@
+"""Direct Commons discovery. A separate file request still has to verify every candidate."""
+
+import json
+from urllib.parse import urlencode
+
+from iconpress.discovery.commons import plain, unique_pairs
+from iconpress.discovery.network import MAX_MEDIA, MAX_METADATA, NetworkError, canonical_media_url, fetch
+from iconpress.discovery.normalize import license_uri, normalize, source_identity
+from iconpress.discovery.openverse import DiscoveryError
+from iconpress.domain.assets import SearchResults
+from iconpress.domain.verification import utcnow
+
+TEMPLATES = {"cc0": "cc-zero", "by": "cc-by-4.0", "by-sa": "cc-by-sa-4.0"}
+CLAIMS = {
+    "https://creativecommons.org/publicdomain/zero/1.0/": ("cc0", "1.0"),
+    "https://creativecommons.org/licenses/by/4.0/": ("by", "4.0"),
+    "https://creativecommons.org/licenses/by-sa/4.0/": ("by-sa", "4.0"),
+}
+
+
+def _candidate(page):
+    number = page["pageid"]
+    title = page["title"]
+    if (type(number) is not int or number <= 0 or page["ns"] != 6 or not title.startswith("File:")
+            or "redirect" in page or len(page["imageinfo"]) != 1):
+        return None
+    info = page["imageinfo"][0]
+    if (info["mime"] not in ("image/jpeg", "image/png") or not 0 < info["size"] <= MAX_MEDIA
+            or source_identity(info["descriptionurl"]) != "commons:" + title.replace("_", " ")):
+        return None
+    metadata = info["extmetadata"]
+    uri = metadata["LicenseUrl"]["value"]
+    claim = CLAIMS.get(license_uri(uri))
+    if not claim:
+        return None
+    return normalize({
+        "id": f"commons:{number}", "source": "wikimedia", "provider": "wikimedia",
+        "foreign_landing_url": f"https://commons.wikimedia.org/w/index.php?curid={number}",
+        "url": canonical_media_url(info["url"]), "title": title[5:],
+        "creator": plain(metadata.get("Artist", {}).get("value", "")),
+        "width": info["width"], "height": info["height"], "indexed_on": info["timestamp"],
+        "license_url": uri, "license": claim[0], "license_version": claim[1],
+    })
+
+
+class CommonsSearch:
+    def __init__(self, transport=fetch):
+        self.transport = transport
+
+    def search(self, query, licenses):
+        if (not isinstance(query, str) or not 1 <= len(query.strip()) <= 200
+                or any(ord(c) < 32 for c in query)):
+            raise ValueError("Enter a search of 1 to 200 characters without control characters.")
+        templates = "|".join(TEMPLATES[code] for code in licenses)
+        params = {
+            "action": "query", "format": "json", "formatversion": 2, "maxlag": 5,
+            "generator": "search", "gsrnamespace": 6, "gsrlimit": 20,
+            "gsrsearch": f"{query.strip()} filetype:bitmap hastemplate:{templates}",
+            "prop": "imageinfo", "iilimit": 1, "iiprop": "timestamp|url|size|mime|extmetadata",
+            "iiextmetadatafilter": "LicenseUrl|Artist", "iiextmetadatalanguage": "en",
+        }
+        try:
+            raw = self.transport("https://commons.wikimedia.org/w/api.php?" + urlencode(params))
+            if len(raw) > MAX_METADATA:
+                raise ValueError
+            data = json.loads(raw, object_pairs_hook=unique_pairs)
+            if "error" in data or "warnings" in data or ("query" not in data and "batchcomplete" not in data):
+                raise ValueError
+            pages = data.get("query", {"pages": []})["pages"]
+            if not isinstance(pages, list) or len(pages) > 20:
+                raise ValueError
+            assets = []
+            seen = set()
+            for page in sorted(pages, key=lambda p: p["index"]):
+                if page["pageid"] in seen:
+                    raise ValueError
+                seen.add(page["pageid"])
+                try:
+                    asset = _candidate(page)
+                except (NetworkError, KeyError, ValueError, AttributeError, TypeError):
+                    continue
+                if asset and asset.license_code in licenses:
+                    assets.append(asset)
+            return SearchResults(query.strip(), tuple(assets), len(pages), 0, utcnow().isoformat())
+        except NetworkError as exc:
+            raise DiscoveryError(f"Commons search failed. {exc}") from None
+        except (KeyError, ValueError, AttributeError, TypeError, RecursionError):
+            raise DiscoveryError("Commons returned incomplete or invalid search metadata. Try again later.") from None

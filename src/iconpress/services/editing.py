@@ -34,6 +34,7 @@ class EditingService:
         self._lock = threading.Lock()
 
     def generate(self, record, preferences, prompt, config, *, context_valid=lambda: True):
+        local = False
         try:
             prompt = bounded_text(prompt, 1000)
             config = ImageEditConfig(config.provider, config.model)
@@ -42,29 +43,41 @@ class EditingService:
             decision = evaluate(record.asset, record.evidence, preferences, self.policy_loader())
             if decision.status != "eligible":
                 raise EditingError("Editing blocked: " + ", ".join(decision.reason_codes))
-            key = self.credentials.get("google")
-            if not key:
-                raise EditingError("Configure a Google API key in AI settings. Paid image-model access is required.")
-            if key in prompt or key in config.model:
+            local = config.provider == "local"
+            if local:
+                prompt = f"Center crop to 1024 x 1024. Style: {config.model}."
+            key = None if local else self.credentials.get(config.provider)
+            if not local and not key:
+                name = "Google" if config.provider == "google" else "OpenAI"
+                raise EditingError(f"Use Set up key to add your {name} API key. Paid image access is required.")
+            if key and (key in prompt or key in config.model):
                 raise EditingError("Remove the API key from the prompt/model and use only the masked key field.")
             guard = GuardedEditor(self.verifier, None, self.policy_loader, self.media_fetch)
             original, evidence, decision = guard.prepare(record.asset, record.evidence, preferences, context_valid=context_valid)
-            if self.editor_factory is None:
+            if local:
+                from iconpress.services.raster import local_icon
+            elif self.editor_factory is not None:
+                editor = self.editor_factory(config, key)
+            elif config.provider == "openai":
+                from iconpress.providers.openai_image import OpenAIImageEditor
+                editor = OpenAIImageEditor(config, key)
+            else:
                 from iconpress.providers.google_image import GoogleImageEditor
                 editor = GoogleImageEditor(config, key)
-            else:
-                editor = self.editor_factory(config, key)
-            from iconpress.orchestration.editing import invoke_image_editor
             current_policy = self.policy_loader()
             if (not context_valid() or current_policy.digest != decision.policy_sha256
                     or evaluate(record.asset, evidence, preferences, current_policy).status != "eligible"):
                 raise EditingError("Editing context changed before upload; no image was sent.")
-            result = invoke_image_editor(editor, original, prompt)
+            if local:
+                result = ImageResult(local_icon(original, config.model), "image/png", "local", config.model)
+            else:
+                from iconpress.orchestration.editing import invoke_image_editor
+                result = invoke_image_editor(editor, original, prompt)
             if (not isinstance(result, ImageResult) or result.provider != config.provider
                     or result.requested_model != config.model or result.mime_type not in {"image/png", "image/jpeg"}):
                 raise EditingError("Image provider returned an invalid result.")
             for value in (result.reported_model, result.request_id):
-                if value is not None and (key in bounded_text(value, 200)):
+                if value is not None and key and (key in bounded_text(value, 200)):
                     raise EditingError("Invalid provider metadata.")
             with decode_image(result.data, result.mime_type):
                 pass
@@ -96,7 +109,9 @@ class EditingService:
         except ImportError:
             raise EditingError("Image editing dependencies unavailable. Install the ai extra; no image result was accepted.") from None
         except Exception:
-            raise EditingError("Image editing failed. Check Google model access, paid billing, quota and connectivity. "
+            if local:
+                raise EditingError("Could not apply the local style. Check the original and try another image.") from None
+            raise EditingError("Image editing failed. Check model access, paid billing, quota and connectivity. "
                                "No successful image result was accepted.") from None
 
     def _authorize_export(self, artifact, preferences, context_valid):

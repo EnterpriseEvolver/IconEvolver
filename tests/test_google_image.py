@@ -94,7 +94,8 @@ def test_google_transport_has_fixed_endpoint_no_retries_proxy_or_redirects_and_b
 
 
 @pytest.mark.parametrize("finish", ["STOP", "CONTINUATION"])
-def test_native_google_sdk_http_serialization_with_mock_transport(finish):
+@pytest.mark.parametrize("model", ["synthetic-image", "gemini-nano-banana-3", "models/gemini-nano-banana-3"])
+def test_native_google_sdk_http_serialization_with_mock_transport(finish, model):
     import base64
     import json
     import httpx
@@ -112,13 +113,19 @@ def test_native_google_sdk_http_serialization_with_mock_transport(finish):
         return genai.Client(api_key=key, vertexai=False, enterprise=False,
             http_options=types.HttpOptions(base_url="https://generativelanguage.googleapis.com", httpx_client=transport,
                                           retry_options=types.HttpRetryOptions(attempts=1)))
-    adapter = google_image.GoogleImageEditor(ImageEditConfig("google", "synthetic-image"), "synthetic-key", factory)
+    adapter = google_image.GoogleImageEditor(ImageEditConfig("google", model), "synthetic-key", factory)
     if finish == "STOP":
         result = adapter.edit(original, "Add a square")
         assert result.data == original and result.reported_model == "synthetic-reported"
     else:
         with pytest.raises(google_image.ImageProviderError): adapter.edit(original, "Add a square")
-    assert len(seen) == 1 and seen[0][0].endswith("/models/synthetic-image:generateContent")
+    assert len(seen) == 1 and seen[0][0].endswith("/models/" + model.removeprefix("models/") + ":generateContent")
+    options = seen[0][1]["generationConfig"]
+    if model == "synthetic-image":
+        assert options["maxOutputTokens"] == 8192
+    else:
+        assert "maxOutputTokens" not in options and "max_output_tokens" not in options
+        assert options["candidateCount"] == 1
     sent = seen[0][1]["contents"][0]["parts"][1]["inlineData"]
     assert base64.urlsafe_b64decode(sent["data"]) == original
     assert sent.get("mimeType", sent.get("mime_type")) == "image/png"
@@ -153,6 +160,7 @@ def test_native_sdk_error_retains_masked_reason_and_fields_without_retry(code, s
     diagnostic = caught.value.diagnostic
     assert diagnostic["response"]["http_status"] == code
     assert diagnostic["response"]["error"]["status"] == status
+    assert "Rejected option" in str(caught.value)
     assert "Rejected option" in diagnostic["response"]["error"]["message"]
     assert "generationConfig.imageConfig.imageSize" in json.dumps(diagnostic)
     assert diagnostic["request_summary"]["generation_options"]["max_output_tokens"] == 8192

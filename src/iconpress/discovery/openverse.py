@@ -34,7 +34,7 @@ class OpenverseClient:
     def __init__(self, transport=fetch):
         self.transport = transport
 
-    def search(self, query: str, limit: int = 20, *, source: str | None = None) -> SearchResults:
+    def search(self, query: str, limit: int = 20, *, source: str | None = None, licenses=()) -> SearchResults:
         if not isinstance(query, str) or not 1 <= len(query.strip()) <= 200:
             raise ValueError("Search must contain 1 to 200 characters.")
         if any(ord(char) < 32 for char in query):
@@ -47,6 +47,11 @@ class OpenverseClient:
         params = {"q": query, "page_size": limit, "page": 1}
         if source:
             params["source"] = source
+        if licenses:
+            if licenses not in (("cc0",), ("cc0", "by"), ("cc0", "by", "by-sa")):
+                raise ValueError("Invalid editing license filter.")
+            params["license"] = ",".join(licenses)
+            params["extension"] = "jpg,jpeg,png"
         url = ENDPOINT + "?" + urlencode(params)
         try:
             raw = self.transport(url, 15.0)

@@ -71,7 +71,10 @@ class GoogleImageEditor:
                 pass
             mime = "image/png" if image_bytes.startswith(b"\x89PNG\r\n\x1a\n") else "image/jpeg"
             client = self._client_factory(self._key)
-            options = types.GenerateContentConfig(candidate_count=1, max_output_tokens=8192,
+            # Nano Banana 3 rejects an explicit output token budget, even for one image.
+            model_id = self.config.model.removeprefix("models/")
+            token_options = {} if model_id == "gemini-nano-banana-3" else {"max_output_tokens": 8192}
+            options = types.GenerateContentConfig(candidate_count=1, **token_options,
                     automatic_continuation=False,
                     automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
                     response_modalities=["TEXT", "IMAGE"],
@@ -89,8 +92,10 @@ class GoogleImageEditor:
                 diagnostic = google_failure(exc, request, (self._key, prompt))
                 code = diagnostic["response"]["http_status"]
                 status = diagnostic["response"]["error"]["status"]
-                raise ImageProviderError(f"Google rejected the image request (HTTP {code}, {status or 'unspecified status'}). "
-                    "Open Error details for Google's masked explanation. No result was accepted; no automatic retry.", diagnostic) from None
+                reason = diagnostic["response"]["error"].get("message")
+                detail = reason[:220] if isinstance(reason, str) and reason else "See Error details."
+                raise ImageProviderError(f"Google HTTP {code} ({status or 'unspecified status'}). {detail} "
+                    "No image accepted. No automatic retry.", diagnostic) from None
             candidates = response.candidates or []
             feedback = getattr(response, "prompt_feedback", None)
             blocked = getattr(feedback, "block_reason", None)

@@ -7,6 +7,9 @@ from iconpress.domain.intent import ReasoningConfig
 from iconpress.domain.verification import Decision, Evidence, Preferences
 
 
+LOCAL_PRESETS = ("Rounded square", "Circle", "Square crop")
+
+
 class ImageProviderError(Exception):
     """Controlled adapter failure with optional masked diagnostic data."""
 
@@ -21,8 +24,12 @@ class ImageEditConfig:
     model: str
 
     def __post_init__(self):
-        if self.provider != "google":
-            raise ValueError("M5 image editing currently supports Google only.")
+        if self.provider == "local":
+            if self.model not in LOCAL_PRESETS:
+                raise ValueError("Choose a local icon style.")
+            return
+        if self.provider not in {"google", "openai"}:
+            raise ValueError("Choose Local, Google or OpenAI.")
         ReasoningConfig(self.provider, self.model)
 
 

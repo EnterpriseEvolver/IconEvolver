@@ -518,6 +518,7 @@ dependencies = [
 [package.optional-dependencies]
 ai = [
     { name = "google-genai" },
+    { name = "httpx" },
     { name = "keyring" },
     { name = "langchain-anthropic" },
     { name = "langchain-core" },
@@ -536,6 +537,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "google-genai", marker = "extra == 'ai'", specifier = "==3.9.0" },
+    { name = "httpx", marker = "extra == 'ai'", specifier = "==0.29.0" },
     { name = "keyring", marker = "extra == 'ai'", specifier = "==25.7.0" },
     { name = "langchain-anthropic", marker = "extra == 'ai'", specifier = "==1.9.1" },
     { name = "langchain-core", marker = "extra == 'ai'", specifier = "==1.9.4" },

@@ -49,7 +49,7 @@ def main(output, close=False):
         asset.declared_license_uri, asset.creator, asset.creator, (), utcnow().isoformat(), snapshot,
         sha256(snapshot.encode()).hexdigest(), ())
     class Discovery:
-        def search(self, query, limit=10, *, source=None):
+        def search(self, query, limit=10, *, source=None, licenses=()):
             return SearchResults(query, (asset,), 1, 0, utcnow().isoformat())
     class Verifier:
         def verify(self, item):
@@ -94,6 +94,7 @@ def main(output, close=False):
             editor = app.open_editor()
             editor.window.title("IconPress M5 - OFFLINE SYNTHETIC EDIT/EXPORT")
             ttk.Label(editor.window, text="OFFLINE SYNTHETIC TEST - no model or network request", font=("Segoe UI", 11, "bold")).pack()
+            editor.provider.set("Google")
             editor.prompt.set("SYNTHETIC TEST: add the prebuilt orange circle; no actual AI request")
             editor.generate()
             stage[0] = "edit"

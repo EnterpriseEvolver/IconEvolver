@@ -183,3 +183,54 @@ def test_source_notices_are_preserved_as_inert_text():
     notices = "\n".join(supplied_notices(snapshot))
     assert "Copyright Synthetic Creator" in notices and "https://example.invalid/notice" in notices
     assert "Original credit" in notices
+
+
+@pytest.mark.parametrize("status", [200, 307, 400, 401, 429, 500])
+def test_openai_transport_through_gate(editing, record, monkeypatch, status, tmp_path):
+    import base64
+    import httpx
+    from iconpress.providers import openai_image
+    service, item, prefs, _, editor, _, _ = editing
+    service.editor_factory = None
+    service.credentials.set("openai", "synthetic-openai-key")
+    config = ImageEditConfig("openai", "test-image")
+    calls = []
+
+    def respond(request):
+        calls.append(request)
+        if status != 200:
+            return httpx.Response(status, headers={"Location": "https://example.invalid"},
+                                  json={"error": {"message": "synthetic-openai-key draw a circle", "code": "test"}})
+        return httpx.Response(200, json={"data": [{"b64_json": base64.b64encode(editor.edit.return_value.data).decode()}]})
+
+    adapter = openai_image.OpenAIImageEditor
+    monkeypatch.setattr(openai_image, "OpenAIImageEditor", lambda c, k: adapter(c, k, httpx.MockTransport(respond)))
+    with pytest.raises(EditingError):
+        service.generate(item, Preferences(), "draw a circle", config)
+    assert not calls
+    if status == 200:
+        result = service.generate(item, prefs, "draw a circle", config)
+        assert result.provider == "openai" and result.reported_model is None
+        dest = service.export(result.handle, prefs, tmp_path / "openai")
+        assert json.loads((dest / "provenance.json").read_text())["provider"] == "openai"
+    else:
+        with pytest.raises(EditingError) as caught:
+            service.generate(item, prefs, "draw a circle", config)
+        diagnostic = caught.value.diagnostic
+        assert diagnostic["response"]["http_status"] == status
+        assert "synthetic-openai-key" not in str(diagnostic) and "draw a circle" not in str(diagnostic)
+    assert len(calls) == 1 and str(calls[0].url) == openai_image.ENDPOINT
+    assert calls[0].headers["authorization"] == "Bearer synthetic-openai-key"
+    assert record[1] in calls[0].content and b'name="image[]"' in calls[0].content
+
+
+@pytest.mark.parametrize("response", [[], [{"b64_json": "invalid"}], [{"url": "https://example.invalid"}],
+                                      [{"b64_json": "AAAA"}, {"b64_json": "AAAA"}], [{"b64_json": "AAAA"}]])
+def test_openai_rejects_unusable_results(record, response):
+    import httpx
+    from iconpress.providers.openai_image import OpenAIImageEditor
+    from iconpress.domain.editing import ImageProviderError
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json={"data": response}))
+    adapter = OpenAIImageEditor(ImageEditConfig("openai", "test-image"), "synthetic-key", transport)
+    with pytest.raises(ImageProviderError, match="one valid PNG"):
+        adapter.edit(record[1], "test prompt")

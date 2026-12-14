@@ -132,3 +132,25 @@ def test_cli_empty_and_error(capsys):
 def test_cli_requires_opt_in():
     with pytest.raises(SystemExit):
         main(["square"])
+
+
+@pytest.mark.parametrize("credit,share,expected", [(False, False, "cc0"), (False, True, "cc0"),
+                                                  (True, False, "cc0,by"), (True, True, "cc0,by,by-sa")])
+def test_editing_search_matches_preferences_before_verification(record, credit, share, expected):
+    from urllib.parse import parse_qs, urlsplit
+    from iconpress.services.advisor import AdvisorService, Preferences
+    rows = [dict(record, license_version="2.0"),
+            dict(record, license="cc0", license_version="1.0", width=20000, height=20000,
+                 foreign_landing_url="https://commons.wikimedia.org/wiki/File:Large.png"),
+            dict(record, license="cc0", license_version="1.0",
+                 license_url="https://creativecommons.org/publicdomain/zero/1.0/",
+                 foreign_landing_url="https://commons.wikimedia.org/wiki/File:Small.png")]
+    transport = MagicMock(return_value=json.dumps({"results": rows}).encode())
+    verifier = MagicMock()
+    service = AdvisorService(discovery=OpenverseClient(transport), verifier=verifier)
+    prefs = Preferences(accepts_credit=credit, accepts_share_alike=share)
+    results = service.search("test", 1, editing_preferences=prefs)
+    params = parse_qs(urlsplit(transport.call_args.args[0]).query)
+    assert params["license"] == [expected] and params["source"] == ["wikimedia"]
+    assert len(results.records) == 1 and results.records[0].asset.width == 100
+    verifier.verify.assert_called_once_with(results.records[0].asset)

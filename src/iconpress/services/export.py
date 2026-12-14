@@ -57,11 +57,13 @@ def bundle_files(artifact, export_evidence, export_decision, policy):
     edit_name = "edited.png" if artifact.result.mime_type == "image/png" else "edited.jpg"
     evidence, asset = artifact.evidence, artifact.asset
     license_uri = evidence.license_uri
+    modification = (f"Local center crop, {artifact.result.requested_model}" if artifact.result.provider == "local"
+                    else "AI-assisted image modification")
     attribution = "\n".join([
         "IconPress artwork attribution and changes", "", f"Title: {display(asset.title)}",
         f"Creator: {display(evidence.creator, 2_000_000)}", f"Supplied attribution: {display(evidence.attribution, 2_000_000)}",
         f"Source: https://commons.wikimedia.org/w/index.php?curid={evidence.page_id}",
-        f"License: {license_uri}", "", "Changes: AI-assisted image modification using the prompt recorded in provenance.json;",
+        f"License: {license_uri}", "", f"Changes: {modification}. See provenance.json for details.",
         "local aspect-preserving resize and transparent padding to 1024x1024; ICO size variants.",
         "Existing source notices and prior modification information: retained in source-evidence.json.",
         "Applicable source notices/disclaimers must accompany distribution.", "",
@@ -110,7 +112,7 @@ def bundle_files(artifact, export_evidence, export_decision, policy):
         "provider": artifact.result.provider, "requested_model": artifact.result.requested_model,
         "reported_model": artifact.result.reported_model, "provider_request_id": artifact.result.request_id,
         "edit_prompt": artifact.prompt, "edited_at_utc": artifact.edited_at_utc,
-        "modifications": ["AI-assisted image modification", "aspect-preserving resize and transparent padding", "ICO variants"],
+        "modifications": [modification, "aspect-preserving resize and transparent padding", "ICO variants"],
         "screening_status": "not screened", "artwork_license_uri": license_uri,
         "files_sha256": {name: digest(data) for name, data in files.items()},
     }

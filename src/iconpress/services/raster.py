@@ -3,7 +3,7 @@
 from io import BytesIO
 import warnings
 
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageChops, ImageDraw, ImageOps, UnidentifiedImageError
 
 MAX_IMAGE_BYTES = 10_000_000
 MAX_PIXELS = 16_000_000
@@ -37,3 +37,23 @@ def preview_png(data, mime_type=None):
         output = BytesIO()
         image.save(output, format="PNG")
         return output.getvalue()
+
+
+def local_icon(data, style):
+    """A center crop with optional antialiased corners. Preserve existing transparency."""
+    with decode_image(data) as original:
+        icon = ImageOps.fit(ImageOps.exif_transpose(original), (1024, 1024), method=Image.Resampling.LANCZOS)
+    if style != "Square crop":
+        mask = Image.new("L", (2048, 2048))
+        draw = ImageDraw.Draw(mask)
+        if style == "Circle":
+            draw.ellipse((0, 0, 2047, 2047), fill=255)
+        elif style == "Rounded square":
+            draw.rounded_rectangle((0, 0, 2047, 2047), radius=400, fill=255)
+        else:
+            raise ValueError("Unsupported style.")
+        alpha = mask.resize(icon.size, Image.Resampling.LANCZOS)
+        icon.putalpha(ImageChops.multiply(icon.getchannel("A"), alpha))
+    output = BytesIO()
+    icon.save(output, format="PNG")
+    return output.getvalue()

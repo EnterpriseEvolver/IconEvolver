@@ -161,12 +161,12 @@ class CommonsVerifier:
             if label and (label not in known_labels or known_labels[label] != fields["license_uri"]):
                 reasons.append("LICENSE_CONFLICT")
             license_templates = {
-                "https://creativecommons.org/licenses/by/4.0/": "cc-by-4.0",
-                "https://creativecommons.org/licenses/by-sa/4.0/": "cc-by-sa-4.0",
-                "https://creativecommons.org/publicdomain/zero/1.0/": "cc-zero",
+                "https://creativecommons.org/licenses/by/4.0/": {"cc-by-4.0"},
+                "https://creativecommons.org/licenses/by-sa/4.0/": {"cc-by-sa-4.0"},
+                "https://creativecommons.org/publicdomain/zero/1.0/": {"cc0", "cc-zero"},
             }
             if (value("License") and fields["license_uri"] in license_templates
-                    and value("License") != license_templates[fields["license_uri"]]):
+                    and value("License") not in license_templates[fields["license_uri"]]):
                 reasons.append("LICENSE_CONFLICT")
             if asset.creator and fields["creator"] and plain(asset.creator).casefold() != fields["creator"].casefold():
                 reasons.append("THIRD_PARTY_RESTRICTION")

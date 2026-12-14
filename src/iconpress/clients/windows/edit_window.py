@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import queue
 import threading
+import webbrowser
 import tkinter as tk
 from tkinter import filedialog, ttk
 from tkinter.scrolledtext import ScrolledText
@@ -13,8 +14,9 @@ from uuid import uuid4
 
 from PIL import Image, ImageTk
 
-from iconpress.clients.windows.provider_setup import GOOGLE_IMAGE_MODELS
-from iconpress.domain.editing import ImageEditConfig
+from iconpress.clients.windows.provider_setup import GOOGLE_IMAGE_MODELS, OPENAI_IMAGE_MODELS, SETUP
+from iconpress.credentials.store import CredentialError
+from iconpress.domain.editing import ImageEditConfig, LOCAL_PRESETS
 from iconpress.services.advisor import display
 from iconpress.services.editing import EditingError
 
@@ -36,30 +38,40 @@ class EditWindow:
         self._completed_model = None
         self.photos = []
         self.events = queue.Queue()
+        self.provider = tk.StringVar(value="Google")
         self.model = tk.StringVar(value=parent.image_model or GOOGLE_IMAGE_MODELS[0])
         suggested = parent.intent_result.intent.edit_prompt if parent.intent_result else ""
         self.prompt = tk.StringVar(value=suggested or "Create a clean square application icon. Preserve the main subject.")
-        self.message = tk.StringVar(value="Review the prompt and Google model before editing. No request has been sent.")
+        self.message = tk.StringVar(value="Review the prompt and model before editing. No request has been sent.")
         self.metadata = tk.StringVar(value="No generated result.")
         frame = ttk.Frame(self.window, padding=16)
         frame.pack(fill="both", expand=True)
         ttk.Label(frame, text=display(record.asset.title, 140), font=("Segoe UI", 15, "bold")).pack(anchor="w")
-        ttk.Label(frame, text="This sends the verified original and your prompt to Google. Image API use requires paid access and may incur charges.", wraplength=970).pack(fill="x", pady=8)
+        self.guide = tk.StringVar()
+        ttk.Label(frame, textvariable=self.guide, wraplength=850).pack(fill="x", pady=8)
         model_row = ttk.Frame(frame)
         model_row.pack(fill="x")
-        ttk.Label(model_row, text="Google image model").pack(side="left", padx=(0, 8))
+        ttk.Label(model_row, text="Edit with").pack(side="left", padx=(0, 8))
+        self.provider_box = ttk.Combobox(model_row, textvariable=self.provider, values=("Local", "Google", "OpenAI"),
+                                        state="readonly", width=12)
+        self.provider_box.pack(side="left", padx=(0, 16))
+        self.model_label = ttk.Label(model_row)
+        self.model_label.pack(side="left", padx=(0, 8))
         self.model_box = ttk.Combobox(model_row, textvariable=self.model, values=GOOGLE_IMAGE_MODELS, state="normal", width=46)
         self.model_box.pack(side="left", fill="x", expand=True)
-        ttk.Label(frame, text="Edit instructions (each edit starts from the verified original)").pack(anchor="w", pady=(10, 4))
-        self.prompt_entry = ttk.Entry(frame, textvariable=self.prompt)
+        self.prompt_panel = ttk.Frame(frame)
+        self.prompt_panel.pack(fill="x")
+        ttk.Label(self.prompt_panel, text="Describe the change. Each edit starts from the verified original.").pack(anchor="w", pady=(10, 4))
+        self.prompt_entry = ttk.Entry(self.prompt_panel, textvariable=self.prompt)
         self.prompt_entry.pack(fill="x")
-        actions = ttk.Frame(frame)
+        actions = self.actions = ttk.Frame(frame)
         actions.pack(fill="x", pady=12)
         self.generate_button = ttk.Button(actions, text="Edit with Google (paid)", command=self.generate)
         self.generate_button.pack(side="left", padx=(0, 8))
         self.export_button = ttk.Button(actions, text="Export PNG + ICO bundle", command=self.choose_export, state="disabled")
         self.export_button.pack(side="left", padx=(0, 8))
-        ttk.Button(actions, text="AI / Google key settings", command=parent.open_ai_settings).pack(side="left")
+        self.key_button = ttk.Button(actions, text="Set up key", command=self.setup_key)
+        self.key_button.pack(side="left")
         self.details_button = ttk.Button(actions, text="Error details", command=self.show_diagnostic, state="disabled")
         self.details_button.pack(side="left", padx=(8, 0))
         comparison = ttk.Frame(frame)
@@ -77,12 +89,83 @@ class EditWindow:
         ttk.Label(frame, textvariable=self.message, wraplength=970).pack(fill="x", pady=8)
         ttk.Label(frame, text="Artwork retains its applicable source terms. AI screening: not screened. Review the result before distribution.", wraplength=970).pack(fill="x")
         self.window.protocol("WM_DELETE_WINDOW", self.close)
+        self.provider.trace_add("write", self._provider_changed)
         self.prompt.trace_add("write", self._inputs_changed)
         self.model.trace_add("write", self._inputs_changed)
+        self.provider.set("Local")
+        if parent.preview_photo:
+            self.image_labels[0].configure(image=parent.preview_photo, text="")
+            self.photos.append(parent.preview_photo)
+        self.image_labels[1].configure(text="Choose a style and click Apply style.")
         self._after_id = self.window.after(80, self._poll)
 
+    def _provider_changed(self, *_):
+        google = self.provider.get() == "Google"
+        local = self.provider.get() == "Local"
+        if local:
+            choices = LOCAL_PRESETS
+            self.prompt_panel.pack_forget()
+            self.guide.set("1. Choose a style.   2. Apply it on this PC for free.   3. Review and export. "
+                           "For custom instructions, switch to Google or OpenAI.")
+        else:
+            choices = GOOGLE_IMAGE_MODELS if google else OPENAI_IMAGE_MODELS
+            self.prompt_panel.pack(fill="x", before=self.actions)
+            self.guide.set(f"1. Set up or reuse your {self.provider.get()} key.   2. Describe the change.   "
+                           "3. The paid button sends the original and instructions to this provider. Check billing first.")
+        if not self.result:
+            self.image_labels[1].configure(text="Choose a style and click Apply style." if local else "Waiting for a paid edit.")
+        self.model_label.configure(text="Style" if local else "Image model")
+        self.key_button.configure(state="disabled" if local else "normal")
+        self.model_box.configure(values=choices, state="readonly" if local else "normal")
+        self.model.set((self.parent.image_model or choices[0]) if google else choices[0])
+        self.generate_button.configure(text="Apply style (free)" if local else f"Edit with {self.provider.get()} (paid)")
+        self.diagnostic = None
+        self.details_button.configure(state="disabled")
+        if not self.result and self.valid():
+            self.message.set("Center crop to 1024 x 1024. No key or AI upload. Source checks require internet." if local
+                             else "Use Set up key or reuse an existing key for this provider. No request sent.")
+
+    def setup_key(self):
+        name = self.provider.get()
+        provider = name.lower()
+        dialog = tk.Toplevel(self.window)
+        dialog.title(f"Set up {name} image editing")
+        dialog.transient(self.window)
+        panel = ttk.Frame(dialog, padding=16)
+        panel.pack(fill="both", expand=True)
+        ttk.Label(panel, text=f"1. Create a {name} API key and check API billing. Chat subscriptions alone do "
+                  "not establish API access. Skip setup if you already configured this provider in IconPress.",
+                  wraplength=460).pack(fill="x")
+        links = ttk.Frame(panel)
+        links.pack(fill="x", pady=10)
+        for label, field in (("Get API key", "signup"), ("Check billing", "billing"), ("Pricing", "pricing")):
+            ttk.Button(links, text=label, command=lambda f=field: webbrowser.open(SETUP[provider][f])).pack(side="left")
+        ttk.Label(panel, text=f"2. Paste your {name} key. This also sets the key for {name} text requests.").pack(anchor="w")
+        entry = ttk.Entry(panel, show="*", width=55)
+        entry.pack(fill="x", pady=6)
+        remember = tk.BooleanVar(dialog, False)
+        ttk.Checkbutton(panel, text="Save in Windows Credential Manager", variable=remember).pack(anchor="w")
+        status = ttk.Label(panel, text="Session only by default. Saving sends no API request.", wraplength=460)
+        status.pack(anchor="w", pady=6)
+
+        def apply_key():
+            try:
+                self.service.credentials.set(provider, entry.get().strip(), remember=remember.get())
+            except CredentialError as exc:
+                status.configure(text=str(exc))
+                return
+            entry.delete(0, "end")
+            dialog.destroy()
+            self.message.set(f"{name} key configured. Access has not been tested.")
+
+        ttk.Button(panel, text="Use key", command=apply_key).pack(anchor="e")
+        dialog.grab_set()
+        entry.focus_set()
+        return dialog
+
     def _current_result(self):
-        return (self.result is not None and self.prompt.get().strip() == self._completed_prompt
+        return (self.result is not None and self.result.provider == self.provider.get().lower()
+                and (self.provider.get() == "Local" or self.prompt.get().strip() == self._completed_prompt)
                 and self.model.get().strip() == self._completed_model)
 
     def _inputs_changed(self, *_):
@@ -100,8 +183,10 @@ class EditWindow:
             self.parent.render()
         self.generate_button.configure(state="disabled" if busy or self.revoked.is_set() else "normal")
         self.export_button.configure(state="normal" if self._current_result() and not busy and not self.revoked.is_set() else "disabled")
+        self.provider_box.configure(state="disabled" if busy else "readonly")
+        self.key_button.configure(state="disabled" if busy or self.provider.get() == "Local" else "normal")
         self.prompt_entry.configure(state="disabled" if busy else "normal")
-        self.model_box.configure(state="disabled" if busy else "normal")
+        self.model_box.configure(state="disabled" if busy else "readonly" if self.provider.get() == "Local" else "normal")
 
     def valid(self):
         return not self.revoked.is_set()
@@ -117,11 +202,11 @@ class EditWindow:
         if self.busy or not self.valid():
             return
         try:
-            config = ImageEditConfig("google", self.model.get().strip())
+            config = ImageEditConfig(self.provider.get().lower(), self.model.get().strip())
         except ValueError:
-            self.message.set("Select or enter a valid Google image-model ID.")
+            self.message.set("Select or enter a valid image-model ID.")
             return
-        prompt = self.prompt.get().strip()
+        prompt = config.model if config.provider == "local" else self.prompt.get().strip()
         if not 1 <= len(prompt) <= 1000:
             self.message.set("Enter edit instructions of 1-1000 characters.")
             return
@@ -131,12 +216,12 @@ class EditWindow:
         self.diagnostic = None
         self.details_button.configure(state="disabled")
         self._pending_prompt, self._pending_model = prompt, config.model
-        self.photos.clear()
-        for label in self.image_labels:
-            label.configure(image="", text="Waiting for a verified result")
+        # Keep the verified original visible during a request and after a rejection.
+        self.photos = self.photos[:1]
+        self.image_labels[1].configure(image="", text="Waiting for a verified result")
         self.metadata.set("No generated result yet.")
         self._set_busy(True)
-        self.message.set("Rechecking source and eligibility, then requesting one Google image. Closing or changing preferences blocks later export.")
+        self.message.set("Verifying the original and applying the style on this PC..." if config.provider == "local" else "Rechecking source and eligibility, then requesting one image from the selected provider. Closing or changing preferences blocks later export.")
         def work():
             try:
                 result = self.service.generate(self.record, self.preferences, prompt, config, context_valid=self.valid)
@@ -184,17 +269,20 @@ class EditWindow:
             if kind == "generated":
                 self.result = value
                 self._completed_prompt, self._completed_model = self._pending_prompt, self._pending_model
+                self.photos.clear()
                 for label, data in zip(self.image_labels, (value.original_png, value.edited_png)):
                     with Image.open(BytesIO(data)) as image:
                         photo = ImageTk.PhotoImage(image, master=self.window)
                     self.photos.append(photo)
                     label.configure(image=photo, text="")
-                self.metadata.set(f"Provider: {value.provider}. Requested model: {value.requested_model}. Reported model: {value.reported_model or 'not reported'}.")
+                self.metadata.set(f"Local edit: {value.requested_model} (1024 x 1024)" if value.provider == "local" else f"Provider: {value.provider}. Requested model: {value.requested_model}. Reported model: {value.reported_model or 'not reported'}.")
                 self.message.set("Image edit completed. Review both images; export rechecks the source and current eligibility.")
                 self.export_button.configure(state="normal")
             elif kind == "exported":
                 self.message.set("Export complete: " + str(value))
             else:
+                if self.result is None:
+                    self.image_labels[1].configure(image="", text="Edit failed. See the message below.")
                 self.message.set(str(value))
                 if isinstance(value, EditingError) and value.diagnostic:
                     self.diagnostic = value.diagnostic
@@ -206,7 +294,7 @@ class EditWindow:
         if not self.diagnostic:
             return
         window = tk.Toplevel(self.window)
-        window.title("IconPress - Masked Google error details")
+        window.title("IconPress - Masked provider error details")
         window.geometry("900x600")
         ttk.Label(window, text="Actual selected provider error fields; prompt/image data omitted. Review before sharing.", padding=10).pack(anchor="w")
         report = json.dumps(self.diagnostic, indent=2, ensure_ascii=True)

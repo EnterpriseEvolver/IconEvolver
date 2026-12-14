@@ -1,5 +1,11 @@
 # M5: gated image editing and export
 
+**December 14 update (E034)** A later user-run edit exposed Google's HTTP 400
+reason. Nano Banana 3 rejects max_output_tokens. The adapter omits it for this
+model and keeps the single-image and transport bounds. The SDK request body was
+tested offline. Live success still requires an explicitly authorized test.
+Restart IconPress before trying the corrected request.
+
 Source **0.3.0 / M5**, branch `M5_Gated_image_editing`. Implemented and tested
 offline on December 13, 2026 Eastern. The user chose offline testing because paid
 Gemini access is not enabled. **No live image-model request, billing change or
@@ -55,18 +61,30 @@ $env:PYTHONPATH = 'src'
 .venv/Scripts/python.exe -m iconpress.clients.windows
 ```
 
-1. Search and verify an image. Set intended use and accept applicable credit and
-   share-alike obligations only if you can meet them. Policy is unchanged for M5.
+1. Start with **Commons direct** for Wikimedia search without Openverse or
+   **Find for editing** for Openverse discovery. Each requests up to 20
+   candidates and verifies up to the selected limit (1-20) with separate
+   Commons file requests. If Openverse is unavailable, choose **Commons direct**
+   and click **Search & verify**. No automatic transfer to another service.
+   CC0 1.0 is included by default. Accept attribution for BY 4.0 and both
+   obligations for BY-SA 4.0 only if you can meet them. Changes reclassify
+   existing results immediately. Search again to update the candidate pool.
+   The broader scopes remain available. Brand use always needs review.
 2. Select an eligible record and click **Edit & export selected image…**.
-3. **AI settings** provides official key/model/pricing links and a separate
-   masked Google image-key field. Blank reuses your existing Google key, including
-   when another provider handles text intent. Keys are session-only unless you
-   explicitly save them in Windows Credential Manager. Apply makes no API call.
+3. For a free first edit, leave **Local** selected. Choose Rounded square,
+   Circle or Square crop and click **Apply style (free)**. These center crop to
+   1024 x 1024 on your PC. Compare the two images, then skip to step 6.
+   The app still verifies the source over the internet. No key or AI upload.
+   For a custom edit, choose **Google** or **OpenAI** independently of text intent.
+   **Set up key** links to API keys, billing and pricing. Existing provider keys
+   are reused. Keys are shared with text requests for that same provider and
+   stay in memory unless explicitly saved in Windows Credential Manager.
+   Configuring a key makes no API call. Check API billing separately for each provider.
 4. Choose an image model from the editable dropdown or type its exact ID. The
    suggested Nano Banana 3 ID is `gemini-nano-banana-3`; check current account
    access and costs first. The app does not enable billing.
-5. Enter instructions and click **Edit with Google (paid)** when ready to send
-   the verified original and prompt to Google. Each edit starts from the original.
+5. Enter instructions and click the selected provider's **Edit** button (paid) when ready to send
+   the verified original and prompt to that provider. Each edit starts from the original.
    Compare both displayed images.
 6. Click **Export PNG + ICO bundle** and choose a parent folder. A new uniquely
    named subfolder is created. Changing prompt/model requires regeneration or
@@ -82,11 +100,19 @@ request or its possible cost.
 `EditingService` evaluates deterministic policy, refreshes Commons evidence,
 downloads only the approved original and verifies its source hash, dimensions,
 type and raster integrity. It rechecks source, policy and context before the
-exact bytes reach a Google adapter through a controlled LangChain runnable.
+exact bytes reach the selected AI adapter through a controlled LangChain runnable.
+Local styles use the same checks and export path with Pillow rendering on the PC.
+The provenance records the local style and the attribution describes the crop.
 Metadata is inert data, not instructions or model input. Domain/policy/UI do not
 import the provider SDK.
 
-The adapter uses the fixed Google Developer API endpoint, inline bytes, one
+The [OpenAI Images API](https://developers.openai.com/api/docs/guides/image-generation)
+adapter posts one multipart original to https://api.openai.com/v1/images/edits
+and requests one 1024-square PNG. It accepts one inline base64 PNG, never
+fetches output URLs and keeps selected masked HTTP error fields in memory.
+A Google spend cap does not set an OpenAI budget. OpenAI has been tested offline only.
+
+The Google adapter uses the fixed Google Developer API endpoint, inline bytes, one
 candidate and one request attempt. Redirects, ambient proxies, automatic function
 calls, SDK automatic continuation, fallback and tracing are disabled. Timeout is
 120 seconds, with a 120-second body deadline and 20 MB response cap. Accepted

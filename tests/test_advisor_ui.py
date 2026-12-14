@@ -94,7 +94,7 @@ def test_validation_background_work_and_late_events(app):
     main_thread = threading.get_ident()
     seen = []
     result = app.service.search.return_value
-    app.service.search.side_effect = lambda *args: (seen.append(threading.get_ident()), result)[1]
+    app.service.search.side_effect = lambda *args, **kwargs: (seen.append(threading.get_ident()), result)[1]
     app.search()
     finish(app, lambda: not app.busy)
     assert seen and seen[0] != main_thread
@@ -178,7 +178,7 @@ def test_ai_interpretation_is_reviewed_before_search_and_preserves_preferences(a
     app.service.search.assert_not_called()
     app.search()
     finish(app, lambda: not app.busy)
-    app.service.search.assert_called_once_with("red panda", 10, "wikimedia", app.service.search.call_args.args[3])
+    app.service.search.assert_called_once_with("red panda", 10, "wikimedia", app.service.search.call_args.args[3], editing_preferences=app.session.preferences)
 
 
 def test_ai_failure_and_late_result_do_not_replace_description(app):
@@ -291,3 +291,29 @@ def test_model_dropdowns_allow_custom_ids_and_keep_image_choice_out_of_intent(ap
     text_model = next(w for w in panel.winfo_children() if isinstance(w, ttk.Combobox) and str(w["state"]) == "normal")
     assert text_model.get() == "synthetic-custom-text"
     window.destroy()
+
+
+def test_editing_scope_and_bounded_limit(app):
+    assert app.source.get() == "Find for editing"
+    assert app.limit_box.instate(["readonly"])
+    assert tuple(map(int, app.limit_box["values"])) == tuple(range(1, 21))
+    app.limit_box.insert(0, "99")
+    assert app.limit.get() == "10"
+    app.source.set("All sources")
+    app.search()
+    finish(app, lambda: not app.busy)
+    assert app.service.search.call_args.args[2] is None
+    assert app.service.search.call_args.kwargs["editing_preferences"] is None
+
+
+def test_direct_search_after_openverse_error(app):
+    app.service.search.side_effect = AdvisorError("Openverse HTTP 403")
+    app.search()
+    finish(app, lambda: not app.busy)
+    assert "Commons direct" in app.status.get()
+    app.service.search.side_effect = None
+    app.source.set("Commons direct")
+    app.search()
+    finish(app, lambda: not app.busy)
+    assert app.service.search.call_args.args[2] == "commons_direct"
+    assert app.service.search.call_args.kwargs["editing_preferences"] == app.session.preferences

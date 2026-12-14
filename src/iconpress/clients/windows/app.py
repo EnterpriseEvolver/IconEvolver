@@ -71,13 +71,13 @@ class AdvisorApp:
         self._last_decisions = ()
         self.query = tk.StringVar(value="red panda")
         self.limit = tk.StringVar(value="10")
-        self.source = tk.StringVar(value="Wikimedia Commons")
+        self.source = tk.StringVar(value="Find for editing")
         self.use = tk.StringVar(value="Private use")
         self.software = tk.StringVar(value="Unspecified")
         self.credit = tk.BooleanVar(value=False)
         self.share = tk.BooleanVar(value=False)
         self.filter = tk.StringVar(value="Policy eligible")
-        self.status = tk.StringVar(value="Search for an image to inspect its source and licensing obligations.")
+        self.status = tk.StringVar(value="Find for editing starts with CC0. Accept credit to include BY 4.0, and both boxes to include BY-SA 4.0.")
         self.summary = tk.StringVar(value="0 evaluated   ·   0 policy eligible   ·   0 review required   ·   0 blocked")
         self.result_message = tk.StringVar(value="No search yet. Search makes free metadata requests; no API key needed.")
         self.preview_message = tk.StringVar(value="Select a result to inspect it.")
@@ -116,9 +116,10 @@ class AdvisorApp:
         self.query_entry = ttk.Entry(search, textvariable=self.query, font=("Segoe UI", 12))
         self.query_entry.pack(side="left", fill="x", expand=True, padx=(0, 10))
         self.query_entry.bind("<Return>", lambda _: self.search())
-        ttk.Combobox(search, textvariable=self.source, values=("Wikimedia Commons", "All sources"), state="readonly", width=21).pack(side="left", padx=5)
+        ttk.Combobox(search, textvariable=self.source, values=("Find for editing", "Commons direct", "Wikimedia Commons", "All sources"), state="readonly", width=21).pack(side="left", padx=5)
         ttk.Label(search, text="Limit").pack(side="left", padx=(10, 3))
-        ttk.Spinbox(search, from_=1, to=20, textvariable=self.limit, width=4).pack(side="left", padx=(0, 10))
+        self.limit_box = ttk.Combobox(search, values=tuple(range(1, 21)), state="readonly", textvariable=self.limit, width=4)
+        self.limit_box.pack(side="left", padx=(0, 10))
         self.search_button = ttk.Button(search, text="Search & verify", style="Accent.TButton", command=self.search)
         self.search_button.pack(side="left")
         ai = ttk.Frame(root, padding=(20, 0, 20, 8))
@@ -169,7 +170,7 @@ class AdvisorApp:
         self.preview_button.pack(side="left", padx=(0, 8))
         self.source_button = ttk.Button(actions, text="View image online ↗", command=self.open_source, state="disabled")
         self.source_button.pack(side="left")
-        self.edit_button = ttk.Button(right, text="Edit & export selected image...", command=self.open_editor, state="disabled")
+        self.edit_button = ttk.Button(right, text="Edit & export selected image... (free styles or AI)", command=self.open_editor, state="disabled")
         self.edit_button.pack(anchor="w", padx=8, pady=(6, 0))
         ttk.Label(right, text="Opens in your browser for any license status; viewing does not grant permission to use.", wraplength=480).pack(fill="x", padx=10, pady=(0, 6))
         tabs = ttk.Notebook(right)
@@ -185,13 +186,16 @@ class AdvisorApp:
             text.pack(fill="both", expand=True)
             self.details[name] = text
         ttk.Label(root, textvariable=self.status, wraplength=1250, padding=(20, 5)).pack(fill="x")
-        ttk.Label(root, text="Metadata corroboration is not ownership or trademark clearance. AI screening: not screened. Google image editing is an explicit paid action for eligible originals.", foreground="#536577", padding=(20, 0, 20, 12)).pack(fill="x")
+        ttk.Label(root, text="Metadata corroboration is not ownership or trademark clearance. AI screening: not screened. Local styles are free. Google and OpenAI edits require paid API access.", foreground="#536577", padding=(20, 0, 20, 12)).pack(fill="x")
         self.render()
 
     def _preferences_changed(self, *_):
         if self.editor_window and not self.editor_window.closed:
             self.editor_window.invalidate("Preferences changed. Close and reopen the editor to re-evaluate.")
         self.session.preferences = Preferences(USES[self.use.get()], self.software.get(), self.credit.get(), self.share.get())
+        if self.source.get() in ("Find for editing", "Commons direct") and not self.busy:
+            self.status.set("Brand identity requires review." if self.use.get() == "Brand identity" else
+                            "Search again to find images matching your current license preferences.")
         self.render()
 
     def open_ai_settings(self):
@@ -250,20 +254,26 @@ class AdvisorApp:
         self.preview_busy = False
         self.busy = True
         self._busy_controls(True)
-        self.status.set("Searching Openverse… You can change preferences while verification runs.")
+        direct = self.source.get() == "Commons direct"
+        self.status.set("Searching Wikimedia Commons directly..." if direct else "Searching Openverse… You can change preferences while verification runs.")
         self.render()
-        query, source = self.query.get(), "wikimedia" if self.source.get() == "Wikimedia Commons" else None
+        query, source = self.query.get(), None if self.source.get() == "All sources" else "wikimedia"
+        if direct:
+            source = "commons_direct"
+        target = self.session.preferences if self.source.get() in ("Find for editing", "Commons direct") else None
         def work():
             try:
                 def progress(message):
                     if self.closed:
                         raise RuntimeError("Window closed")
                     self.events.put((token, "progress", message))
-                found = self.service.search(query, limit, source, progress)
+                found = self.service.search(query, limit, source, progress, editing_preferences=target)
                 self.events.put((token, "results", found))
             except Exception as exc:
                 # No remote response body or traceback is surfaced in the UI.
                 message = str(exc) if isinstance(exc, (AdvisorError, ValueError)) else "Search could not complete. Check connectivity and retry."
+                if not direct and isinstance(exc, AdvisorError) and "Commons direct" not in message:
+                    message += " Try Commons direct in the source list."
                 self.events.put((token, "error", message))
         self.executor.submit(work)
 
@@ -295,7 +305,12 @@ class AdvisorApp:
                 self._busy_controls(False)
                 if kind == "results":
                     self.session.results = payload
-                    self.status.set("Source checks complete. Preferences reclassify these records without refetching.")
+                    if self.use.get() == "Brand identity":
+                        self.status.set("Brand identity requires separate review. Editing is disabled for this use.")
+                    elif self.session.counts()["eligible"]:
+                        self.status.set("Choose an eligible image to preview or edit. Search again after changing license preferences.")
+                    else:
+                        self.status.set("Try other keywords or inspect All results. Accept credit only if you can provide it, then search again.")
                 else:
                     self.status.set("Search failed: " + display(payload))
                 self.render()
@@ -343,9 +358,9 @@ class AdvisorApp:
         elif self.session.results is None:
             message = "No results loaded."
         elif total == 0:
-            message = "No results found. Try another keyword."
+            message = "No results found. Try another keyword or switch search sources."
         elif not rows:
-            message = "No matches for this filter. Choose All results to inspect reasons."
+            message = "No matches here. Choose All results for reasons or search again with different preferences."
         else:
             message = f"Showing {len(rows)} of {total} evaluated records (not the remote catalog)."
         self.result_message.set(message)
