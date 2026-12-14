@@ -655,12 +655,16 @@ class AdvisorApp:
                         self.retry_direct.pack(side="right")
                 if self.recovery_url:
                     self.recovery.pack(fill="x", pady=(4, 0))
-                if kind == "results" and payload.partial_error:
+                if imported:
+                    message = (f"Imported {payload.imported_count} from the clipboard. "
+                               f"Removed {payload.duplicates_removed} duplicates. "
+                               f"Evaluated {len(payload.records)} after applying filters and the limit.")
+                    if payload.partial_error:
+                        message += " " + display(payload.partial_error, 240)
+                    self.status.set(message)
+                elif kind == "results" and payload.partial_error:
                     prefix = "Showing partial results. " if payload.records else "Search incomplete. "
                     self.status.set(prefix + display(payload.partial_error, 240))
-                elif imported:
-                    self.status.set(f"Imported browser results. {len(payload.records)} images evaluated after filtering. "
-                                    f"{payload.duplicates_removed} duplicates removed.")
                 elif kind == "results" and payload.previews and self.session.counts()["eligible"]:
                     self.status.set("Select a source and click Edit & export to apply the style, or Create from scratch to use text only.")
                 self.render()

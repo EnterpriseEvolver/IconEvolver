@@ -694,6 +694,6 @@ def test_browser_clipboard_import_preserves_results_until_success(app, record, m
     assert not app.recovery.winfo_manager() and not app.recovery_url
     assert len(app.tree.get_children()) == (2 if scope == "All sources" else 1)
     assert any(row.asset.title == "Browser hit" for row in app.session.results.records)
-    assert not app.session.counts()["eligible"] and "Imported" in app.status.get()
+    assert not app.session.counts()["eligible"] and "Imported 1 from the clipboard" in app.status.get()
     assert direct.search.call_count == (1 if scope == "All sources" else 0)
     discovery.search.assert_called_once()

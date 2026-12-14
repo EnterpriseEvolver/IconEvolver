@@ -75,6 +75,8 @@ def browser_response(text: str, expected_url: str) -> bytes:
     if len(text) > MAX_BYTES or len(text.encode("utf-8")) > MAX_BYTES:
         raise DiscoveryError("The copied response exceeds 2 MB. Try a smaller search.")
     text = text.strip().lstrip("\ufeff").lstrip()
+    # Browser JSON viewers may include their toolbar label in Select All.
+    text = re.sub(r"^Pretty[- ]print\s+(?=\{)", "", text, flags=re.I)
     if text.startswith("{"):
         return text.encode("utf-8")
 
@@ -99,7 +101,17 @@ def parse_results(raw: bytes, query: str, limit: int, *, browser=False) -> Searc
     if len(raw) > MAX_BYTES:
         raise DiscoveryError("Openverse response exceeded the size limit.")
     try:
-        payload = json.loads(raw, object_pairs_hook=unique_pairs)
+        if browser:
+            # Decode exactly one object. A plain-text footer may follow on its own
+            # line, but never silently discard another JSON object or array.
+            body = raw.decode("utf-8")
+            payload, end = json.JSONDecoder(object_pairs_hook=unique_pairs).raw_decode(body)
+            footer = body[end:]
+            if footer.strip() and (len(footer) > 8192 or not re.fullmatch(
+                    r"[ \t]*[\r\n]+[^{}\[\]<>]*", footer)):
+                raise DiscoveryError("Copy only one complete Openverse results page.")
+        else:
+            payload = json.loads(raw, object_pairs_hook=unique_pairs)
     except (ValueError, RecursionError):
         raise DiscoveryError("Openverse returned invalid JSON.") from None
     if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):

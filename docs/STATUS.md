@@ -145,3 +145,5 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E088 - M6 WebView2 trade-offs reviewed. No runtime changes. Next test only as an optional recovery prototype if selected. Challenge compatibility remains unknown.
 
 - E089 - M6 local master merge d2a2e99 completed and feature/itch-quick-publish fast-forwarded. Full Edge page import fix on feature branch, uncommitted. Use dist/clipboard89/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Copy the Image List page with Ctrl+A then Ctrl+C before Import from clipboard. See E089 for files and commands. 406 tests and 15 frozen checks passed. Real Edge copy parsed 20 and displayed 10 in test UI with mocked verification. Next check live corroboration when Openverse challenges again. No push.
+
+- E090 - M6 clipboard preview dist/clipboard90/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Exact blue bird paste accepted in offline Tk test. Added footer handling and import counts. See E090 for files, commands, 410 tests and 15 packaged checks passed. All pasted results were Flickr and remain outside Commons verification. Next check other browser formats as encountered.

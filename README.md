@@ -172,7 +172,7 @@ using Commons results or bring the failed search back from your browser.
 1. Click **Open in browser** and complete any challenge on api.openverse.org.
 2. Click inside the **Image List** page when the results appear. Press Ctrl+A,
    then Ctrl+C. IconPress recognizes the full Openverse page, including its
-   response headings, and also accepts raw JSON. Never copy browser credentials.
+   response headings and plain-text footer, and also accepts raw JSON. Never copy browser credentials.
 3. Click **Import from clipboard** in IconPress. Keep the same search settings.
    **Retry search** instead makes a new request from the desktop app, which can
    still be blocked.

@@ -119,12 +119,13 @@ def self_test(destination):
         def copied_page():
             return ("Django REST framework\nImage List\nGET /v1/images/?page=1&page_size=20&q=synthetic+test\n"
                     "HTTP 200 OK\nContent-Type: application/json\n\n"
-                    + json.dumps({"results": [synthetic_record()]}))
+                    + json.dumps({"results": [synthetic_record()]}) + "\nBack to top")
         root.clipboard_get = copied_page
         app.import_button.invoke()
         wait_until(lambda: not app.busy)
         result["checks"]["browser_import"] = (
-            not app.recovery_url and app.session.results.duplicates_removed == 1
+            not app.recovery_url and app.session.results.imported_count == 1
+            and app.session.results.duplicates_removed == 1
             and len(app.tree.get_children()) == 1)
         wait_until(lambda: bool(app.viewing_photos))
         result["checks"]["blocked_preview"] = (

@@ -307,13 +307,19 @@ X-RateLimit-Available-anon_burst: 99
 """
 
 
-def test_import_edge_select_all():
+@pytest.mark.parametrize("page", [
+    BROWSER_PAGE,
+    BROWSER_PAGE.replace("Spectacular Redoc\n/ Image List", "Spectacular Redoc Image List") + "\nBack to top",
+    "Pretty-print\n" + BROWSER_PAGE[BROWSER_PAGE.index("{"):],
+])
+def test_import_edge_select_all(page):
     discovery, direct, verifier = MagicMock(), MagicMock(), MagicMock()
     discovery.search.side_effect = DiscoveryError("HTTP 403")
     direct.search.return_value = SearchResults("red panda", (), 0, 0, utcnow().isoformat())
     svc = AdvisorService(discovery, verifier, commons_search=direct)
     recovery = svc.search("red panda", source=None, editing_preferences=Preferences(), all_licenses=True).recovery
-    result = svc.import_browser_results(recovery, BROWSER_PAGE.replace("\n", "\r\n"))
+    result = svc.import_browser_results(recovery, page.replace("\n", "\r\n"))
+    assert result.imported_count == 1
     assert result.records[0].asset.title == "Synthetic {panda}"
     verifier.verify.assert_called_once_with(result.records[0].asset)
     discovery.search.assert_called_once()
@@ -322,6 +328,7 @@ def test_import_edge_select_all():
 
 
 @pytest.mark.parametrize("bad", [
+    BROWSER_PAGE + "\n[]", BROWSER_PAGE + "\n<script>bad</script>",
     BROWSER_PAGE.replace("red+panda", "different"), BROWSER_PAGE.replace("200 OK", "403 Forbidden"),
     BROWSER_PAGE.replace("application/json", "text/html"), BROWSER_PAGE[:-6],
     BROWSER_PAGE + '{"results":[]}', BROWSER_PAGE.replace("/v1/images/", "/v1/audio/"),

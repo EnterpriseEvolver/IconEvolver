@@ -63,6 +63,7 @@ class AdvisorResults:
     previews: tuple[tuple[int, bytes], ...] = ()
     partial_error: str = ""
     recovery: BrowserRecovery | None = None
+    imported_count: int = 0
 
     @property
     def recovery_url(self):
@@ -181,10 +182,11 @@ class AdvisorService:
             raise AdvisorError("Invalid browser response. Copy the complete Openverse JSON again.") from None
         if not batch.assets:
             raise AdvisorError("The browser returned no images. Existing results are unchanged.")
-        return self._evaluate_batches(
+        results = self._evaluate_batches(
             recovery.query, (batch, *recovery.batches), recovery.limit, progress,
             recovery.preferences, recovery.plan, recovery.all_licenses, recovery.terms,
             recovery.other_error, None)
+        return replace(results, imported_count=batch.returned_count)
 
     def _evaluate_batches(self, query, batches, limit, progress, editing_preferences,
                           plan, all_licenses, terms, partial_error, recovery):
