@@ -4,13 +4,13 @@
 
 Development harness (Codex, Copilot, Claude Code) supplies tools, approvals, context discovery and model selection. Instructions belong to the harness, not GPT or Claude weights. Model switching inside Copilot does not change repo files. Switching harnesses may change context loading, tool access, shell, permissions, sessions and sandbox; do not assume a shared transcript. Use the same checkout, explicit guide read and status log. Avoid simultaneous writes; commit/review first or use separate branches/worktrees. Claude Code import syntax is specific to that harness; other stubs explicitly direct agents to read the shared files.
 
-Runtime models are independent of development tools. Reasoning (OpenAI/Anthropic, optionally Gemini) and image editing (Gemini initially, optional OpenAI image adapter later) are separate. Claude reasoning/vision input is not a replacement for an image-output editor. A paid ChatGPT/Copilot/Claude subscription does not automatically grant runtime API access. Do not hardcode model IDs; verify the selected ID, capability and endpoint against current provider docs and user's account. The previously suggested `gemini-nano-banana-3` ID was initially unverified. On 2026-12-13 its official image-model documentation was checked; it is now the user-requested future M5 image-model default, separate from the M4 text intent model. No image editing integration or real account access has been tested.
+Runtime models are independent of development tools. Reasoning (OpenAI/Anthropic, optionally Gemini) and image editing (Gemini initially, optional OpenAI image adapter later) are separate. Claude reasoning/vision input is not a replacement for an image-output editor. A paid ChatGPT/Copilot/Claude subscription does not automatically grant runtime API access. Do not hardcode model IDs; verify the selected ID, capability and endpoint against current provider docs and user's account. The previously suggested `gemini-nano-banana-3` ID was initially unverified. On 2026-12-13 its official image-model documentation was checked; it is now the suggested M5 image-model default, separate from the M4 text intent model. The image integration is implemented and mock-tested; live image-model account access remains unverified.
 
-## Proposed source layout (not yet implemented)
+## Source layout
 
 ```text
 src/iconpress/
-  domain/          # Pydantic models and enums; no SDKs or GUI
+  domain/          # typed dataclasses/contracts; no SDKs or GUI
   policy/          # load rules, validate evidence, pure decision logic
   discovery/       # Openverse adapter, approved source verifier
   providers/       # reasoning factory, Gemini image edit adapter
@@ -36,6 +36,16 @@ Keep dependency direction UI -> services -> domain/interfaces; adapters implemen
 - `ExportService`: validates image bytes, creates PNG/ICO, per-file SHA-256, JSON record, applicable license/notice files. Use temporary directory then atomic finalization where practical.
 
 ## Runtime implementation
+
+M5 now implements the image path: the UI calls EditingService, which uses the
+existing GuardedEditor preparation boundary, then a LangChain RunnableLambda
+around the native Google SDK adapter. Exact original PNG/JPEG bytes and the user
+prompt are the only model inputs. Generation and export both recheck source,
+policy and context; a private service-issued result handle links the immutable
+artifact to export. Export retains exact inputs/output, PNG/ICO, source notices,
+policy/evidence and hashed provenance. Mocked SDK wire and actual Tk acceptance
+passed; live image access is unverified because the user chose offline-first.
+See M5_GATED_EDITING.md. No policy expansion or autonomous model tools were added.
 
 Use LangChain `init_chat_model` or explicit `ChatOpenAI` / `ChatAnthropic` adapters with `with_structured_output` if the tested model supports it; validate returned schema. Install only needed provider extras (`langchain-openai`, `langchain-anthropic`); Google reasoning optional (`langchain-google-genai`). Use Google native `google-genai` SDK behind a controlled LangChain tool/service if wrapper cannot return image bytes. LangChain orchestration may be a deterministic sequence; no unrestricted autonomous agent needed. Separate configuration values in `.env.example`. Do not copy a model ID from examples without current documentation and an opt-in smoke test.
 
