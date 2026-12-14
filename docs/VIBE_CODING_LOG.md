@@ -343,3 +343,9 @@ Started AdvisorApp via .venv/Scripts/python.exe with PYTHONPATH=src. Tk winfo_vi
 - Reviewed guide and canonical docs. Added services/search_plan.py, extended intent, advisor, Windows UI, provider adapters, editing, export and saved bundle handling. Up to four searches on selected editing source, deduplication with conflict flags, local title and graphic scoring of up to four eligible previews. Heuristic cannot verify semantics. Style prompt suggested. Separate text generation uses no source image or invented license. README and M5 guide updated.
 - Free live AdvisorService printing press cartoon with defaults and limit ten returned four eligible via Commons direct and six via Openverse. Inspected photos 154774989, 33191611, 106011387 and 198156355. Final Tk run via .venv/Scripts/python.exe with Commons direct showed four eligible previews, six review, zero blocked, seven duplicates removed and cartoon suggestion. Left Subject and style search open.
 - Offline Tk runs 330, 338 then ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-m5-easy-styles3 passed 339 in 28.87s. git diff --check passed. New AI schema and text-only generation mocked only. No paid calls, credential retrieval, policy changes, binary, commit or push. M6 remains ahead.
+
+
+## E040 - 2026-12-14 Eastern - Annotated Windows advisor
+
+- Captured the running M5 advisor and checked search, display and eligibility behavior against the implementation. Added [control map](screenshots/m5-advisor/advisor-map.png), [license settings](screenshots/m5-advisor/license-controls.png) and [two-page PDF](screenshots/m5-advisor/IconPress-M5-guide.pdf).
+- Visually reviewed both pages, moved markers away from dropdown labels and checked text fit. The example explains why BY-SA 3.0 and BY 2.0 stay blocked under draft policy 0.1.0. No application changes, paid requests or credential access.
