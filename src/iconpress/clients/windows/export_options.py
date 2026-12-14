@@ -13,12 +13,22 @@ from PIL import Image, ImageTk
 from iconpress.services.export import teams_background, TEAMS_FILE
 
 
-def choose_formats(parent, publish, preview=None):
+def choose_destination(parent):
+    folder = filedialog.askdirectory(parent=parent, title="Choose where to save a new IconPress folder", mustexist=True)
+    if not folder:
+        return None
+    name = "IconPress-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S") + "-" + uuid4().hex[:8]
+    return Path(folder) / name
+
+
+def choose_formats(parent, publish, preview=None, *, generated=False):
     dialog = tk.Toplevel(parent)
     dialog.title("Export for Windows and Teams")
     dialog.transient(parent)
     panel = ttk.Frame(dialog, padding=18)
     panel.pack(fill="both", expand=True)
+    ttk.Label(panel, text="Full-size image", font=("Segoe UI", 13, "bold")).pack(anchor="w")
+    ttk.Label(panel, text="Includes the full image as received, without resizing or cropping.").pack(anchor="w", pady=(4, 14))
     ttk.Label(panel, text="Windows shortcut", font=("Segoe UI", 13, "bold")).pack(anchor="w")
     ttk.Label(panel, text="Always included. Windows picks the right size from icon.ico.\n"
               "Keep the folder in a permanent location.").pack(anchor="w", pady=(4, 14))
@@ -40,30 +50,51 @@ def choose_formats(parent, publish, preview=None):
     sample.pack(pady=6)
     refresh()
     ttk.Label(panel, text="A new folder will include your images, license notices and edit history.\n"
-              "Source verification requires an internet connection.").pack(anchor="w", pady=6)
+              + ("No further AI request." if generated else "Source verification requires an internet connection.")).pack(anchor="w", pady=6)
     def save():
-        folder = filedialog.askdirectory(parent=dialog, title="Where should the new export folder go?", mustexist=True)
-        if not folder:
+        destination = choose_destination(dialog)
+        if not destination:
             return
-        name = "IconPress-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S") + "-" + uuid4().hex[:8]
         mode = layout.get()
         dialog.destroy()
-        publish(Path(folder) / name, teams=None if mode == "none" else mode)
+        publish(destination, teams=None if mode == "none" else mode)
     ttk.Button(panel, text="Choose folder and export...", command=save, style="Accent.TButton").pack(anchor="e")
     dialog.grab_set()
     return dialog
 
 
-def show_saved(parent, folder):
+def show_saved(parent, folder, *, original_only=False):
     dialog = tk.Toplevel(parent)
     dialog.title("Your files are ready")
     panel = ttk.Frame(dialog, padding=18)
     panel.pack(fill="both", expand=True)
-    ttk.Label(panel, text="Windows shortcut  /  icon.ico", font=("Segoe UI", 12, "bold")).pack(anchor="w")
+    def file_row(label, name):
+        row = ttk.Frame(panel)
+        row.pack(fill="x", pady=(4, 0))
+        ttk.Label(row, text=f"{label}  /  {name}", font=("Segoe UI", 12, "bold")).pack(side="left")
+        def copy():
+            dialog.clipboard_clear()
+            dialog.clipboard_append(str(folder / name))
+            for button in buttons:
+                button.configure(text="Copy path")
+            copy_button.configure(text="Copied")
+        copy_button = ttk.Button(row, text="Copy path", command=copy)
+        copy_button.pack(side="right", padx=(14, 0))
+        buttons.append(copy_button)
+
+    buttons = []
+    for stem, label in (("generated", "Full-size image"), ("edited", "Full-size result"), ("original", "Original")):
+        if original_only and stem == "edited":
+            continue
+        for extension in (".png", ".jpg"):
+            name = stem + extension
+            if (folder / name).is_file():
+                file_row(label, name)
+    file_row("Windows shortcut", "icon.ico")
     ttk.Label(panel, text="Right-click the shortcut. Choose Properties > Shortcut > Change Icon > Browse.\n"
               "Select icon.ico and keep it in this folder.").pack(anchor="w", pady=6)
     if (folder / TEAMS_FILE).is_file():
-        ttk.Label(panel, text="Teams meeting  /  " + TEAMS_FILE, font=("Segoe UI", 12, "bold")).pack(anchor="w")
+        file_row("Teams background", TEAMS_FILE)
         ttk.Label(panel, text="In Video effects, choose Add new and select the background PNG.").pack(anchor="w", pady=6)
     ttk.Label(panel, text=str(folder), wraplength=500).pack(anchor="w", pady=8)
     def open_folder():

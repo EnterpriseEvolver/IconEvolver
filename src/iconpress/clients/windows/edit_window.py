@@ -11,7 +11,7 @@ from tkinter.scrolledtext import ScrolledText
 
 from PIL import Image, ImageTk
 
-from iconpress.clients.windows.export_options import choose_formats, show_saved
+from iconpress.clients.windows.export_options import choose_destination, choose_formats, show_saved
 from iconpress.clients.windows.provider_setup import GOOGLE_IMAGE_MODELS, OPENAI_IMAGE_MODELS, SETUP
 from iconpress.credentials.store import CredentialError
 from iconpress.domain.editing import ImageEditConfig, LOCAL_PRESETS
@@ -73,12 +73,19 @@ class EditWindow:
         actions.pack(fill="x", pady=12)
         self.generate_button = ttk.Button(actions, text="Edit with Google (paid)", command=self.generate)
         self.generate_button.pack(side="left", padx=(0, 8))
-        self.export_button = ttk.Button(actions, text="Export for Windows / Teams...", command=self.choose_export, state="disabled")
-        self.export_button.pack(side="left", padx=(0, 8))
         self.key_button = ttk.Button(actions, text="Set up key", command=self.setup_key)
         self.key_button.pack(side="left")
         self.details_button = ttk.Button(actions, text="Error details", command=self.show_diagnostic, state="disabled")
         self.details_button.pack(side="left", padx=(8, 0))
+        save = ttk.Frame(frame)
+        save.pack(fill="x", pady=(0, 8))
+        self.export_button = ttk.Button(save, text="Save all...", style="Accent.TButton",
+                                        command=self.quick_save, state="disabled")
+        self.export_button.pack(side="left")
+        ttk.Label(save, text="Full-size image  +  Windows shortcut (.ico)  +  Teams background (.png)").pack(
+            side="left", padx=10)
+        self.options_button = ttk.Button(save, text="Teams options...", command=self.choose_export, state="disabled")
+        self.options_button.pack(side="right")
         comparison = ttk.Frame(frame)
         comparison.pack(fill="both", expand=True)
         self.image_labels = []
@@ -184,7 +191,7 @@ class EditWindow:
         if self.busy:
             self.invalidate("Edit instructions/model changed during work. Close and reopen the editor.")
         elif self.result:
-            self.export_button.configure(state="normal" if self._current_result() and self.valid() else "disabled")
+            self._save_state("normal" if self._current_result() and self.valid() else "disabled")
             self.message.set("Prompt or model changed. Run again to apply changes or restore the previous values to export.")
 
     def _set_busy(self, busy):
@@ -194,7 +201,7 @@ class EditWindow:
         if not self.parent.closed:
             self.parent.render()
         self.generate_button.configure(state="disabled" if busy or self.revoked.is_set() else "normal")
-        self.export_button.configure(state="normal" if self._current_result() and not busy and not self.revoked.is_set() else "disabled")
+        self._save_state("normal" if self._current_result() and not busy and not self.revoked.is_set() else "disabled")
         self.provider_box.configure(state="disabled" if busy else "readonly")
         self.key_button.configure(state="disabled" if busy or self.provider.get() == "Local" else "normal")
         self.prompt_entry.configure(state="disabled" if busy else "normal")
@@ -208,7 +215,7 @@ class EditWindow:
         if not self.closed:
             self.message.set(reason)
             self.generate_button.configure(state="disabled")
-            self.export_button.configure(state="disabled")
+            self._save_state("disabled")
 
     def generate(self):
         if self.busy or not self.valid():
@@ -246,10 +253,21 @@ class EditWindow:
                 self.events.put(("error", message))
         self.parent.executor.submit(work)
 
+    def _save_state(self, state):
+        self.export_button.configure(state=state)
+        self.options_button.configure(state=state)
+
+    def quick_save(self):
+        if not self._current_result() or self.busy or not self.valid():
+            return
+        destination = choose_destination(self.window)
+        if destination:
+            self.export_to(destination, teams="fit")
+
     def choose_export(self):
         if not self._current_result() or self.busy or not self.valid():
             return
-        return choose_formats(self.window, self.export_to, self.result.edited_png)
+        return choose_formats(self.window, self.export_to, self.result.edited_png, generated=self.creating)
 
     def export_to(self, destination, *, teams=None):
         if not self._current_result() or self.busy or not self.valid():
@@ -290,7 +308,7 @@ class EditWindow:
                     label.configure(image=photo, text="")
                 self.metadata.set(f"Local edit: {value.requested_model} (1024 x 1024)" if value.provider == "local" else f"Provider: {value.provider}. Requested model: {value.requested_model}. Reported model: {value.reported_model or 'not reported'}.")
                 self.message.set("Image generated. Review the output and provider terms before sharing." if self.creating else "Image edit completed. Review both images; export rechecks the source and current eligibility.")
-                self.export_button.configure(state="normal")
+                self._save_state("normal")
             elif kind == "exported":
                 self.message.set("Export complete: " + str(value))
                 show_saved(self.window, value)

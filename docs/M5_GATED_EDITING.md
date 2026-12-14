@@ -70,7 +70,7 @@ $env:PYTHONPATH = 'src'
    obligations for BY-SA 4.0 only if you can meet them. Changes reclassify
    existing results immediately. Search again to update the candidate pool.
    The broader scopes remain available. Brand use always needs review.
-2. Select an eligible record and click **Edit & export selected image…**.
+2. To skip editing, click **Save original + ICO + Teams** on an eligible record. To edit instead, click **Edit & export…**.
 3. For a free first edit, leave **Local** selected. Choose Rounded square,
    Circle or Square crop and click **Apply style (free)**. These center crop to
    1024 x 1024 on your PC. Compare the two images, then skip to step 6.
@@ -86,8 +86,8 @@ $env:PYTHONPATH = 'src'
 5. Enter instructions and click the selected provider's **Edit** button (paid) when ready to send
    the verified original and prompt to that provider. Each edit starts from the original.
    Compare both displayed images.
-6. Click **Export for Windows / Teams**. Choose a Teams layout or skip the
-   background, then choose a permanent parent folder. A new uniquely
+6. Click **Save all** for the full-size result, Windows icon and Teams background.
+   **Teams options** lets you crop or skip the background. Choose a permanent parent folder. A new uniquely
    named subfolder is created. Changing prompt/model requires regeneration or
    restoring the original fields before export.
 

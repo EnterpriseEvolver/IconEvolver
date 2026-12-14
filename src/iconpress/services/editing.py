@@ -159,6 +159,20 @@ class EditingService:
             raise EditingError("No current service-issued image result. Generate an eligible edit first.")
         return self._publish(artifact, preferences, destination, teams, context_valid, False)
 
+    def export_original(self, record, preferences, destination, *, teams="fit", context_valid=lambda: True):
+        """Keep the verified source bytes intact and derive each format from them."""
+        try:
+            guard = GuardedEditor(self.verifier, None, self.policy_loader, self.media_fetch)
+            data, evidence, decision = guard.prepare(record.asset, record.evidence, preferences,
+                                                     context_valid=context_valid)
+            digest = sha256(data).hexdigest()
+            result = ImageResult(data, evidence.media_type, "local", "Original")
+            artifact = EditedAsset(record.asset, evidence, preferences, decision, data, digest,
+                                   result, digest, "", datetime.now(timezone.utc).isoformat())
+        except Exception:
+            raise EditingError("Could not verify the original. Check eligibility and your connection.") from None
+        return self._publish(artifact, preferences, destination, teams, context_valid, False)
+
     def export_saved(self, folder, preferences, destination, *, teams=None, context_valid=lambda: True):
         from iconpress.services.saved_bundle import read_bundle
         try:

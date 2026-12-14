@@ -10,7 +10,7 @@ import queue
 from uuid import UUID
 import tkinter as tk
 from tkinter import filedialog, ttk
-from iconpress.clients.windows.export_options import choose_formats, show_saved
+from iconpress.clients.windows.export_options import choose_destination, choose_formats, show_saved
 import webbrowser
 
 from PIL import Image, ImageTk
@@ -226,9 +226,14 @@ class AdvisorApp:
         self.preview_button.pack(side="left", padx=(0, 8))
         self.source_button = ttk.Button(actions, text="View image online ↗", command=self.open_source, state="disabled")
         self.source_button.pack(side="left")
-        self.edit_button = ttk.Button(right, text="Edit & export selected image... (free styles or AI)", command=self.open_editor, state="disabled")
-        self.edit_button.pack(anchor="w", padx=8, pady=(6, 0))
-        ttk.Label(right, text="Opens in your browser for any license status; viewing does not grant permission to use.", wraplength=480).pack(fill="x", padx=10, pady=(0, 6))
+        output = ttk.Frame(right)
+        output.pack(fill="x", padx=8, pady=(6, 0))
+        self.original_button = ttk.Button(output, text="Save original + ICO + Teams...", style="Accent.TButton",
+                                          command=self.save_original, state="disabled")
+        self.original_button.pack(side="left", padx=(0, 8))
+        self.edit_button = ttk.Button(output, text="Edit & export...", command=self.open_editor, state="disabled")
+        self.edit_button.pack(side="left")
+        ttk.Label(right, text="Save includes the full image, Windows shortcut icon and Teams background. Viewing online does not grant permission to use.", wraplength=480).pack(fill="x", padx=10, pady=(0, 6))
         tabs = ttk.Notebook(right)
         tabs.pack(fill="both", expand=True, padx=(8, 0))
         self.details = {}
@@ -264,6 +269,18 @@ class AdvisorApp:
                             "Search again to find images matching your current license preferences.")
         self.render()
 
+    def save_original(self):
+        index = self.selected()
+        if index is None or self.busy or self.editing_active:
+            return
+        _, record, decision = self.session.rows()[index]
+        if decision.status != "eligible":
+            return
+        prefs = self.session.preferences
+        destination = choose_destination(self.root)
+        if destination and prefs is self.session.preferences and self.selected() == index:
+            self.export_saved(None, destination, "fit", original=record)
+
     def choose_saved(self):
         if self.busy or self.editing_active:
             return
@@ -271,21 +288,24 @@ class AdvisorApp:
         if folder:
             return choose_formats(self.root, lambda dest, teams: self.export_saved(folder, dest, teams))
 
-    def export_saved(self, folder, destination, teams):
+    def export_saved(self, folder, destination, teams, *, original=None):
         if self.busy or self.editing_active:
             return
         self.busy = True
         self._busy_controls(True)
         prefs, token = self.session.preferences, self.generation
-        self.status.set("Checking the saved files and current source license...")
+        self.status.set("Checking the source and saving your files...")
         def valid():
             return not self.closed and self.generation == token and self.session.preferences is prefs
         def work():
             try:
-                path = self.edit_service.export_saved(folder, prefs, destination, teams=teams, context_valid=valid)
-                self.events.put((token, "saved", path))
+                if original is not None:
+                    path = self.edit_service.export_original(original, prefs, destination, teams=teams, context_valid=valid)
+                else:
+                    path = self.edit_service.export_saved(folder, prefs, destination, teams=teams, context_valid=valid)
+                self.events.put((token, "original_saved" if original is not None else "saved", path))
             except Exception as exc:
-                message = str(exc) if isinstance(exc, EditingError) else "Could not export the saved edit."
+                message = str(exc) if isinstance(exc, EditingError) else "Could not save the image files."
                 self.events.put((token, "saved_error", message))
         self.executor.submit(work)
 
@@ -404,13 +424,13 @@ class AdvisorApp:
                 continue
             if kind == "progress":
                 self.status.set(payload)
-            elif kind in {"saved", "saved_error"}:
+            elif kind in {"saved", "original_saved", "saved_error"}:
                 self.busy = False
                 self._busy_controls(False)
                 self.render()
-                if kind == "saved":
+                if kind != "saved_error":
                     self.status.set("Export complete: " + str(payload))
-                    show_saved(self.root, payload)
+                    show_saved(self.root, payload, original_only=kind == "original_saved")
                 else:
                     self.status.set(payload)
             elif kind in {"intent", "intent_error", "intent_key"}:
@@ -536,6 +556,7 @@ class AdvisorApp:
         self.preview_button.configure(state="disabled")
         self.source_button.configure(state="disabled")
         self.edit_button.configure(state="disabled")
+        self.original_button.configure(state="disabled")
         if self.editor_window and not self.editor_window.closed:
             current = self.session.results.records[index] if index is not None and self.session.results else None
             if self.editor_window.record is not None and current is not self.editor_window.record:
@@ -554,7 +575,9 @@ class AdvisorApp:
             elif not keep_message:
                 self.preview_message.set("Preview available on request for policy-eligible PNG/JPEG originals." if decision.status == "eligible" else "Preview disabled. Review the decision and obligations below.")
             self.preview_button.configure(state="normal" if decision.status == "eligible" and not self.preview_busy else "disabled")
-            self.edit_button.configure(state="normal" if decision.status == "eligible" and not self.busy and not self.editing_active else "disabled")
+            state = "normal" if decision.status == "eligible" and not self.busy and not self.editing_active else "disabled"
+            self.edit_button.configure(state=state)
+            self.original_button.configure(state=state)
             if image_page(record):
                 self.source_button.configure(state="normal")
             explanation = [display(asset.title), LABELS[decision.status].upper(), "", *decision.explanations, "", "Reason codes", *decision.reason_codes, "", "Obligations", *decision.obligations, "", f"Creator: {display(evidence.creator if evidence else asset.creator)}", f"Declared license: {display(asset.declared_license_uri)}", f"Corroborated license: {display(evidence.license_uri if evidence else None)}", "", "Software license is context only; artwork retains its own terms.", "AI screening: not screened"]

@@ -33,11 +33,17 @@ for both workflows. Text-only generation has only been tested with mocks.
 
 ## Windows shortcut and Teams meeting exports
 
-After editing, select **Export for Windows / Teams**. Windows picks the right
+- **Save original + ICO + Teams** saves an eligible search result without editing or AI.
+- **Save all** in the editor saves the finished image without another AI request.
+- Choose a permanent folder. Each save creates a new subfolder. Use **Copy path** next to the file you need, or **Open export folder**.
+
+The full-size image is named original, edited or generated with its PNG or JPG extension. Original-only bundles also keep an identical edited copy for re-export compatibility.
+
+Windows picks the right
 size from **icon.ico**. Keep that file in a permanent folder. Right-click your
 shortcut and choose **Properties > Shortcut > Change Icon > Browse**.
 
-For a meeting background, choose blurred edges or a center crop. In Teams
+The Teams background fits the whole image with blurred edges. Use **Teams options** in the editor for a center crop or to skip Teams. In Teams
 select **Video effects > Add new** and upload **teams-background.png**.
 Only upload the PNG. The full folder contains the original, prompt and notices.
 To reuse a prior result, choose **Re-export saved edit** and select the
@@ -56,7 +62,7 @@ See the [illustrated advisor guide](docs/screenshots/m5-advisor/IconPress-M5-gui
 The 1-20 limit is a maximum. Use **Wikimedia Commons** or **All sources**
 for broader research and **All results** to see reasons for exclusions.
 
-Select an eligible image, then **Edit & export selected image…**. For a style request the editor suggests Google with the style prompt ready. Otherwise it starts in **Local** mode. Pick Rounded square, Circle or Square crop and click **Apply
+Select an eligible image, then **Edit & export…**. For a style request the editor suggests Google with the style prompt ready. Otherwise it starts in **Local** mode. Pick Rounded square, Circle or Square crop and click **Apply
 style (free)** to center crop on this PC. Source checks require internet.
 For custom AI edits choose Google or OpenAI and use **Set up key** if needed. Enter instructions, compare the result
 and export a new bundle containing a 1024-square PNG, multi-size ICO, exact

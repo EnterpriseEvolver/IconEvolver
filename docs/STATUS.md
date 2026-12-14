@@ -2,6 +2,7 @@
 
 Updated: 2026-12-14 Eastern | Baseline v0.1.0 | Codex
 
+- E044 - M5 Quick save for eligible originals and finished images. See [advisor guide](screenshots/m5-advisor/IconPress-M5-guide.pdf) and E044 for implementation, verification and limitations. Offline Tk suite passed 341 tests. Next M6 packaging.
 - E043 - Windows M5 now shows Find & modify and Create from scratch side by side. Updated advisor, creator labels, provider guidance, tests, README and [illustrated guide](screenshots/m5-advisor/IconPress-M5-guide.pdf). Offline Tk suite passed 340 tests (E043). Live generation unverified. Next M6 packaging.
 - E042 - Confirmed existing M5 Generate from scratch flow with two offline tests (see E042). Live Google text-only generation remains unverified. No app changes. Next M6 packaging.
 - E041 - M5 Windows advisor uses three Image terms choices and optional Advanced software license. Updated README, [guide](screenshots/m5-advisor/IconPress-M5-guide.pdf), Tk tests and offline demo. Offline Tk suite passed 340 tests (command in E041). No policy changes. Next M6 packaging.

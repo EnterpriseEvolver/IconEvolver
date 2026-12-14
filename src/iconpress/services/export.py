@@ -106,6 +106,10 @@ def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=No
     license_uri = evidence.license_uri
     modification = (f"Local center crop, {artifact.result.requested_model}" if artifact.result.provider == "local"
                     else "AI-assisted image modification")
+    if artifact.result.provider == "local" and artifact.result.requested_model == "Original":
+        if artifact.result.data != artifact.original:
+            raise ValueError("Original image does not match the verified source.")
+        modification = "Source image unchanged. Only the additional formats were resized"
     attribution = "\n".join([
         "IconPress artwork attribution and changes", "", f"Title: {display(asset.title)}",
         f"Creator: {display(evidence.creator, 2_000_000)}", f"Supplied attribution: {display(evidence.attribution, 2_000_000)}",

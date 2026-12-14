@@ -225,7 +225,29 @@ def test_export_options_select_teams(editor, tmp_path, monkeypatch):
     provider.edit.assert_called_once()
 
 
-def test_create_with_selected_record_sends_only_prompt(editor):
+def test_save_original_without_edit(editor, tmp_path, monkeypatch):
+    from iconpress.clients.windows import export_options
+    window, provider = editor
+    app = window.parent
+    window.close()
+    monkeypatch.setattr(export_options.filedialog, "askdirectory", lambda **kwargs: str(tmp_path))
+    app.edit_service.credentials.get = MagicMock(side_effect=AssertionError("no key access"))
+    app.original_button.invoke()
+    finish(app, lambda: not app.busy)
+    assert "Export complete" in app.status.get(), app.status.get()
+    dest = next(tmp_path.glob("IconPress-*"))
+    assert next(dest.glob("original.*")).read_bytes() == app.edit_service.media_fetch.return_value
+    assert "Source image unchanged" in (dest / "ATTRIBUTION.txt").read_text()
+    assert (dest / "icon.ico").is_file()
+    with Image.open(dest / "teams-background.png") as background:
+        assert background.size == (1920, 1080)
+    provider.edit.assert_not_called()
+    app.edit_service.credentials.get.assert_not_called()
+    app.terms_box.current(0)
+    assert app.original_button.instate(["disabled"])
+
+
+def test_create_with_selected_record_sends_only_prompt(editor, tmp_path, monkeypatch):
     window, provider = editor
     app = window.parent
     window.close()
@@ -242,6 +264,13 @@ def test_create_with_selected_record_sends_only_prompt(editor):
     creator.generate_button.invoke()
     finish_edit(creator)
     assert creator.valid() and creator.result and len(creator.photos) == 1
+    from iconpress.clients.windows import export_options
+    monkeypatch.setattr(export_options.filedialog, "askdirectory", lambda **kwargs: str(tmp_path))
+    creator.export_button.invoke()
+    finish_edit(creator)
+    dest = next(tmp_path.glob("IconPress-*"))
+    assert (dest / "generated.png").read_bytes() == provider.create.return_value.data
+    assert (dest / "icon.ico").is_file() and (dest / "teams-background.png").is_file()
     provider.create.assert_called_once_with(creator.prompt.get())
     provider.edit.assert_not_called()
     creator.close()
