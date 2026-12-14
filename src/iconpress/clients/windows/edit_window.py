@@ -1,0 +1,207 @@
+"""Explicit paid edit action, side-by-side results and guarded export."""
+
+from datetime import datetime, timezone
+from io import BytesIO
+from pathlib import Path
+import queue
+import threading
+import tkinter as tk
+from tkinter import filedialog, ttk
+from uuid import uuid4
+
+from PIL import Image, ImageTk
+
+from iconpress.clients.windows.provider_setup import GOOGLE_IMAGE_MODELS
+from iconpress.domain.editing import ImageEditConfig
+from iconpress.services.advisor import display
+from iconpress.services.editing import EditingError
+
+
+class EditWindow:
+    def __init__(self, parent, record, preferences):
+        self.parent, self.record, self.preferences = parent, record, preferences
+        self.service = parent.edit_service
+        self.window = tk.Toplevel(parent.root)
+        self.window.title("IconPress - Edit and export")
+        self.window.geometry("1020x740")
+        self.window.minsize(900, 660)
+        self.revoked = threading.Event()
+        self.closed = False
+        self.busy = False
+        self.result = None
+        self._completed_prompt = None
+        self._completed_model = None
+        self.photos = []
+        self.events = queue.Queue()
+        self.model = tk.StringVar(value=parent.image_model or GOOGLE_IMAGE_MODELS[0])
+        suggested = parent.intent_result.intent.edit_prompt if parent.intent_result else ""
+        self.prompt = tk.StringVar(value=suggested or "Create a clean square application icon. Preserve the main subject.")
+        self.message = tk.StringVar(value="Review the prompt and Google model before editing. No request has been sent.")
+        self.metadata = tk.StringVar(value="No generated result.")
+        frame = ttk.Frame(self.window, padding=16)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text=display(record.asset.title, 140), font=("Segoe UI", 15, "bold")).pack(anchor="w")
+        ttk.Label(frame, text="This sends the verified original and your prompt to Google. Image API use requires paid access and may incur charges.", wraplength=970).pack(fill="x", pady=8)
+        model_row = ttk.Frame(frame)
+        model_row.pack(fill="x")
+        ttk.Label(model_row, text="Google image model").pack(side="left", padx=(0, 8))
+        self.model_box = ttk.Combobox(model_row, textvariable=self.model, values=GOOGLE_IMAGE_MODELS, state="normal", width=46)
+        self.model_box.pack(side="left", fill="x", expand=True)
+        ttk.Label(frame, text="Edit instructions (each edit starts from the verified original)").pack(anchor="w", pady=(10, 4))
+        self.prompt_entry = ttk.Entry(frame, textvariable=self.prompt)
+        self.prompt_entry.pack(fill="x")
+        actions = ttk.Frame(frame)
+        actions.pack(fill="x", pady=12)
+        self.generate_button = ttk.Button(actions, text="Edit with Google (paid)", command=self.generate)
+        self.generate_button.pack(side="left", padx=(0, 8))
+        self.export_button = ttk.Button(actions, text="Export PNG + ICO bundle", command=self.choose_export, state="disabled")
+        self.export_button.pack(side="left", padx=(0, 8))
+        ttk.Button(actions, text="AI / Google key settings", command=parent.open_ai_settings).pack(side="left")
+        comparison = ttk.Frame(frame)
+        comparison.pack(fill="both", expand=True)
+        self.image_labels = []
+        for column, title in enumerate(("Verified original", "Edited result")):
+            panel = ttk.LabelFrame(comparison, text=title, padding=8)
+            panel.grid(row=0, column=column, sticky="nsew", padx=5)
+            label = ttk.Label(panel, text="No image loaded", anchor="center")
+            label.pack(fill="both", expand=True)
+            self.image_labels.append(label)
+            comparison.columnconfigure(column, weight=1)
+        comparison.rowconfigure(0, weight=1)
+        ttk.Label(frame, textvariable=self.metadata, wraplength=970).pack(fill="x", pady=(8, 0))
+        ttk.Label(frame, textvariable=self.message, wraplength=970).pack(fill="x", pady=8)
+        ttk.Label(frame, text="Artwork retains its applicable source terms. AI screening: not screened. Review the result before distribution.", wraplength=970).pack(fill="x")
+        self.window.protocol("WM_DELETE_WINDOW", self.close)
+        self.prompt.trace_add("write", self._inputs_changed)
+        self.model.trace_add("write", self._inputs_changed)
+        self._after_id = self.window.after(80, self._poll)
+
+    def _current_result(self):
+        return (self.result is not None and self.prompt.get().strip() == self._completed_prompt
+                and self.model.get().strip() == self._completed_model)
+
+    def _inputs_changed(self, *_):
+        if self.busy:
+            self.invalidate("Edit instructions/model changed during work. Close and reopen the editor.")
+        elif self.result:
+            self.export_button.configure(state="normal" if self._current_result() and self.valid() else "disabled")
+            self.message.set("Instructions/model changed. Edit again to apply them, or restore the previous values to export that result.")
+
+    def _set_busy(self, busy):
+        self.busy = busy
+        self.parent.editing_active = busy
+        self.parent._busy_controls(self.parent.busy)
+        if not self.parent.closed:
+            self.parent.render()
+        self.generate_button.configure(state="disabled" if busy or self.revoked.is_set() else "normal")
+        self.export_button.configure(state="normal" if self._current_result() and not busy and not self.revoked.is_set() else "disabled")
+        self.prompt_entry.configure(state="disabled" if busy else "normal")
+        self.model_box.configure(state="disabled" if busy else "normal")
+
+    def valid(self):
+        return not self.revoked.is_set()
+
+    def invalidate(self, reason):
+        self.revoked.set()
+        if not self.closed:
+            self.message.set(reason)
+            self.generate_button.configure(state="disabled")
+            self.export_button.configure(state="disabled")
+
+    def generate(self):
+        if self.busy or not self.valid():
+            return
+        try:
+            config = ImageEditConfig("google", self.model.get().strip())
+        except ValueError:
+            self.message.set("Select or enter a valid Google image-model ID.")
+            return
+        prompt = self.prompt.get().strip()
+        if not 1 <= len(prompt) <= 1000:
+            self.message.set("Enter edit instructions of 1-1000 characters.")
+            return
+        if self.result:
+            self.service.discard(self.result.handle)
+        self.result = None
+        self._pending_prompt, self._pending_model = prompt, config.model
+        self.photos.clear()
+        for label in self.image_labels:
+            label.configure(image="", text="Waiting for a verified result")
+        self.metadata.set("No generated result yet.")
+        self._set_busy(True)
+        self.message.set("Rechecking source and eligibility, then requesting one Google image. Closing or changing preferences blocks later export.")
+        def work():
+            try:
+                result = self.service.generate(self.record, self.preferences, prompt, config, context_valid=self.valid)
+                self.events.put(("generated", result))
+            except Exception as exc:
+                message = str(exc) if isinstance(exc, EditingError) else "Image editing did not complete; no result was accepted."
+                self.events.put(("error", message))
+        self.parent.executor.submit(work)
+
+    def choose_export(self):
+        if not self._current_result() or self.busy or not self.valid():
+            return
+        parent = filedialog.askdirectory(parent=self.window, title="Choose the parent folder for a new IconPress export", mustexist=True)
+        if not parent:
+            return
+        name = "IconPress-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S") + "-" + uuid4().hex[:8]
+        self.export_to(Path(parent) / name)
+
+    def export_to(self, destination):
+        if not self._current_result() or self.busy or not self.valid():
+            return
+        handle = self.result.handle
+        self._set_busy(True)
+        self.message.set("Rechecking source/policy and preparing a new export bundle...")
+        def work():
+            try:
+                path = self.service.export(handle, self.preferences, destination, context_valid=self.valid)
+                self.events.put(("exported", path))
+            except Exception as exc:
+                message = str(exc) if isinstance(exc, EditingError) else "Export did not complete; no new complete bundle was published."
+                self.events.put(("error", message))
+        self.parent.executor.submit(work)
+
+    def _poll(self):
+        if self.closed:
+            return
+        while not self.events.empty():
+            kind, value = self.events.get_nowait()
+            self._set_busy(False)
+            if not self.valid():
+                if kind == "generated":
+                    self.service.discard(value.handle)
+                self.message.set("Context changed; this result cannot be used. Close and reopen the editor.")
+                continue
+            if kind == "generated":
+                self.result = value
+                self._completed_prompt, self._completed_model = self._pending_prompt, self._pending_model
+                for label, data in zip(self.image_labels, (value.original_png, value.edited_png)):
+                    with Image.open(BytesIO(data)) as image:
+                        photo = ImageTk.PhotoImage(image, master=self.window)
+                    self.photos.append(photo)
+                    label.configure(image=photo, text="")
+                self.metadata.set(f"Provider: {value.provider}. Requested model: {value.requested_model}. Reported model: {value.reported_model or 'not reported'}.")
+                self.message.set("Image edit completed. Review both images; export rechecks the source and current eligibility.")
+                self.export_button.configure(state="normal")
+            elif kind == "exported":
+                self.message.set("Export complete: " + str(value))
+            else:
+                self.message.set(value)
+        if not self.closed:
+            self._after_id = self.window.after(80, self._poll)
+
+    def close(self):
+        self.invalidate("Editor closed.")
+        self.closed = True
+        self.window.after_cancel(self._after_id)
+        if self.result:
+            self.service.discard(self.result.handle)
+        self.photos.clear()
+        if self.busy:
+            self.parent.editing_active = False
+            self.parent._busy_controls(self.parent.busy)
+            if not self.parent.closed:
+                self.parent.render()
+        self.window.destroy()

@@ -13,7 +13,7 @@ def test_version_and_milestone_are_separate():
     root = Path(__file__).resolve().parents[1]
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     assert VERSION == project["project"]["version"]
-    assert MILESTONE == "M4" and MILESTONE in DISPLAY_NAME
+    assert MILESTONE == "M5" and MILESTONE in DISPLAY_NAME
     assert RELEASE_NAME == f"IconPress-{VERSION}-{MILESTONE}"
 
 

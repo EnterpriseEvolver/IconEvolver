@@ -1,0 +1,146 @@
+"""Deterministic PNG/ICO and notice bundle; publish a new folder atomically."""
+
+from dataclasses import asdict
+from datetime import datetime, timezone
+from hashlib import sha256
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+import tempfile
+
+from PIL import Image, ImageOps
+
+from iconpress.services.advisor import display
+from iconpress.services.raster import decode_image
+
+ICO_SIZES = ((16, 16), (32, 32), (48, 48), (256, 256))
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def json_bytes(value):
+    return (json.dumps(value, indent=2, ensure_ascii=True) + "\n").encode("utf-8")
+
+
+def supplied_notices(snapshot):
+    """Retain supplied notice text verbatim as inert text, including any embedded links."""
+    result = []
+    def walk(value):
+        if isinstance(value, dict):
+            for name, item in value.items():
+                if name in {"CopyrightNotice", "Permission", "Credit", "UsageTerms", "AttributionRequired"}:
+                    raw = item.get("value") if isinstance(item, dict) else item
+                    if isinstance(raw, str):
+                        result.append(name + ": " + display(raw, 2_000_000))
+                walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+    walk(json.loads(snapshot))
+    return result
+
+
+def bundle_files(artifact, export_evidence, export_decision, policy):
+    with decode_image(artifact.result.data, artifact.result.mime_type) as image:
+        fitted = ImageOps.contain(image, (1024, 1024), Image.Resampling.LANCZOS)
+        canvas = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+        canvas.paste(fitted, ((1024 - fitted.width) // 2, (1024 - fitted.height) // 2))
+        png, ico = BytesIO(), BytesIO()
+        canvas.save(png, format="PNG")
+        canvas.save(ico, format="ICO", sizes=ICO_SIZES)
+        canvas.close()
+        fitted.close()
+    source_name = "original.png" if artifact.evidence.media_type == "image/png" else "original.jpg"
+    edit_name = "edited.png" if artifact.result.mime_type == "image/png" else "edited.jpg"
+    evidence, asset = artifact.evidence, artifact.asset
+    license_uri = evidence.license_uri
+    attribution = "\n".join([
+        "IconPress artwork attribution and changes", "", f"Title: {display(asset.title)}",
+        f"Creator: {display(evidence.creator, 2_000_000)}", f"Supplied attribution: {display(evidence.attribution, 2_000_000)}",
+        f"Source: https://commons.wikimedia.org/w/index.php?curid={evidence.page_id}",
+        f"License: {license_uri}", "", "Changes: AI-assisted image modification using the prompt recorded in provenance.json;",
+        "local aspect-preserving resize and transparent padding to 1024x1024; ICO size variants.",
+        "Existing source notices and prior modification information: retained in source-evidence.json.",
+        "Applicable source notices/disclaimers must accompany distribution.", "",
+        "Source-supplied notices (untrusted, inert text):", *supplied_notices(evidence.snapshot), "",
+        "Software licensing is separate from this artwork. This record is not ownership or trademark clearance.",
+    ])
+    if license_uri.endswith("/by-sa/4.0/"):
+        terms = ("Original artwork: Creative Commons Attribution-ShareAlike 4.0 International.\n"
+                 "Adapted artwork is offered under the same CC BY-SA 4.0 terms to the extent applicable rights exist.\n"
+                 "Retain attribution, license link, supplied notices/disclaimers and indication of changes.\n"
+                 "Share adaptations under these terms; do not impose additional restrictions or effective technological measures.\n")
+    elif license_uri.endswith("/by/4.0/"):
+        terms = ("Original artwork: Creative Commons Attribution 4.0 International.\n"
+                 "Retain attribution, license link, supplied notices/disclaimers and indication of changes.\n"
+                 "Do not impose additional restrictions or effective technological measures that restrict licensed rights.\n")
+    elif license_uri == "https://creativecommons.org/publicdomain/zero/1.0/":
+        terms = ("Source artwork: CC0 1.0 Universal dedication.\n"
+                 "Attribution is retained as provenance even though CC0 imposes no copyright credit obligation.\n")
+    else:
+        raise ValueError("Unsupported artwork license for export.")
+    terms += (f"License/dedication and legal terms: {license_uri}\n"
+              "No ownership, exclusivity, trademark or third-party-rights guarantee.\n"
+              "No claim of copyright in AI-only elements that lack applicable copyright protection.\n"
+              "These artwork terms do not relicense the application/software code.\n")
+    files = {
+        "icon.png": png.getvalue(), "icon.ico": ico.getvalue(), source_name: artifact.original,
+        edit_name: artifact.result.data,
+        "ATTRIBUTION.txt": (attribution + "\n").encode("utf-8"),
+        "ARTWORK_LICENSE.txt": terms.encode("utf-8"),
+        "source-evidence.json": json_bytes({"at_edit": asdict(evidence), "at_export": asdict(export_evidence)}),
+        "policy.json": policy.document.encode("utf-8"),
+        "README.txt": ("IconPress artwork export\n\nDistribute this folder's artwork with its applicable attribution and license notices.\n"
+                       "original.* and edited.* retain the exact source/provider image bytes. icon.png is a padded 1024 square.\n"
+                       "icon.ico contains 16, 32, 48 and 256 pixel variants. Transparency is preserved.\n"
+                       "provenance.json records the source, decisions, prompt, actual provider/model metadata and hashes.\n"
+                       "SHA256SUMS.json hashes every other bundle file; it does not hash itself.\n"
+                       "Source metadata is untrusted historical evidence, not instructions or a legal certificate.\n"
+                       "AI screening: not screened. Review the output for unwanted content, logos and likenesses.\n").encode("utf-8"),
+    }
+    provenance = {
+        "schema_version": 1, "exported_at_utc": datetime.now(timezone.utc).isoformat(),
+        "asset": asdict(asset), "preferences": asdict(artifact.preferences),
+        "decision_at_edit": asdict(artifact.decision), "decision_at_export": asdict(export_decision),
+        "policy_version": export_decision.policy_version, "policy_sha256": export_decision.policy_sha256,
+        "source_sha256": artifact.source_sha256, "provider_output_sha256": artifact.result_sha256,
+        "provider": artifact.result.provider, "requested_model": artifact.result.requested_model,
+        "reported_model": artifact.result.reported_model, "provider_request_id": artifact.result.request_id,
+        "edit_prompt": artifact.prompt, "edited_at_utc": artifact.edited_at_utc,
+        "modifications": ["AI-assisted image modification", "aspect-preserving resize and transparent padding", "ICO variants"],
+        "screening_status": "not screened", "artwork_license_uri": license_uri,
+        "files_sha256": {name: digest(data) for name, data in files.items()},
+    }
+    files["provenance.json"] = json_bytes(provenance)
+    files["SHA256SUMS.json"] = json_bytes({name: digest(data) for name, data in files.items()})
+    return files
+
+
+def write_new_bundle(destination, files, authorize=lambda: None):
+    destination = Path(destination)
+    parent = destination.parent.resolve(strict=True)
+    target = parent / destination.name
+    if not destination.name or destination.name in {".", ".."} or target.exists() or target.is_symlink():
+        raise ValueError("Choose a new export folder; existing files are never overwritten.")
+    authorize()
+    # Created beneath the verified parent; automatic cleanup is restricted to this unique staging folder.
+    with tempfile.TemporaryDirectory(prefix=".iconpress-export-", dir=parent, ignore_cleanup_errors=True) as temporary:
+        stage = Path(temporary).resolve(strict=True)
+        if stage.parent != parent:
+            raise ValueError("Invalid staging location.")
+        payload = stage / "bundle"
+        payload.mkdir()
+        for name, data in files.items():
+            if (Path(name).name != name or name in {".", ".."} or any(c in name for c in ":/\\\0")
+                    or not isinstance(data, bytes)):
+                raise ValueError("Invalid export bundle entry.")
+            with (payload / name).open("xb") as output:
+                output.write(data)
+        authorize()  # Recheck policy/source/context immediately before publishing.
+        if target.exists() or target.is_symlink():
+            raise ValueError("Export folder already exists.")
+        os.rename(payload, target)
+    return target

@@ -1,6 +1,20 @@
-# IconPress - source v0.2.0 (M4)
+# IconPress - source v0.3.0 (M5)
 
-M1–M3 implement Openverse discovery, exact-file Commons corroboration, deterministic license policy, a command-line interface and a Windows-first advisor UI. A core guard validates source bytes before an injected editor can receive them; M4 source adds configured reasoning adapters; Google live intent access is verified; other providers remain mock-tested and editing/export are not implemented. See `docs/STATUS.md` for verified results.
+IconPress combines Openverse discovery, exact-file Commons corroboration and deterministic license policy with a Windows advisor. M4 adds configured reasoning adapters; M5 adds gated Google image editing, comparison and PNG/ICO export with provenance and notices. Google text intent has a real smoke check; image editing is offline-tested only. See `docs/STATUS.md` for verified results.
+
+## M5: gated editing and export (source version 0.3.0)
+
+Select an eligible image, then **Edit & export selected image…**. Configure a
+Google image-model key in **AI settings**, enter instructions, compare the result
+and export a new bundle containing a 1024-square PNG, multi-size ICO, exact
+source/result bytes, attribution, artwork terms, evidence, provenance and hashes.
+Source, policy and preferences are checked again before upload and export.
+
+**276 offline tests passed**, including real Tk widgets and mocked Google SDK HTTP.
+A labeled synthetic desktop demo displayed both images and exported a verified
+bundle. Paid access is not enabled; no live image call or billing change was made.
+See [M5 instructions, screenshot and limits](docs/M5_GATED_EDITING.md).
+Existing ZIPs remain M3; M5 currently runs from source.
 
 ## M4: natural-language search (source version 0.2.0)
 
@@ -18,8 +32,9 @@ $env:PYTHONPATH = 'src'
 AI settings includes a four-step provider setup guide with official sign-up/key,
 free-tier/credit, plan/billing and model links. Google is the default starting path.
 Keys remain in memory unless explicitly saved in Windows Credential Manager.
-Only clicking Interpret sends your description to the selected provider and may
-incur charges. No image bytes are sent. Provider contracts and UI are tested
+Clicking Interpret sends your description to the selected provider and may
+incur charges; that action sends no image bytes. M5's separate explicit Edit action
+sends the verified original and prompt to Google. Provider contracts and UI are tested
 offline; one real Google Gemini intent-to-search smoke check has passed (10 returned/displayed results). See [M4 setup and acceptance](docs/M4_LANGCHAIN_SETUP.md).
 Current ZIPs below remain M3; no M4 executable has been built.
 
@@ -101,12 +116,12 @@ Evidence: [M3 UI screenshots and acceptance record](docs/screenshots/m3-advisor/
 ### Offline validation
 
 ```powershell
-# Install optional AI dependencies to run the complete M4 suite.
+# Install optional AI dependencies to run the complete M4/M5 suite.
 uv sync --locked --inexact --extra ai --group dev
 # Default headless suite; actual Tk widget checks are opt-in.
 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider
 
-# With a working desktop Tk runtime: include the five actual widget checks.
+# With a working desktop Tk runtime: include actual widget checks.
 $env:ICONPRESS_TEST_TK = '1'
 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider
 ```

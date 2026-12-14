@@ -1,0 +1,122 @@
+# M5: gated image editing and export
+
+Source **0.3.0 / M5**, branch `M5_Gated_image_editing`. Implemented and tested
+offline on December 13, 2026 Eastern. The user chose offline testing because paid
+Gemini access is not enabled. **No live image-model request, billing change or
+M5 executable build was made.** Earlier Google text-intent acceptance does not
+establish image-model access.
+
+## Using the source application
+
+```powershell
+uv sync --locked --inexact --extra ai --group dev
+$env:PYTHONPATH = 'src'
+.venv/Scripts/python.exe -m iconpress.clients.windows
+```
+
+1. Search and verify an image. Set intended use and accept applicable credit and
+   share-alike obligations only if you can meet them. Policy is unchanged for M5.
+2. Select an eligible record and click **Edit & export selected image…**.
+3. **AI settings** provides official key/model/pricing links and a separate
+   masked Google image-key field. Blank reuses your existing Google key, including
+   when another provider handles text intent. Keys are session-only unless you
+   explicitly save them in Windows Credential Manager. Apply makes no API call.
+4. Choose an image model from the editable dropdown or type its exact ID. The
+   suggested Nano Banana 3 ID is `gemini-nano-banana-3`; check current account
+   access and costs first. The app does not enable billing.
+5. Enter instructions and click **Edit with Google (paid)** when ready to send
+   the verified original and prompt to Google. Each edit starts from the original.
+   Compare both displayed images.
+6. Click **Export PNG + ICO bundle** and choose a parent folder. A new uniquely
+   named subfolder is created. Changing prompt/model requires regeneration or
+   restoring the original fields before export.
+
+Keyword search works without AI. Review/blocked records retain their online link
+but cannot enter the editor. Search, selection and preference changes revoke the
+editing context. Closing rejects a late response; it cannot undo an already sent
+request or its possible cost.
+
+## Enforced boundaries
+
+`EditingService` evaluates deterministic policy, refreshes Commons evidence,
+downloads only the approved original and verifies its source hash, dimensions,
+type and raster integrity. It rechecks source, policy and context before the
+exact bytes reach a Google adapter through a controlled LangChain runnable.
+Metadata is inert data, not instructions or model input. Domain/policy/UI do not
+import the provider SDK.
+
+The adapter uses the fixed Google Developer API endpoint, inline bytes, one
+candidate and one request attempt. Redirects, ambient proxies, automatic function
+calls, SDK automatic continuation, fallback and tracing are disabled. Timeout is
+120 seconds, with a 120-second body deadline and 20 MB response cap. Accepted
+images are single-frame PNG/JPEG, at most 10 MB and 16 million pixels. Safety
+rejection, incomplete output, multiple images, file URLs, SVG and malformed
+rasters fail closed. Requested/reported model IDs remain separate; missing
+reported metadata stays absent.
+
+After generation and during export, source identity, policy and preferences must
+still match. Source refresh errors refuse export. Only service-issued in-memory
+handles can export (up to four retained results). Temporary bundles publish as a
+new folder only after final authorization; existing destinations are refused.
+
+## Export contents
+
+- `icon.png`: 1024 × 1024 RGBA, aspect ratio preserved with transparent padding.
+- `icon.ico`: 16, 32, 48 and 256 pixel images.
+- `original.png`/`.jpg`, `edited.png`/`.jpg`: exact source/provider bytes.
+- `ATTRIBUTION.txt`, `ARTWORK_LICENSE.txt`: source credit/link, modification
+  disclosure, supplied notices and applicable artwork terms, including BY-SA
+  obligations. Software licensing remains separate.
+- `source-evidence.json`, `policy.json`, `provenance.json`: source identity,
+  edit/export evidence and decisions, policy, preferences, prompt, provider,
+  requested/reported model, available request ID and hashes.
+- `SHA256SUMS.json`: hashes of all other bundle files; `README.txt` explains use.
+
+No API key or authorization header is exported. Prompts are recorded: review
+them before sharing. Supplied source notices/HTML remain inert text/JSON. Source
+assertions do not prove ownership; AI screening remains **not screened**. The UI
+accepts text instructions, without a paintable mask or guaranteed exact overlay
+placement. Existing transparency is preserved, not guaranteed by the model.
+
+## Verification actually performed
+
+```powershell
+$env:ICONPRESS_TEST_TK = '1'
+.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp=build/test-m5-final
+# 276 passed in 14.99s
+```
+
+Tests use synthetic fixtures/mocked providers, including actual Google SDK HTTP
+conversion and real Tk widgets. They cover blocked transmission, stale/replaced/
+conflicting evidence, missing keys, unsafe output, late responses, revoked context,
+export refusal, source notices, alpha/aspect ratio, ICO sizes and hashes. Model
+IDs cannot supply an endpoint URL or traversal path. SDK wire tests caught an
+enterprise-only MIME option and continuation behavior; the Developer API request
+now omits that option and explicitly disables continuation.
+
+Reproduce the offline desktop acceptance with:
+
+```powershell
+$env:PYTHONPATH = 'src'
+.venv/Scripts/python.exe tools/m5_offline_demo.py
+```
+
+Injected synthetic discovery, verification, media and editor adapters use no real
+key, model or network request. A prebuilt orange circle is added to a synthetic
+blue rectangle; export goes under ignored `exports/`.
+[Acceptance report](m5-offline-acceptance.json) records one mocked edit, exact
+original bytes, displayed images, PNG/ICO sizes and ten verified file hashes.
+[Actual UI screenshot](screenshots/m5-edit-export/01-offline-synthetic-edit-export.png)
+captures the running demo, not a composed mockup or Google output.
+
+Remaining conditional acceptance: explicitly authorized live image editing after
+paid project access is enabled, followed by inspection/export of its actual
+output. M6 covers Windows packaging and clean-machine checks. Existing M3 ZIPs
+remain preserved; source changes do not update those executables.
+
+References checked during implementation:
+[Google image generation](https://ai.google.dev/gemini-api/docs/image-generation),
+[Google Python SDK](https://googleapis.github.io/python-genai/),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en),
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en),
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode.en).

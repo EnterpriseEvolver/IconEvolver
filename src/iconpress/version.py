@@ -1,6 +1,6 @@
 """Product version and independently named milestone snapshot."""
 
-VERSION = "0.2.0"
-MILESTONE = "M4"
+VERSION = "0.3.0"
+MILESTONE = "M5"
 RELEASE_NAME = f"IconPress-{VERSION}-{MILESTONE}"
 DISPLAY_NAME = f"IconPress {VERSION} · {MILESTONE}"

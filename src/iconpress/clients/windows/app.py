@@ -17,6 +17,7 @@ from iconpress.domain.verification import Preferences
 from iconpress.domain.intent import ReasoningConfig
 from iconpress.services.advisor import AdvisorError, AdvisorService, AdvisorSession, display
 from iconpress.services.intent import IntentError, IntentService
+from iconpress.services.editing import EditingService
 from iconpress.version import DISPLAY_NAME
 
 USES = {"Private use": "private", "Noncommercial sharing": "noncommercial",
@@ -38,13 +39,17 @@ def image_page(record):
 
 
 class AdvisorApp:
-    def __init__(self, root, service=None, intent_service=None):
+    def __init__(self, root, service=None, intent_service=None, edit_service=None):
         self.root = root
         self.service = service if service is not None else AdvisorService()
         self.session = AdvisorSession(self.service.policy_loader)
         self.intent_service = intent_service if intent_service is not None else IntentService()
         self.reasoning_config = None
         self.image_model = os.environ.get("ICONPRESS_IMAGE_MODEL", "")
+        self.edit_service = edit_service if edit_service is not None else EditingService(
+            self.service.verifier, self.service.media_fetch, self.intent_service.credentials, self.service.policy_loader)
+        self.editor_window = None
+        self.editing_active = False
         if os.environ.get("ICONPRESS_REASONING_MODEL"):
             try:
                 self.reasoning_config = ReasoningConfig(os.environ.get("ICONPRESS_REASONING_PROVIDER", "google"), os.environ["ICONPRESS_REASONING_MODEL"])
@@ -164,6 +169,8 @@ class AdvisorApp:
         self.preview_button.pack(side="left", padx=(0, 8))
         self.source_button = ttk.Button(actions, text="View image online ↗", command=self.open_source, state="disabled")
         self.source_button.pack(side="left")
+        self.edit_button = ttk.Button(right, text="Edit & export selected image...", command=self.open_editor, state="disabled")
+        self.edit_button.pack(anchor="w", padx=8, pady=(6, 0))
         ttk.Label(right, text="Opens in your browser for any license status; viewing does not grant permission to use.", wraplength=480).pack(fill="x", padx=10, pady=(0, 6))
         tabs = ttk.Notebook(right)
         tabs.pack(fill="both", expand=True, padx=(8, 0))
@@ -178,24 +185,26 @@ class AdvisorApp:
             text.pack(fill="both", expand=True)
             self.details[name] = text
         ttk.Label(root, textvariable=self.status, wraplength=1250, padding=(20, 5)).pack(fill="x")
-        ttk.Label(root, text="Metadata corroboration is not ownership or trademark clearance. AI screening: not screened. Editing/export arrive in a later milestone.", foreground="#536577", padding=(20, 0, 20, 12)).pack(fill="x")
+        ttk.Label(root, text="Metadata corroboration is not ownership or trademark clearance. AI screening: not screened. Google image editing is an explicit paid action for eligible originals.", foreground="#536577", padding=(20, 0, 20, 12)).pack(fill="x")
         self.render()
 
     def _preferences_changed(self, *_):
+        if self.editor_window and not self.editor_window.closed:
+            self.editor_window.invalidate("Preferences changed. Close and reopen the editor to re-evaluate.")
         self.session.preferences = Preferences(USES[self.use.get()], self.software.get(), self.credit.get(), self.share.get())
         self.render()
 
     def open_ai_settings(self):
-        if not self.busy:
+        if not self.busy and not self.editing_active:
             from iconpress.clients.windows.ai_settings import show_settings
             return show_settings(self)
 
     def _busy_controls(self, busy):
         for button in (self.search_button, self.interpret_button, self.ai_settings_button):
-            button.configure(state="disabled" if busy else "normal")
+            button.configure(state="disabled" if busy or self.editing_active else "normal")
 
     def interpret(self):
-        if self.busy:
+        if self.busy or self.editing_active:
             return
         if self.reasoning_config is None:
             self.status.set("Configure a provider, model and local key in AI settings first.")
@@ -221,7 +230,7 @@ class AdvisorApp:
         self.executor.submit(work)
 
     def search(self):
-        if self.busy:
+        if self.busy or self.editing_active:
             return
         try:
             limit = int(self.limit.get())
@@ -231,6 +240,8 @@ class AdvisorApp:
             self.status.set("Enter a search of 1–200 characters and a limit from 1 to 20.")
             return
         self.generation += 1
+        if self.editor_window and not self.editor_window.closed:
+            self.editor_window.invalidate("Search changed. Close and reopen the editor for the selected source.")
         token = self.generation
         self.session.results = None
         self.photos.clear()
@@ -354,6 +365,11 @@ class AdvisorApp:
             text.delete("1.0", "end")
         self.preview_button.configure(state="disabled")
         self.source_button.configure(state="disabled")
+        self.edit_button.configure(state="disabled")
+        if self.editor_window and not self.editor_window.closed:
+            current = self.session.results.records[index] if index is not None and self.session.results else None
+            if current is not self.editor_window.record:
+                self.editor_window.invalidate("Selected source changed. Close and reopen the editor.")
         if index is None:
             self.preview_message.set("Select a result. Use All results to inspect excluded images.")
         else:
@@ -368,6 +384,7 @@ class AdvisorApp:
             elif not keep_message:
                 self.preview_message.set("Preview available on request for policy-eligible PNG/JPEG originals." if decision.status == "eligible" else "Preview disabled. Review the decision and obligations below.")
             self.preview_button.configure(state="normal" if decision.status == "eligible" and not self.preview_busy else "disabled")
+            self.edit_button.configure(state="normal" if decision.status == "eligible" and not self.busy and not self.editing_active else "disabled")
             if image_page(record):
                 self.source_button.configure(state="normal")
             explanation = [display(asset.title), LABELS[decision.status].upper(), "", *decision.explanations, "", "Reason codes", *decision.reason_codes, "", "Obligations", *decision.obligations, "", f"Creator: {display(evidence.creator if evidence else asset.creator)}", f"Declared license: {display(asset.declared_license_uri)}", f"Corroborated license: {display(evidence.license_uri if evidence else None)}", "", "Software license is context only; artwork retains its own terms.", "AI screening: not screened"]
@@ -404,6 +421,23 @@ class AdvisorApp:
             if url:
                 webbrowser.open(url)
 
+    def open_editor(self):
+        index = self.selected()
+        if index is None or self.busy or self.editing_active:
+            return
+        _, record, decision = self.session.rows()[index]
+        if decision.status != "eligible":
+            self.status.set("Editing requires current policy eligibility; review the selected image's reasons.")
+            return
+        if self.editor_window and not self.editor_window.closed:
+            if self.editor_window.record is record and self.editor_window.valid():
+                self.editor_window.window.lift()
+                return self.editor_window
+            self.editor_window.close()
+        from iconpress.clients.windows.edit_window import EditWindow
+        self.editor_window = EditWindow(self, record, self.session.preferences)
+        return self.editor_window
+
     def _refresh_age(self):
         current = tuple((d.status, d.reason_codes, d.policy_sha256) for _, _, d in self.session.rows())
         if current != self._last_decisions:
@@ -412,10 +446,13 @@ class AdvisorApp:
             self.root.after(30000, self._refresh_age)
 
     def close(self):
+        if self.editor_window and not self.editor_window.closed:
+            self.editor_window.close()
         self.closed = True
         self.generation += 1
         self.executor.shutdown(wait=False, cancel_futures=True)
         self.intent_service.credentials.clear()
+        self.edit_service.clear()
         self.root.destroy()
 
 

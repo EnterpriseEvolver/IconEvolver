@@ -66,6 +66,11 @@ def test_key_accidentally_pasted_into_description_is_never_transmitted():
     factory.assert_not_called()
 
 
+@pytest.mark.parametrize("model", ["https://evil.invalid/model", "models/../other-endpoint", "models/./other"])
+def test_model_ids_cannot_be_urls_or_traversal(model):
+    with pytest.raises(ValueError): ReasoningConfig("google", model)
+
+
 @pytest.mark.parametrize("provider", ["openai", "anthropic", "google"])
 def test_same_real_langchain_workflow_for_injected_adapters(provider):
     from langchain_core.messages import AIMessage

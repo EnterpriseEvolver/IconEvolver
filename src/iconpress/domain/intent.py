@@ -21,7 +21,9 @@ class ReasoningConfig:
     model: str
 
     def __post_init__(self):
-        if self.provider not in PROVIDERS or not isinstance(self.model, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}", self.model):
+        if (self.provider not in PROVIDERS or not isinstance(self.model, str)
+                or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}", self.model)
+                or "://" in self.model or any(part in {".", ".."} for part in self.model.split("/"))):
             raise ValueError("Choose a supported provider and enter a valid model ID.")
 
 

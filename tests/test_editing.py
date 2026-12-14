@@ -1,0 +1,171 @@
+"""Offline M5 gate, exact-byte transmission and export tests. All artwork synthetic."""
+
+from dataclasses import replace
+from datetime import timedelta
+from hashlib import sha256
+from io import BytesIO
+import json
+from unittest.mock import MagicMock
+
+from PIL import Image
+import pytest
+
+from test_advisor import record
+from iconpress.credentials.store import CredentialStore
+from iconpress.domain.editing import ImageEditConfig, ImageResult
+from iconpress.domain.verification import Preferences, fingerprint, utcnow
+from iconpress.policy.engine import Policy
+from iconpress.services.editing import EditingError, EditingService
+from iconpress.services.export import supplied_notices, write_new_bundle
+
+
+@pytest.fixture
+def editing(record):
+    item, original = record
+    output = BytesIO()
+    Image.new("RGBA", (80, 40), (240, 130, 20, 160)).save(output, format="PNG")
+    result = ImageResult(output.getvalue(), "image/png", "google", "synthetic-image", "synthetic-reported", "synthetic-request")
+    verifier = MagicMock(); verifier.verify.return_value = item.evidence
+    fetch = MagicMock(return_value=original)
+    editor = MagicMock(); editor.edit.return_value = result
+    factory = MagicMock(return_value=editor)
+    credentials = CredentialStore(environ={}); credentials.set("google", "synthetic-api-key")
+    service = EditingService(verifier, fetch, credentials, editor_factory=factory)
+    return service, item, Preferences("commercial", "MIT", True, True), ImageEditConfig("google", "synthetic-image"), editor, fetch, factory
+
+
+def test_success_sends_exact_original_and_exports_reopenable_files_and_hashes(editing, record, tmp_path):
+    service, item, prefs, config, editor, fetch, factory = editing
+    preview = service.generate(item, prefs, "Add a small orange circle", config)
+    editor.edit.assert_called_once_with(record[1], "Add a small orange circle")
+    factory.assert_called_once_with(config, "synthetic-api-key")
+    assert preview.reported_model == "synthetic-reported"
+    destination = tmp_path / "export with spaces"
+    assert service.export(preview.handle, prefs, destination) == destination
+    with Image.open(destination / "icon.png") as png:
+        assert png.size == (1024, 1024) and png.mode == "RGBA"
+        assert png.getpixel((0, 0))[3] == 0
+        assert 0 < png.getpixel((512, 512))[3] < 255
+    with Image.open(destination / "icon.ico") as ico:
+        assert {(16, 16), (32, 32), (48, 48), (256, 256)} <= ico.ico.sizes()
+    assert (destination / "original.png").read_bytes() == record[1]
+    assert (destination / "edited.png").read_bytes() == editor.edit.return_value.data
+    hashes = json.loads((destination / "SHA256SUMS.json").read_text())
+    assert set(hashes) == {p.name for p in destination.iterdir()} - {"SHA256SUMS.json"}
+    assert all(sha256((destination / name).read_bytes()).hexdigest() == digest for name, digest in hashes.items())
+    provenance = json.loads((destination / "provenance.json").read_text())
+    assert provenance["provider"] == "google" and provenance["reported_model"] == "synthetic-reported"
+    assert provenance["source_sha256"] == sha256(record[1]).hexdigest()
+    assert provenance["edit_prompt"] == "Add a small orange circle"
+    assert "synthetic-api-key" not in (destination / "provenance.json").read_text()
+    assert "Synthetic Creator" in (destination / "ATTRIBUTION.txt").read_text()
+    assert "CC BY-SA 4.0" in (destination / "ARTWORK_LICENSE.txt").read_text()
+
+
+@pytest.mark.parametrize("case", ["notices", "brand", "missing", "stale", "unsupported", "identity", "bytes", "context", "changed-source", "changed-policy"])
+def test_gate_blocks_provider_on_every_rejection(editing, case):
+    service, item, prefs, config, editor, fetch, factory = editing
+    context = lambda: True
+    if case == "notices": prefs = replace(prefs, accepts_credit=False)
+    if case == "brand": prefs = replace(prefs, intended_use="brand")
+    if case == "missing": item = replace(item, evidence=None)
+    if case == "stale": item = replace(item, evidence=replace(item.evidence, retrieved_at_utc=(utcnow() - timedelta(minutes=16)).isoformat()))
+    if case == "unsupported": item = replace(item, asset=replace(item.asset, source="flickr"))
+    if case == "identity": item = replace(item, asset=replace(item.asset, title="tampered"))
+    if case == "bytes": fetch.return_value = b"not the verified image"
+    if case == "context":
+        live = [True]
+        original = fetch.return_value
+        fetch.side_effect = lambda *a, **k: (live.__setitem__(0, False), original)[1]
+        context = lambda: live[0]
+    if case == "changed-source": service.verifier.verify.return_value = replace(item.evidence, revision=999)
+    if case == "changed-policy":
+        factory.side_effect = lambda *a: (setattr(service, "policy_loader", lambda: Policy("")), editor)[1]
+    with pytest.raises(EditingError): service.generate(item, prefs, "Make a square icon", config, context_valid=context)
+    editor.edit.assert_not_called()
+
+
+@pytest.mark.parametrize("case", ["invalid-image", "wrong-provider", "provider-error", "late-context", "late-source"])
+def test_bad_or_late_provider_result_never_creates_export_handle(editing, case, tmp_path):
+    service, item, prefs, config, editor, fetch, factory = editing
+    context = lambda: True
+    if case == "invalid-image": editor.edit.return_value = replace(editor.edit.return_value, data=b"<svg/>")
+    if case == "wrong-provider": editor.edit.return_value = replace(editor.edit.return_value, provider="other")
+    if case == "provider-error": editor.edit.side_effect = RuntimeError("synthetic-api-key secret echoed")
+    if case == "late-context":
+        live = [True]; result = editor.edit.return_value
+        editor.edit.side_effect = lambda *a: (live.__setitem__(0, False), result)[1]
+        context = lambda: live[0]
+    if case == "late-source":
+        result = editor.edit.return_value
+        editor.edit.side_effect = lambda *a: (setattr(service.verifier.verify, "return_value", replace(item.evidence, revision=999)), result)[1]
+    with pytest.raises(EditingError) as exc:
+        service.generate(item, prefs, "Make an icon", config, context_valid=context)
+    assert "synthetic-api-key" not in str(exc.value) and not service._edits
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("case", ["preferences", "source", "policy", "tamper", "cancel", "unknown", "existing"])
+def test_export_refuses_changed_context_or_overwrite(editing, case, tmp_path):
+    service, item, prefs, config, editor, fetch, factory = editing
+    result = service.generate(item, prefs, "Make an icon", config)
+    destination = tmp_path / "bundle"
+    context = lambda: True
+    handle = result.handle
+    if case == "preferences": prefs = replace(prefs, intended_use="brand")
+    if case == "source": service.verifier.verify.return_value = replace(item.evidence, revision=999)
+    if case == "policy": service.policy_loader = lambda: Policy("")
+    if case == "tamper": object.__setattr__(service._edits[handle], "result_sha256", "wrong")
+    if case == "cancel": context = lambda: False
+    if case == "unknown": handle = "caller-approved"
+    if case == "existing": destination.mkdir(); (destination / "keep.txt").write_text("keep")
+    with pytest.raises(EditingError): service.export(handle, prefs, destination, context_valid=context)
+    if case == "existing": assert (destination / "keep.txt").read_text() == "keep"
+    else: assert not destination.exists()
+    assert not list(tmp_path.glob(".iconpress-export-*"))
+
+
+@pytest.mark.parametrize("code,version,uri,phrase", [
+    ("cc0", "1.0", "https://creativecommons.org/publicdomain/zero/1.0/", "CC0 1.0"),
+    ("by", "4.0", "https://creativecommons.org/licenses/by/4.0/", "Attribution 4.0"),
+    ("by-sa", "4.0", "https://creativecommons.org/licenses/by-sa/4.0/", "same CC BY-SA 4.0"),
+])
+def test_supported_license_notices_retained(editing, tmp_path, code, version, uri, phrase):
+    service, item, prefs, config, editor, fetch, factory = editing
+    asset = replace(item.asset, license_code=code, license_version=version, declared_license_uri=uri, normalized_license_uri=uri)
+    evidence = replace(item.evidence, asset_fingerprint=fingerprint(asset), license_uri=uri)
+    item = replace(item, asset=asset, evidence=evidence)
+    service.verifier.verify.return_value = evidence
+    result = service.generate(item, prefs, "Add a circle", config)
+    destination = service.export(result.handle, prefs, tmp_path / "bundle")
+    assert phrase in (destination / "ARTWORK_LICENSE.txt").read_text()
+    assert uri in (destination / "ATTRIBUTION.txt").read_text()
+    assert "AI-assisted" in (destination / "ATTRIBUTION.txt").read_text()
+
+
+def test_failed_staged_export_never_publishes_partial_bundle(tmp_path):
+    calls = []
+    def authorize():
+        calls.append(1)
+        if len(calls) == 2: raise RuntimeError("source changed before publish")
+    with pytest.raises(RuntimeError): write_new_bundle(tmp_path / "export", {"icon.png": b"synthetic"}, authorize)
+    assert not list(tmp_path.iterdir())
+
+
+def test_missing_key_does_not_download_and_key_in_prompt_is_not_sent(editing):
+    service, item, prefs, config, editor, fetch, factory = editing
+    with pytest.raises(EditingError): service.generate(item, prefs, "synthetic-api-key", config)
+    fetch.assert_not_called(); editor.edit.assert_not_called()
+    service.credentials = CredentialStore(backend=MagicMock(get_password=MagicMock(return_value=None)), environ={})
+    with pytest.raises(EditingError, match="Google API key"): service.generate(item, prefs, "Make an icon", config)
+    fetch.assert_not_called()
+
+
+def test_source_notices_are_preserved_as_inert_text():
+    snapshot = json.dumps({"query": {"pages": [{"imageinfo": [{"extmetadata": {
+        "CopyrightNotice": {"value": "Copyright Synthetic Creator"},
+        "Permission": {"value": '<a href="https://example.invalid/notice">Synthetic notice</a>'},
+        "Credit": {"value": "Original credit"}}}]}]}})
+    notices = "\n".join(supplied_notices(snapshot))
+    assert "Copyright Synthetic Creator" in notices and "https://example.invalid/notice" in notices
+    assert "Original credit" in notices

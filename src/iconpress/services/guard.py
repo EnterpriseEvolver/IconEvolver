@@ -40,6 +40,12 @@ class GuardedEditor:
         self.policy_loader, self.media_fetch = policy_loader, media_fetch
 
     def edit(self, asset, evidence, preferences, prompt: str):
+        data, latest, final = self.prepare(asset, evidence, preferences)
+        result = self.editor.edit(data, prompt)
+        return result, sha256(data).hexdigest(), final
+
+    def prepare(self, asset, evidence, preferences, *, context_valid=lambda: True):
+        """Return verified material for a core-controlled provider call."""
         # No caller-supplied Decision/approved boolean can authorize this operation.
         policy = self.policy_loader()
         decision = evaluate(asset, evidence, preferences, policy)
@@ -62,8 +68,9 @@ class GuardedEditor:
         final = evaluate(asset, latest, preferences, current_policy)
         if final.status != "eligible":
             raise AuthorizationError(", ".join(final.reason_codes))
-        result = self.editor.edit(data, prompt)
-        return result, sha256(data).hexdigest(), final
+        if not context_valid():
+            raise AuthorizationError("Editing context changed; reopen the editor.")
+        return data, latest, final
 
     @staticmethod
     def _check_source(asset, old, fresh, preferences, policy):
