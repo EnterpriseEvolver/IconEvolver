@@ -620,3 +620,35 @@ def test_all_licenses_scoped_acceptance_and_order(app, record):
     app.search()
     finish(app, lambda: not app.busy)
     assert not app.session.accepted and app.session.counts()["eligible"] == 0
+
+
+@pytest.mark.parametrize("scope", ["All sources", "Wikimedia Commons"])
+def test_openverse_browser_and_retry(app, record, monkeypatch, scope):
+    from iconpress.discovery.openverse import OpenverseClient, DiscoveryError
+    from iconpress.domain.assets import SearchResults
+    browser = MagicMock(return_value=True)
+    monkeypatch.setattr("webbrowser.open", browser)
+    transport = MagicMock(side_effect=DiscoveryError("HTTP 403"))
+    direct, verifier = MagicMock(), MagicMock()
+    direct.search.return_value = SearchResults("test", (record[0].asset,), 1, 0, utcnow().isoformat())
+    verifier.verify.return_value = record[0].evidence
+    app.service.search = AdvisorService(OpenverseClient(transport), verifier, commons_search=direct).search
+    app.source.set(scope)
+    app.query.set("red & blue#test")
+    app.search()
+    finish(app, lambda: not app.busy)
+    assert app.recovery.winfo_manager() and "403" in app.status.get()
+    assert bool(app.tree.get_children()) == (scope == "All sources")
+    browser.assert_not_called()
+    app.browser_button.invoke()
+    browser.assert_called_once_with(transport.call_args.args[0])
+    assert "red+%26+blue%23test" in app.recovery_url and "challenge" in app.status.get()
+    browser.return_value = False
+    app.browser_button.invoke()
+    assert "Could not open" in app.status.get()
+    transport.side_effect = None
+    transport.return_value = b'{"results":[]}'
+    app.retry_button.invoke()
+    finish(app, lambda: not app.busy)
+    assert not app.recovery.winfo_manager() and not app.recovery_url
+    assert transport.call_count == 2

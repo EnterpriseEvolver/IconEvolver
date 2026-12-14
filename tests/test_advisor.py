@@ -191,3 +191,45 @@ def test_future_and_replaced_media_are_not_timer_expiry(record):
         decision = evaluate(item.asset, bad, session.preferences, Policy.load())
         assert decision.reason_codes == ("EVIDENCE_STALE",)
         assert not session.expired_only(item, decision)
+
+
+def test_all_sources_interleaves_and_checks_conflicts_before_limit(record):
+    item, _ = record
+    asset = item.asset
+    other = replace(asset, canonical_source_id="commons:pageid:8", media_url="other")
+    extra = replace(asset, canonical_source_id="commons:pageid:9", media_url="extra")
+    discovery, direct, verifier = MagicMock(), MagicMock(), MagicMock()
+    batch = SearchResults("test", (asset, extra), 2, 0, utcnow().isoformat())
+    discovery.search.return_value = batch
+    direct.search.return_value = replace(batch, assets=(other, replace(asset, canonical_source_id="commons:pageid:123", license_version="2.0")))
+    result = AdvisorService(discovery, verifier, commons_search=direct).search("test", 2, source=None)
+    discovery.search.assert_called_once_with("test", 2, source=None)
+    direct.search.assert_called_once_with("test", ())
+    assert result.returned_count == 4 and result.duplicates_removed == 1
+    assert "LICENSE_CONFLICT" in result.records[0].asset.warnings
+    assert result.records[1].asset == other and verifier.verify.call_count == 2
+    assert not result.partial_error and not result.recovery_url
+
+
+def test_all_sources_keeps_other_service_and_respects_filters(record):
+    item, _ = record
+    discovery, direct = MagicMock(), MagicMock()
+    batch = SearchResults("test", (item.asset,), 1, 0, utcnow().isoformat())
+    discovery.search.return_value = batch
+    direct.search.side_effect = DiscoveryError("offline")
+    svc = AdvisorService(discovery, MagicMock(), commons_search=direct)
+    result = svc.search("test", source=None)
+    assert result.records and "Commons direct" in result.partial_error and not result.recovery_url
+    discovery.search.side_effect = DiscoveryError("HTTP 403")
+    with pytest.raises(AdvisorError, match="Openverse.*403.*Commons direct") as failure:
+        svc.search("test", source=None)
+    assert failure.value.recovery_url.startswith("https://api.openverse.org/v1/images/?")
+    direct.search.side_effect = None
+    direct.search.return_value = batch
+    result = svc.search("test", source=None, editing_preferences=Preferences(accepts_credit=False))
+    direct.search.assert_called_with("test", ("cc0",))
+    assert not result.records and "license=cc0" in result.recovery_url
+    discovery.search.side_effect = None
+    discovery.search.return_value = replace(batch, assets=(), returned_count=0)
+    result = svc.search("test", source=None)
+    assert result.records and not result.partial_error

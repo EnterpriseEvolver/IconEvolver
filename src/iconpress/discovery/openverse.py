@@ -30,29 +30,35 @@ def fetch(url: str, timeout: float) -> bytes:
         raise DiscoveryError(str(exc)) from None
 
 
+def search_url(query, limit, source, licenses):
+    """Build the same validated public request for discovery and manual retry."""
+    if not isinstance(query, str) or not 1 <= len(query.strip()) <= 200:
+        raise ValueError("Search must contain 1 to 200 characters.")
+    if any(ord(char) < 32 for char in query):
+        raise ValueError("Search cannot contain control characters.")
+    if type(limit) is not int or not 1 <= limit <= 20:
+        raise ValueError("Result limit must be between 1 and 20.")
+    if source not in {None, "wikimedia"}:
+        raise ValueError("The optional source filter must be wikimedia.")
+    query = query.strip()
+    params = {"q": query, "page_size": limit, "page": 1}
+    if source:
+        params["source"] = source
+    if licenses:
+        if licenses not in (("cc0",), ("cc0", "by"), ("cc0", "by", "by-sa")):
+            raise ValueError("Invalid editing license filter.")
+        params["license"] = ",".join(licenses)
+        params["extension"] = "jpg,jpeg,png"
+    return ENDPOINT + "?" + urlencode(params)
+
+
 class OpenverseClient:
     def __init__(self, transport=fetch):
         self.transport = transport
 
     def search(self, query: str, limit: int = 20, *, source: str | None = None, licenses=()) -> SearchResults:
-        if not isinstance(query, str) or not 1 <= len(query.strip()) <= 200:
-            raise ValueError("Search must contain 1 to 200 characters.")
-        if any(ord(char) < 32 for char in query):
-            raise ValueError("Search cannot contain control characters.")
-        if type(limit) is not int or not 1 <= limit <= 20:
-            raise ValueError("Result limit must be between 1 and 20.")
-        if source not in {None, "wikimedia"}:
-            raise ValueError("The optional source filter must be wikimedia.")
+        url = search_url(query, limit, source, licenses)
         query = query.strip()
-        params = {"q": query, "page_size": limit, "page": 1}
-        if source:
-            params["source"] = source
-        if licenses:
-            if licenses not in (("cc0",), ("cc0", "by"), ("cc0", "by", "by-sa")):
-                raise ValueError("Invalid editing license filter.")
-            params["license"] = ",".join(licenses)
-            params["extension"] = "jpg,jpeg,png"
-        url = ENDPOINT + "?" + urlencode(params)
         try:
             raw = self.transport(url, 15.0)
             if len(raw) > MAX_BYTES:

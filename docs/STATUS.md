@@ -121,3 +121,5 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E082 - Search Community Creations (itch.io) uses the Create from scratch accent style. Latest preview under dist/community82. Verified minimum window size, 380 tests and packaged self-test. Next review the preview.
 
 - E083 - IconPress 0.5.0 Community on feature/itch-quick-publish. Guided itch.io setup available from Community and Share. Built and launched dist/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. 382 tests and 14 packaged checks passed. Next review manual onboarding.
+
+- E084 - M6 Community search fix on feature/itch-quick-publish. Advisor searches both Openverse and Commons direct in All sources. Windows recovery buttons open the failed public request and retry search. Updated discovery, advisor, app, tests and README. See E084 for commands and evidence. 387 offline tests and 14 packaged checks passed. Run dist/preview/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe in place. Next verify a live challenge if encountered. Browser clearance may remain browser-only.

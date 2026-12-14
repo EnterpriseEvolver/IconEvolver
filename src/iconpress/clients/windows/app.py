@@ -220,7 +220,15 @@ class AdvisorApp:
         ttk.Label(self.advanced, text="Saved with exports. This does not filter images or check compatibility.").pack(
             side="left", padx=12)
         self.advanced.grid_remove()
-        ttk.Label(root, textvariable=self.summary, font=("Segoe UI", 12, "bold"), padding=(20, 0, 20, 5)).pack(anchor="w")
+        summary = ttk.Frame(root, padding=(20, 0, 20, 5))
+        summary.pack(fill="x")
+        ttk.Label(summary, textvariable=self.summary, font=("Segoe UI", 12, "bold")).pack(side="left")
+        self.recovery_url = ""
+        self.recovery = ttk.Frame(summary)
+        self.browser_button = ttk.Button(self.recovery, text="Open Openverse in browser", command=self.open_openverse)
+        self.browser_button.pack(side="left", padx=6)
+        self.retry_button = ttk.Button(self.recovery, text="Retry search", command=self.search)
+        self.retry_button.pack(side="left")
         tools = ttk.Frame(root, padding=(20, 0, 20, 8))
         tools.pack(fill="x")
         ttk.Label(tools, text="Show").pack(side="left", padx=(0, 6))
@@ -241,6 +249,7 @@ class AdvisorApp:
         for event in ("<Leave>", "<ButtonPress>", "<KeyPress>", "<Destroy>"):
             self.filter_button.bind(event, self._hide_filter_tip, add="+")
         ttk.Label(tools, textvariable=self.result_message, wraplength=565).pack(side="left")
+        ttk.Label(root, textvariable=self.status, wraplength=1010, padding=(20, 5)).pack(side="bottom", fill="x")
         split = ttk.Panedwindow(root, orient="horizontal")
         split.pack(fill="both", expand=True, padx=20, pady=(0, 10))
         left, right = ttk.Frame(split), ttk.Frame(split)
@@ -290,7 +299,6 @@ class AdvisorApp:
             scroll.pack(side="right", fill="y")
             text.pack(fill="both", expand=True)
             self.details[name] = text
-        ttk.Label(root, textvariable=self.status, wraplength=1250, padding=(20, 5)).pack(fill="x")
         ttk.Label(root, text="Metadata corroboration is not ownership or trademark clearance. AI screening: not screened. Local styles are free. Google and OpenAI edits require paid API access.", foreground="#536577", padding=(20, 0, 20, 12)).pack(fill="x")
         self.render()
 
@@ -380,7 +388,7 @@ class AdvisorApp:
 
     def _busy_controls(self, busy):
         self.restore_button.configure(state="disabled" if busy or self.editing_active or not self.original_description else "normal")
-        for button in (self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box, self.create_button):
+        for button in (self.retry_button, self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box, self.create_button):
             button.configure(state="disabled" if busy or self.editing_active else "normal")
 
     def update_intent_label(self):
@@ -429,6 +437,19 @@ class AdvisorApp:
                 self.events.put((token, "intent_error", message))
         self.executor.submit(work)
 
+    def open_openverse(self):
+        if not self.recovery_url:
+            return
+        try:
+            opened = webbrowser.open(self.recovery_url)
+        except (OSError, webbrowser.Error):
+            opened = False
+        if opened:
+            self.status.set("Complete any browser challenge, then click Retry search. "
+                            "Browser cookies stay in the browser. If access stays blocked, use Commons direct.")
+        else:
+            self.status.set("Could not open your default browser. Check your browser settings or use Commons direct.")
+
     def search(self):
         if self.busy or self.editing_active:
             return
@@ -455,6 +476,8 @@ class AdvisorApp:
         self.preview_busy = False
         self.busy = True
         self._busy_controls(True)
+        self.recovery.pack_forget()
+        self.recovery_url = ""
         direct = self.source.get() == "Commons direct"
         self.status.set("Searching Wikimedia Commons directly..." if direct else "Searching Openverse… You can change preferences while verification runs.")
         self.render()
@@ -482,9 +505,10 @@ class AdvisorApp:
             except Exception as exc:
                 # No remote response body or traceback is surfaced in the UI.
                 message = str(exc) if isinstance(exc, (AdvisorError, ValueError)) else "Search could not complete. Check connectivity and retry."
-                if not direct and isinstance(exc, AdvisorError) and "Commons direct" not in message:
+                recovery_url = exc.recovery_url if isinstance(exc, AdvisorError) else ""
+                if source == "wikimedia" and isinstance(exc, AdvisorError) and "Commons direct" not in message:
                     message += " Try Commons direct in the source list."
-                self.events.put((token, "error", message))
+                self.events.put((token, "error", (message, recovery_url)))
         self.executor.submit(work)
 
     def _poll(self):
@@ -539,6 +563,7 @@ class AdvisorApp:
                 self.busy = False
                 self._busy_controls(False)
                 if kind == "results":
+                    self.recovery_url = payload.recovery_url
                     self.session.results = payload
                     if payload.searches:
                         self.intent_message.set("Searched: " + " / ".join(payload.searches) +
@@ -556,9 +581,13 @@ class AdvisorApp:
                     else:
                         self.status.set("Select an image to check its requirements. You can accept terms when that is the only step left.")
                 else:
-                    self.status.set("Search failed: " + display(payload))
+                    message, self.recovery_url = payload
+                    self.status.set("Search failed: " + display(message))
+                if self.recovery_url:
+                    self.recovery.pack(side="right")
                 if kind == "results" and payload.partial_error:
-                    self.status.set("Showing partial results. " + display(payload.partial_error, 180))
+                    prefix = "Showing partial results. " if payload.records else "Search incomplete. "
+                    self.status.set(prefix + display(payload.partial_error, 240))
                 elif kind == "results" and payload.previews and self.session.counts()["eligible"]:
                     self.status.set("Select a source and click Edit & export to apply the style, or Create from scratch to use text only.")
                 self.render()
@@ -661,7 +690,7 @@ class AdvisorApp:
         elif self.session.results is None:
             message = "No results loaded."
         elif total == 0:
-            message = "No results found. Try Commons direct or Create from scratch."
+            message = "No results found. Try different keywords or Create from scratch."
         elif not rows:
             message = "No matches here. Choose All images found for reasons or search again with different preferences."
         else:

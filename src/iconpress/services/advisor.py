@@ -9,7 +9,7 @@ from PIL import Image
 from iconpress.discovery.commons import CommonsVerifier
 from iconpress.discovery.network import MAX_METADATA, NetworkError, fetch, fetch_thumbnail
 from iconpress.discovery.commons_search import CommonsSearch
-from iconpress.discovery.openverse import OpenverseClient
+from iconpress.discovery.openverse import DiscoveryError, OpenverseClient, search_url
 from iconpress.domain.assets import Asset
 from iconpress.domain.verification import Evidence, Preferences, utcnow
 from iconpress.policy.engine import Policy, evaluate
@@ -19,6 +19,10 @@ from iconpress.services.guard import AuthorizationError, validate_raster
 
 class AdvisorError(Exception):
     """Sanitized search failure for presentation clients."""
+
+    def __init__(self, message, recovery_url=""):
+        super().__init__(message)
+        self.recovery_url = recovery_url
 
 
 @dataclass(frozen=True)
@@ -37,6 +41,7 @@ class AdvisorResults:
     searches: tuple[str, ...] = ()
     previews: tuple[tuple[int, bytes], ...] = ()
     partial_error: str = ""
+    recovery_url: str = ""
 
 
 def merge_searches(query, batches, plan):
@@ -45,6 +50,7 @@ def merge_searches(query, batches, plan):
         return a.normalized_license_uri, a.license_code, a.license_version, a.media_url
 
     indexed = {}
+    commons_files = {}
     duplicates = sum(b.duplicates_removed for b in batches)
     for rank in range(max(len(b.assets) for b in batches)):
         for batch in batches:
@@ -52,6 +58,9 @@ def merge_searches(query, batches, plan):
                 continue
             asset = batch.assets[rank]
             identity = asset.canonical_source_id or asset.media_url or id(asset)
+            # Commons direct uses page IDs while the index can use file titles.
+            if asset.media_url and (asset.canonical_source_id or "").startswith("commons:"):
+                identity = commons_files.setdefault(asset.media_url, identity)
             old = indexed.get(identity)
             if old is None:
                 indexed[identity] = asset
@@ -59,7 +68,9 @@ def merge_searches(query, batches, plan):
             duplicates += 1
             if claim(old) != claim(asset) or "LICENSE_CONFLICT" in asset.warnings:
                 indexed[identity] = replace(old, warnings=(*old.warnings, "LICENSE_CONFLICT"))
-    ranked = sorted(indexed.values(), key=lambda a: title_score(a, plan), reverse=True)
+    ranked = list(indexed.values())
+    if plan:
+        ranked.sort(key=lambda a: title_score(a, plan), reverse=True)
     return replace(batches[0], query=query, assets=tuple(ranked),
                    returned_count=sum(b.returned_count for b in batches), duplicates_removed=duplicates)
 
@@ -74,56 +85,64 @@ class AdvisorService:
         self.policy_loader, self.media_fetch = policy_loader, media_fetch
 
     def search(self, query, limit=10, source="wikimedia", progress=None, *, editing_preferences=None, plan=None, all_licenses=False):
-        from iconpress.discovery.openverse import DiscoveryError
-        partial_error = ""
-        terms = ()
-        try:
-            if source == "commons_direct" and editing_preferences is None:
-                editing_preferences = Preferences()
-            if editing_preferences is None:
-                found = self.discovery.search(query, limit, source=source)
-                candidates = found.assets
+        if type(limit) is not int or not 1 <= limit <= 20:
+            raise AdvisorError("Result limit must be between 1 and 20.")
+        if source == "commons_direct" and editing_preferences is None:
+            editing_preferences = Preferences()
+        versions = {"cc0": "1.0"}
+        if editing_preferences and editing_preferences.accepts_credit:
+            versions["by"] = "4.0"
+            if editing_preferences.accepts_share_alike:
+                versions["by-sa"] = "4.0"
+        licenses = tuple(versions) if editing_preferences and not all_licenses else ()
+        terms = variants(plan) if plan and editing_preferences else (query,)
+        page_size = 20 if editing_preferences else limit
+        # An unfiltered Openverse request covers its whole index, including Wikimedia.
+        sources = (None, "commons_direct") if source is None else (source,)
+        batches, errors = [], []
+        recovery_url = ""
+        completed = 0
+        for catalog in sources:
+            direct = catalog == "commons_direct"
+            name = "Commons direct" if direct else "Openverse"
+            for number, term in enumerate(terms, 1):
+                if progress and (plan or source is None):
+                    progress(f"Searching {name} for {term} ({number} of {len(terms)})")
+                try:
+                    if direct:
+                        batch = self.commons_search.search(term, licenses)
+                    elif editing_preferences:
+                        batch = self.discovery.search(term, page_size, source=catalog, licenses=licenses)
+                    else:
+                        batch = self.discovery.search(term, page_size, source=catalog)
+                except DiscoveryError as exc:
+                    message = str(exc)
+                    if source is None and not message.startswith(name):
+                        message = f"{name}: {message}"
+                    errors.append(message)
+                    if not direct:
+                        recovery_url = search_url(term, page_size, catalog, licenses)
+                    break  # Stop variants for this service only.
+                except ValueError as exc:
+                    raise AdvisorError(str(exc)) from None
+                batches.append(batch)
+                completed = max(completed, number)
+        partial_error = " ".join(errors)
+        if not batches:
+            raise AdvisorError(partial_error, recovery_url)
+        terms = terms[:completed]
+        found = merge_searches(query.strip(), batches, plan) if len(batches) > 1 else batches[0]
+        candidates = found.assets
+        if editing_preferences:
+            def matches(asset):
+                return (asset.license_code in versions and asset.license_version == versions[asset.license_code]
+                        and asset.width and asset.height and asset.width * asset.height <= 16_000_000)
+
+            if all_licenses:
+                candidates = sorted(candidates, key=lambda asset: not matches(asset))
             else:
-                if type(limit) is not int or not 1 <= limit <= 20:
-                    raise ValueError("Result limit must be between 1 and 20.")
-                versions = {"cc0": "1.0"}
-                if editing_preferences.accepts_credit:
-                    versions["by"] = "4.0"
-                    if editing_preferences.accepts_share_alike:
-                        versions["by-sa"] = "4.0"
-                # Narrow only after discovery has marked conflicting duplicate claims.
-                licenses = () if all_licenses else tuple(versions)
-
-                def discover(term):
-                    if source == "commons_direct":
-                        return self.commons_search.search(term, licenses)
-                    return self.discovery.search(term, 20, source=source, licenses=licenses)
-
-                terms = variants(plan) if plan else (query,)
-                batches = []
-                for term in terms:
-                    if progress and plan:
-                        progress(f"Searching for {term} ({len(batches)+1} of {len(terms)})")
-                    try:
-                        batches.append(discover(term))
-                    except DiscoveryError as exc:
-                        if not any(b.assets for b in batches):
-                            raise
-                        partial_error = str(exc)
-                        break  # Keep completed searches and stop on throttling or a challenge.
-                terms = terms[:len(batches)]
-                found = batches[0] if not plan else merge_searches(query, batches, plan)
-                def matches(asset):
-                    return (asset.license_code in versions and asset.license_version == versions[asset.license_code]
-                            and asset.width and asset.height and asset.width * asset.height <= 16_000_000)
-
-                if all_licenses:
-                    # Prioritize likely matches within the bounded batch. Only policy can approve them.
-                    candidates = sorted(found.assets, key=lambda asset: not matches(asset))[:limit]
-                else:
-                    candidates = [asset for asset in found.assets if matches(asset)][:limit]
-        except (DiscoveryError, ValueError) as exc:
-            raise AdvisorError(str(exc)) from None
+                candidates = [asset for asset in candidates if matches(asset)]
+        candidates = candidates[:limit]
         records = []
         for number, asset in enumerate(candidates, 1):
             if progress:
@@ -147,7 +166,8 @@ class AdvisorService:
         return AdvisorResults(found.query, tuple(records), found.returned_count,
                               found.duplicates_removed, found.retrieved_at_utc,
                               terms if plan and editing_preferences else (),
-                              tuple((i, previews[id(r)]) for i, r in enumerate(records) if id(r) in previews), partial_error)
+                              tuple((i, previews[id(r)]) for i, r in enumerate(records) if id(r) in previews),
+                              partial_error, recovery_url)
 
     def refresh_evidence(self, record, preferences):
         """Renew only a matching file and rights snapshot, never just its timestamp."""

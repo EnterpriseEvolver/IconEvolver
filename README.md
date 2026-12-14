@@ -76,6 +76,10 @@ for all matching images. All other verification checks still apply.
 See the [M6 illustrated Windows guide](docs/screenshots/m6-advisor/IconPress-M6-guide.pdf) including [BYOK (Bring Your Own Key) setup](docs/screenshots/m6-advisor/byok-setup.png).
 The 1-20 limit is a maximum. Use **Wikimedia Commons** or **All sources**
 for broader research and **All images found** to see reasons for exclusions.
+**All sources** searches the full Openverse index and Commons directly on every
+search. Results are interleaved and deduplicated before the shared limit.
+If one service fails, you can still use results from the other. Community
+creations on itch.io have their own search and are separate from editable sources.
 
 The **Show** menu counts only images evaluated in this search. **Available to use**
 means eligible under the current policy and intended use. It does not establish ownership
@@ -163,8 +167,12 @@ Headers identify the client and desired format; they cannot guarantee access
 through a service outage or security challenge.
 
 For HTTP 429, wait before trying again; the app displays a safe numeric
-`Retry-After` value when available. For HTTP 403, retry later and contact
-Openverse support if persistent. Earlier tests showed that bearer authentication
+`Retry-After` value when available. For HTTP 403, select **Open Openverse in browser**.
+This opens the failed public API query in your default browser. Complete any
+challenge there, then click **Retry search** in IconPress. Seeing JSON means
+the browser reached the API. IconPress does not import browser cookies, so
+access may still be blocked in the app. Use **Commons direct** or continue with
+the available results in **All sources**. Earlier tests showed that bearer authentication
 also encountered the security challenge, so registering is not a proven cure.
 Optional registered access is for higher usage limits; M3 does not implement
 credential storage or automatic token refresh. Do not share a developer secret

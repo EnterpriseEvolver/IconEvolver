@@ -123,8 +123,9 @@ def _read(parsed, media, maximum):
             raise NetworkError("Source redirect refused; exact identity must be reviewed.")
         if parsed.hostname == "api.openverse.org":
             if response.status == 403:
-                raise NetworkError("Openverse HTTP 403: access blocked by the service or its security protection. "
-                                   "A bearer token is not a proven fix. Select Commons direct and search again.")
+                if response.getheader("cf-mitigated", "") == "challenge":
+                    raise NetworkError("Openverse HTTP 403: complete the security challenge in your browser, then retry.")
+                raise NetworkError("Openverse HTTP 403: access blocked. Check for a browser challenge or retry later.")
             if response.status == 429:
                 wait = response.getheader("Retry-After", "")
                 delay = f"Wait {int(wait)} seconds before searching again." if wait.isascii() and wait.isdecimal() and len(wait) <= 6 else "Wait before searching again."
