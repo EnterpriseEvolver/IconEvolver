@@ -109,6 +109,24 @@ def self_test(destination):
         next(w for w in panel.winfo_children() if isinstance(w, ttk.Button) and w["text"] == "Apply settings").invoke()
         result["checks"]["masked_session_entry"] = store.get("google") == sample
         store.clear()
+        from iconpress.clients.windows.internal_window import InternalWindow
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "synthetic.png"
+            path.write_bytes(buffer.getvalue())
+            local = InternalWindow(app, path)
+            wait_until(lambda: not local.busy)
+            locked = local.apply_button.instate(["disabled"])
+            local.owner.set("Example Studio")
+            local.consent.invoke()
+            local.style.set("Circle")
+            local.apply_button.invoke()
+            wait_until(lambda: not local.busy)
+            folder = local.editor.export(Path(temp) / "internal")
+            result["checks"]["internal_image"] = (
+                locked and local.save_button.instate(["!disabled"])
+                and (folder / "icon.ico").is_file() and (folder / "INTERNAL_USE.txt").is_file()
+                and not (folder / "original.png").exists())
+            local.close()
         app.query.set("synthetic test")
         result["checks"]["broad_defaults"] = (
             app.source.get() == "All sources" and app.terms.get() == "All licenses" and app.filter.get() == "all")

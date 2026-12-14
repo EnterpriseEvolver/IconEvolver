@@ -43,6 +43,11 @@ def local_icon(data, style):
     """A center crop with optional antialiased corners. Preserve existing transparency."""
     with decode_image(data) as original:
         icon = ImageOps.fit(ImageOps.exif_transpose(original), (1024, 1024), method=Image.Resampling.LANCZOS)
+    return shaped_png(icon, style)
+
+
+def shaped_png(icon, style):
+    """Apply a preset to a 1024px RGBA canvas owned by the caller."""
     if style != "Square crop":
         mask = Image.new("L", (2048, 2048))
         draw = ImageDraw.Draw(mask)

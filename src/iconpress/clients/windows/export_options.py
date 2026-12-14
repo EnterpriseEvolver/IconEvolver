@@ -90,6 +90,9 @@ def show_saved(parent, folder, *, original_only=False):
             name = stem + extension
             if (folder / name).is_file():
                 file_row(label, name)
+    if (folder / "INTERNAL_USE.txt").is_file():
+        file_row("Internal icon", "icon.png")
+        file_row("Permission record", "INTERNAL_USE.txt")
     file_row("Windows shortcut", "icon.ico")
     ttk.Label(panel, text="Right-click the shortcut. Choose Properties > Shortcut > Change Icon > Browse.\n"
               "Select icon.ico and keep it in this folder.").pack(anchor="w", pady=6)

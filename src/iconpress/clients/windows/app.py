@@ -150,7 +150,9 @@ class AdvisorApp:
         top = ttk.Frame(root, padding=(20, 8))
         top.pack(fill="x")
         ttk.Label(top, text=DISPLAY_NAME, font=("Segoe UI", 23, "bold")).pack(side="left")
-        ttk.Label(top, text="Find, create and share icons.", padding=(18, 0)).pack(side="left")
+        self.import_image_button = ttk.Button(top, text="Import image...", style="Accent.TButton",
+                                              command=self.import_image)
+        self.import_image_button.pack(side="left", padx=14)
         self.saved_button = ttk.Button(top, text="Re-export saved edit...", command=self.choose_saved)
         self.saved_button.pack(side="right", padx=8)
         self.policy_label = ttk.Label(top, text="Policy 0.1.0 · Draft")
@@ -397,7 +399,7 @@ class AdvisorApp:
 
     def _busy_controls(self, busy):
         self.restore_button.configure(state="disabled" if busy or self.editing_active or not self.original_description else "normal")
-        for button in (self.import_button, self.browser_button, self.retry_button, self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box, self.create_button):
+        for button in (self.import_image_button, self.import_button, self.browser_button, self.retry_button, self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box, self.create_button):
             button.configure(state="disabled" if busy or self.editing_active else "normal")
 
     def update_intent_label(self):
@@ -904,6 +906,10 @@ class AdvisorApp:
 
     def mark_query_edited(self, *_):
         self.query_edited = True
+
+    def import_image(self):
+        from iconpress.clients.windows.internal_window import choose_image
+        return choose_image(self)
 
     def open_community(self):
         from iconpress.clients.windows.community_window import CommunityWindow

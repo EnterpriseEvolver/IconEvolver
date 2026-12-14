@@ -14,6 +14,11 @@ Share on itch.io > Guided setup after generating a new image.
 Windows may warn about an unknown publisher. Verify the ZIP hash against
 the builder's trusted copy before launching. Follow your computer's policy.
 
+Import image... edits a local PNG or JPEG (up to 10 MB and 16 megapixels).
+Confirm private or internal editing rights and save a new folder with a PNG,
+ICO and self-reported permission record. No public license is issued.
+This editor does not upload the file. Convert SVG to PNG before importing.
+
 Find & modify searches online for free. Try Commons direct with red panda.
 Only eligible results can be saved or edited. Check source rights and notices.
 Save original + ICO + Teams saves the original and two ready-to-use formats.
