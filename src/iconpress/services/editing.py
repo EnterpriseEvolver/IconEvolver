@@ -150,6 +150,41 @@ class EditingService:
             raise EditingError("Export context changed; export refused.")
         return latest, evaluate(artifact.asset, latest, preferences, policy), policy
 
+    def share_creation(self, handle, preferences, title, credit, consent, *, url="", exe="",
+                         destination=None, context_valid=lambda: True, community_keywords=None):
+        from iconpress.services import community, itch
+
+        def authorize():
+            with self._lock:
+                artifact = self._edits.get(handle)
+            if not isinstance(artifact, GeneratedImage):
+                raise EditingError("Only a current Create from scratch result can be shared.")
+            self._authorize_export(artifact, preferences, context_valid)
+            return artifact
+
+        artifact = authorize()
+        key = self.credentials.get(artifact.result.provider)
+        if key and (key in title or key in credit or key in url or key in (community_keywords or "")):
+            raise EditingError("Remove the API key from the sharing fields.")
+        item = itch.Contribution.prepare(artifact, title, credit, consent)
+        listing = None
+        if community_keywords is not None:
+            listing = community.prepare(item.title, item.credit, url, community_keywords)
+        if destination is not None:
+            authorize()
+            itch.pack(destination, [item.row()])
+            message = "Saved one CC0 image and credits locally. No upload."
+        else:
+            count = itch.publish(item, url, exe, authorize)
+            message = f"Butler accepted the upload ({count} images). Check processing and visibility on itch.io."
+        if listing:
+            try:
+                community.save_local(listing)
+                message += " Listed in Community on this PC only."
+            except OSError:
+                message += " Could not save local listing. Do not repeat the upload."
+        return message
+
     def export(self, handle, preferences, destination, *, teams=None, context_valid=lambda: True):
         if not isinstance(handle, str):
             raise EditingError("A service-issued result handle is required.")

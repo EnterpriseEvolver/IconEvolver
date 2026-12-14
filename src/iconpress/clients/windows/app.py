@@ -109,6 +109,8 @@ class AdvisorApp:
         self.refresh_errors = {}
         self.refresh_active = None
         self.query = tk.StringVar(value="red panda")
+        self.query_edited = False
+        self.query.trace_add("write", self.mark_query_edited)
         self.limit = tk.StringVar(value="10")
         self.source = tk.StringVar(value="Find for editing")
         self.use = tk.StringVar(value="Commercial / public software")
@@ -173,9 +175,14 @@ class AdvisorApp:
         self.limit_box.pack(side="left", padx=(0, 10))
         ttk.Label(paths, text="Search & verify licenses for free, then choose an image to edit.").grid(
             row=1, column=0, sticky="w", pady=(4, 0))
-        self.create_button = ttk.Button(paths, text="Create from scratch...", style="Accent.TButton",
+        create = ttk.Frame(paths)
+        create.grid(row=0, column=1, sticky="ew")
+        self.create_button = ttk.Button(create, text="Create from scratch...", style="Accent.TButton",
                                         command=self.open_creator)
-        self.create_button.grid(row=0, column=1, sticky="w")
+        self.create_button.pack(side="left")
+        self.community_button = ttk.Button(create, text="Search  Community Creations  (itch.io)",
+                                           style="Accent.TButton", command=self.open_community)
+        self.community_button.pack(side="left", padx=8)
         ttk.Label(paths, text="Review your prompt first. AI generation is paid and uses only text.").grid(
             row=1, column=1, sticky="w", pady=(4, 0))
         ai = ttk.Frame(root, padding=(20, 0, 20, 8))
@@ -788,6 +795,13 @@ class AdvisorApp:
             url = image_page(self.session.results.records[index])
             if url:
                 webbrowser.open(url)
+
+    def mark_query_edited(self, *_):
+        self.query_edited = True
+
+    def open_community(self):
+        from iconpress.clients.windows.community_window import CommunityWindow
+        return CommunityWindow(self.root, self.query.get() if self.query_edited else "")
 
     def open_creator(self):
         if self.busy or self.editing_active:

@@ -303,3 +303,9 @@ Official implementation references: [Commons imageinfo](https://www.mediawiki.or
 - `.env.example`, `.gitignore`: safe configuration scaffolding; no real credentials.
 
 No harness's chat history is required. Keep the repository as the source of truth. Development AI subscription access is separate from runtime API access and billing.
+
+## itch.io sharing preview
+
+After Create from scratch, choose **Share on itch.io** to add a credited PNG to your CC0 asset pack or save a single ZIP. See [setup and collection management](docs/ITCH_SHARING.md).
+
+Choose **Search  Community Creations  (itch.io)** and search for **dog playing poker** to find *Against All Odds*. [Community discovery and opt-in listings](docs/ITCH_SHARING.md#discover-artwork-in-iconpress-community) use a bundled catalog and local metadata. Open the creator page to review the artwork and terms.

@@ -1,0 +1,43 @@
+﻿# Share a collection on itch.io
+
+Use **Create from scratch → Share on itch.io** after generating an image. Sharing uses the existing result and costs no additional generation credits. The same form can save a single ZIP locally without an itch.io account. For a local ZIP choose a new filename.
+
+## Set up once
+
+1. From the [itch.io dashboard](https://itch.io/dashboard), create a free downloadable asset pack. Pick a public handle and a project URL. Add a cover, sample artwork and a description. Start in Draft while you check the files.
+2. Complete **AI Disclosure** for generated graphics. Describe the human curation, disclose the generator, add a CC0 tag and link the [CC0 dedication](https://creativecommons.org/publicdomain/zero/1.0/). Review [itch.io’s quality rules](https://itch.io/docs/creators/quality-guidelines) and [publisher terms](https://itch.io/docs/legal/terms). Select distinctive, useful artwork. Avoid bulk posting and near duplicates.
+3. Follow the [official Butler setup](https://itch.io/docs/butler/installing). Extract the Windows download, open PowerShell in its folder and run ` .\butler.exe login` to authorize your itch.io account. Use the same Windows account as IconPress. Butler manages authentication.
+4. In the share form, enter a title and public name or alias, paste the project URL and browse to the trusted butler.exe. Review the preview and rights statement. If you agree, check the CC0 box and click **Publish to itch.io**. After Butler accepts the upload, use **View project** and the dashboard to check processing, download the pack and set the project to Public when ready. Project visibility, pricing, AI disclosure, screenshots and page text are managed on itch.io.
+5. For each later addition, enter a title, confirm CC0 for that image and publish. The previous credit, URL and Butler path are filled in. Review them before publishing.
+
+## Example page copy
+
+**Against All Odds · A collection of playful animal icons**
+
+Curated by [your public name]. These AI illustrations were generated from text with IconPress using [provider/model]. Download the PNGs to use or remix, including commercially. I dedicate any copyright and related rights I hold in these contributions under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Credit is optional. If you make something with these, I’d love to see it in the comments.
+
+## What gets shared
+
+Each download includes full-size PNGs with source metadata removed and CREDITS.txt with each title, contributor, provider, reported model when available, SHA-256 and CC0 notice. Prompts and provider request IDs are excluded. Review visible details in the image itself. The dedication is permanent and covers only rights you can grant. IconPress does not verify third-party rights. Search results and edits of existing images are excluded.
+
+## Managing the collection
+
+Keep a backup of `%LOCALAPPDATA%\IconPress\itch`. It contains settings and a SQLite collection per project, including images and public credits. [Butler push](https://itch.io/docs/butler/pushing) updates a dedicated channel with the full local collection, up to 250 images or 400 MB of PNGs. Use one PC per collection. A fresh installation without the database creates a new channel. Do not edit that channel separately or remove a remote image and expect the local collection to change. There is no remote sync or removal tool in this preview.
+
+If the upload times out or the app closes during a push, check the dashboard before retrying. A server update can succeed even if local confirmation failed. Check your login and project URL. A successful push does not confirm that processing is complete or the page is public.
+
+## Discover artwork in IconPress Community
+
+Choose **Search  Community Creations  (itch.io)** beside **Create from scratch**. If you typed a description, the window starts with those words. Choose **Show all** to browse. Try **dog playing poker**, **handstand** or **IconPressUser** to find *Against All Odds*. The search matches all words across title, creator and keywords, ignoring punctuation, word order and case. It runs locally without an API key. Select **Open on itch.io** to see the artwork, check current terms and download from the creator.
+
+The Community catalog ships with this release. It does not crawl itch.io, index arbitrary project tags or check whether a page is still public. Listings are discovery links. A creator's CC0 claim cannot unlock advisor editing, previews or export.
+
+### Add a listing
+
+In Share on itch.io, check **List in Community on this PC** and enter 1 to 12 comma-separated keywords (40 characters each). Include the itch.io project URL even if you choose Save single ZIP. After saving the ZIP or a successful Butler upload, reopen Community. **This PC** identifies a local listing. A ZIP still needs uploading, and the project must be made public separately. Local metadata lives under %LOCALAPPDATA%\IconPress\itch\community. Reusing the same project, title and creator updates that listing.
+
+Once the project is public, select the local entry and choose **Save listing for review**. Choose a new JSON filename. Review the title, creator, URL, keywords and license, then send the file to the catalog maintainer for consideration. No automatic submission occurs. The JSON contains no artwork, prompt or provider settings.
+
+### Maintainer review
+
+Check the public project URL, credits, AI disclosure, downloadable item, creator consent and CC0 statement for that specific image. Review keywords for relevance and personal information. Add the reviewed JSON object to the array in [community.json](../src/iconpress/services/community.json) and run the Community tests before distributing a new build. Keep project, title and creator combinations unique. Remove stale or withdrawn links in subsequent builds. Older offline copies retain their bundled entries.

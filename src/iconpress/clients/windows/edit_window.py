@@ -91,6 +91,10 @@ class EditWindow:
             side="left", padx=10)
         self.options_button = ttk.Button(save, text="Teams options...", command=self.choose_export, state="disabled")
         self.options_button.pack(side="right")
+        if self.creating:
+            self.share_button = ttk.Button(save, text="Share on itch.io...", state="disabled",
+                                           command=self.share)
+            self.share_button.pack(side="right", padx=6)
         comparison = ttk.Frame(frame)
         comparison.pack(fill="both", expand=True)
         self.image_labels = []
@@ -274,6 +278,13 @@ class EditWindow:
     def _save_state(self, state):
         self.export_button.configure(state=state)
         self.options_button.configure(state=state)
+        if self.creating:
+            self.share_button.configure(state=state)
+
+    def share(self):
+        if self.creating and self._current_result() and self.valid() and not self.busy:
+            from iconpress.clients.windows.itch_window import ShareWindow
+            return ShareWindow(self)
 
     def quick_save(self):
         if not self._current_result() or self.busy or not self.valid():

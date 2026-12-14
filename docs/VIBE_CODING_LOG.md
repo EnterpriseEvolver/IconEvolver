@@ -503,3 +503,79 @@ Started AdvisorApp via .venv/Scripts/python.exe with PYTHONPATH=src. Tk winfo_vi
 ## E065 - 2026-12-14 Eastern - Shortcut branch handoff
 
 Created m7_update_shortcut from local master at 704ed71 with git switch -c. Verified the same nine modified files and one untracked screenshot with git status --short --branch. No commit or push.
+
+## E066 - 2026-12-14 Eastern - Executable link
+
+Sorted dist executables by LastWriteTime with Get-ChildItem. Verified dist/preview/IconPress-0.4.0-M6/IconPress-0.4.0-M6.exe with Get-FileHash against FILES.sha256.json. SHA-256 matched. No rebuild or launch.
+
+## E067 - 2026-12-14 Eastern - Second take setup
+
+Checked 12 notes pages via ZipFile and copied the short deck with File.Copy. Opened From Beginning in PowerPoint. Verified slide 1 of 12, teleprompter, microphone enabled, camera off and recording off at 00:00. No audio test or app changes.
+
+## E068 - 2026-12-14 Eastern - Preserve Take 2 and prepare Take 3
+
+FFmpeg volumedetect confirmed non-silent AAC in dist/IconPress-M7-Short/IconPress-Take-2.mp4 (2:48.27). Saved Take 2 in PowerPoint. ZipFile counted 12 embedded recordings in Take 2 and zero in the new IconPress-Take-3.pptx copied from IconPress-Record.pptx. Verified slide 1 of 12, mic enabled, camera and recording off. No app changes.
+
+## E069 - 2026-12-14 Eastern - Take 3 posting preparation
+
+PowerPoint confirmed export of dist/IconPress-M7-Short/IconPress-Take-3.mp4. FFmpeg volumedetect found non-silent AAC, duration 3:44.07. Saved the deck and checked 12 media entries with ZipFile. Opened the Week 1 form, verified its GitHub and two Drive link fields and located the private M7 revised report. No submission.
+
+## E070 - 2026-12-14 Eastern - Upload attempt
+
+Automatic approval review rejected upload_file for IconPress-Take-3.mp4 because the private recording's destination needs explicit approval. No file transferred.
+
+## E071 - 2026-12-14 Eastern - Take 3 upload
+
+After explicit approval, Drive upload_file returned success for IconPress-Take-3.mp4. Opened the resulting file URL and verified its name and Restricted access. The class form requests publicly shared links. No report or form changes.
+
+## E072 - 2026-12-14 Eastern - Video link verification
+
+After confirmation, reopened sharing for IconPress-Take-3.mp4. Google Drive showed Anyone with the link and Viewer. Closed the dialog. No report permission change or form submission.
+
+## E073 - 2026-12-14 Eastern - Report link
+
+Verified the revised Week 1 Path C report in Drive. With approval, changed Restricted to Anyone with the link. Google Docs confirmed Access updated and Viewer. Older report untouched. No form submission.
+
+## E074 - 2026-12-14 Eastern - Community publishing research
+
+Reviewed itch.io AI Assisted and CC0 listings, creator quality guidelines, publisher terms and butler upload docs, Flickr copyright guidance and the Creative Commons CC0 deed. Catalog tags alone cannot establish clearance. Research only. No upload, app change or policy change.
+
+## E075 - 2026-12-14 Eastern - Quick share on itch.io
+
+Created feature/itch-quick-publish from master with git switch -c, preserving existing log edits. Updated edit_window.py and editing.py, added itch_window.py, services/itch.py, docs/ITCH_SHARING.md, README guidance and synthetic test coverage. Checked itch.io creator quality guidelines and Butler setup and pushing docs. No paid call or live upload.
+
+Initial sandbox run had 319 passes and 49 Tk initialization errors. Moved the unusable preview to build/itch-excluded-tk. With installed Tcl accessible, ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-itch75b passed 368. Inspected build/itch-form.png from build/itch_capture.py with synthetic artwork. Butler was mocked.
+
+Ran build/m6-env/Scripts/python.exe build/itch_share_build.py --preview using a build_portable.py copy with preview directories changed to itch-share. PowerShell reported status 1 on redirected PyInstaller stderr. Build logged completion, Get-FileHash matched the generated ZIP checksum and the new executable --self-test build/itch-smoke.json passed all 14 checks. Live authentication, push, processing and visibility remain unverified. Butler absent from PATH. No commit or push.
+
+## E076 - 2026-12-14 Eastern - First contributor setup
+
+Opened the itch.io dashboard in Edge and reached login. Verified the open export's text_to_image origin and SHA-256 via Get-FileHash. Visually confirmed the handstanding card-playing dog. Used build/itch_draft.py with the existing raster service to prepare a 1024 square PNG in build/itch-dog. The earlier build's export cannot be reopened by the new share dialog. No paid call or upload.
+
+## E077 - 2026-12-14 Eastern - First itch.io draft
+
+Used build/itch_draft.py with the requested handle and checked the PNG and CREDITS.txt ZIP entries. In Edge selected Game assets, No payments, AI graphics, cc0, Comments and Draft. Verified the saved cover and description. The web uploader rejected the ZIP pending email verification. No public release or Butler push.
+
+## E078 - 2026-12-14 Eastern - Asset upload
+
+Retried the web upload of build/itch-dog/Against-All-Odds-CC0.zip after email verification. Edge showed Success and 2 MB. Changed Executable to Graphical assets, confirmed No payments, Comments and Draft, saw Saved and checked the file name and type again. Manual UI check only. No Butler push.
+
+## E079 - 2026-12-14 Eastern - Public visibility
+
+User selected Public and saved. Confirmed Public in the editor. After an initial HTTP 429, Edge InPrivate showed the project title, Download link, Against-All-Odds-CC0.zip and login prompt. Did not download the archive. Manual browser verification only.
+
+## E080 - 2026-12-14 Eastern - Community search feasibility
+
+Reviewed itch.io docs/creators/getting-indexed and docs/api/serverside, services/itch.py and license policy. Invoke-WebRequest to the newest CC0 game assets XML feed returned HTTP 429. Tags support browse, and no public keyword search endpoint was listed. Local collections store titles and credits but do not cover manual uploads or confirm public visibility. Research only. No application tests or external changes.
+
+## E081 - 2026-12-14 Eastern - Curated Community preview
+
+Implemented the requested itch.io discovery pilot in services/community.py and community.json, clients/windows/community_window.py, app.py, itch_window.py, services/editing.py and tools/build_portable.py. Added tests/test_community.py and updated README and ITCH_SHARING. Seeded the public Against All Odds listing. Local opt-in and JSON export support manual review. No remote sync, image import, license change, live Butler upload, paid call or push.
+
+Initial sandbox Tk probe could not find init.tcl. With installed Tk accessible, ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-community2 passed 380 tests. Inspected build/community.png and build/community-share.png from the test dialogs. The browser launch and Butler upload were mocked.
+
+Ran build/m6-env/Scripts/python.exe build/community_build.py --preview with a copy of tools/build_portable.py targeting separate community directories. The executable --self-test build/community-smoke.json passed 14 checks. Get-FileHash matched the build ZIP checksum and zipfile verified the bundled catalog against the source bytes.
+
+## E082 - 2026-12-14 Eastern - Community button
+
+Updated app.py, README and ITCH_SHARING. Ran build/check82.py with PYTHONPATH=src and inspected build/button82.png at 1080x760. Button width matched the requested 251 pixels. ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-community82 passed 380 tests. Ran build/m6-env/Scripts/python.exe build/community82.py --preview using separate preview directories. Packaged --self-test passed in build/smoke82.json.

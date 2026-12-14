@@ -63,6 +63,7 @@ def main():
     icon = ROOT / "packaging" / "iconpress.ico"
     command = [sys.executable, "-m", "PyInstaller", "--onefile" if args.onefile else "--onedir", "--windowed", "--noupx",
                "--icon", str(icon), "--add-data", f"{icon}:packaging",
+               "--add-data", f"{ROOT / 'src/iconpress/services/community.json'}:iconpress/services",
                "--name", RELEASE_NAME, "--paths", str(ROOT / "src"), "--paths", str(ROOT / "tools"),
                "--distpath", str(bundle if args.onefile else dist), "--workpath", str(work / "pyinstaller"),
                "--specpath", str(work), "--version-file", str(version_file),

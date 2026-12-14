@@ -2,6 +2,8 @@
 
 Updated: 2026-12-14 Eastern | Baseline v0.1.0 | Codex
 
+- E066 - M7 handoff. Get-FileHash confirmed the latest dist/preview executable matches its manifest. No blockers. Run in place with _internal.
+
 - E064 - Embedded the E049 panda ICO in Windows packaging and Tk. The verified folder build is under dist/preview. Desktop Auto Preview points there. 361 tests and 14 packaged checks passed. See E064 for native shortcut verification. Single-file build not repeated.
 - E063 - Short M7 narration and recording kit in docs/M7_SHORT.md and dist/IconPress-M7-Short.zip. Twelve slides, 1:50 reference video, 360 tests passed. Next record voiceover. See E063 for checks.
 - E062 - M7 refreshed. See SUBMISSION.md and M7_WALKTHROUGH.md, three m7-latest screenshots, private Google Doc and dist/IconPress-M7-Refresh.zip. 360 offline tests passed. E062 lists verification commands. Next review narration, sharing and submission. No app change.
@@ -85,3 +87,35 @@ Updated: 2026-12-14 Eastern | Baseline v0.1.0 | Codex
 Date/time; harness/model (if known); branch/commit; milestone; completed changes/files; exact commands and actual results; known failures/risks; user decisions; next smallest task; evidence log entry IDs. Never include credentials.
 
 E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes remain unstaged for review and commit.
+
+- E067 - M7 re-recording staged in dist/IconPress-M7-Short/IconPress-Take-2.pptx. PowerPoint verified at slide 1. Next record and save narration.
+
+- E068 - M7 Take 2 saved as MP4 and PPTX. Take 3 ready for narration on slide 1. No blockers.
+
+- E069 - M7 Take 3 exported and saved. Week 1 form open. Next arrange Drive viewer links before submission.
+
+- E070 - Take 3 upload blocked pending explicit Google Drive destination approval. No sharing or submission.
+
+- E071 - Take 3 uploaded to Google Drive. Verified the target file in Chrome. Link access pending confirmation.
+
+- E072 - Take 3 Viewer link verified in Drive. Next use the video URL in the Week 1 form and arrange report access.
+
+- E073 - M7 revised report and Take 3 both have Viewer links ready for the Week 1 form. Next review and submit.
+
+- E074 - Publishing research. Consider a curated itch.io asset pack pilot. Direct publishing and Energypoint implementation remain open.
+
+- E075 - feature/itch-quick-publish adds Create from scratch sharing, credited CC0 packs and Butler push. See docs/ITCH_SHARING.md and E075 for commands. 368 offline tests and 14 packaged checks passed. Preview under dist/itch-share. Next verify a real draft project with Butler and user approval.
+
+- E076 - Located the earlier Google text generation, checked the original JPEG hash and staged a local PNG for itch.io. Awaiting account sign-in and publication choices.
+
+- E077 - Private itch.io asset draft saved. Verify account email before retrying the ZIP upload. Public release awaits review.
+
+- E078 - After email verification, itch.io accepted Against-All-Odds-CC0.zip as Graphical assets. Saved as Draft in Edge. Next step is public release only with approval.
+
+- E079 - User published Against All Odds. Verified signed-out page and ZIP listing in Edge InPrivate. No further publishing step. Butler remains untested.
+
+- E080 - itch.io discovery feasibility reviewed. Proposed local keyword lookup and opt-in shared catalog linking to project pages. No new source or policy change. Next decide catalog distribution.
+
+- E081 - Community preview on feature/itch-quick-publish. Community (itch.io) finds Against All Odds. Opt-in listings stay local until reviewed and bundled. See E081 for build commands and checks (380 tests, 14 packaged checks). Run dist/community/IconPress-0.4.0-M6/IconPress-0.4.0-M6.exe in place. Next review the submission workflow before distribution.
+
+- E082 - Search Community Creations (itch.io) uses the Create from scratch accent style. Latest preview under dist/community82. Verified minimum window size, 380 tests and packaged self-test. Next review the preview.

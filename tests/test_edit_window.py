@@ -325,3 +325,37 @@ def test_open_editor_resumes_only_after_refresh(editor):
     assert window.valid() and str(window.generate_button["state"]) == "normal"
     assert window.record is app.session.results.records[0] and window.record is not expired
     provider.edit.assert_not_called()
+
+def test_share_from_scratch(editor, tmp_path, monkeypatch):
+    from iconpress.services import itch
+    window, provider = editor
+    app = window.parent
+    window.close()
+    provider.create.return_value = provider.edit.return_value
+    app.create_button.invoke()
+    creator = app.editor_window
+    creator.prompt.set("Synthetic poker dog")
+    assert creator.share_button.instate(["disabled"])
+    creator.generate()
+    finish_edit(creator)
+    monkeypatch.setattr(itch, "home", lambda: tmp_path)
+    upload = MagicMock()
+    monkeypatch.setattr(itch, "push", upload)
+    dialog = creator.share()
+    dialog.title.set("Against all odds")
+    dialog.credit.set("Ada")
+    dialog.url.set("artist/icons")
+    dialog.exe.set("synthetic")
+    dialog.send.invoke()
+    upload.assert_not_called()
+    dialog.consent.set(True)
+    dialog.send.invoke()
+    finish(app, lambda: not dialog.busy)
+    upload.assert_called_once()
+    assert not dialog.consent.get()
+    dialog.close()
+    again = creator.share()
+    assert again.credit.get() == "Ada" and again.url.get() == "artist/icons"
+    assert not again.title.get() and not again.consent.get()
+    again.close()
+    creator.close()
