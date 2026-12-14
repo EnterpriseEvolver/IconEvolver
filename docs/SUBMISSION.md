@@ -26,8 +26,8 @@ Suggested caption: IconPress checks source rights and file identity on the Windo
 
 ## M7 review copy
 
-The [timed voiceover script](M7_WALKTHROUGH.md) follows the 2 minute 50 second captioned demo. In the [brand identity example](screenshots/m7-brand-review.jpg), seven results move to review. Switching back to private use restores eligibility. The recording covers local editing, export choices, BYOK and the creation screen. No paid generation runs.
+The [timed voiceover script](M7_WALKTHROUGH.md) follows the 3 minute 22 second captioned demo. In the [brand identity example](screenshots/m7-brand-review.jpg), seven results move to review. Switching back to private use restores eligibility. The recording covers local editing, export choices, BYOK and the creation screen. One authorized Google edit adds sunglasses and a leather jacket. See the comparison at 2:11 and the full-size export at 2:19. Text-only generation stops at the prompt.
 
-The final 44 seconds explain how [milestones](MILESTONES.md) drove development, how the Codex, Claude Code and Copilot stubs point to the [shared guide](AGENT_GUIDE.md), and how we used the [vibe coding log](VIBE_CODING_LOG.md) to build in public, including failed tests.
+From 2:38 to 3:12 the captions explain how [milestones](MILESTONES.md) drove development, how the Codex, Claude Code and Copilot stubs point to the [shared guide](AGENT_GUIDE.md), and how we used the [vibe coding log](VIBE_CODING_LOG.md) to build in public, including failed tests.
 
 The local review ZIP under `dist` includes a Word copy of the private Google Doc, silent MP4 and narration in PDF and Markdown. To add narration, record from 00:00 while watching the demo and export a separate copy. Before submission check the imported document layout, reviewer access to both links, the [public repository](https://github.com/EnterpriseEvolver/IconPress) and the form fields. No submission has been made.

@@ -399,3 +399,10 @@ Started AdvisorApp via .venv/Scripts/python.exe with PYTHONPATH=src. Tk winfo_vi
 - Captured the Windows app and assembled a silent 2:50 captioned walkthrough with timed holds and development notes. Seven eligible red panda results moved to review for brand use and returned to eligible for private use. See screenshots/m7-brand-review.jpg and M7_WALKTHROUGH.md. Demonstrated local styling and export options. No paid call.
 - Ran `$env:ICONPRESS_TEST_TK='1'; .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-m7-review` (341 passed) and `.venv/Scripts/python.exe -m zipfile -t dist/IconPress-M7-review.zip` (passed). Checked sampled video frames and both narration pages.
 - Verified public repository access. Automatic review blocked the private video upload pending permission. Browser host unavailable for form inspection. Next review voiceover and sharing, verify the form and submit only on request. No app change, push or submission.
+
+
+## E049 - 2026-12-14 Eastern - M7 live Google edit
+
+- After explicit approval for one paid request, refreshed the red panda search in packaged M6 and opened the eligible Mathias Appel CC0 image (24986761703). Google returned the panda wearing oversized sunglasses and a black leather jacket. Requested and reported model gemini-nano-banana-3. No retry. Save all produced edited.jpg, icon.ico and teams-background.png.
+- Local captures build/M7/bikerPrompt.jpg, bikerResult.jpg and bikerAfter.jpg show the real prompt, waiting state and comparison. Shortened the wait for the walkthrough. Used the exported JPEG for the close-up and closing shot. No additional paid request.
+- Rebuilt the local MP4, script and review ZIP. FFmpeg review found a 10-second extra hold, trimmed it and checked the final duration (3:22), close-up and closing frame. Python zipfile.testzip returned None. No runtime changes. E048 offline results still apply. No publication or submission.

@@ -54,25 +54,41 @@ The blurred edges keep the whole image visible. Save all also includes the full-
 
 ## 1:46 to 1:56   Bring Your Own Key
 
-I can use my own provider key for AI features. I left these fields blank for the demo. Basic search and local editing work without a key.
+I use my saved Google key for the next edit. Search and local styles work without a key.
 
-## 1:56 to 2:06   Create from a prompt
+## 1:56 to 2:05   Give the panda a new look
 
-I asked Codex to give both paths equal visibility. Create from scratch sends only text when I press Generate. I stop before the paid call.
+I switch to Google and ask for oversized sunglasses and a black leather biker jacket. Keep the pose, the branch and the forest.
 
-## 2:06 to 2:17   Plan before coding
+## 2:05 to 2:11   Start with the original
+
+IconPress rechecks the source and sends the verified photo and my instructions to Google.
+
+## 2:11 to 2:19   Same branch. New attitude.
+
+Here’s the original on the left and Google’s edit on the right. Look at the sunglasses and the silver zippers.
+
+## 2:19 to 2:28   Ready for my desktop
+
+I saved this version as a full-size photo, a Windows shortcut icon and a Teams background. All three come from that one edit.
+
+## 2:28 to 2:38   Create from a prompt
+
+I can also start with just words. This is a separate workflow, and I stop here before generating another image.
+
+## 2:38 to 2:49   Plan before coding
 
 I broke the work into checkpoints. I tested discovery and license checks first, then added the interface, AI tools and Windows packaging.
 
-## 2:17 to 2:29   Keep one source of truth
+## 2:49 to 3:01   Keep one source of truth
 
 Short files point Codex, Claude Code and Copilot to one guide. I can switch tools and recover the project state without relying on chat memory.
 
-## 2:29 to 2:40   Keep the failed tests
+## 3:01 to 3:12   Keep the failed tests
 
 I recorded failures as well as fixes. When a request failed, I compared it with Postman and asked Codex for better diagnostics.
 
-## 2:40 to 2:50   Test the next click
+## 3:12 to 3:22   One photo, three uses
 
-I had missed a feature in my own app. I asked Codex to put both paths up front and made saving the result a separate action.
+I wanted a shortcut icon. Now I can trace the photo, explain why I chose it and take this panda to my next meeting.
 

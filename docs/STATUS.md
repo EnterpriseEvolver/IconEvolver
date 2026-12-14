@@ -2,6 +2,7 @@
 
 Updated: 2026-12-14 Eastern | Baseline v0.1.0 | Codex
 
+- E049 - M7 demo revised. One approved Google edit and export succeeded in packaged M6. [Script](M7_WALKTHROUGH.md) and local review ZIP updated. FFmpeg confirmed 3:22 and ZIP integrity passed. Next record optional narration and review sharing before submission.
 - E048 - M7 review package prepared. [Checklist](SUBMISSION.md), [narration](M7_WALKTHROUGH.md), [brand review](screenshots/m7-brand-review.jpg), private document and local dist/IconPress-M7-review.zip. Offline Tk suite passed 341 tests and ZIP integrity passed (commands in E048). Next review the import, add optional narration, authorize reviewer access and check the form. No submission.
 - E047 - M7 preparation. Updated the architecture diagram with BYOK and captured the M6 interface for the [combined guide](screenshots/m6-advisor/IconPress-M6-architecture-and-UI.pdf). Five UI figures in docs/SUBMISSION.md. Next assemble the course document and demo. No app changes.
 - E046 - M7 preparation. [Logical architecture](ARCHITECTURE.md) added as SVG, PDF and PNG for the submission. Reviewed against M6 source, with the trust boundaries and two image workflows documented. Next assemble the submission and demo. No runtime change.
