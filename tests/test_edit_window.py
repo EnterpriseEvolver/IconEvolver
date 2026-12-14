@@ -29,7 +29,7 @@ def editor(app, record):
                              editor_factory=lambda *args: provider)
     app.edit_service = service
     app.image_model = "synthetic-image"
-    app.credit.set(True);app.share.set(True)
+    app.terms_box.current(2)
     app.filter.set("All results")
     app.search();finish(app, lambda: not app.busy)
     window = app.open_editor()
@@ -82,7 +82,7 @@ def test_changed_preferences_during_edit_discards_output(editor):
     provider.edit.side_effect = edit
     window.generate()
     assert entered.wait(2)
-    window.parent.credit.set(False)
+    window.parent.terms_box.current(0)
     release.set()
     finish_edit(window)
     assert window.result is None and not window.photos

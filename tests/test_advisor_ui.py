@@ -47,6 +47,29 @@ def finish(app, predicate):
     app.root.update()
 
 
+def test_image_terms_and_optional_export_context(app):
+    assert app.terms_box.current() == 0
+    assert str(app.terms_box["state"]) == "readonly"
+    assert not app.advanced.grid_info()
+    app.search()
+    finish(app, lambda: not app.busy)
+    for index, credit, share, hint in [(1, True, False, "BY 4.0"), (2, True, True, "BY-SA"),
+                                      (0, False, False, "CC0 only")]:
+        app.terms_box.current(index)
+        prefs = app.session.preferences
+        assert (prefs.accepts_credit, prefs.accepts_share_alike) == (credit, share)
+        assert hint in app.terms_hint.get()
+    summary = app.summary.get()
+    app.advanced_button.invoke()
+    assert app.advanced.grid_info()
+    app.software.set("MIT")
+    app.advanced_button.invoke()
+    assert not app.advanced.grid_info()
+    assert app.session.preferences.software_license_label == "MIT"
+    assert app.summary.get() == summary
+    app.service.search.assert_called_once()
+
+
 def test_preferences_filters_preview_and_evidence(app):
     app.search()
     finish(app, lambda: not app.busy)
@@ -56,8 +79,7 @@ def test_preferences_filters_preview_and_evidence(app):
     app.filter.set("All results")
     assert len(app.tree.get_children()) == 1
     assert "ATTRIBUTION_DECLINED" in app.details["Decision & obligations"].get("1.0", "end")
-    app.credit.set(True)
-    app.share.set(True)
+    app.terms_box.current(2)
     assert "1 policy eligible" in app.summary.get()
     assert "Snapshot SHA-256" in app.details["Source evidence"].get("1.0", "end")
     app.load_preview()
@@ -105,8 +127,7 @@ def test_validation_background_work_and_late_events(app):
 
 
 def test_preview_failure_is_visible_and_retryable(app):
-    app.credit.set(True)
-    app.share.set(True)
+    app.terms_box.current(2)
     app.search()
     finish(app, lambda: not app.busy)
     app.service.preview.side_effect = ValueError("untrusted response")
@@ -118,12 +139,11 @@ def test_preview_failure_is_visible_and_retryable(app):
 
 
 def test_preference_change_during_preview_does_not_display_late_image(app, record):
-    app.credit.set(True)
-    app.share.set(True)
+    app.terms_box.current(2)
     app.filter.set("All results")
     app.search()
     finish(app, lambda: not app.busy)
-    app.credit.set(False)
+    app.terms_box.current(0)
     app.events.put((app.generation, "preview", (0, record[1])))
     app._poll()
     app.root.update()
@@ -142,8 +162,7 @@ def test_image_link_works_for_blocked_review_and_unverified_results(app, record,
     assert str(app.source_button["state"]) == "normal"
     app.source_button.invoke()
     assert opened[-1] == "https://commons.wikimedia.org/w/index.php?curid=123"
-    app.credit.set(True)
-    app.share.set(True)
+    app.terms_box.current(2)
     app.use.set("Brand identity")
     assert "1 review required" in app.summary.get()
     assert str(app.source_button["state"]) == "normal"
@@ -175,7 +194,7 @@ def test_ai_interpretation_is_reviewed_before_search_and_preserves_preferences(a
     finish(app, lambda: not app.busy)
     assert app.query.get() == "red panda"
     assert "synthetic-reported" in app.intent_message.get()
-    assert not app.credit.get() and not app.share.get() and app.use.get() == "Private use"
+    assert app.terms_box.current() == 0 and app.use.get() == "Private use"
     app.service.search.assert_not_called()
     app.search()
     finish(app, lambda: not app.busy)
@@ -364,8 +383,7 @@ def test_ai_search_uses_selected_source_and_checks_results(app):
     from iconpress.domain.intent import IntentResult, SearchIntent
     app.source.set("Commons direct")
     app.limit.set("3")
-    app.credit.set(True)
-    app.share.set(True)
+    app.terms_box.current(2)
     app.intent_service.parse = MagicMock(return_value=IntentResult(
         SearchIntent("printing press", "", "unspecified"), "google", "mock", None))
     app.interpret_button.invoke()
@@ -373,7 +391,7 @@ def test_ai_search_uses_selected_source_and_checks_results(app):
     app.service.search.assert_called_once()
     assert app.service.search.call_args.args[:3] == ("printing press", 3, "commons_direct")
     assert len(app.tree.get_children()) == 1
-    assert app.credit.get() and app.share.get()
+    assert app.terms_box.current() == 2
 
 
 def test_changed_source_during_ai_requires_review(app):

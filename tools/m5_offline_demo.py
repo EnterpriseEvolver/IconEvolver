@@ -80,7 +80,7 @@ def main(output, close=False):
     app.image_model = "synthetic-offline-image"
     app.query.set("SYNTHETIC OFFLINE FIXTURE")
     app.filter.set("All results")
-    app.credit.set(True); app.share.set(True)
+    app.terms_box.current(2)
     target = ROOT / "exports" / ("M5-offline-synthetic-" + uuid4().hex[:10])
     target.parent.mkdir(exist_ok=True)
     started, stage = time.monotonic(), ["search"]

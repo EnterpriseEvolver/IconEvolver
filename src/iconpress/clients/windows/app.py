@@ -26,6 +26,16 @@ from iconpress.version import DISPLAY_NAME
 
 USES = {"Private use": "private", "Noncommercial sharing": "noncommercial",
         "Commercial / public software": "commercial", "Brand identity": "brand"}
+IMAGE_TERMS = {
+    "No attribution required": (False, False),
+    "I can credit the creator": (True, False),
+    "I can credit and share edits under the same license": (True, True),
+}
+TERMS_HINTS = {
+    (False, False): "CC0 only. No credit required. IconPress keeps the source with your export.",
+    (True, False): "Adds CC BY 4.0 to CC0. Credit the creator, keep notices, link the source and license, and note edits.",
+    (True, True): "Includes CC0, BY and BY-SA 4.0. Keep credits, notices, links and edit notes. Share BY-SA edits under the same license.",
+}
 FILTERS = {"Policy eligible": "eligible", "All results": "all", "Review required": "review", "Blocked": "blocked"}
 LABELS = {"eligible": "Policy eligible", "review": "Review required", "blocked": "Blocked"}
 
@@ -83,15 +93,15 @@ class AdvisorApp:
         self.source = tk.StringVar(value="Find for editing")
         self.use = tk.StringVar(value="Private use")
         self.software = tk.StringVar(value="Unspecified")
-        self.credit = tk.BooleanVar(value=False)
-        self.share = tk.BooleanVar(value=False)
+        self.terms = tk.StringVar(value=next(iter(IMAGE_TERMS)))
+        self.terms_hint = tk.StringVar(value=TERMS_HINTS[False, False])
         self.filter = tk.StringVar(value="Policy eligible")
-        self.status = tk.StringVar(value="Find for editing starts with CC0. Accept credit to include BY 4.0, and both boxes to include BY-SA 4.0.")
+        self.status = tk.StringVar(value="Choose image terms you can meet, then search.")
         self.summary = tk.StringVar(value="0 evaluated   ·   0 policy eligible   ·   0 review required   ·   0 blocked")
         self.result_message = tk.StringVar(value="No search yet. Search makes free metadata requests; no API key needed.")
         self.preview_message = tk.StringVar(value="Select a result to inspect it.")
         self._build()
-        for variable in (self.use, self.software, self.credit, self.share):
+        for variable in (self.use, self.software, self.terms):
             variable.trace_add("write", self._preferences_changed)
         self.filter.trace_add("write", lambda *_: self.render())
         root.protocol("WM_DELETE_WINDOW", self.close)
@@ -146,13 +156,28 @@ class AdvisorApp:
         self.restore_button.pack(side="left", padx=(0, 8))
         self.update_intent_label()
         ttk.Label(ai, textvariable=self.intent_message, wraplength=445).pack(side="left", fill="x", expand=True)
-        prefs = ttk.LabelFrame(root, text="Your intended use", padding=12)
+        prefs = ttk.LabelFrame(root, text="Your intended use", padding=(12, 6))
         prefs.pack(fill="x", padx=20, pady=(0, 10))
-        ttk.Combobox(prefs, textvariable=self.use, values=tuple(USES), state="readonly", width=28).grid(row=0, column=0, padx=(0, 14), sticky="w")
-        ttk.Label(prefs, text="Software license (context only)").grid(row=0, column=1, padx=(0, 6))
-        ttk.Combobox(prefs, textvariable=self.software, values=("Unspecified", "MIT", "Apache-2.0", "GPL", "Proprietary"), state="readonly", width=16).grid(row=0, column=2, sticky="w")
-        ttk.Checkbutton(prefs, text="I accept attribution and notice obligations", variable=self.credit).grid(row=1, column=0, columnspan=2, sticky="w", pady=(10, 0))
-        ttk.Checkbutton(prefs, text="I accept share-alike terms for adapted artwork", variable=self.share).grid(row=1, column=2, sticky="w", pady=(10, 0))
+        prefs.columnconfigure(2, weight=1)
+        ttk.Combobox(prefs, textvariable=self.use, values=tuple(USES), state="readonly", width=28).grid(
+            row=0, column=0, padx=(0, 14), sticky="w")
+        ttk.Label(prefs, text="Image terms").grid(row=0, column=1, padx=(0, 6))
+        self.terms_box = ttk.Combobox(prefs, textvariable=self.terms, values=tuple(IMAGE_TERMS),
+                                      state="readonly", width=51)
+        self.terms_box.grid(row=0, column=2, sticky="ew")
+        self.advanced_button = ttk.Button(prefs, text="Advanced...", command=self.toggle_advanced)
+        self.advanced_button.grid(row=0, column=3, padx=(12, 0))
+        ttk.Label(prefs, textvariable=self.terms_hint, wraplength=960).grid(
+            row=1, column=0, columnspan=4, sticky="w", pady=(5, 0))
+        self.advanced = ttk.Frame(prefs)
+        self.advanced.grid(row=2, column=0, columnspan=4, sticky="w", pady=(8, 0))
+        ttk.Label(self.advanced, text="Software license").pack(side="left", padx=(0, 6))
+        ttk.Combobox(self.advanced, textvariable=self.software,
+                     values=("Unspecified", "MIT", "Apache-2.0", "GPL", "Proprietary"),
+                     state="readonly", width=16).pack(side="left")
+        ttk.Label(self.advanced, text="Saved with exports. This does not filter images or check compatibility.").pack(
+            side="left", padx=12)
+        self.advanced.grid_remove()
         ttk.Label(root, textvariable=self.summary, font=("Segoe UI", 12, "bold"), padding=(20, 0, 20, 5)).pack(anchor="w")
         tools = ttk.Frame(root, padding=(20, 0, 20, 8))
         tools.pack(fill="x")
@@ -208,10 +233,20 @@ class AdvisorApp:
         ttk.Label(root, text="Metadata corroboration is not ownership or trademark clearance. AI screening: not screened. Local styles are free. Google and OpenAI edits require paid API access.", foreground="#536577", padding=(20, 0, 20, 12)).pack(fill="x")
         self.render()
 
+    def toggle_advanced(self):
+        if self.advanced.grid_info():
+            self.advanced.grid_remove()
+            self.advanced_button.configure(text="Advanced...")
+        else:
+            self.advanced.grid()
+            self.advanced_button.configure(text="Hide advanced")
+
     def _preferences_changed(self, *_):
         if self.editor_window and not self.editor_window.closed:
             self.editor_window.invalidate("Preferences changed. Close and reopen the editor to re-evaluate.")
-        self.session.preferences = Preferences(USES[self.use.get()], self.software.get(), self.credit.get(), self.share.get())
+        terms = IMAGE_TERMS[self.terms.get()]
+        self.terms_hint.set(TERMS_HINTS[terms])
+        self.session.preferences = Preferences(USES[self.use.get()], self.software.get(), *terms)
         if self.source.get() in ("Find for editing", "Commons direct") and not self.busy:
             self.status.set("Brand identity requires review." if self.use.get() == "Brand identity" else
                             "Search again to find images matching your current license preferences.")
@@ -414,7 +449,7 @@ class AdvisorApp:
                     elif self.session.counts()["eligible"]:
                         self.status.set("Choose an eligible image to preview or edit. Search again after changing license preferences.")
                     else:
-                        self.status.set("Try other keywords or inspect All results. Accept credit only if you can provide it, then search again.")
+                        self.status.set("Try other keywords or inspect All results. Check Image terms, then search again.")
                 else:
                     self.status.set("Search failed: " + display(payload))
                 if kind == "results" and payload.partial_error:

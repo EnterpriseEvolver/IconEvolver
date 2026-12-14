@@ -349,3 +349,9 @@ Started AdvisorApp via .venv/Scripts/python.exe with PYTHONPATH=src. Tk winfo_vi
 
 - Captured the running M5 advisor and checked search, display and eligibility behavior against the implementation. Added [control map](screenshots/m5-advisor/advisor-map.png), [license settings](screenshots/m5-advisor/license-controls.png) and [two-page PDF](screenshots/m5-advisor/IconPress-M5-guide.pdf).
 - Visually reviewed both pages, moved markers away from dropdown labels and checked text fit. The example explains why BY-SA 3.0 and BY 2.0 stay blocked under draft policy 0.1.0. No application changes, paid requests or credential access.
+
+
+## E041 - 2026-12-14 Eastern - Simplified image terms
+
+- Replaced two Windows advisor checkboxes with three choices mapped to the existing policy flags. Added live guidance and a collapsed Advanced section for export context. Updated tests/test_advisor_ui.py, tests/test_edit_window.py, tools/m5_offline_demo.py, README and docs/screenshots/m5-advisor PNGs and PDF from the running app.
+- Initial sandbox Tk run could not load init.tcl. With desktop access, $env:ICONPRESS_TEST_TK='1' then .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-m5-terms2 passed 340 tests in 36.44s. Visually checked the open menu and both guide pages. No paid calls, policy changes or packaging.

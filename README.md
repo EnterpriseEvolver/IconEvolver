@@ -41,9 +41,11 @@ Formatting runs locally, with online source rechecks and no paid generation.
 
 Choose **Commons direct** to search Wikimedia without Openverse, or **Find
 for editing** to search Commons via Openverse. Click **Search & verify**.
-Neither requires a key. Both start with CC0 images. If you can meet the
-obligations, accept attribution to include BY 4.0, and both attribution and
-share-alike to include BY-SA 4.0. Search again to expand the candidates.
+Neither requires a key. Under **Image terms**, **No attribution required** starts
+with CC0. **I can credit the creator** adds CC BY 4.0. **I can credit and share
+edits under the same license** also includes CC BY-SA 4.0. Choose only terms
+you can meet. Search again to expand the candidates.
+See the [illustrated advisor guide](docs/screenshots/m5-advisor/IconPress-M5-guide.pdf).
 The 1-20 limit is a maximum. Use **Wikimedia Commons** or **All sources**
 for broader research and **All results** to see reasons for exclusions.
 
@@ -143,9 +145,10 @@ and the default view shows policy-eligible records.
 
 1. Enter a keyword and select **Search & verify**. Source checks run in a worker;
    preferences and the window remain responsive.
-2. Set intended use, software-license context and notice preferences. Changing
-   these re-evaluates the same records without refetching. Credit/share-alike
-   default to declined; **All results** exposes excluded records and explanations.
+2. Set your intended use and **Image terms**. Changes recheck loaded records
+   without refetching. **Advanced** optionally records your software license
+   with exports. It does not filter images or check compatibility.
+   **All results** exposes excluded records and explanations.
 3. Select a row to inspect reason codes, obligations, attribution, exact licenses,
    source identity/revision, timestamps, hashes and the captured metadata snapshot.
    **View image online** in the right-hand pane opens its Commons or Openverse
