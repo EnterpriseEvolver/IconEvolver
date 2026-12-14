@@ -231,7 +231,11 @@ def test_create_with_selected_record_sends_only_prompt(editor):
     window.close()
     app.query.set("printing press cartoon")
     provider.create.return_value = provider.edit.return_value
-    creator = app.open_creator()
+    assert app.create_button["text"] == "Create from scratch..."
+    app.create_button.invoke()
+    creator = app.editor_window
+    assert creator.creating and "Create from scratch" in creator.window.title()
+    assert creator.provider.get() == "Google"
     assert creator.record is None and "printing press cartoon" in creator.prompt.get()
     assert "Local" not in creator.provider_box["values"]
     provider.create.assert_not_called()

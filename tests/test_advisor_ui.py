@@ -71,7 +71,9 @@ def test_image_terms_and_optional_export_context(app):
 
 
 def test_preferences_filters_preview_and_evidence(app):
-    app.search()
+    assert app.search_button["text"] == "Find & modify"
+    app.search_button.invoke()
+    assert app.editor_window is None
     finish(app, lambda: not app.busy)
     assert "1 evaluated" in app.summary.get() and "1 blocked" in app.summary.get()
     assert app.tree.get_children() == ()  # eligible default

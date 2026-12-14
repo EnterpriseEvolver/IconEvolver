@@ -2,6 +2,8 @@
 
 Updated: 2026-12-14 Eastern | Baseline v0.1.0 | Codex
 
+- E043 - Windows M5 now shows Find & modify and Create from scratch side by side. Updated advisor, creator labels, provider guidance, tests, README and [illustrated guide](screenshots/m5-advisor/IconPress-M5-guide.pdf). Offline Tk suite passed 340 tests (E043). Live generation unverified. Next M6 packaging.
+- E042 - Confirmed existing M5 Generate from scratch flow with two offline tests (see E042). Live Google text-only generation remains unverified. No app changes. Next M6 packaging.
 - E041 - M5 Windows advisor uses three Image terms choices and optional Advanced software license. Updated README, [guide](screenshots/m5-advisor/IconPress-M5-guide.pdf), Tk tests and offline demo. Offline Tk suite passed 340 tests (command in E041). No policy changes. Next M6 packaging.
 - E040 - [M5 advisor guide](screenshots/m5-advisor/IconPress-M5-guide.pdf) covers 21 controls, checkbox combinations and the blocked printing press example. Documentation only.
 - E039 - M5 subject/style search and separate text-only generation. Live Commons direct printing press cartoon in Tk returned four eligible previews, six review, seven duplicates removed. Offline/Tk 339 passed at build/test-m5-easy-styles3. See E039 for files and checks. New AI schema and text generation mock-tested. No paid calls. Next authorized live checks and M6 packaging.

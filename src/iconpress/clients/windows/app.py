@@ -123,26 +123,40 @@ class AdvisorApp:
         style.configure("Accent.TButton", foreground="white", background="#126d76")
         style.configure("Treeview", font=("Segoe UI", 10), rowheight=64, background="white", fieldbackground="white")
         style.configure("Treeview.Heading", font=("Segoe UI", 10, "bold"), padding=7)
-        top = ttk.Frame(root, padding=(20, 14))
+        top = ttk.Frame(root, padding=(20, 8))
         top.pack(fill="x")
         ttk.Label(top, text=DISPLAY_NAME, font=("Segoe UI", 23, "bold")).pack(side="left")
-        ttk.Label(top, text="Create with AI. Publish with provenance.", padding=(18, 0)).pack(side="left")
+        ttk.Label(top, text="Modify an existing image or create one from text.", padding=(18, 0)).pack(side="left")
         self.saved_button = ttk.Button(top, text="Re-export saved edit...", command=self.choose_saved)
         self.saved_button.pack(side="right", padx=8)
         self.policy_label = ttk.Label(top, text="Policy 0.1.0 · Draft")
         self.policy_label.pack(side="right")
-        search = ttk.Frame(root, padding=(20, 0, 20, 10))
-        search.pack(fill="x")
-        ttk.Label(search, text="Find a source image", font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(0, 6))
-        self.query_entry = ttk.Entry(search, textvariable=self.query, font=("Segoe UI", 12))
-        self.query_entry.pack(side="left", fill="x", expand=True, padx=(0, 10))
+        description = ttk.Frame(root, padding=(20, 0, 20, 8))
+        description.pack(fill="x")
+        ttk.Label(description, text="Describe your image", font=("Segoe UI", 11, "bold")).pack(side="left", padx=(0, 12))
+        self.query_entry = ttk.Entry(description, textvariable=self.query, font=("Segoe UI", 12))
+        self.query_entry.pack(side="left", fill="x", expand=True)
         self.query_entry.bind("<Return>", lambda _: self.search())
+
+        paths = ttk.Frame(root, padding=(20, 0, 20, 10))
+        paths.pack(fill="x")
+        for column in (0, 1):
+            paths.columnconfigure(column, weight=1, uniform="path")
+        search = ttk.Frame(paths)
+        search.grid(row=0, column=0, sticky="ew", padx=(0, 12))
+        self.search_button = ttk.Button(search, text="Find & modify", style="Accent.TButton", command=self.search)
+        self.search_button.pack(side="left", padx=(0, 8))
         ttk.Combobox(search, textvariable=self.source, values=("Find for editing", "Commons direct", "Wikimedia Commons", "All sources"), state="readonly", width=21).pack(side="left", padx=5)
         ttk.Label(search, text="Limit").pack(side="left", padx=(10, 3))
         self.limit_box = ttk.Combobox(search, values=tuple(range(1, 21)), state="readonly", textvariable=self.limit, width=4)
         self.limit_box.pack(side="left", padx=(0, 10))
-        self.search_button = ttk.Button(search, text="Search & verify", style="Accent.TButton", command=self.search)
-        self.search_button.pack(side="left")
+        ttk.Label(paths, text="Search & verify licenses for free, then choose an image to edit.").grid(
+            row=1, column=0, sticky="w", pady=(4, 0))
+        self.create_button = ttk.Button(paths, text="Create from scratch...", style="Accent.TButton",
+                                        command=self.open_creator)
+        self.create_button.grid(row=0, column=1, sticky="w")
+        ttk.Label(paths, text="Review your prompt first. AI generation is paid and uses only text.").grid(
+            row=1, column=1, sticky="w", pady=(4, 0))
         ai = ttk.Frame(root, padding=(20, 0, 20, 8))
         ai.pack(fill="x")
         self.ai_settings_button = ttk.Button(ai, text="AI settings", command=self.open_ai_settings)
@@ -181,8 +195,6 @@ class AdvisorApp:
         ttk.Label(root, textvariable=self.summary, font=("Segoe UI", 12, "bold"), padding=(20, 0, 20, 5)).pack(anchor="w")
         tools = ttk.Frame(root, padding=(20, 0, 20, 8))
         tools.pack(fill="x")
-        self.create_button = ttk.Button(tools, text="Generate from scratch...", command=self.open_creator)
-        self.create_button.pack(side="right")
         ttk.Label(tools, text="Show").pack(side="left", padx=(0, 6))
         ttk.Combobox(tools, textvariable=self.filter, values=tuple(FILTERS), width=19, state="readonly").pack(side="left", padx=(0, 12))
         ttk.Label(tools, textvariable=self.result_message, wraplength=565).pack(side="left")
@@ -299,7 +311,7 @@ class AdvisorApp:
             self.original_description = None
             self.restore_button.configure(state="disabled")
             self.query_entry.focus_set()
-            self.status.set("Description restored. Choose Search & verify for literal search.")
+            self.status.set("Description restored. Choose Find & modify for literal search.")
 
     def interpret(self):
         if self.busy or self.editing_active:
@@ -426,7 +438,7 @@ class AdvisorApp:
                     if (planned.style or planned.alternatives) and self.source.get() in ("Find for editing", "Commons direct"):
                         self.intent_message.set("Planned searches: " + " / ".join(variants(planned)))
                     if review or scope != (self.source.get(), self.limit.get()):
-                        self.status.set("Keywords ready. Review them and click Search & verify.")
+                        self.status.set("Keywords ready. Review them and click Find & modify.")
                         self.result_message.set("Suggested keywords only. No new search yet.")
                     else:
                         self.search()
@@ -455,7 +467,7 @@ class AdvisorApp:
                 if kind == "results" and payload.partial_error:
                     self.status.set("Showing partial results. " + display(payload.partial_error, 180))
                 elif kind == "results" and payload.previews and self.session.counts()["eligible"]:
-                    self.status.set("Select a source and click Edit & export to apply the style, or Generate from scratch to use text only.")
+                    self.status.set("Select a source and click Edit & export to apply the style, or Create from scratch to use text only.")
                 self.render()
             elif kind in {"preview", "preview_error"}:
                 self.preview_busy = False
@@ -501,7 +513,7 @@ class AdvisorApp:
         elif self.session.results is None:
             message = "No results loaded."
         elif total == 0:
-            message = "No results found. Try Commons direct or Generate from scratch."
+            message = "No results found. Try Commons direct or Create from scratch."
         elif not rows:
             message = "No matches here. Choose All results for reasons or search again with different preferences."
         else:

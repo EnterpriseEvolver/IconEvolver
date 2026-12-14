@@ -75,7 +75,7 @@ def setup_step(provider, index):
         return ("Return to the fields beside this guide. Enter the model ID and paste the key only in the masked API key field. "
                 "Apply settings stores configuration; it does not validate access or make an API request.\n\n"
                 "Then type 'Find a red panda' in the advisor and click Search with AI. This is a real API request that may use credits. "
-                "Review the extracted keywords and click Search & verify. On failure, check model access, key, quota and project billing. "
+                "Review the extracted keywords and click Find & modify. On failure, check model access, key, quota and project billing. "
                 "Ordinary keyword search needs no AI key. Never paste a key into chat or a description.",
                 (("Recheck pricing / free allowance", item["pricing"]), ("Check API billing / project", item["billing"])))
     raise ValueError("Unknown onboarding step.")

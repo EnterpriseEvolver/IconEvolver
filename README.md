@@ -2,9 +2,16 @@
 
 IconPress combines Openverse discovery, exact-file Commons corroboration and deterministic license policy with a Windows advisor. M4 adds configured reasoning adapters; M5 adds local icon styles and gated Google and OpenAI image editing, comparison and PNG/ICO export with provenance and notices. Google text intent has a real smoke check; local editing and export were verified on a real Commons photo. The user reported a successful live Google edit. OpenAI image editing remains mock-tested. See `docs/STATUS.md` for verified results.
 
+## Choose how to start
+
+Enter a description once, then choose one of the two buttons at the top.
+
+- **Find & modify** searches existing images and checks their licenses. Pressing Enter also starts this search. Select an eligible result to edit it.
+- **Create from scratch** opens a text-only prompt for review. No search or source image is needed. Only the paid Generate button sends it to the image provider.
+
 ## Find a subject and choose its style
 
-Try **printing press cartoon** with **Commons direct** and **Search & verify**.
+Try **printing press cartoon** with **Commons direct** and **Find & modify**.
 For a recognized style, IconPress searches the style and the underlying subject.
 The printing press example also checks letterpress and Gutenberg press.
 **Search with AI** can propose up to two related terms for other subjects and
@@ -17,7 +24,7 @@ using flat areas and edge contrast alongside title matches. This can surface
 useful photographs. It cannot guarantee what an image depicts. Select an image
 and open **Edit & export** to review the suggested style prompt before paying.
 
-Alternatively select **Generate from scratch** to start with text alone. No
+Alternatively select **Create from scratch** to start with text alone. No
 image is sent, including when a search result is selected. Check the prompt,
 provider, account costs and model before pressing the paid Generate button.
 Generated images have no verified Commons license. Review the output, provider
@@ -40,7 +47,7 @@ Formatting runs locally, with online source rechecks and no paid generation.
 ## M5: gated editing and export (source version 0.3.0)
 
 Choose **Commons direct** to search Wikimedia without Openverse, or **Find
-for editing** to search Commons via Openverse. Click **Search & verify**.
+for editing** to search Commons via Openverse. Click **Find & modify**.
 Neither requires a key. Under **Image terms**, **No attribution required** starts
 with CC0. **I can credit the creator** adds CC BY 4.0. **I can credit and share
 edits under the same license** also includes CC BY-SA 4.0. Choose only terms
@@ -76,7 +83,7 @@ environment or Windows key. Google is the default. If no key is available,
 setup opens. Keys entered for a session are only available in that instance.
 The app searches the selected source with the extracted keywords and checks
 licenses. Select **Review keywords first** for suggestions only, then click
-**Search & verify** when ready. **Restore description** brings back your text.
+**Find & modify** when ready. **Restore description** brings back your text.
 
 M4 adds **AI settings** and **Search with AI** to the advisor. Choose Google,
 OpenAI or Anthropic, select a suggested text model (or type a custom ID) and enter a masked local API key,
@@ -143,7 +150,7 @@ Search explicitly makes free Openverse/Commons metadata requests. It does not
 contact a model. The default source is Commons, the limit is 10 (maximum 20),
 and the default view shows policy-eligible records.
 
-1. Enter a keyword and select **Search & verify**. Source checks run in a worker;
+1. Enter a keyword and select **Find & modify**. Source checks run in a worker;
    preferences and the window remain responsive.
 2. Set your intended use and **Image terms**. Changes recheck loaded records
    without refetching. **Advanced** optionally records your software license

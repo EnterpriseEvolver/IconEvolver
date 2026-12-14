@@ -25,7 +25,7 @@ class EditWindow:
         self.creating = record is None
         self.service = parent.edit_service
         self.window = tk.Toplevel(parent.root)
-        self.window.title("IconPress - Generate from scratch" if self.creating else "IconPress - Edit and export")
+        self.window.title("IconPress - Create from scratch" if self.creating else "IconPress - Edit and export")
         self.window.geometry("1020x740")
         self.window.minsize(900, 660)
         self.revoked = threading.Event()
@@ -51,12 +51,12 @@ class EditWindow:
         self.metadata = tk.StringVar(value="No generated result.")
         frame = ttk.Frame(self.window, padding=16)
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text="Generate from scratch" if self.creating else display(record.asset.title, 140), font=("Segoe UI", 15, "bold")).pack(anchor="w")
+        ttk.Label(frame, text="Create from scratch" if self.creating else display(record.asset.title, 140), font=("Segoe UI", 15, "bold")).pack(anchor="w")
         self.guide = tk.StringVar()
         ttk.Label(frame, textvariable=self.guide, wraplength=850).pack(fill="x", pady=8)
         model_row = ttk.Frame(frame)
         model_row.pack(fill="x")
-        ttk.Label(model_row, text="Edit with").pack(side="left", padx=(0, 8))
+        ttk.Label(model_row, text="Generate with" if self.creating else "Edit with").pack(side="left", padx=(0, 8))
         self.provider_box = ttk.Combobox(model_row, textvariable=self.provider, values=("Google", "OpenAI") if self.creating else ("Local", "Google", "OpenAI"),
                                         state="readonly", width=12)
         self.provider_box.pack(side="left", padx=(0, 16))
@@ -185,7 +185,7 @@ class EditWindow:
             self.invalidate("Edit instructions/model changed during work. Close and reopen the editor.")
         elif self.result:
             self.export_button.configure(state="normal" if self._current_result() and self.valid() else "disabled")
-            self.message.set("Instructions/model changed. Edit again to apply them, or restore the previous values to export that result.")
+            self.message.set("Prompt or model changed. Run again to apply changes or restore the previous values to export.")
 
     def _set_busy(self, busy):
         self.busy = busy
@@ -220,7 +220,7 @@ class EditWindow:
             return
         prompt = config.model if config.provider == "local" else self.prompt.get().strip()
         if not 1 <= len(prompt) <= 1000:
-            self.message.set("Enter edit instructions of 1-1000 characters.")
+            self.message.set("Enter a prompt of 1-1000 characters.")
             return
         if self.result:
             self.service.discard(self.result.handle)
@@ -230,7 +230,7 @@ class EditWindow:
         self._pending_prompt, self._pending_model = prompt, config.model
         # Keep the verified original visible during a request and after a rejection.
         self.photos = [] if self.creating else self.photos[:1]
-        self.image_labels[1].configure(image="", text="Waiting for a verified result")
+        self.image_labels[1].configure(image="", text="Generating image..." if self.creating else "Waiting for a verified result")
         self.metadata.set("No generated result yet.")
         self._set_busy(True)
         self.message.set("Requesting one image from text..." if self.creating else "Verifying the original and applying the style on this PC..." if config.provider == "local" else "Rechecking source and eligibility, then requesting one image from the selected provider. Closing or changing preferences blocks later export.")
@@ -296,7 +296,8 @@ class EditWindow:
                 show_saved(self.window, value)
             else:
                 if self.result is None:
-                    self.image_labels[1].configure(image="", text="Edit failed. See the message below.")
+                    action = "Generation" if self.creating else "Edit"
+                    self.image_labels[1].configure(image="", text=f"{action} failed. See the message below.")
                 self.message.set(str(value))
                 if isinstance(value, EditingError) and value.diagnostic:
                     self.diagnostic = value.diagnostic

@@ -65,7 +65,7 @@ $env:PYTHONPATH = 'src'
    **Find for editing** for Openverse discovery. Each requests up to 20
    candidates and verifies up to the selected limit (1-20) with separate
    Commons file requests. If Openverse is unavailable, choose **Commons direct**
-   and click **Search & verify**. No automatic transfer to another service.
+   and click **Find & modify**. No automatic transfer to another service.
    CC0 1.0 is included by default. Accept attribution for BY 4.0 and both
    obligations for BY-SA 4.0 only if you can meet them. Changes reclassify
    existing results immediately. Search again to update the candidate pool.
@@ -210,7 +210,7 @@ Automatic previews download approved originals for local checks. No candidate
 image goes to a model during discovery. On a source error, additional queries
 stop. Earlier candidates can still be verified with a partial-results warning.
 
-Generate from scratch opens a separate text-only mode. The provider receives
+Create from scratch opens a separate text-only mode. The provider receives
 one user-confirmed prompt without source bytes. No automatic fallback from
 search or failed edits. Brand use remains review-only. Generated exports
 identify text_to_image in provenance.json and include the generated file,

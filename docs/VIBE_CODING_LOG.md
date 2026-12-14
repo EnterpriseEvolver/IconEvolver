@@ -355,3 +355,14 @@ Started AdvisorApp via .venv/Scripts/python.exe with PYTHONPATH=src. Tk winfo_vi
 
 - Replaced two Windows advisor checkboxes with three choices mapped to the existing policy flags. Added live guidance and a collapsed Advanced section for export context. Updated tests/test_advisor_ui.py, tests/test_edit_window.py, tools/m5_offline_demo.py, README and docs/screenshots/m5-advisor PNGs and PDF from the running app.
 - Initial sandbox Tk run could not load init.tcl. With desktop access, $env:ICONPRESS_TEST_TK='1' then .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-m5-terms2 passed 340 tests in 36.44s. Visually checked the open menu and both guide pages. No paid calls, policy changes or packaging.
+
+
+## E042 - 2026-12-14 Eastern - Check Google generation from a description
+
+- Traced the advisor creator, editor and Google request tests. With ICONPRESS_TEST_TK=1, .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/test_google_image.py::test_text_only_request_contains_no_image tests/test_edit_window.py::test_create_with_selected_record_sends_only_prompt --basetemp=build/test-m5-google-create passed 2 tests. Mocked provider and SDK only. No user example, paid call or application changes.
+
+
+## E043 - 2026-12-14 Eastern - Two starting points
+
+- Added shared description and separate search and creation buttons above the results. Enter starts search. Paid generation still requires an explicit action. Checked both buttons via Tk tests with mocked services and captured the Windows advisor for the guide. The guide retains the earlier close-up of the unchanged Image terms menu.
+- First run found one failure in the edit failure label. Added separate generation and editing failure messages. With ICONPRESS_TEST_TK=1, .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-m5-paths2 passed 340 in 37.37s. git diff --check passed. No paid call, policy change or executable build.
