@@ -123,3 +123,9 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E083 - IconPress 0.5.0 Community on feature/itch-quick-publish. Guided itch.io setup available from Community and Share. Built and launched dist/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. 382 tests and 14 packaged checks passed. Next review manual onboarding.
 
 - E084 - M6 Community search fix on feature/itch-quick-publish. Advisor searches both Openverse and Commons direct in All sources. Windows recovery buttons open the failed public request and retry search. Updated discovery, advisor, app, tests and README. See E084 for commands and evidence. 387 offline tests and 14 packaged checks passed. Run dist/preview/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe in place. Next verify a live challenge if encountered. Browser clearance may remain browser-only.
+
+- E085 - M6 recovery investigation. User reports browser success with continued desktop 403. Checked discovery/network.py and prior probe. See E085 for sources. Next consider importing browser search JSON with normal source checks. No runtime changes.
+
+- E086 - M6 Windows preview in dist/browser86/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. All sources defaults to Commons first followed by Openverse. Browser JSON clipboard import now available after Openverse failure. Discovery, advisor, Windows app, smoke fixture, packaging, README and tests updated. See E086 for commands, 391 offline tests and 15 packaged checks passed. Next check a real challenge session. Browser access and thumbnails remain service-dependent.
+
+- E087 - M6 cookie portability question. Reviewed discovery/network.py and the Windows browser action. No app changes. Keep clearance in the browser. Next consider a user-triggered browser handoff for public search results.

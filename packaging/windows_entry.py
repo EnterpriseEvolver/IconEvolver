@@ -76,7 +76,7 @@ def self_test(destination):
         from keyring.backends.Windows import WinVaultKeyring
         result["checks"]["provider_imports"] = all(callable(cls) for cls in
             (genai.Client, ChatOpenAI, ChatAnthropic, ChatGoogleGenerativeAI, ChatPromptTemplate, WinVaultKeyring))
-        from synthetic_advisor import synthetic_service
+        from synthetic_advisor import synthetic_record, synthetic_service
         from iconpress.clients.windows.app import AdvisorApp
         from iconpress.credentials.store import CredentialStore
         from iconpress.services.intent import IntentService
@@ -95,7 +95,7 @@ def self_test(destination):
         buffer = BytesIO()
         Image.new("RGB", (320, 180), "teal").save(buffer, format="PNG")
         store = CredentialStore(backend=object(), environ={})
-        app = AdvisorApp(root, synthetic_service(buffer.getvalue()), IntentService(store))
+        app = AdvisorApp(root, synthetic_service(buffer.getvalue(), blocked=True), IntentService(store))
         result["checks"]["panda_icon"] = {image.width() for image in app.window_icons} == {16, 24, 32, 48, 64, 128, 256}
         result["checks"]["default_use"] = (
             app.use.get() == "Commercial / public software" and app.session.preferences.intended_use == "commercial"
@@ -111,10 +111,18 @@ def self_test(destination):
         result["checks"]["masked_session_entry"] = store.get("google") == sample
         store.clear()
         app.query.set("synthetic test")
-        result["checks"]["broad_defaults"] = app.terms.get() == "All licenses" and app.filter.get() == "all"
+        result["checks"]["broad_defaults"] = (
+            app.source.get() == "All sources" and app.terms.get() == "All licenses" and app.filter.get() == "all")
         app.search_button.invoke()
         wait_until(lambda: not app.busy)
         result["checks"]["synthetic_search"] = len(app.tree.get_children()) == 1
+        # Simulate a pasted browser response without accessing the system clipboard.
+        root.clipboard_get = lambda: json.dumps({"results": [synthetic_record()]})
+        app.import_button.invoke()
+        wait_until(lambda: not app.busy)
+        result["checks"]["browser_import"] = (
+            not app.recovery_url and app.session.results.duplicates_removed == 1
+            and len(app.tree.get_children()) == 1)
         wait_until(lambda: bool(app.viewing_photos))
         result["checks"]["blocked_preview"] = (
             bool(app.preview["image"]) and app.preview_photo is None

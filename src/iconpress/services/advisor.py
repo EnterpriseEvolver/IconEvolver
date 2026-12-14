@@ -9,20 +9,41 @@ from PIL import Image
 from iconpress.discovery.commons import CommonsVerifier
 from iconpress.discovery.network import MAX_METADATA, NetworkError, fetch, fetch_thumbnail
 from iconpress.discovery.commons_search import CommonsSearch
-from iconpress.discovery.openverse import DiscoveryError, OpenverseClient, search_url
-from iconpress.domain.assets import Asset
+from iconpress.discovery.openverse import MAX_BYTES, DiscoveryError, OpenverseClient, parse_results, search_url
+from iconpress.domain.assets import Asset, SearchResults
+from iconpress.domain.intent import SearchIntent
 from iconpress.domain.verification import Evidence, Preferences, utcnow
 from iconpress.policy.engine import Policy, evaluate
 from iconpress.services.search_plan import variants, title_score, graphic_score
 from iconpress.services.guard import AuthorizationError, validate_raster
 
 
+@dataclass(frozen=True)
+class BrowserRecovery:
+    url: str
+    query: str
+    term: str
+    limit: int
+    page_size: int
+    wikimedia_only: bool
+    batches: tuple[SearchResults, ...]
+    preferences: Preferences | None
+    plan: SearchIntent | None
+    all_licenses: bool
+    terms: tuple[str, ...]
+    other_error: str
+
+
 class AdvisorError(Exception):
     """Sanitized search failure for presentation clients."""
 
-    def __init__(self, message, recovery_url=""):
+    def __init__(self, message, recovery=None):
         super().__init__(message)
-        self.recovery_url = recovery_url
+        self.recovery = recovery
+
+    @property
+    def recovery_url(self):
+        return self.recovery.url if self.recovery else ""
 
 
 @dataclass(frozen=True)
@@ -41,7 +62,11 @@ class AdvisorResults:
     searches: tuple[str, ...] = ()
     previews: tuple[tuple[int, bytes], ...] = ()
     partial_error: str = ""
-    recovery_url: str = ""
+    recovery: BrowserRecovery | None = None
+
+    @property
+    def recovery_url(self):
+        return self.recovery.url if self.recovery else ""
 
 
 def merge_searches(query, batches, plan):
@@ -89,18 +114,14 @@ class AdvisorService:
             raise AdvisorError("Result limit must be between 1 and 20.")
         if source == "commons_direct" and editing_preferences is None:
             editing_preferences = Preferences()
-        versions = {"cc0": "1.0"}
-        if editing_preferences and editing_preferences.accepts_credit:
-            versions["by"] = "4.0"
-            if editing_preferences.accepts_share_alike:
-                versions["by-sa"] = "4.0"
+        versions = self._versions(editing_preferences)
         licenses = tuple(versions) if editing_preferences and not all_licenses else ()
         terms = variants(plan) if plan and editing_preferences else (query,)
         page_size = 20 if editing_preferences else limit
         # An unfiltered Openverse request covers its whole index, including Wikimedia.
-        sources = (None, "commons_direct") if source is None else (source,)
+        sources = ("commons_direct", None) if source is None else (source,)
         batches, errors = [], []
-        recovery_url = ""
+        recovery = None
         completed = 0
         for catalog in sources:
             direct = catalog == "commons_direct"
@@ -119,9 +140,13 @@ class AdvisorService:
                     message = str(exc)
                     if source is None and not message.startswith(name):
                         message = f"{name}: {message}"
-                    errors.append(message)
                     if not direct:
-                        recovery_url = search_url(term, page_size, catalog, licenses)
+                        recovery = BrowserRecovery(
+                            search_url(term, page_size, catalog, licenses), query.strip(), term,
+                            limit, page_size, catalog == "wikimedia", tuple(batches),
+                            editing_preferences, plan, all_licenses, terms[:max(completed, number)],
+                            " ".join(errors))
+                    errors.append(message)
                     break  # Stop variants for this service only.
                 except ValueError as exc:
                     raise AdvisorError(str(exc)) from None
@@ -129,8 +154,40 @@ class AdvisorService:
                 completed = max(completed, number)
         partial_error = " ".join(errors)
         if not batches:
-            raise AdvisorError(partial_error, recovery_url)
-        terms = terms[:completed]
+            raise AdvisorError(partial_error, recovery)
+        return self._evaluate_batches(query, batches, limit, progress, editing_preferences,
+                                      plan, all_licenses, terms[:completed], partial_error, recovery)
+
+    @staticmethod
+    def _versions(editing_preferences):
+        versions = {"cc0": "1.0"}
+        if editing_preferences and editing_preferences.accepts_credit:
+            versions["by"] = "4.0"
+            if editing_preferences.accepts_share_alike:
+                versions["by-sa"] = "4.0"
+        return versions
+
+    def import_browser_results(self, recovery: BrowserRecovery, text: str, progress=None):
+        """Resume one failed query with untrusted metadata, never browser credentials."""
+        try:
+            if not isinstance(text, str) or len(text) > MAX_BYTES:
+                raise ValueError
+            batch = parse_results(text.encode("utf-8"), recovery.term, recovery.page_size, browser=True)
+            if recovery.wikimedia_only and any(
+                    a.source not in ("wikimedia", "wikimedia_commons") for a in batch.assets):
+                raise ValueError
+        except (ValueError, DiscoveryError):
+            raise AdvisorError("Copy the complete Openverse JSON response for this search (up to 2 MB), then import again.") from None
+        if not batch.assets:
+            raise AdvisorError("The browser returned no images. Existing results are unchanged.")
+        return self._evaluate_batches(
+            recovery.query, (batch, *recovery.batches), recovery.limit, progress,
+            recovery.preferences, recovery.plan, recovery.all_licenses, recovery.terms,
+            recovery.other_error, None)
+
+    def _evaluate_batches(self, query, batches, limit, progress, editing_preferences,
+                          plan, all_licenses, terms, partial_error, recovery):
+        versions = self._versions(editing_preferences)
         found = merge_searches(query.strip(), batches, plan) if len(batches) > 1 else batches[0]
         candidates = found.assets
         if editing_preferences:
@@ -167,7 +224,7 @@ class AdvisorService:
                               found.duplicates_removed, found.retrieved_at_utc,
                               terms if plan and editing_preferences else (),
                               tuple((i, previews[id(r)]) for i, r in enumerate(records) if id(r) in previews),
-                              partial_error, recovery_url)
+                              partial_error, recovery)
 
     def refresh_evidence(self, record, preferences):
         """Renew only a matching file and rights snapshot, never just its timestamp."""

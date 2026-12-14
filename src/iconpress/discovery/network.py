@@ -124,7 +124,7 @@ def _read(parsed, media, maximum):
         if parsed.hostname == "api.openverse.org":
             if response.status == 403:
                 if response.getheader("cf-mitigated", "") == "challenge":
-                    raise NetworkError("Openverse HTTP 403: complete the security challenge in your browser, then retry.")
+                    raise NetworkError("Openverse HTTP 403: security challenge. Open in browser, then copy and import the JSON.")
                 raise NetworkError("Openverse HTTP 403: access blocked. Check for a browser challenge or retry later.")
             if response.status == 429:
                 wait = response.getheader("Retry-After", "")

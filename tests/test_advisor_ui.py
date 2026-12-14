@@ -215,7 +215,7 @@ def test_ai_interpretation_is_reviewed_before_search_and_preserves_preferences(a
     app.service.search.assert_not_called()
     app.search()
     finish(app, lambda: not app.busy)
-    app.service.search.assert_called_once_with("red panda", 10, "wikimedia", app.service.search.call_args.args[3], editing_preferences=app.session.preferences, all_licenses=True)
+    app.service.search.assert_called_once_with("red panda", 10, None, app.service.search.call_args.args[3], editing_preferences=app.session.preferences, all_licenses=True)
 
 
 def test_ai_failure_and_late_result_do_not_replace_description(app):
@@ -331,7 +331,7 @@ def test_model_dropdowns_allow_custom_ids_and_keep_image_choice_out_of_intent(ap
 
 
 def test_editing_scope_and_bounded_limit(app):
-    assert app.source.get() == "Find for editing"
+    assert app.source.get() == "All sources"
     assert app.limit_box.instate(["readonly"])
     assert tuple(map(int, app.limit_box["values"])) == tuple(range(1, 21))
     app.limit_box.insert(0, "99")
@@ -340,10 +340,11 @@ def test_editing_scope_and_bounded_limit(app):
     app.search()
     finish(app, lambda: not app.busy)
     assert app.service.search.call_args.args[2] is None
-    assert app.service.search.call_args.kwargs["editing_preferences"] is None
+    assert app.service.search.call_args.kwargs["editing_preferences"] == app.session.preferences
 
 
 def test_direct_search_after_openverse_error(app):
+    app.source.set("Find for editing")
     app.service.search.side_effect = AdvisorError("Openverse HTTP 403")
     app.search()
     finish(app, lambda: not app.busy)
@@ -376,7 +377,7 @@ def test_interpret_reuses_existing_google_key_without_setup(app, monkeypatch):
     assert app.query.get() == "photo printing press"
     assert mock.call_args.args[:3] == (text, app.default_intent, "synthetic-google-key")
     app.service.search.assert_called_once()
-    assert app.service.search.call_args.args[:3] == ("photo printing press", 10, "wikimedia")
+    assert app.service.search.call_args.args[:3] == ("photo printing press", 10, None)
     app.restore_button.invoke()
     assert app.query.get() == text
     mock.assert_called_once()
@@ -652,3 +653,43 @@ def test_openverse_browser_and_retry(app, record, monkeypatch, scope):
     finish(app, lambda: not app.busy)
     assert not app.recovery.winfo_manager() and not app.recovery_url
     assert transport.call_count == 2
+
+
+@pytest.mark.parametrize("scope", ["All sources", "Find for editing"])
+def test_browser_clipboard_import_preserves_results_until_success(app, record, monkeypatch, scope):
+    from iconpress.discovery.openverse import DiscoveryError
+    from iconpress.domain.assets import SearchResults
+    direct, discovery, verifier = MagicMock(), MagicMock(), MagicMock()
+    direct.search.return_value = SearchResults("test", (record[0].asset,), 1, 0, utcnow().isoformat())
+    discovery.search.side_effect = DiscoveryError("HTTP 403")
+    verifier.verify.return_value = None
+    app.service.discovery = discovery
+    app.service.commons_search = direct
+    app.service.verifier = verifier
+    del app.service.search
+    clipboard = MagicMock(return_value="private unrelated text")
+    monkeypatch.setattr(app.root, "clipboard_get", clipboard)
+    app.source.set(scope)
+    app.search()
+    finish(app, lambda: not app.busy)
+    before = app.session.results
+    app.query.set("different")
+    app.import_button.invoke()
+    clipboard.assert_not_called()
+    app.query.set("red panda")
+    app.import_button.invoke()
+    finish(app, lambda: not app.busy)
+    assert app.session.results is before and "private" not in app.status.get()
+    assert "JSON" in app.status.get() and app.recovery.winfo_manager()
+    clipboard.return_value = ('{"results":[{"id":"12345678-1234-4234-8234-123456789abc",'
+                              '"title":"Browser hit","source":"wikimedia","provider":"wikimedia",'
+                              '"url":"https://upload.wikimedia.org/wikipedia/commons/a/ab/Test.png",'
+                              '"foreign_landing_url":"https://commons.wikimedia.org/wiki/File:Test.png"}]}')
+    app.import_button.invoke()
+    finish(app, lambda: not app.busy)
+    assert not app.recovery.winfo_manager() and not app.recovery_url
+    assert len(app.tree.get_children()) == (2 if scope == "All sources" else 1)
+    assert any(row.asset.title == "Browser hit" for row in app.session.results.records)
+    assert not app.session.counts()["eligible"] and "Imported" in app.status.get()
+    assert direct.search.call_count == (1 if scope == "All sources" else 0)
+    discovery.search.assert_called_once()

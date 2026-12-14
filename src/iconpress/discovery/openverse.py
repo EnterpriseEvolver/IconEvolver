@@ -5,7 +5,9 @@ from dataclasses import replace
 import json
 import socket
 from urllib.parse import urlencode, urlsplit
+from uuid import UUID
 
+from iconpress.discovery.commons import unique_pairs
 from iconpress.discovery.network import NetworkError, fetch as bounded_fetch
 
 from iconpress.discovery.normalize import normalize
@@ -61,39 +63,52 @@ class OpenverseClient:
         query = query.strip()
         try:
             raw = self.transport(url, 15.0)
-            if len(raw) > MAX_BYTES:
-                raise DiscoveryError("Openverse response exceeded the size limit.")
-            payload = json.loads(raw)
-        except (ValueError, UnicodeError, RecursionError):
-            raise DiscoveryError("Openverse returned invalid JSON.") from None
         except (TimeoutError, socket.timeout):
             raise DiscoveryError("Openverse timed out; retry the search.") from None
-        if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
-            raise DiscoveryError("Openverse response is missing its results list.")
-        records = payload["results"]
-        if len(records) > limit or any(not isinstance(record, dict) for record in records):
-            raise DiscoveryError("Openverse returned an invalid results list.")
-        assets, seen = [], {}
-        duplicates = 0
-        for record in records:
-            asset = normalize(record)
-            identity = asset.canonical_source_id
-            if identity is not None and identity in seen:
-                # Never silently discard different licensing claims for one file.
-                old = seen[identity]
-                if old == asset:
-                    duplicates += 1
-                    continue
-                if (old.declared_license_uri, old.license_code, old.license_version) == (asset.declared_license_uri, asset.license_code, asset.license_version):
-                    duplicates += 1
-                    continue
-                # One source file, conflicting index records: retain both claims
-                # visibly and force later policy to review them.
-                assets = [replace(item, warnings=tuple(dict.fromkeys((*item.warnings, "LICENSE_CONFLICT"))))
-                          if item.canonical_source_id == identity else item for item in assets]
-                asset = replace(asset, warnings=tuple(dict.fromkeys((*asset.warnings, "LICENSE_CONFLICT"))))
-            assets.append(asset)
-            if identity is not None:
-                seen[identity] = asset
-        return SearchResults(query, tuple(assets), len(records), duplicates,
-                             datetime.now(timezone.utc).isoformat())
+        return parse_results(raw, query, limit)
+
+
+def parse_results(raw: bytes, query: str, limit: int, *, browser=False) -> SearchResults:
+    """Apply identical response bounds and normalization to API and browser data."""
+    if len(raw) > MAX_BYTES:
+        raise DiscoveryError("Openverse response exceeded the size limit.")
+    try:
+        payload = json.loads(raw, object_pairs_hook=unique_pairs)
+    except (ValueError, RecursionError):
+        raise DiscoveryError("Openverse returned invalid JSON.") from None
+    if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
+        raise DiscoveryError("Openverse response is missing its results list.")
+    records = payload["results"]
+    if len(records) > limit or any(not isinstance(record, dict) for record in records):
+        raise DiscoveryError("Openverse returned an invalid results list.")
+    assets, seen = [], {}
+    duplicates = 0
+    for record in records:
+        if browser:
+            identifier = record.get("id")
+            if not isinstance(identifier, str) or str(UUID(identifier)) != identifier.lower():
+                raise DiscoveryError("Invalid Openverse image ID.")
+            for value in record.values():
+                if isinstance(value, str):
+                    value.encode("utf-8")  # Reject unpaired JSON surrogates before rendering.
+        asset = normalize(record)
+        identity = asset.canonical_source_id
+        if identity is not None and identity in seen:
+            # Never silently discard different licensing claims for one file.
+            old = seen[identity]
+            if old == asset:
+                duplicates += 1
+                continue
+            if (old.declared_license_uri, old.license_code, old.license_version) == (asset.declared_license_uri, asset.license_code, asset.license_version):
+                duplicates += 1
+                continue
+            # One source file, conflicting index records: retain both claims
+            # visibly and force later policy to review them.
+            assets = [replace(item, warnings=tuple(dict.fromkeys((*item.warnings, "LICENSE_CONFLICT"))))
+                      if item.canonical_source_id == identity else item for item in assets]
+            asset = replace(asset, warnings=tuple(dict.fromkeys((*asset.warnings, "LICENSE_CONFLICT"))))
+        assets.append(asset)
+        if identity is not None:
+            seen[identity] = asset
+    return SearchResults(query, tuple(assets), len(records), duplicates,
+                         datetime.now(timezone.utc).isoformat())

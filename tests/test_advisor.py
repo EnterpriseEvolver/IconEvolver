@@ -206,8 +206,8 @@ def test_all_sources_interleaves_and_checks_conflicts_before_limit(record):
     discovery.search.assert_called_once_with("test", 2, source=None)
     direct.search.assert_called_once_with("test", ())
     assert result.returned_count == 4 and result.duplicates_removed == 1
-    assert "LICENSE_CONFLICT" in result.records[0].asset.warnings
-    assert result.records[1].asset == other and verifier.verify.call_count == 2
+    assert "LICENSE_CONFLICT" in result.records[1].asset.warnings
+    assert result.records[0].asset == other and verifier.verify.call_count == 2
     assert not result.partial_error and not result.recovery_url
 
 
@@ -221,7 +221,7 @@ def test_all_sources_keeps_other_service_and_respects_filters(record):
     result = svc.search("test", source=None)
     assert result.records and "Commons direct" in result.partial_error and not result.recovery_url
     discovery.search.side_effect = DiscoveryError("HTTP 403")
-    with pytest.raises(AdvisorError, match="Openverse.*403.*Commons direct") as failure:
+    with pytest.raises(AdvisorError, match="Commons direct.*Openverse.*403") as failure:
         svc.search("test", source=None)
     assert failure.value.recovery_url.startswith("https://api.openverse.org/v1/images/?")
     direct.search.side_effect = None
@@ -233,3 +233,43 @@ def test_all_sources_keeps_other_service_and_respects_filters(record):
     discovery.search.return_value = replace(batch, assets=(), returned_count=0)
     result = svc.search("test", source=None)
     assert result.records and not result.partial_error
+
+
+def test_browser_import_reuses_batches_and_blocks_conflicting_claim(record):
+    import json
+    item, _ = record
+    direct, discovery, verifier = MagicMock(), MagicMock(), MagicMock()
+    calls = []
+    direct.search.side_effect = lambda *_: calls.append("commons") or SearchResults(
+        "test", (item.asset,), 1, 0, utcnow().isoformat())
+    def blocked(*args, **kwargs):
+        calls.append("openverse")
+        raise DiscoveryError("HTTP 403")
+    discovery.search.side_effect = blocked
+    svc = AdvisorService(discovery, verifier, commons_search=direct)
+    result = svc.search("test", source=None)
+    data = {"id": "12345678-1234-4234-8234-123456789abc", "source": "wikimedia",
+            "provider": "wikimedia", "foreign_landing_url": item.asset.source_page_url,
+            "url": item.asset.media_url, "license": "cc0", "license_version": "1.0",
+            "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"}
+    merged = svc.import_browser_results(result.recovery, json.dumps({"results": [data]}))
+    assert calls == ["commons", "openverse"]
+    assert not merged.recovery and merged.duplicates_removed == 1
+    assert verifier.verify.call_count == 2
+    assert "LICENSE_CONFLICT" in merged.records[0].asset.warnings
+
+
+def test_browser_import_rejects_invalid_input_before_verification():
+    discovery, verifier = MagicMock(), MagicMock()
+    discovery.search.side_effect = DiscoveryError("HTTP 403")
+    svc = AdvisorService(discovery, verifier)
+    with pytest.raises(AdvisorError) as failure:
+        svc.search("test", limit=1)
+    for value in ("<html>private</html>", "x" * 2_000_001, '{"results":[]}', '{"results":[{}]}',
+                  '{"results":[],"results":[{}]}', '{"results":[{"id":"a","source":"flickr"}]}',
+                  '{"results":[{"id":"a","source":"wikimedia"},{"id":"b","source":"wikimedia"}]}'):
+        with pytest.raises(AdvisorError) as invalid:
+            svc.import_browser_results(failure.value.recovery, value)
+        assert "private" not in str(invalid.value)
+    verifier.verify.assert_not_called()
+    discovery.search.assert_called_once()
