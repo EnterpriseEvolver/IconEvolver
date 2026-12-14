@@ -474,3 +474,21 @@ Started AdvisorApp via .venv/Scripts/python.exe with PYTHONPATH=src. Tk winfo_vi
 - Changed Windows License preference and Show defaults to All licenses and All images found. Kept Commercial / public software. Broadened Openverse and direct Commons discovery, ranked eligible rows first and retained narrower choices. Added per-image acceptance and undo only when the remaining reasons concern attribution or ShareAlike. The advisor, preview, refresh, editor and save paths use the selected file's preferences. No policy change or paid requests.
 - Updated README, demo, packaging checks and tests. Original offline suite passed (357). Focused Tk and provider tests passed (3). Live Windows AdvisorApp search via .venv/Scripts/python.exe with PYTHONPATH=src, default red panda, limit 10, no keys. Verified 10 visible, 2 eligible first, 8 blocked. Selected a BY-SA 4.0 row, invoked acceptance, verified 3 eligible and edit enabled, then undid and verified 2 eligible again.
 - Final offline run with ICONPRESS_TEST_TK=1 and .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-licenses-confirm passed all 360 tests. Repeated E059 PyInstaller build with --distpath dist/All-Licenses. Packaged --self-test passed all 13 checks (build/all-licenses-smoke.json), including per-image acceptance, automatic refresh, local editing and Windows/Teams export. Verified Auto Preview desktop shortcut now points to this build. Prior binaries preserved.
+
+
+## E061 - 2026-12-14 Eastern - Compare dog playing poker search paths
+
+- Documentation only. Ran .venv/Scripts/python.exe - with PYTHONPATH=src and AdvisorService.search("dog playing poker", 10, source, editing_preferences=Preferences("commercial"), all_licenses=True) for wikimedia and commons_direct. Openverse reproduced both blocked results including Ducks Playing Poker. Direct Commons initially failed, then returned five files including both versions of A Friend in Need. Separate variant requests returned cirrussearch-too-busy-error. The Commons file page describes public-domain status while both versions produced LICENSE_MISSING and LICENSE_CONFLICT. No policy change or paid calls. Next consider explicit cross-source discovery and public-domain evidence review.
+
+
+## E062 - 2026-12-14 Eastern - Revised M7 walkthrough
+
+- Refreshed docs/SUBMISSION.md, docs/M7_WALKTHROUGH.md and three screenshots from .venv/Scripts/python.exe build/M7-62/live.py on 0ea74cd. Ten live results, 2 eligible, 3 after scoped acceptance, 2 after undo, then 0 eligible and 2 under review for brand use. Used E049 Google footage and earlier editor captures. No new paid request or app change.
+- Ran ICONPRESS_TEST_TK=1 with .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-m7-refresh62 (360 passed). Local M7-62 movie.cjs and FFmpeg produced 4:02 of captioned footage. Reviewed the 24 scenes and final architecture frame. tech.mjs finalized the revised 24-slide manual deck under a new name. Checked notes and layout, no PowerPoint recording test. Slide 21 and report name the technologies including LangChain.
+- Used docs.py and Microsoft Word PDF export because LibreOffice was unavailable. Reviewed nine report and two narration pages. Imported a separate private Google Doc and verified updated text, not Google pagination. Verified anonymous public GitHub repository metadata. Ran build/M7-62/verify.py for notes, PDF text and ZIP integrity. Local binary artifacts under dist/IconPress-M7-Refresh. No sharing, video upload, submission, commit or push.
+
+
+## E063 - 2026-12-14 Eastern - Short voiceover cut
+
+- Reused the E062 Windows advisor captures from 0ea74cd and E049 Google result. Updated SUBMISSION.md and M7_SHORT.md. No runtime changes, new paid requests or uploads.
+- Ran ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-short-m7-e063 (360 passed). Built short materials with build/M7-62/short.py, build/M7-63/movie.cjs, deck.mjs and FFmpeg. Retried deck export after inputs finished. Verified duration 1:50, inspected the Google reveal, 12 rendered slides and one script page. Checked matching notes, manual advance and ZIP integrity. Microphone recording remains with the presenter.

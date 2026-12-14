@@ -4,91 +4,98 @@ Jonathan Silber  •  Week 1  •  Path C
 
 The recording is silent. Each paragraph fits the time range shown. Start recording your voice at 00:00.
 
-## 0:00 to 0:08   Which image can I change?
+## 0:00 to 0:12   IconPress
 
-I built IconPress to find a picture for a Windows shortcut and check what I can do with it.
+I built IconPress to help developers find images they can use and modify in their apps. It can also create an image from text.
 
-## 0:08 to 0:18   Search for red panda
+## 0:12 to 0:22   A shortcut icon
 
-I choose Find & modify. IconPress checks the catalog results against Wikimedia Commons.
+I need a red panda for a public Windows app. I start with Commercial / public software and leave All licenses selected.
 
-## 0:18 to 0:27   Seven eligible records
+## 0:22 to 0:31   Find & modify
 
-Each row is one candidate. The license code, version and intended use all affect the decision.
+IconPress asks Openverse for Wikimedia images and checks each record against the source on Commons.
 
-## 0:27 to 0:37   Inspect the exact file
+## 0:31 to 0:41   Two of ten qualify
 
-I can trace this decision to the page, revision and license. The app checks the file hash before editing.
+I can see all ten results, with two eligible images first. I can preview the other eight and read why the app blocked them.
 
-## 0:37 to 0:44   What if this is a logo?
+## 0:41 to 0:52   An individual choice
 
-I keep the same records and change only the intended use from Private use to Brand identity.
+This photo requires credit and ShareAlike. I can accept both for this image if I can meet those terms when I distribute my edit.
 
-## 0:44 to 0:54   All seven need review
+## 0:52 to 1:01   Three now qualify
 
-The table looks empty because it shows only eligible rows. The counts tell us all seven remain under review.
+The selected image moves up. I can undo that choice. The other nine decisions stay the same.
 
-## 0:54 to 1:00   Restore private use
+## 1:01 to 1:11   My original photo
 
-I switch back to the original use. There is no second catalog search.
+I undo that choice and pick Red Panda by Mathias Appel. The source lists CC0 1.0. What happens if I want a logo?
 
-## 1:00 to 1:08   Seven are eligible again
+## 1:11 to 1:21   Two need review
 
-This was my most useful test. I could explain why a result changed without asking a model to decide.
+I change the intended use to Brand identity. Both eligible files now need review. A copyright license cannot settle trademark questions.
 
-## 1:08 to 1:18   Load the original
+## 1:21 to 1:31   Back to the app
 
-The preview comes from the verified source. The photo is Red Panda by Mathias Appel, listed as CC0 1.0.
+Switching back restores eligibility without another catalog search. I can save the original or open the editor. IconPress verifies the file before editing.
 
-## 1:18 to 1:26   Choose a local style
+## 1:31 to 1:39   Choose a local style
 
 I can save this image as it is or open the editor. Here I choose a rounded square for the shortcut.
 
-## 1:26 to 1:36   Compare the images
+## 1:39 to 1:49   Compare the images
 
 The original is on the left. Pillow crops the image and rounds the corners on this PC. No image goes to an AI provider.
 
-## 1:36 to 1:46   Fit the Teams background
+## 1:49 to 1:59   Fit the Teams background
 
 The blurred edges keep the whole image visible. Save all also includes the full-size result and a Windows ICO file.
 
-## 1:46 to 1:56   Bring Your Own Key
+## 1:59 to 2:09   Bring Your Own Key
 
 I use my saved Google key for the next edit. Search and local styles work without a key.
 
-## 1:56 to 2:05   Give the panda a new look
+## 2:09 to 2:18   Give the panda a new look
 
-I switch to Google and ask for oversized sunglasses and a black leather biker jacket. Keep the pose, the branch and the forest.
+In this recorded Google edit, I ask for oversized sunglasses and a black leather jacket. I want to keep the pose, the branch and the forest.
 
-## 2:05 to 2:11   Start with the original
+## 2:18 to 2:24   Start with the original
 
 IconPress rechecks the source and sends the verified photo and my instructions to Google.
 
-## 2:11 to 2:19   Same branch. New attitude.
+## 2:24 to 2:32   The Google result
 
 Here’s the original on the left and Google’s edit on the right. Look at the sunglasses and the silver zippers.
 
-## 2:19 to 2:28   Ready for my desktop
+## 2:32 to 2:41   Ready for my desktop
 
 I saved this version as a full-size photo, a Windows shortcut icon and a Teams background. All three come from that one edit.
 
-## 2:28 to 2:38   Create from a prompt
+## 2:41 to 2:51   Create from a prompt
 
 I can also start with just words. This is a separate workflow, and I stop here before generating another image.
 
-## 2:38 to 2:49   Plan before coding
+## 2:51 to 3:02   Milestone planning
 
-I broke the work into checkpoints. I tested discovery and license checks first, then added the interface, AI tools and Windows packaging.
+I planned each milestone before coding. I asked Codex to test discovery and license checks before we added AI tools and Windows packaging.
 
-## 2:49 to 3:01   Keep one source of truth
+## 3:02 to 3:14   Shared instructions
 
 Short files point Codex, Claude Code and Copilot to one guide. I can switch tools and recover the project state without relying on chat memory.
 
-## 3:01 to 3:12   Keep the failed tests
+## 3:14 to 3:29   The tech stack
 
-I recorded failures as well as fixes. When a request failed, I compared it with Postman and asked Codex for better diagnostics.
+Tkinter runs the Windows UI. LangChain turns descriptions into search terms and coordinates AI edits. Python checks licenses locally. Pillow creates icons and Teams backgrounds.
 
-## 3:12 to 3:22   One photo, three uses
+## 3:29 to 3:40   Building in public
 
-I wanted a shortcut icon. Now I can trace the photo, explain why I chose it and take this panda to my next meeting.
+I kept failed tests in the public vibe coding log. When search failed, I compared requests in Postman and asked Codex for clearer diagnostics.
 
+## 3:40 to 3:52   Catalog gaps
+
+For dog playing poker, Openverse found two files. Commons direct found five. IconPress could not confirm the historical painting from its license fields.
+
+## 3:52 to 4:02   One photo, three uses
+
+My shortcut icon and Teams background came from the same edit. The export also keeps the source and the terms I checked.

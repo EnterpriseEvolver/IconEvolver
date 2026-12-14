@@ -24,10 +24,16 @@ Architecture artifact for the Google Doc: [PNG](diagrams/IconPress-M6-architectu
 
 Suggested caption: IconPress checks source rights and file identity on the Windows PC before a paid edit can upload an image. Text-only generation sends the prompt directly to the chosen provider. Both paths export locally with provenance.
 
-## M7 review copy
+## Short recording version
 
-The [timed voiceover script](M7_WALKTHROUGH.md) follows the 3 minute 22 second captioned demo. In the [brand identity example](screenshots/m7-brand-review.jpg), seven results move to review. Switching back to private use restores eligibility. The recording covers local editing, export choices, BYOK and the creation screen. One authorized Google edit adds sunglasses and a leather jacket. See the comparison at 2:11 and the full-size export at 2:19. Text-only generation stops at the prompt.
+[One-page narration script in Markdown](M7_SHORT.md) accompanies dist/IconPress-M7-Short.zip. Record from the beginning with manual advance in IconPress-Record.pptx. The silent reference video runs 1:50. The Google comparison starts at 1:09 and the architecture follows project structure at 1:30.
 
-From 2:38 to 3:12 the captions explain how [milestones](MILESTONES.md) drove development, how the Codex, Claude Code and Copilot stubs point to the [shared guide](AGENT_GUIDE.md), and how we used the [vibe coding log](VIBE_CODING_LOG.md) to build in public, including failed tests.
+## M7 extended review copy
 
-The local review ZIP under `dist` includes a Word draft with the new cover, silent MP4 with attached artwork, standalone cover and thumbnail, and narration in PDF and Markdown. The private Google Doc still needs the cover. To add narration, record from 00:00 while watching the demo and export a separate copy. Before submission check the imported document layout, reviewer access to both links, the [public repository](https://github.com/EnterpriseEvolver/IconPress) and the form fields. No submission has been made.
+The [timed script](M7_WALKTHROUGH.md) follows the 4 minute 2 second silent demo. The local review ZIP is dist/IconPress-M7-Refresh.zip. Open IconPress-Record-Tech.pptx in PowerPoint to record a voiceover with manual advance and speaker notes.
+
+- 0:31 [Ten results, two eligible](screenshots/m7-latest-original.jpg). [One acceptance](screenshots/m7-latest-accepted.jpg) raises the count to three. Undo and [Brand identity](screenshots/m7-latest-review.jpg) leave two under review and eight blocked.
+- 2:24 The recorded Google edit shows the original beside the sunglasses and leather jacket. The close-up starts at 2:32. Text-only creation stops at the prompt.
+- 2:51 [Milestone planning](MILESTONES.md), [shared harness instructions](AGENT_GUIDE.md), the [system diagram](diagrams/IconPress-M6-architecture.pdf) at 3:14 and the [public build log](VIBE_CODING_LOG.md). Slide 21 explains Tkinter, LangChain, Python policy checks and Pillow. The closing example documents a search limitation.
+
+The revised Google Doc is private. Check its layout, record narration if desired, arrange access to the document and video, and confirm the intended commit on the [public repository](https://github.com/EnterpriseEvolver/IconPress) before submitting. The older M6 illustrated guide above predates the new license defaults. No submission has been made.
