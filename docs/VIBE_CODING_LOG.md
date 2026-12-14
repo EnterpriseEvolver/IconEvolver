@@ -391,3 +391,11 @@ Started AdvisorApp via .venv/Scripts/python.exe with PYTHONPATH=src. Tk winfo_vi
 
 - Updated architecture SVG, PDF and PNG, README, ARCHITECTURE.md and SUBMISSION.md. Ran the packaged Windows app and captured the real advisor, license choices, blank AI settings, text-only prompt before sending, local rounded-square edit and Teams preview. The red panda search displayed seven eligible results under CC0. No paid request or key entry.
 - Reviewed page previews and adjusted screenshot framing. Reopened PDFs with pdf-lib (five UI pages and six combined pages). M5 guide preserved. No runtime change, submission or push.
+
+
+## E048 - 2026-12-14 Eastern - M7 walkthrough and submission draft
+
+- Prepared the private course document and dist/IconPress-M7-review.zip. Included the milestone plan, shared guide and harness stubs, public evidence log and the Postman debugging iteration. Read back the imported document structure and reviewed local page renders. Google layout still needs visual review.
+- Captured the Windows app and assembled a silent 2:50 captioned walkthrough with timed holds and development notes. Seven eligible red panda results moved to review for brand use and returned to eligible for private use. See screenshots/m7-brand-review.jpg and M7_WALKTHROUGH.md. Demonstrated local styling and export options. No paid call.
+- Ran `$env:ICONPRESS_TEST_TK='1'; .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-m7-review` (341 passed) and `.venv/Scripts/python.exe -m zipfile -t dist/IconPress-M7-review.zip` (passed). Checked sampled video frames and both narration pages.
+- Verified public repository access. Automatic review blocked the private video upload pending permission. Browser host unavailable for form inspection. Next review voiceover and sharing, verify the form and submit only on request. No app change, push or submission.

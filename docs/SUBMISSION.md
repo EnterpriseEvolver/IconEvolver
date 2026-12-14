@@ -24,6 +24,10 @@ Architecture artifact for the Google Doc: [PNG](diagrams/IconPress-M6-architectu
 
 Suggested caption: IconPress checks source rights and file identity on the Windows PC before a paid edit can upload an image. Text-only generation sends the prompt directly to the chosen provider. Both paths export locally with provenance.
 
-Suggested demo (under five minutes): 0:00 problem and intended use; 0:35 live image metadata search; 1:20 inspect source corroboration and license evidence; 2:00 change attribution/share-alike preference and show actual classifications; 2:45 LangChain intent and edit/export if implemented; 3:35 actual coding prompt, correction, and tests; 4:20 limitations and next steps. If editing or packaging unavailable, demonstrate data workflow honestly. Use live results or clearly labeled fixtures, never pass simulated results as live.
+## M7 review copy
 
-Document each data source, fields, transformations, exclusions, rule version and test results. Explain why a standalone dashboard was removed. Include only actual work and screenshots.
+The [timed voiceover script](M7_WALKTHROUGH.md) follows the 2 minute 50 second captioned demo. In the [brand identity example](screenshots/m7-brand-review.jpg), seven results move to review. Switching back to private use restores eligibility. The recording covers local editing, export choices, BYOK and the creation screen. No paid generation runs.
+
+The final 44 seconds explain how [milestones](MILESTONES.md) drove development, how the Codex, Claude Code and Copilot stubs point to the [shared guide](AGENT_GUIDE.md), and how we used the [vibe coding log](VIBE_CODING_LOG.md) to build in public, including failed tests.
+
+The local review ZIP under `dist` includes a Word copy of the private Google Doc, silent MP4 and narration in PDF and Markdown. To add narration, record from 00:00 while watching the demo and export a separate copy. Before submission check the imported document layout, reviewer access to both links, the [public repository](https://github.com/EnterpriseEvolver/IconPress) and the form fields. No submission has been made.

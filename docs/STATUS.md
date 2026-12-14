@@ -2,6 +2,7 @@
 
 Updated: 2026-12-14 Eastern | Baseline v0.1.0 | Codex
 
+- E048 - M7 review package prepared. [Checklist](SUBMISSION.md), [narration](M7_WALKTHROUGH.md), [brand review](screenshots/m7-brand-review.jpg), private document and local dist/IconPress-M7-review.zip. Offline Tk suite passed 341 tests and ZIP integrity passed (commands in E048). Next review the import, add optional narration, authorize reviewer access and check the form. No submission.
 - E047 - M7 preparation. Updated the architecture diagram with BYOK and captured the M6 interface for the [combined guide](screenshots/m6-advisor/IconPress-M6-architecture-and-UI.pdf). Five UI figures in docs/SUBMISSION.md. Next assemble the course document and demo. No app changes.
 - E046 - M7 preparation. [Logical architecture](ARCHITECTURE.md) added as SVG, PDF and PNG for the submission. Reviewed against M6 source, with the trust boundaries and two image workflows documented. Next assemble the submission and demo. No runtime change.
 - Current milestone - E045, 0.4.0-M6 Windows packaging on M6_Windows_packaging. [Build guide](PACKAGING.md), [folder test](m6-folder-smoke.json), [single-file test](m6-single-smoke.json), [packaged window](screenshots/m6-windows.jpg). Both unsigned ZIPs under dist passed Windows 11 development-PC checks. 341 offline/Tk tests passed. See E045 for commands. No clean Windows host without Python available. Paid packaged calls and vault persistence untested. Next M7 course submission.
