@@ -129,3 +129,5 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E086 - M6 Windows preview in dist/browser86/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. All sources defaults to Commons first followed by Openverse. Browser JSON clipboard import now available after Openverse failure. Discovery, advisor, Windows app, smoke fixture, packaging, README and tests updated. See E086 for commands, 391 offline tests and 15 packaged checks passed. Next check a real challenge session. Browser access and thumbnails remain service-dependent.
 
 - E087 - M6 cookie portability question. Reviewed discovery/network.py and the Windows browser action. No app changes. Keep clearance in the browser. Next consider a user-triggered browser handoff for public search results.
+
+- E088 - M6 WebView2 trade-offs reviewed. No runtime changes. Next test only as an optional recovery prototype if selected. Challenge compatibility remains unknown.

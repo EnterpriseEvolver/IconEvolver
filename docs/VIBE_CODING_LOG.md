@@ -609,3 +609,7 @@ Final ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovi
 ## E087 - 2026-12-14 Eastern - Clearance portability question
 
 Checked git status, STATUS, discovery/network.py and clients/windows/app.py and reviewed https://developers.cloudflare.com/cloudflare-challenges/concepts/clearance/ . The separate desktop client does not share browser state. Same-machine transfer is unverified. Recommended keeping clearance in the browser and transferring only public search JSON. No cookies accessed, live API tests or runtime changes. Ran git diff --check.
+
+## E088 - 2026-12-14 Eastern - WebView2 trade-offs
+
+Reviewed https://developers.cloudflare.com/cloudflare-challenges/reference/supported-browsers/ and Microsoft Learn WebView2 distribution, process model and user data folder guidance. Consider optional Evergreen runtime with separate app data and manual import fallback. No prototype, installation, live challenge or app tests. Ran git diff --check.
