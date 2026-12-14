@@ -112,7 +112,7 @@ class AdvisorApp:
         self.query_edited = False
         self.query.trace_add("write", self.mark_query_edited)
         self.limit = tk.StringVar(value="10")
-        self.source = tk.StringVar(value="Commons direct")
+        self.source = tk.StringVar(value="All sources")
         self.use = tk.StringVar(value="Commercial / public software")
         self.software = tk.StringVar(value="Unspecified")
         self.terms = tk.StringVar(value=next(iter(IMAGE_TERMS)))
@@ -170,7 +170,7 @@ class AdvisorApp:
         search.grid(row=0, column=0, sticky="ew", padx=(0, 12))
         self.search_button = ttk.Button(search, text="Find & modify", style="Accent.TButton", command=self.search)
         self.search_button.pack(side="left", padx=(0, 8))
-        ttk.Combobox(search, textvariable=self.source, values=("Commons direct", "Openverse for editing", "Openverse Commons", "All sources"), state="readonly", width=21).pack(side="left", padx=5)
+        ttk.Combobox(search, textvariable=self.source, values=("All sources", "Openverse for editing", "Commons direct", "Openverse Commons"), state="readonly", width=21).pack(side="left", padx=5)
         ttk.Label(search, text="Limit").pack(side="left", padx=(10, 3))
         self.limit_box = ttk.Combobox(search, values=tuple(range(1, 21)), state="readonly", textvariable=self.limit, width=4)
         self.limit_box.pack(side="left", padx=(0, 10))
@@ -221,7 +221,17 @@ class AdvisorApp:
         ttk.Label(self.advanced, text="Saved with exports. This does not filter images or check compatibility.").pack(
             side="left", padx=12)
         self.advanced.grid_remove()
-        ttk.Label(root, textvariable=self.summary, font=("Segoe UI", 12, "bold"), padding=(20, 0, 20, 5)).pack(anchor="w")
+        summary = ttk.Frame(root, padding=(20, 0, 20, 5))
+        summary.pack(fill="x")
+        ttk.Label(summary, textvariable=self.summary, font=("Segoe UI", 12, "bold")).pack(side="left")
+        self.browser_recovery = None
+        self.recovery = ttk.Frame(summary)
+        self.browser_button = ttk.Button(self.recovery, text="Open in browser", command=self.open_openverse)
+        self.browser_button.pack(side="left", padx=6)
+        self.import_button = ttk.Button(self.recovery, text="Import browser results", command=self.import_browser)
+        self.import_button.pack(side="left", padx=(0, 6))
+        self.retry_button = ttk.Button(self.recovery, text="Retry search", command=self.search)
+        self.retry_button.pack(side="left")
         tools = ttk.Frame(root, padding=(20, 0, 20, 8))
         tools.pack(fill="x")
         ttk.Label(tools, text="Show").pack(side="left", padx=(0, 6))
@@ -242,6 +252,10 @@ class AdvisorApp:
         for event in ("<Leave>", "<ButtonPress>", "<KeyPress>", "<Destroy>"):
             self.filter_button.bind(event, self._hide_filter_tip, add="+")
         ttk.Label(tools, textvariable=self.result_message, wraplength=565).pack(side="left")
+        feedback = ttk.Frame(root)
+        feedback.pack(side="bottom", fill="x", padx=20)
+        self.retry_direct = ttk.Button(feedback, text="Search Commons direct", command=self.search_commons)
+        ttk.Label(feedback, textvariable=self.status, wraplength=840, padding=(0, 5)).pack(side="left", fill="x", expand=True)
         split = ttk.Panedwindow(root, orient="horizontal")
         split.pack(fill="both", expand=True, padx=20, pady=(0, 10))
         left, right = ttk.Frame(split), ttk.Frame(split)
@@ -291,10 +305,6 @@ class AdvisorApp:
             scroll.pack(side="right", fill="y")
             text.pack(fill="both", expand=True)
             self.details[name] = text
-        feedback = ttk.Frame(root)
-        feedback.pack(fill="x", padx=20)
-        self.retry_direct = ttk.Button(feedback, text="Search Commons direct", command=self.search_commons)
-        ttk.Label(feedback, textvariable=self.status, wraplength=900, padding=(0, 5)).pack(side="left", fill="x", expand=True)
         ttk.Label(root, text="Metadata corroboration is not ownership or trademark clearance. AI screening: not screened. Local styles are free. Google and OpenAI edits require paid API access.", foreground="#536577", padding=(20, 0, 20, 12)).pack(fill="x")
         self.render()
 
@@ -384,7 +394,7 @@ class AdvisorApp:
 
     def _busy_controls(self, busy):
         self.restore_button.configure(state="disabled" if busy or self.editing_active or not self.original_description else "normal")
-        for button in (self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box, self.create_button):
+        for button in (self.import_button, self.browser_button, self.retry_button, self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box, self.create_button):
             button.configure(state="disabled" if busy or self.editing_active else "normal")
 
     def update_intent_label(self):
@@ -438,21 +448,11 @@ class AdvisorApp:
             self.source.set("Commons direct")
             self.search()
 
-    def search(self):
-        if self.busy or self.editing_active:
-            return
-        try:
-            limit = int(self.limit.get())
-            if not 1 <= limit <= 20 or not 1 <= len(self.query.get().strip()) <= 200:
-                raise ValueError
-        except ValueError:
-            self.status.set("Enter a search of 1–200 characters and a limit from 1 to 20.")
-            return
+    def _reset_search(self):
         self.retry_direct.pack_forget()
         self.generation += 1
         if self.editor_window and not self.editor_window.closed and self.editor_window.record is not None:
             self.editor_window.invalidate("Search changed. Close and reopen the editor for the selected source.")
-        token = self.generation
         self.session.accepted.clear()
         self.session.results = None
         self.refresh_queue.clear()
@@ -463,16 +463,84 @@ class AdvisorApp:
         self.thumbnails.clear()
         self.preview_errors.clear()
         self.preview_busy = False
+
+    def _scope(self):
+        return self.query.get(), self.source.get(), self.limit.get(), self.terms.get()
+
+    @property
+    def recovery_url(self):
+        return self.browser_recovery.url if self.browser_recovery else ""
+
+    def import_browser(self):
+        recovery = self.browser_recovery
+        if not recovery or self.busy or self.editing_active:
+            return
+        if self.search_scope != self._scope():
+            self.status.set("Search settings changed. Restore them or run a new search before importing.")
+            return
+        try:
+            text = self.root.clipboard_get()
+        except tk.TclError:
+            self.status.set("Copy the entire JSON response in your browser first (Ctrl+A, Ctrl+C).")
+            return
+        token = self.generation
         self.busy = True
         self._busy_controls(True)
+        self.status.set("Checking browser results and verifying original sources...")
+
+        def work():
+            try:
+                def progress(message):
+                    if self.closed:
+                        raise RuntimeError("Window closed")
+                    self.events.put((token, "progress", message))
+                results = self.service.import_browser_results(recovery, text, progress)
+                self.events.put((token, "imported", results))
+            except Exception as exc:
+                message = str(exc) if isinstance(exc, AdvisorError) else "Import failed. Existing results are unchanged."
+                self.events.put((token, "import_error", message))
+
+        self.executor.submit(work)
+
+    def open_openverse(self):
+        if not self.recovery_url:
+            return
+        try:
+            opened = webbrowser.open(self.recovery_url)
+        except (OSError, webbrowser.Error):
+            opened = False
+        if opened:
+            self.status.set("Complete any browser challenge. Copy the full JSON (Ctrl+A, Ctrl+C), "
+                            "then click Import browser results. Copy only the search response.")
+        else:
+            self.status.set("Could not open your default browser. Check your browser settings or use Commons direct.")
+
+    def search(self):
+        if self.busy or self.editing_active:
+            return
+        try:
+            limit = int(self.limit.get())
+            if not 1 <= limit <= 20 or not 1 <= len(self.query.get().strip()) <= 200:
+                raise ValueError
+        except ValueError:
+            self.status.set("Enter a search of 1–200 characters and a limit from 1 to 20.")
+            return
+        self._reset_search()
+        token = self.generation
+        self.search_scope = self._scope()
+        self.busy = True
+        self._busy_controls(True)
+        self.recovery.pack_forget()
+        self.browser_recovery = None
         direct = self.source.get() == "Commons direct"
-        self.status.set("Searching Wikimedia Commons directly..." if direct else "Searching Openverse… You can change preferences while verification runs.")
+        self.status.set("Searching Commons directly..." if direct or self.source.get() == "All sources"
+                        else "Searching Openverse...")
         self.render()
         query, source = self.query.get(), None if self.source.get() == "All sources" else "wikimedia"
         if direct:
             source = "commons_direct"
         broad = self.terms.get() == "All licenses"
-        target = self.session.preferences if not broad or self.source.get() in ("Openverse for editing", "Commons direct") else None
+        target = self.session.preferences if not broad or self.source.get() != "Openverse Commons" else None
         intent = self.intent_result.intent if self.intent_result and self.intent_result.intent.search_terms == query else None
         self.search_plan = plan_search(query.strip(), intent)
         options = {"all_licenses": True} if broad and target else {}
@@ -492,9 +560,10 @@ class AdvisorApp:
             except Exception as exc:
                 # No remote response body or traceback is surfaced in the UI.
                 message = str(exc) if isinstance(exc, (AdvisorError, ValueError)) else "Search could not complete. Check connectivity and retry."
-                if not direct and isinstance(exc, AdvisorError) and "Commons direct" not in message:
+                recovery = exc.recovery if isinstance(exc, AdvisorError) else None
+                if source == "wikimedia" and isinstance(exc, AdvisorError) and "Commons direct" not in message:
                     message += " Try Commons direct in the source list."
-                self.events.put((token, "error", message))
+                self.events.put((token, "error", (message, recovery)))
         self.executor.submit(work)
 
     def _poll(self):
@@ -538,17 +607,28 @@ class AdvisorApp:
                     self.query.set(result.intent.search_terms)
                     self.intent_message.set(f"Last AI: {result.provider} / requested {result.requested_model} / reported {result.reported_model or 'not reported'}. "
                                             f"Suggested use: {result.intent.requested_use}. Future edit: {display(result.intent.edit_prompt, 220)}")
-                    if (planned.style or planned.alternatives) and self.source.get() in ("Openverse for editing", "Commons direct"):
+                    if (planned.style or planned.alternatives) and self.source.get() != "Openverse Commons":
                         self.intent_message.set("Planned searches: " + " / ".join(variants(planned)))
                     if review or scope != (self.source.get(), self.limit.get()):
                         self.status.set("Keywords ready. Review them and click Find & modify.")
                         self.result_message.set("Suggested keywords only. No new search yet.")
                     else:
                         self.search()
-            elif kind in {"results", "error"}:
+            elif kind == "import_error":
+                self.busy = False
+                self._busy_controls(False)
+                self.status.set(payload)
+                self.render()
+            elif kind in {"results", "error", "imported"}:
+                imported = kind == "imported"
+                if imported:
+                    self._reset_search()
+                    self.recovery.pack_forget()
+                    kind = "results"
                 self.busy = False
                 self._busy_controls(False)
                 if kind == "results":
+                    self.browser_recovery = payload.recovery
                     self.session.results = payload
                     if payload.searches:
                         self.intent_message.set("Searched: " + " / ".join(payload.searches) +
@@ -566,11 +646,18 @@ class AdvisorApp:
                     else:
                         self.status.set("Select an image to check its requirements. You can accept terms when that is the only step left.")
                 else:
-                    self.status.set("Search failed: " + display(payload))
-                    if "Commons direct" in payload:
+                    message, self.browser_recovery = payload
+                    self.status.set("Search failed: " + display(message))
+                    if self.search_scope[1] in ("Openverse Commons", "Openverse for editing"):
                         self.retry_direct.pack(side="right")
+                if self.recovery_url:
+                    self.recovery.pack(side="right")
                 if kind == "results" and payload.partial_error:
-                    self.status.set("Showing partial results. " + display(payload.partial_error, 180))
+                    prefix = "Showing partial results. " if payload.records else "Search incomplete. "
+                    self.status.set(prefix + display(payload.partial_error, 240))
+                elif imported:
+                    self.status.set(f"Imported browser results. {len(payload.records)} images evaluated after filtering. "
+                                    f"{payload.duplicates_removed} duplicates removed.")
                 elif kind == "results" and payload.previews and self.session.counts()["eligible"]:
                     self.status.set("Select a source and click Edit & export to apply the style, or Create from scratch to use text only.")
                 self.render()

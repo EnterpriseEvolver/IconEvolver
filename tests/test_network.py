@@ -110,8 +110,8 @@ def test_openverse_headers_support_anonymous_json_search():
 
 
 @pytest.mark.parametrize("status,headers,message", [
-    (403, {"cf-mitigated": "challenge"}, "browser verification required"),
-    (403, {}, "request denied"),
+    (403, {"cf-mitigated": "challenge"}, "security challenge"),
+    (403, {}, "access blocked"),
     (429, {"Retry-After": "45"}, "Wait 45 seconds"),
     (429, {"Retry-After": "sensitive remote text"}, "Wait before searching"),
 ])

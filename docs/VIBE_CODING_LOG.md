@@ -586,6 +586,8 @@ Switched from clean master to feature/itch-quick-publish. Updated version.py, py
 
 ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test83b passed 382. Ran build/m6-env/Scripts/python.exe tools/build_portable.py and verified the matching ZIP SHA256, file version 0.5.0, 14 checks via --self-test build/smoke83.json and visible Community title after Start-Process. No push.
 
+### Parallel history on master
+
 ## E084 - 2026-12-14 Eastern - Share button style
 
 Updated edit_window.py and test_edit_window.py on master. With ICONPRESS_TEST_TK=1 and PYTHONPATH=src;build, ran .venv/Scripts/python.exe -m pytest -q -p capture84 -p no:cacheprovider --tb=short --basetemp=build/test84. All 382 passed. Inspected build/share84-button.png from the synthetic creation test. Built with build/m6-env/Scripts/python.exe build/share84.py --preview (separate output folders) and verified packaged --self-test in build/smoke84.json. No paid calls or uploads.
@@ -613,3 +615,33 @@ Public metadata probes build/probe87.py and build/commons87.py confirmed Openver
 Updated tools/synthetic_advisor.py to inject both discovery adapters. A reduced full-text query and a quoted query still hit overload. build/checkprefix.py found 11 candidates via the Commons filename index. Implemented one same-provider prefix lookup on the specific overload response, surfaced partial results through SearchResults and advisor.py and tested conflict handling. No credential changes.
 
 ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test88b passed 390. Built build/m6-env/Scripts/python.exe build/share88.py --preview with isolated output directories. Packaged --self-test build/self-test-88.json passed 14 checks. Packaged --live-search-test build/live-search-test-88.json used default Commons direct, 20 returned, 2 displayed and eligible with partial-results notice. No live Butler test.
+
+### Parallel history on feature/itch-quick-publish
+
+## E084 - 2026-12-14 Eastern - All sources and Openverse recovery
+
+User reported having to switch manually to Commons direct when Openverse failed. On feature/itch-quick-publish, changed services/advisor.py to query both discovery adapters for All sources, isolate failures, interleave and deduplicate before the shared cap and retain conflicting claims for policy review. Openverse already includes Wikimedia in its unrestricted catalog. Community listings remain a separate workflow. Updated discovery/openverse.py, discovery/network.py, clients/windows/app.py, README and advisor, Tk and network tests. The browser action uses the same validated, encoded public search URL. Retry uses current search settings. No cookie import, challenge automation, policy changes or paid calls.
+
+Initial sandbox run had 283 passes and 103 setup errors from Tk and temporary directory access. Rerun with desktop access passed 386. After refining 403 handling, file aliases and status layout, ICONPRESS_TEST_TK=1 PYTHONPATH=src .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test84c passed 387. Ran build/check84.py with PYTHONPATH=src;tests and inspected build/recovery84.png (actual 1080x760 Tk UI, synthetic results and simulated challenge). Initial status line was clipped. Final screenshot shows instructions and both buttons. Browser launch mocked. Live challenge clearance remains unverified.
+
+Built with build/m6-env/Scripts/python.exe tools/build_portable.py --preview. Verified matching ZIP SHA256 with Get-FileHash and 14 checks via dist/preview/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe --self-test build/smoke84.json (exit 0). Existing release preserved. Next verify browser recovery when a real service challenge occurs.
+
+## E085 - 2026-12-14 Eastern - Browser succeeds while desktop still gets 403
+
+Reviewed git status, discovery/network.py, discovery/commons.py and docs/openverse-bearer-probe.json. Desktop requests use a separate HTTPS client without browser cookies. Earlier anonymous and authenticated requests both received challenge headers. Current user report is consistent with browser-only clearance, though the exact new 403 is unconfirmed. Consulted https://developers.cloudflare.com/cloudflare-challenges/concepts/clearance/ and https://developers.cloudflare.com/cloudflare-challenges/reference/supported-browsers/ . Suggested user-initiated import of bounded public search JSON with independent source verification. Advice only. No live probe, credentials, app changes or automated tests. Ran git diff --check.
+
+## E086 - 2026-12-14 Eastern - Import Openverse search results from the browser
+
+User accepted the browser import and default search proposal following continued desktop 403s. Updated clients/windows/app.py, discovery/openverse.py and network.py, services/advisor.py, README, tests/test_advisor.py, tests/test_advisor_ui.py, tools/synthetic_advisor.py and packaging/windows_entry.py. Preserved E085. Default All sources runs Commons direct first, then unrestricted-source Openverse. Style variants apply to the new default. The user can copy the raw public JSON response for the failed request and click Import browser results. Only that action reads the clipboard. Completed discovery batches are retained, merged and checked again under the existing policy and shared limit. Successful import clears per-row acceptances. The copied data cannot authenticate its query. The app does not copy browser cookies or grant access to blocked thumbnail requests.
+
+Ran the offline suite with Tk access (387 then 391 tests passed before final ID validation). Ran build/check86.py with PYTHONPATH=src;tests and inspected build/recovery86.png, actual 1080x760 Tk window with a simulated 403 and synthetic Commons record. Verified all three buttons and status visible. With PYTHONPATH=src;tools, .venv/Scripts/python.exe packaging/windows_entry.py --self-test build/source86.json passed all 15 checks including simulated clipboard import and blocked preview. No live service challenge, real clipboard, credentials or paid calls used.
+
+Final ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test86c passed 391. Built with build/m6-env/Scripts/python.exe build/browser86.py --preview (copy of tools/build_portable.py using browser86 output folders to preserve the existing preview). Verified ZIP SHA256 via Get-FileHash. dist/browser86/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe --self-test build/smoke86.json exited 0 with 15 passing checks. git diff --check showed only line-ending warnings. Next verify real browser JSON from an affected session.
+
+## E087 - 2026-12-14 Eastern - Clearance portability question
+
+Checked git status, STATUS, discovery/network.py and clients/windows/app.py and reviewed https://developers.cloudflare.com/cloudflare-challenges/concepts/clearance/ . The separate desktop client does not share browser state. Same-machine transfer is unverified. Recommended keeping clearance in the browser and transferring only public search JSON. No cookies accessed, live API tests or runtime changes. Ran git diff --check.
+
+## E088 - 2026-12-14 Eastern - WebView2 trade-offs
+
+Reviewed https://developers.cloudflare.com/cloudflare-challenges/reference/supported-browsers/ and Microsoft Learn WebView2 distribution, process model and user data folder guidance. Consider optional Evergreen runtime with separate app data and manual import fallback. No prototype, installation, live challenge or app tests. Ran git diff --check.

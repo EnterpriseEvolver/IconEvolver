@@ -25,8 +25,8 @@ For a recognized style, IconPress searches the style and the underlying subject.
 The printing press example also checks letterpress and Gutenberg press.
 **Search with AI** can propose up to two related terms for other subjects and
 separate style from the edit request. Select **Review keywords first** to see
-the planned terms before discovery. Expansion applies to **Openverse for editing**
-and **Commons direct**. The broad research scopes keep single-query behavior.
+the planned terms before discovery. Expansion applies to **All sources**, **Openverse for editing**
+and **Commons direct**. The **Openverse Commons** research scope uses one query.
 
 For graphic styles, IconPress compares up to four eligible previews locally
 using flat areas and edge contrast alongside title matches. This can surface
@@ -61,7 +61,7 @@ Formatting runs locally, with online source rechecks and no paid generation.
 
 ## M5: gated editing and export (source version 0.3.0)
 
-The default **Commons direct** searches Wikimedia directly. Choose it to avoid Openverse, or **Openverse for editing** to search Commons via Openverse. Click **Find & modify**.
+**Commons direct** searches Wikimedia directly. Choose it to avoid Openverse, or **Openverse for editing** to search Commons via Openverse. Click **Find & modify**.
 Neither requires a key. **License preference** defaults to **All licenses**.
 **Show** starts on **All images found**, with eligible images first. You can
 preview excluded results. If acceptance is the only remaining step, review
@@ -75,6 +75,10 @@ for all matching images. All other verification checks still apply.
 See the [M6 illustrated Windows guide](docs/screenshots/m6-advisor/IconPress-M6-guide.pdf) including [BYOK (Bring Your Own Key) setup](docs/screenshots/m6-advisor/byok-setup.png).
 The 1-20 limit is a maximum. Use **Openverse Commons** or **All sources**
 for broader research and **All images found** to see reasons for exclusions.
+**All sources** is the default. It searches Commons directly first and then
+checks the full Openverse index. Results are interleaved and deduplicated before the shared limit.
+If one service fails, you can still use results from the other. Community
+creations on itch.io have their own search and are separate from editable sources.
 
 The **Show** menu counts only images evaluated in this search. **Available to use**
 means eligible under the current policy and intended use. It does not establish ownership
@@ -162,8 +166,24 @@ Headers identify the client and desired format; they cannot guarantee access
 through a service outage or security challenge.
 
 For HTTP 429, wait before trying again; the app displays a safe numeric
-`Retry-After` value when available. For HTTP 403, click **Search Commons direct** to retry through Wikimedia. Contact
-Openverse support if persistent. Earlier tests showed that bearer authentication
+`Retry-After` value when available. If Openverse returns HTTP 403, you can continue
+using Commons results or bring the failed search back from your browser.
+
+1. Click **Open in browser** and complete any challenge on api.openverse.org.
+2. When the JSON response appears, copy the whole response (Ctrl+A, Ctrl+C).
+   Use the raw JSON view if the browser adds formatting. Never copy cookies or headers.
+3. Click **Import browser results** in IconPress. Keep the same search settings.
+   **Retry search** instead makes a new request from the desktop app, which can
+   still be blocked.
+
+Import reads clipboard text only when clicked. It accepts one Openverse image
+response up to 2 MB and the requested page size (at most 20). Check that you
+copied the right tab because the JSON cannot prove which query produced it.
+IconPress merges it with completed searches, applies the shared limit, and
+rechecks original sources and licenses. Some Openverse thumbnails may still
+be unavailable. The app never imports browser cookies.
+
+Earlier tests showed that bearer authentication
 also encountered the security challenge, so registering is not a proven cure.
 Optional registered access is for higher usage limits; M3 does not implement
 credential storage or automatic token refresh. Do not share a developer secret
