@@ -406,3 +406,9 @@ Started AdvisorApp via .venv/Scripts/python.exe with PYTHONPATH=src. Tk winfo_vi
 - After explicit approval for one paid request, refreshed the red panda search in packaged M6 and opened the eligible Mathias Appel CC0 image (24986761703). Google returned the panda wearing oversized sunglasses and a black leather jacket. Requested and reported model gemini-nano-banana-3. No retry. Save all produced edited.jpg, icon.ico and teams-background.png.
 - Local captures build/M7/bikerPrompt.jpg, bikerResult.jpg and bikerAfter.jpg show the real prompt, waiting state and comparison. Shortened the wait for the walkthrough. Used the exported JPEG for the close-up and closing shot. No additional paid request.
 - Rebuilt the local MP4, script and review ZIP. FFmpeg review found a 10-second extra hold, trimmed it and checked the final duration (3:22), close-up and closing frame. Python zipfile.testzip returned None. No runtime changes. E048 offline results still apply. No publication or submission.
+
+
+## E050 - 2026-12-14 Eastern - M7 cover and thumbnail
+
+- Laid out the full-resolution E049 export on the submission cover and 1920 x 1080 thumbnail. Local dist/IconPress-M7 only. No new generation or upload. The private Google Doc is unchanged.
+- Rendered the PDF with pdftoppm and checked the first two pages of the eight-page Word draft in a separate preview. FFmpeg stream copy attached the artwork without re-encoding the demo. Confirmed 3:22 and attached picture. Get-FileHash matched the narration Markdown to docs/M7_WALKTHROUGH.md. Python ZIP integrity check passed on seven files. No runtime changes or Git staging.
