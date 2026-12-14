@@ -22,9 +22,9 @@ def live_search_test(destination):
     app = AdvisorApp(root)
     app.query.set("red panda")
     app.limit.set("10")
-    app.filter.set("All results")
+    app.filter.set("all")
     app.source.set("Commons direct")
-    app.terms_box.current(2)
+    app.terms_box.current(3)
     started = time.monotonic()
     result = {"version": VERSION, "milestone": MILESTONE, "frozen": bool(getattr(sys, "frozen", False)),
               "tested_at_utc": datetime.now(timezone.utc).isoformat(), "query": app.query.get(),
@@ -96,6 +96,9 @@ def self_test(destination):
         Image.new("RGB", (320, 180), "teal").save(buffer, format="PNG")
         store = CredentialStore(backend=object(), environ={})
         app = AdvisorApp(root, synthetic_service(buffer.getvalue()), IntentService(store))
+        result["checks"]["default_use"] = (
+            app.use.get() == "Commercial / public software" and app.session.preferences.intended_use == "commercial"
+        )
         app.reasoning_config = None
         app.image_model = ""
         dialog = app.open_ai_settings()
@@ -107,10 +110,33 @@ def self_test(destination):
         result["checks"]["masked_session_entry"] = store.get("google") == sample
         store.clear()
         app.query.set("synthetic test")
-        app.terms_box.current(2)
+        result["checks"]["broad_defaults"] = app.terms.get() == "All licenses" and app.filter.get() == "all"
         app.search_button.invoke()
         wait_until(lambda: not app.busy)
         result["checks"]["synthetic_search"] = len(app.tree.get_children()) == 1
+        wait_until(lambda: bool(app.viewing_photos))
+        result["checks"]["blocked_preview"] = (
+            bool(app.preview["image"]) and app.preview_photo is None
+            and str(app.edit_button["state"]) == "disabled" and str(app.original_button["state"]) == "disabled"
+        )
+        app.accept_button.invoke()
+        result["checks"]["image_acceptance"] = (
+            app.session.counts()["eligible"] == 1 and not app.session.preferences.accepts_credit
+        )
+        from dataclasses import replace
+        from datetime import timedelta
+        from iconpress.domain.verification import utcnow
+        before = app.session.results.records[0]
+        expiry = (utcnow() - timedelta(minutes=16)).isoformat()
+        stale = replace(before, evidence=replace(before.evidence, retrieved_at_utc=expiry))
+        app.session.results = replace(app.session.results, records=(stale,))
+        app._refresh_decisions()
+        paused = bool(app.refresh_queue) and str(app.edit_button["state"]) == "disabled"
+        wait_until(lambda: not app.refresh_queue)
+        result["checks"]["auto_refresh"] = (
+            paused and app.selected() == 0 and bool(app.preview["image"])
+            and str(app.edit_button["state"]) == "normal" and not app.refresh_errors
+        )
         editor = app.open_editor()
         if editor is None or editor.provider.get() != "Local":
             raise RuntimeError("Expected eligible local editor")

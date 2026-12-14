@@ -29,8 +29,8 @@ def editor(app, record):
                              editor_factory=lambda *args: provider)
     app.edit_service = service
     app.image_model = "synthetic-image"
-    app.terms_box.current(2)
-    app.filter.set("All results")
+    app.terms_box.current(3)
+    app.filter.set("all")
     app.search();finish(app, lambda: not app.busy)
     window = app.open_editor()
     assert window is not None
@@ -68,7 +68,7 @@ def test_generate_compare_and_export_actual_widgets(editor, tmp_path):
 
 
 def test_noneligible_ui_cannot_open_editor(app):
-    app.filter.set("All results");app.search();finish(app, lambda: not app.busy)
+    app.filter.set("all");app.search();finish(app, lambda: not app.busy)
     assert str(app.edit_button["state"]) == "disabled"
     assert app.open_editor() is None
 
@@ -288,3 +288,40 @@ def test_cartoon_search_suggests_edit_but_does_not_send(editor):
     assert "cartoon" in result.prompt.get() and "printing press" in result.prompt.get()
     provider.edit.assert_not_called()
     result.close()
+
+
+def test_google_cost_links_open_only_official_pages(editor, monkeypatch):
+    window, provider = editor
+    opened = []
+    monkeypatch.setattr("webbrowser.open", opened.append)
+    assert window.google_costs.winfo_manager() == "pack"
+    for button in window.google_costs.winfo_children():
+        button.invoke()
+    assert opened == ["https://aistudio.google.com/spend", "https://aistudio.google.com/billing"]
+    for name in ("OpenAI", "Local"):
+        window.provider.set(name)
+        assert not window.google_costs.winfo_manager()
+    provider.edit.assert_not_called()
+
+
+def test_open_editor_resumes_only_after_refresh(editor):
+    from datetime import timedelta
+    from dataclasses import replace
+    from iconpress.domain.verification import utcnow
+    window, provider = editor
+    app = window.parent
+    original = window.record
+    expired = replace(original, evidence=replace(original.evidence,
+                      retrieved_at_utc=(utcnow() - timedelta(minutes=16)).isoformat()))
+    app.session.results = replace(app.session.results, records=(expired,))
+    window.record = expired
+    app.service.verifier = MagicMock()
+    app.service.verifier.verify.return_value = original.evidence
+    app._refresh_decisions()
+    assert not window.valid() and str(window.generate_button["state"]) == "disabled"
+    window.generate()
+    provider.edit.assert_not_called()
+    finish(app, lambda: not app.refresh_queue)
+    assert window.valid() and str(window.generate_button["state"]) == "normal"
+    assert window.record is app.session.results.records[0] and window.record is not expired
+    provider.edit.assert_not_called()

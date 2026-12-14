@@ -412,3 +412,65 @@ Started AdvisorApp via .venv/Scripts/python.exe with PYTHONPATH=src. Tk winfo_vi
 
 - Laid out the full-resolution E049 export on the submission cover and 1920 x 1080 thumbnail. Local dist/IconPress-M7 only. No new generation or upload. The private Google Doc is unchanged.
 - Rendered the PDF with pdftoppm and checked the first two pages of the eight-page Word draft in a separate preview. FFmpeg stream copy attached the artwork without re-encoding the demo. Confirmed 3:22 and attached picture. Get-FileHash matched the narration Markdown to docs/M7_WALKTHROUGH.md. Python ZIP integrity check passed on seven files. No runtime changes or Git staging.
+
+
+## E051 - 2026-12-14 Eastern - Self-paced narration
+
+- Used the 22 captioned scenes from the local M7 demo and the Markdown narration to prepare IconPress-Record.pptx in dist/IconPress-M7. Reviewed the scene sequence and validated the package using the presentation finalizer and Python zipfile and XML checks. Each slide has its matching narration and no automatic advance. The images preserve the captured UI. No microphone use, PowerPoint recording test or change to the MP4.
+
+
+## E052 - 2026-12-14 Eastern - Advisor filters and Google spending links
+
+- Updated Windows app, editor, provider setup and AI settings, README, offline demo and packaged check. Filter IDs stay separate from changing counts. Colors and text describe the four views. Existing licensing decisions and edit guards unchanged. Google AI Studio Spend and Billing open in the browser without key parameters. No documented remaining project cap endpoint found for Gemini keys. No paid requests.
+- Ran `$env:ICONPRESS_TEST_TK='1'; .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-filters-spend` (343 passed). Built a separate local preview with `build/m6-env/Scripts/python.exe -m PyInstaller --log-level ERROR --distpath dist/filter-preview --workpath build/filter-preview build/IconPress-0.4.0-M6/IconPress-0.4.0-M6.spec`. Original M6 version and archives unchanged. Preview is for local testing only.
+- Preview --self-test passed (build/filter-preview-smoke.json). Default red panda search showed seven eligible in docs/screenshots/m7-results-filter.jpg. --live-search-test hit two invalid metadata failures before succeeding with 20 returned and eight displayed in build/filter-final.json. Separate source query returned eight candidates. Cause of earlier failures unconfirmed. No change to source validation. Next review UI before release packaging.
+
+
+## E053 - 2026-12-14 Eastern - Public software startup default
+
+- Updated Windows AdvisorApp and README. The dropdown and active session use the same preferences on startup and subsequent changes. Private use remains selectable. Policy and command-line defaults unchanged.
+- Ran `$env:ICONPRESS_TEST_TK='1'; .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-commercial-default` (344 passed). Repeated E052 PyInstaller command with --distpath dist/public-software-preview. Packaged --self-test passed including default_use (build/commercial-default-smoke.json). No paid calls. Previous builds unchanged.
+
+
+## E054 - 2026-12-14 Eastern - Walkthrough introduction and architecture
+
+- Built a separate local v2 recording deck with build/M7/revise.mjs. Introduced image discovery, license checks and text generation with the original panda on slide 1. Placed the M6 logical diagram on slide 22 after the harness overview. Added speaker notes to both slides.
+- Validated the PPTX package, viewed both new slide renders and checked the 24 notes, original note ordering and manual advance with Python XML and zipfile. Preserved the earlier captures, PowerPoint and MP4. FFmpeg reported 6:21 for the prior audio recording. No new recording, API call or submission.
+
+
+## E055 - 2026-12-14 Eastern - View-only previews
+
+- Added separate, bounded Commons and Openverse thumbnails in network, advisor service and the Windows UI. View-only images cannot populate the editor or authorize downloads. Updated README and tests. Validated the Commons derivative and an Openverse Flickr thumbnail after correcting an HTTP 406 content negotiation error.
+- Ran `$env:ICONPRESS_TEST_TK='1'; .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-view-only` (348 passed). Rebuilt using E052 PyInstaller command with --distpath dist/preview-all. User stopped Computer Use before final packaged preview inspection.
+
+## E056 - 2026-12-14 Eastern - CC0 eligibility check
+
+- Checked the Creative Commons CC0 deed and FAQ, CommonsVerifier and policy engine. Ran AdvisorService.search('red panda', 3, editing_preferences=Preferences('commercial')) and evaluated the resulting three records with the current policy. Commons page IDs 53194723, 53823518 and 55029483 were eligible with PRESERVE_PROVENANCE only. The first source reported AttributionRequired false.
+- The specific file behind the quoted wording is unidentified. No free-text approval rule, policy change, image download or paid call in this diagnostic.
+
+
+## E057 - 2026-12-14 Eastern - Automatic preview after evidence expires
+
+- The screenshot showed the original UI and EVIDENCE_STALE. Three running builds shared the same title. Added Auto Preview to the new title, automatic selected-row thumbnails after 350 ms, and switching from eligible to all on expiry to keep the selected record visible. Visible thumbnails do not confer approval. Remote thumbnail failures still allow retry and the source link where available.
+- Updated Windows UI, synthetic service, package check, tests and README. Ran `$env:ICONPRESS_TEST_TK='1'; .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-preview-always` (351 passed). Repeated E052 build with --distpath dist/Auto-Preview. Packaged --self-test passed including blocked_preview (build/auto-preview-smoke.json). Live packaged red panda search displayed seven eligible rows with the first thumbnail and preview loaded automatically. See docs/screenshots/m7-auto-preview.jpg. Expiry and review tested with synthetic records.
+- Added and verified a separate IconPress - Auto Preview desktop shortcut. Existing shortcuts, executables and policy preserved. No paid AI calls or push.
+
+
+## E058 - 2026-12-14 Eastern - Exact red panda file and expiry
+
+- Compared the Commons file page with AdvisorService.search('red panda', 7, editing_preferences=Preferences('noncommercial')). Page 53194723 revision 1302301543 listed Mathias Appel, CC0 1.0 and AttributionRequired false. Policy evaluate returned ELIGIBLE for commercial and noncommercial, BRAND_REVIEW for brand, and EVIDENCE_STALE for noncommercial at utcnow() plus 16 minutes.
+- This reproduces the screenshot code without changing rights or the system clock. No application change, paid call or image download.
+
+
+## E059 - 2026-12-14 Eastern - Recheck expired licenses in place
+
+- Updated AdvisorService, AdvisorSession, Windows advisor and editor, packaging self-test, README and regression tests. For age-only expiry, refresh metadata serially with the selected file first. Keep thumbnails and selection while the original evidence is stale. Editing and saving wait for fresh policy evaluation. Reject changed evidence, ignore old search responses and leave failed checks for review without automatic retry. No policy or paid API changes.
+- Initial focused tests found a missing clock import. Fixed it and all five focused expiration tests passed. The first full run found a missing evaluate import in a new test (356 passed, one failed). Fixed and ran `$env:ICONPRESS_TEST_TK='1'; .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-refresh-confirm` (357 passed).
+- Ran `.venv/Scripts/python.exe build/refresh-live.py` with an isolated Tk advisor, real Commons metadata and a simulated 16-minute age for three red panda records. Observed three refreshing, then three eligible, one search, three rechecks, and the same selected thumbnail for page 53194723. No system clock change. Repeated E052 PyInstaller command with --distpath dist/Auto-Refresh. Packaged --self-test passed including auto_refresh and blocked_preview (build/auto-refresh-smoke.json). Updated and verified the IconPress - Auto Preview shortcut. Prior binaries preserved.
+
+
+## E060 - 2026-12-14 Eastern - Browse all licenses and accept terms per image
+
+- Changed Windows License preference and Show defaults to All licenses and All images found. Kept Commercial / public software. Broadened Openverse and direct Commons discovery, ranked eligible rows first and retained narrower choices. Added per-image acceptance and undo only when the remaining reasons concern attribution or ShareAlike. The advisor, preview, refresh, editor and save paths use the selected file's preferences. No policy change or paid requests.
+- Updated README, demo, packaging checks and tests. Original offline suite passed (357). Focused Tk and provider tests passed (3). Live Windows AdvisorApp search via .venv/Scripts/python.exe with PYTHONPATH=src, default red panda, limit 10, no keys. Verified 10 visible, 2 eligible first, 8 blocked. Selected a BY-SA 4.0 row, invoked acceptance, verified 3 eligible and edit enabled, then undid and verified 2 eligible again.
+- Final offline run with ICONPRESS_TEST_TK=1 and .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-licenses-confirm passed all 360 tests. Repeated E059 PyInstaller build with --distpath dist/All-Licenses. Packaged --self-test passed all 13 checks (build/all-licenses-smoke.json), including per-image acceptance, automatic refresh, local editing and Windows/Teams export. Verified Auto Preview desktop shortcut now points to this build. Prior binaries preserved.

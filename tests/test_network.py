@@ -137,3 +137,19 @@ def test_individual_file_request_headers(media, host, path, kind):
         assert headers["User-Agent"].startswith("IconPress/" + VERSION)
         assert kind in headers["Accept"]
         assert "Authorization" not in headers and "Cookie" not in headers
+
+
+def test_view_only_uses_fixed_thumbnail_paths(monkeypatch):
+    from iconpress.discovery import network
+    seen = []
+    monkeypatch.setattr(network, "_read", lambda url, media, maximum: seen.append((url.geturl(), media, maximum)))
+    network.fetch_thumbnail("https://upload.wikimedia.org/wikipedia/commons/a/ab/Test.jpg", None)
+    key = "12345678-1234-4234-8234-123456789abc"
+    network.fetch_thumbnail("https://evil.invalid/image.png", key)
+    assert seen == [
+        ("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Test.jpg/500px-Test.jpg", True, 2_000_000),
+        (f"https://api.openverse.org/v1/images/{key}/thumb/", True, 2_000_000)]
+    for bad in ("https://evil.invalid", "https://upload.wikimedia.org/wikipedia/commons/a/ab/a%2fb.png"):
+        with pytest.raises(NetworkError):
+            network.fetch_thumbnail(bad, "https://evil.invalid")
+    assert len(seen) == 2

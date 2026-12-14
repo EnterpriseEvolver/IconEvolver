@@ -54,8 +54,8 @@ def main(output, close=False):
     root.title("IconPress M5 - OFFLINE SYNTHETIC TEST (no AI calls)")
     app.image_model = "synthetic-offline-image"
     app.query.set("SYNTHETIC OFFLINE FIXTURE")
-    app.filter.set("All results")
-    app.terms_box.current(2)
+    app.filter.set("all")
+    app.terms_box.current(3)
     target = ROOT / "exports" / ("M5-offline-synthetic-" + uuid4().hex[:10])
     target.parent.mkdir(exist_ok=True)
     started, stage = time.monotonic(), ["search"]

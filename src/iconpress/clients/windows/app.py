@@ -27,16 +27,23 @@ from iconpress.version import DISPLAY_NAME
 USES = {"Private use": "private", "Noncommercial sharing": "noncommercial",
         "Commercial / public software": "commercial", "Brand identity": "brand"}
 IMAGE_TERMS = {
+    "All licenses": None,
     "No attribution required": (False, False),
-    "I can credit the creator": (True, False),
-    "I can credit and share edits under the same license": (True, True),
+    "Attribution acceptable": (True, False),
+    "Attribution and ShareAlike acceptable": (True, True),
 }
 TERMS_HINTS = {
+    None: "Browse all licenses. Accept credit or ShareAlike for individual images. Only eligible images can be saved or edited.",
     (False, False): "CC0 only. No credit required. IconPress keeps the source with your export.",
-    (True, False): "Adds CC BY 4.0 to CC0. Credit the creator, keep notices, link the source and license, and note edits.",
-    (True, True): "Includes CC0, BY and BY-SA 4.0. Keep credits, notices, links and edit notes. Share BY-SA edits under the same license.",
+    (True, False): "Accept attribution for all CC BY 4.0 matches. Keep credits, notices, links and edit notes. Includes CC0.",
+    (True, True): "Accept credit, notices, links and edit notes for all BY and BY-SA 4.0 matches. Share BY-SA edits under the same license. Includes CC0.",
 }
-FILTERS = {"Policy eligible": "eligible", "All results": "all", "Review required": "review", "Blocked": "blocked"}
+FILTERS = {
+    "eligible": ("Available to use", "#13734b"),
+    "all": ("All images found", "#345776"),
+    "review": ("Needs further verification", "#ab6900"),
+    "blocked": ("Excluded by license policy", "#b02b36"),
+}
 LABELS = {"eligible": "Policy eligible", "review": "Review required", "blocked": "Blocked"}
 
 
@@ -84,19 +91,25 @@ class AdvisorApp:
         self.preview_busy = False
         self.closed = False
         self.photos = {}
+        self.viewing_photos = {}
+        self.preview_timer = None
         self.thumbnails = {}
         self.preview_errors = {}
         self.preview_photo = None
         self._last_decisions = ()
+        self.refresh_queue = {}
+        self.refresh_errors = {}
+        self.refresh_active = None
         self.query = tk.StringVar(value="red panda")
         self.limit = tk.StringVar(value="10")
         self.source = tk.StringVar(value="Find for editing")
-        self.use = tk.StringVar(value="Private use")
+        self.use = tk.StringVar(value="Commercial / public software")
         self.software = tk.StringVar(value="Unspecified")
         self.terms = tk.StringVar(value=next(iter(IMAGE_TERMS)))
-        self.terms_hint = tk.StringVar(value=TERMS_HINTS[False, False])
-        self.filter = tk.StringVar(value="Policy eligible")
-        self.status = tk.StringVar(value="Choose image terms you can meet, then search.")
+        self.session.preferences = self._current_preferences()
+        self.terms_hint = tk.StringVar(value=TERMS_HINTS[None])
+        self.filter = tk.StringVar(value="all")
+        self.status = tk.StringVar(value="Search all licenses or choose a narrower license preference.")
         self.summary = tk.StringVar(value="0 evaluated   ·   0 policy eligible   ·   0 review required   ·   0 blocked")
         self.result_message = tk.StringVar(value="No search yet. Search makes free metadata requests; no API key needed.")
         self.preview_message = tk.StringVar(value="Select a result to inspect it.")
@@ -110,7 +123,7 @@ class AdvisorApp:
 
     def _build(self):
         root = self.root
-        root.title(f"{DISPLAY_NAME} · License Compatibility Advisor")
+        root.title(f"{DISPLAY_NAME} · License Compatibility Advisor - All Licenses")
         root.geometry("1320x920")
         root.minsize(1080, 760)
         root.configure(bg="#eef3f7")
@@ -175,7 +188,7 @@ class AdvisorApp:
         prefs.columnconfigure(2, weight=1)
         ttk.Combobox(prefs, textvariable=self.use, values=tuple(USES), state="readonly", width=28).grid(
             row=0, column=0, padx=(0, 14), sticky="w")
-        ttk.Label(prefs, text="Image terms").grid(row=0, column=1, padx=(0, 6))
+        ttk.Label(prefs, text="License preference").grid(row=0, column=1, padx=(0, 6))
         self.terms_box = ttk.Combobox(prefs, textvariable=self.terms, values=tuple(IMAGE_TERMS),
                                       state="readonly", width=51)
         self.terms_box.grid(row=0, column=2, sticky="ew")
@@ -196,7 +209,22 @@ class AdvisorApp:
         tools = ttk.Frame(root, padding=(20, 0, 20, 8))
         tools.pack(fill="x")
         ttk.Label(tools, text="Show").pack(side="left", padx=(0, 6))
-        ttk.Combobox(tools, textvariable=self.filter, values=tuple(FILTERS), width=19, state="readonly").pack(side="left", padx=(0, 12))
+        self.filter_button = ttk.Menubutton(tools, width=34)
+        self.filter_menu = tk.Menu(self.filter_button, tearoff=False)
+        self.filter_button.configure(menu=self.filter_menu)
+        self.filter_button.pack(side="left", padx=(0, 12))
+        self.filter_icons = {}
+        for key, (_, color) in FILTERS.items():
+            icon = tk.PhotoImage(master=root, width=12, height=12)
+            icon.put(color, to=(1, 1, 11, 11))
+            self.filter_icons[key] = icon
+            self.filter_menu.add_radiobutton(variable=self.filter, value=key, image=icon, compound="left")
+        self._update_filters({})
+        self.filter_tip = None
+        self.filter_timer = None
+        self.filter_button.bind("<Enter>", self._schedule_filter_tip)
+        for event in ("<Leave>", "<ButtonPress>", "<KeyPress>", "<Destroy>"):
+            self.filter_button.bind(event, self._hide_filter_tip, add="+")
         ttk.Label(tools, textvariable=self.result_message, wraplength=565).pack(side="left")
         split = ttk.Panedwindow(root, orient="horizontal")
         split.pack(fill="both", expand=True, padx=20, pady=(0, 10))
@@ -226,7 +254,8 @@ class AdvisorApp:
         self.preview_button.pack(side="left", padx=(0, 8))
         self.source_button = ttk.Button(actions, text="View image online ↗", command=self.open_source, state="disabled")
         self.source_button.pack(side="left")
-        output = ttk.Frame(right)
+        self.accept_button = ttk.Button(right, command=self.toggle_acceptance)
+        self.output = output = ttk.Frame(right)
         output.pack(fill="x", padx=8, pady=(6, 0))
         self.original_button = ttk.Button(output, text="Save original + ICO + Teams...", style="Accent.TButton",
                                           command=self.save_original, state="disabled")
@@ -258,15 +287,34 @@ class AdvisorApp:
             self.advanced.grid()
             self.advanced_button.configure(text="Hide advanced")
 
+    def _current_preferences(self):
+        return Preferences(USES[self.use.get()], self.software.get(), *(IMAGE_TERMS[self.terms.get()] or (False, False)))
+
     def _preferences_changed(self, *_):
         if self.editor_window and not self.editor_window.closed:
             self.editor_window.invalidate("Preferences changed. Close and reopen the editor to re-evaluate.")
         terms = IMAGE_TERMS[self.terms.get()]
+        self.session.accepted.clear()
         self.terms_hint.set(TERMS_HINTS[terms])
-        self.session.preferences = Preferences(USES[self.use.get()], self.software.get(), *terms)
-        if self.source.get() in ("Find for editing", "Commons direct") and not self.busy:
+        self.session.preferences = self._current_preferences()
+        if not self.busy:
             self.status.set("Brand identity requires review." if self.use.get() == "Brand identity" else
                             "Search again to find images matching your current license preferences.")
+        self.render()
+
+    def toggle_acceptance(self):
+        index = self.selected()
+        if index is None or self.busy or self.editing_active:
+            return
+        if self.session.preferences_for(index) is not self.session.preferences:
+            self.session.accepted.pop(index)
+            if self.editor_window and not self.editor_window.closed:
+                self.editor_window.invalidate("Acceptance changed. Reopen the editor to re-evaluate.")
+            self.status.set("Acceptance removed for this image.")
+        elif self.session.accept_terms(index):
+            self.status.set("Terms accepted for this image until you search again or change preferences.")
+        else:
+            self.status.set("Review the current decision before continuing.")
         self.render()
 
     def save_original(self):
@@ -276,9 +324,9 @@ class AdvisorApp:
         _, record, decision = self.session.rows()[index]
         if decision.status != "eligible":
             return
-        prefs = self.session.preferences
+        prefs = self.session.preferences_for(index)
         destination = choose_destination(self.root)
-        if destination and prefs is self.session.preferences and self.selected() == index:
+        if destination and self.selected() == index and prefs is self.session.preferences_for(index):
             self.export_saved(None, destination, "fit", original=record)
 
     def choose_saved(self):
@@ -293,10 +341,11 @@ class AdvisorApp:
             return
         self.busy = True
         self._busy_controls(True)
-        prefs, token = self.session.preferences, self.generation
+        index = self.selected() if original is not None else None
+        prefs, token = self.session.preferences_for(index), self.generation
         self.status.set("Checking the source and saving your files...")
         def valid():
-            return not self.closed and self.generation == token and self.session.preferences is prefs
+            return not self.closed and self.generation == token and self.session.preferences_for(index) is prefs
         def work():
             try:
                 if original is not None:
@@ -379,8 +428,13 @@ class AdvisorApp:
         if self.editor_window and not self.editor_window.closed and self.editor_window.record is not None:
             self.editor_window.invalidate("Search changed. Close and reopen the editor for the selected source.")
         token = self.generation
+        self.session.accepted.clear()
         self.session.results = None
+        self.refresh_queue.clear()
+        self.refresh_errors.clear()
+        self.refresh_active = None
         self.photos.clear()
+        self.viewing_photos.clear()
         self.thumbnails.clear()
         self.preview_errors.clear()
         self.preview_busy = False
@@ -392,10 +446,11 @@ class AdvisorApp:
         query, source = self.query.get(), None if self.source.get() == "All sources" else "wikimedia"
         if direct:
             source = "commons_direct"
-        target = self.session.preferences if self.source.get() in ("Find for editing", "Commons direct") else None
+        broad = self.terms.get() == "All licenses"
+        target = self.session.preferences if not broad or self.source.get() in ("Find for editing", "Commons direct") else None
         intent = self.intent_result.intent if self.intent_result and self.intent_result.intent.search_terms == query else None
         self.search_plan = plan_search(query.strip(), intent)
-        options = {}
+        options = {"all_licenses": True} if broad and target else {}
         if self.intent_result is None or intent is None:
             self.intent_message.set("AI sends your description to the selected provider and may incur charges.")
         if target and self.search_plan and (self.search_plan.style or self.search_plan.alternatives):
@@ -420,6 +475,9 @@ class AdvisorApp:
     def _poll(self):
         while not self.events.empty():
             token, kind, payload = self.events.get_nowait()
+            if kind == "refreshed":
+                self._finish_refresh(*payload)
+                continue
             if token != self.generation:
                 continue
             if kind == "progress":
@@ -481,7 +539,7 @@ class AdvisorApp:
                     elif self.session.counts()["eligible"]:
                         self.status.set("Choose an eligible image to preview or edit. Search again after changing license preferences.")
                     else:
-                        self.status.set("Try other keywords or inspect All results. Check Image terms, then search again.")
+                        self.status.set("Select an image to check its requirements. You can accept terms when that is the only step left.")
                 else:
                     self.status.set("Search failed: " + display(payload))
                 if kind == "results" and payload.partial_error:
@@ -489,26 +547,61 @@ class AdvisorApp:
                 elif kind == "results" and payload.previews and self.session.counts()["eligible"]:
                     self.status.set("Select a source and click Edit & export to apply the style, or Create from scratch to use text only.")
                 self.render()
-            elif kind in {"preview", "preview_error"}:
+            elif kind in {"preview", "viewing_preview", "preview_error"}:
                 self.preview_busy = False
                 index, value = payload
                 if kind == "preview" and self.session.rows()[index][2].status != "eligible":
                     kind, value = "preview_error", "Preferences changed or evidence expired. Preview was not displayed."
-                if kind == "preview":
+                if kind in {"preview", "viewing_preview"}:
+                    cache = self.photos if kind == "preview" else self.viewing_photos
                     with Image.open(BytesIO(value)) as image:
-                        self.photos[index] = ImageTk.PhotoImage(image)
+                        cache[index] = ImageTk.PhotoImage(image)
                         image.thumbnail((56, 56))
                         self.thumbnails[index] = ImageTk.PhotoImage(image)
                     self.preview_errors.pop(index, None)
                 else:
                     self.preview_errors[index] = value
-                if self.selected() == index:
-                    if kind == "preview_error":
-                        self.preview_message.set(display(value))
-                    self.inspect(keep_message=kind == "preview_error")
-                self.render(keep_selection=True, keep_preview_message=kind == "preview_error")
+                # Update only the completed row. Rebuilding the table here would reset scrolling.
+                if kind != "preview_error" and self.tree.exists(str(index)):
+                    self.tree.item(str(index), image=self.thumbnails[index])
+                self._refresh_decisions()
+                self.inspect()
         if not self.closed:
             self.root.after(80, self._poll)
+
+    def _update_filters(self, counts):
+        for index, (key, (label, _)) in enumerate(FILTERS.items()):
+            count = sum(counts.values()) if key == "all" else counts.get(key, 0)
+            if key == "eligible" and counts.get("refreshing"):
+                label = "Available + refreshing"
+                count += counts["refreshing"]
+            text = f"  {label} ({count})"
+            self.filter_menu.entryconfigure(index, label=text)
+            if key == self.filter.get():
+                self.filter_button.configure(text=text, image=self.filter_icons[key], compound="left")
+
+    def _hide_filter_tip(self, event):
+        if self.filter_timer:
+            self.filter_button.after_cancel(self.filter_timer)
+            self.filter_timer = None
+        if self.filter_tip:
+            self.filter_tip.destroy()
+            self.filter_tip = None
+
+    def _schedule_filter_tip(self, event):
+        self._hide_filter_tip(event)
+        self.filter_timer = self.filter_button.after(500, self._show_filter_tip)
+
+    def _show_filter_tip(self):
+        self.filter_timer = None
+        tip = self.filter_tip = tk.Toplevel(self.filter_button)
+        tip.overrideredirect(True)
+        button = self.filter_button
+        tip.geometry(f"+{button.winfo_rootx()}+{button.winfo_rooty() + button.winfo_height() + 3}")
+        ttk.Label(tip, padding=10, relief="solid", wraplength=410,
+                  text="Filter the images already evaluated. No new search runs. "
+                       "Available images meet the current policy for your selected use. "
+                       "Choose All images found to inspect why others need review or are excluded.").pack()
 
     def selected(self):
         items = self.tree.selection()
@@ -518,30 +611,52 @@ class AdvisorApp:
         selected = self.selected() if keep_selection else None
         policy = self.service.policy_loader().validated()
         self.policy_label.configure(text="Policy 0.1.0 · Draft" if policy else "Policy invalid · approval disabled")
-        counts = self.session.counts()
-        self._last_decisions = tuple((d.status, d.reason_codes, d.policy_sha256) for _, _, d in self.session.rows())
-        total = sum(counts.values())
+        records = self.session.rows()
+        self._last_decisions = tuple((d.status, d.reason_codes, d.policy_sha256) for _, _, d in records)
+        for index, record, decision in records:
+            if index not in self.refresh_errors and self.session.expired_only(record, decision):
+                self.refresh_queue.setdefault(index, (record, self.session.preferences_for(index)))
+        self._start_refresh()
+        counts = dict(eligible=0, review=0, blocked=0, refreshing=0)
+        rows = []
+        for index, record, decision in records:
+            pending = index in self.refresh_queue and self.session.expired_only(record, decision)
+            status = "refreshing" if pending else decision.status
+            counts[status] += 1
+            if self.filter.get() in ("all", "eligible" if pending else status):
+                rows.append((index, record, decision))
+        if self.filter.get() == "all":
+            rows.sort(key=lambda row: row[2].status != "eligible" and row[0] not in self.refresh_queue)
+        total = len(records)
         self.summary.set(f"{total} evaluated   ·   {counts['eligible']} policy eligible   ·   {counts['review']} review required   ·   {counts['blocked']} blocked")
+        if counts["refreshing"]:
+            self.summary.set(self.summary.get() + f"   /   {counts['refreshing']} refreshing")
+        scroll = self.tree.yview()[0] if self.tree.get_children() else 0
         self.tree.delete(*self.tree.get_children())
-        rows = self.session.rows(FILTERS[self.filter.get()])
+        self._update_filters(counts)
         for index, record, decision in rows:
             a = record.asset
-            kwargs = {"image": self.thumbnails[index]} if index in self.thumbnails and decision.status == "eligible" else {}
-            self.tree.insert("", "end", iid=str(index), text="—", values=(display(a.title, 120), display(a.source, 30), display(f"{a.license_code or '?'} {a.license_version or ''}", 35), LABELS[decision.status]), tags=(decision.status,), **kwargs)
-        if self.busy:
+            label = "Refreshing..." if index in self.refresh_queue and self.session.expired_only(record, decision) else LABELS[decision.status]
+            kwargs = {"image": self.thumbnails[index]} if index in self.thumbnails else {}
+            self.tree.insert("", "end", iid=str(index), text="—", values=(display(a.title, 120), display(a.source, 30), display(f"{a.license_code or '?'} {a.license_version or ''}", 35), label), tags=(decision.status,), **kwargs)
+        if counts["refreshing"]:
+            message = "Refreshing license verification... You can keep browsing."
+        elif self.busy:
             message = "Searching and checking source evidence…"
         elif self.session.results is None:
             message = "No results loaded."
         elif total == 0:
             message = "No results found. Try Commons direct or Create from scratch."
         elif not rows:
-            message = "No matches here. Choose All results for reasons or search again with different preferences."
+            message = "No matches here. Choose All images found for reasons or search again with different preferences."
         else:
             message = f"Showing {len(rows)} of {total} evaluated records (not the remote catalog)."
         self.result_message.set(message)
         ids = {str(index) for index, _, _ in rows}
         if selected is not None and str(selected) in ids:
             self.tree.selection_set(str(selected))
+            self.tree.yview_moveto(scroll)
+            self.tree.see(str(selected))
         elif rows:
             self.tree.selection_set(str(rows[0][0]))
         self.inspect(keep_message=keep_preview_message)
@@ -550,6 +665,10 @@ class AdvisorApp:
         index = self.selected()
         self.preview.configure(image="")
         self.preview_photo = None
+        if self.preview_timer is not None:
+            self.root.after_cancel(self.preview_timer)
+            self.preview_timer = None
+        self.accept_button.pack_forget()
         for text in self.details.values():
             text.configure(state="normal")
             text.delete("1.0", "end")
@@ -562,25 +681,54 @@ class AdvisorApp:
             if self.editor_window.record is not None and current is not self.editor_window.record:
                 self.editor_window.invalidate("Selected source changed. Close and reopen the editor.")
         if index is None:
-            self.preview_message.set("Select a result. Use All results to inspect excluded images.")
+            self.preview_message.set("Select a result. Use All images found to inspect excluded images.")
         else:
             _, record, decision = self.session.rows()[index]
             asset, evidence = record.asset, record.evidence
-            if index in self.photos and decision.status == "eligible":
+            eligible = decision.status == "eligible"
+            accepted = self.session.preferences_for(index) is not self.session.preferences
+            if accepted or self.session.can_accept(decision):
+                label = ("Undo acceptance for this image" if accepted else
+                         "Accept attribution and ShareAlike for this image" if "SHARE_ALIKE_DECLINED" in decision.reason_codes
+                         else "Accept attribution for this image")
+                self.accept_button.configure(text=label)
+                self.accept_button.pack(before=self.output, anchor="w", padx=8)
+            if index in self.photos and eligible:
                 self.preview_photo = self.photos[index]
                 self.preview.configure(image=self.preview_photo)
                 self.preview_message.set(f"Preview · {display(evidence.creator if evidence else asset.creator, 100)} · {display(asset.license_code, 20).upper()} {display(asset.license_version, 15)}")
+            elif index in self.viewing_photos or index in self.photos:
+                # Only verified, eligible images populate preview_photo for the editor.
+                self.preview.configure(image=self.viewing_photos.get(index, self.photos.get(index)))
+                self.preview_message.set(self.preview_errors.get(
+                    index, "View only. Load a verified preview to check the original." if eligible
+                    else "View only. " + LABELS[decision.status] + ". See Decision & obligations."))
             elif index in self.preview_errors:
                 self.preview_message.set(self.preview_errors[index])
             elif not keep_message:
-                self.preview_message.set("Preview available on request for policy-eligible PNG/JPEG originals." if decision.status == "eligible" else "Preview disabled. Review the decision and obligations below.")
-            self.preview_button.configure(state="normal" if decision.status == "eligible" and not self.preview_busy else "disabled")
+                self.preview_message.set("Loading preview..." if eligible else "Loading preview for viewing only...")
+                if not self.preview_busy:
+                    self.preview_timer = self.root.after(350, self._auto_preview)
+            self.preview_button.configure(text="Load verified preview" if eligible else "Load preview (view only)",
+                                          state="disabled" if self.preview_busy else "normal")
             state = "normal" if decision.status == "eligible" and not self.busy and not self.editing_active else "disabled"
             self.edit_button.configure(state=state)
             self.original_button.configure(state=state)
             if image_page(record):
                 self.source_button.configure(state="normal")
-            explanation = [display(asset.title), LABELS[decision.status].upper(), "", *decision.explanations, "", "Reason codes", *decision.reason_codes, "", "Obligations", *decision.obligations, "", f"Creator: {display(evidence.creator if evidence else asset.creator)}", f"Declared license: {display(asset.declared_license_uri)}", f"Corroborated license: {display(evidence.license_uri if evidence else None)}", "", "Software license is context only; artwork retains its own terms.", "AI screening: not screened"]
+            guidance = []
+            if "CREDIT_CREATOR" in decision.obligations:
+                guidance.append("Credit the creator, retain notices, link the source and license, and mark edits.")
+            if "SHARE_ALIKE_ASSET_SAME_LICENSE" in decision.obligations:
+                guidance.append("Share modified artwork under the same CC BY-SA 4.0 license.")
+            explanation = [display(asset.title), LABELS[decision.status].upper(), *guidance, "", *decision.explanations, "", "Reason codes", *decision.reason_codes, "", "Obligations", *decision.obligations, "", f"Creator: {display(evidence.creator if evidence else asset.creator)}", f"Declared license: {display(asset.declared_license_uri)}", f"Corroborated license: {display(evidence.license_uri if evidence else None)}", "", "Software license is context only; artwork retains its own terms.", "AI screening: not screened"]
+            if index in self.refresh_queue and self.session.expired_only(record, decision):
+                explanation = [display(asset.title), "Refreshing license verification...",
+                               "Preview is available while editing and saving wait for verification."]
+                if index in self.photos or index in self.viewing_photos:
+                    self.preview_message.set("View only. Refreshing license verification...")
+            elif index in self.refresh_errors:
+                explanation.insert(2, self.refresh_errors[index])
             self.details["Decision & obligations"].insert("end", "\n".join(explanation))
             facts = [f"Source page: {display(asset.source_page_url)}", f"Identity: {display(asset.canonical_source_id)}", f"Discovery retrieved: {self.session.results.retrieved_at_utc}", f"Policy: {decision.policy_version or 'invalid'}", f"Intent fingerprint: {decision.intent_fingerprint}"]
             if evidence:
@@ -589,22 +737,41 @@ class AdvisorApp:
         for text in self.details.values():
             text.configure(state="disabled")
 
-    def load_preview(self):
+    def _auto_preview(self):
+        self.preview_timer = None
+        index = self.selected()
+        if (index is not None and index not in self.photos and index not in self.viewing_photos
+                and index not in self.preview_errors):
+            self.load_preview(thumbnail_only=True)
+
+    def load_preview(self, *, thumbnail_only=False):
         index = self.selected()
         if index is None or self.preview_busy:
             return
         record = self.session.results.records[index]
         self.preview_errors.pop(index, None)
-        preferences, token = self.session.preferences, self.generation
+        preferences, token = self.session.preferences_for(index), self.generation
+        verified = not thumbnail_only and self.session.rows()[index][2].status == "eligible"
         self.preview_busy = True
         self.preview_button.configure(state="disabled")
         self.preview_message.set("Verifying and loading a bounded original raster…")
+        if not verified:
+            self.preview_message.set("Loading a view-only thumbnail...")
         def work():
             try:
-                value = self.service.preview(record, preferences)
-                self.events.put((token, "preview", (index, value)))
+                if verified:
+                    try:
+                        value = self.service.preview(record, preferences)
+                    except Exception:
+                        # A failed verification may still allow browsing a public thumbnail.
+                        pass
+                    else:
+                        self.events.put((token, "preview", (index, value)))
+                        return
+                value = self.service.viewing_preview(record)
+                self.events.put((token, "viewing_preview", (index, value)))
             except Exception:
-                self.events.put((token, "preview_error", (index, "Preview unavailable or source changed. Retry the search; approval has not been granted by this preview.")))
+                self.events.put((token, "preview_error", (index, "Preview unavailable or source changed. Try View image online or repeat the search.")))
         self.executor.submit(work)
 
     def open_source(self):
@@ -649,13 +816,70 @@ class AdvisorApp:
                 return
             self.editor_window.close()
         from iconpress.clients.windows.edit_window import EditWindow
-        self.editor_window = EditWindow(self, record, self.session.preferences)
+        self.editor_window = EditWindow(self, record, self.session.preferences_for(index))
         return self.editor_window
 
-    def _refresh_age(self):
+    def _start_refresh(self):
+        """One metadata request at a time, selected row first. Never restart a search."""
+        if not self.refresh_queue or self.closed:
+            return
+        editor = self.editor_window
+        if editor and not editor.closed and editor.record is not None and not editor.busy:
+            if any(editor.record is row for row, _ in self.refresh_queue.values()):
+                editor.set_refreshing(True)
+        if self.refresh_active is not None:
+            return
+        selected = self.selected()
+        index = selected if selected in self.refresh_queue else next(iter(self.refresh_queue))
+        original, preferences = self.refresh_queue[index]
+        self.refresh_active = original
+
+        def work():
+            try:
+                updated = self.service.refresh_evidence(original, preferences)
+                error = None
+            except Exception as exc:
+                updated = None
+                error = str(exc) if isinstance(exc, AdvisorError) else "Source unavailable. Repeat Find & modify to retry."
+            self.events.put((None, "refreshed", (index, original, updated, error)))
+
+        self.executor.submit(work)
+
+    def _finish_refresh(self, index, original, updated, error):
+        # A new search may already own this index. Never install an old response.
+        if self.refresh_active is not original or index not in self.refresh_queue or self.refresh_queue[index][0] is not original:
+            return
+        self.refresh_active = None
+        del self.refresh_queue[index]
+        results = self.session.results
+        if not results or index >= len(results.records) or results.records[index] is not original:
+            self._start_refresh()
+            return
+        editor = self.editor_window
+        attached = editor and not editor.closed and editor.record is original
+        if updated is None:
+            self.refresh_errors[index] = error
+            if attached:
+                editor.invalidate(error)
+            if self.selected() == index and self.filter.get() == "eligible":
+                self.filter.set("all")
+            self.status.set(error)
+        else:
+            rows = list(results.records)
+            rows[index] = updated
+            self.session.results = replace(results, records=tuple(rows))
+            if attached:
+                editor.record = updated
+                editor.set_refreshing(False)
+        self.render()
+
+    def _refresh_decisions(self):
         current = tuple((d.status, d.reason_codes, d.policy_sha256) for _, _, d in self.session.rows())
         if current != self._last_decisions:
             self.render()
+
+    def _refresh_age(self):
+        self._refresh_decisions()
         if not self.closed:
             self.root.after(30000, self._refresh_age)
 
@@ -663,6 +887,8 @@ class AdvisorApp:
         if self.editor_window and not self.editor_window.closed:
             self.editor_window.close()
         self.closed = True
+        if self.preview_timer is not None:
+            self.root.after_cancel(self.preview_timer)
         self.generation += 1
         self.executor.shutdown(wait=False, cancel_futures=True)
         self.intent_service.credentials.clear()

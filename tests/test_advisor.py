@@ -13,7 +13,7 @@ from iconpress.discovery.normalize import normalize
 from iconpress.discovery.openverse import DiscoveryError
 from iconpress.domain.assets import SearchResults
 from iconpress.domain.verification import Evidence, Preferences, fingerprint, utcnow
-from iconpress.policy.engine import Policy
+from iconpress.policy.engine import Policy, evaluate
 from iconpress.services.advisor import AdvisorError, AdvisorRecord, AdvisorResults, AdvisorService, AdvisorSession, display
 from iconpress.services.guard import AuthorizationError
 
@@ -167,3 +167,27 @@ def test_stop_expansion_on_challenge_keep_completed_batch(record):
     found = svc.search("test", 1, plan=plan, editing_preferences=Preferences(accepts_credit=True, accepts_share_alike=True))
     assert found.partial_error == "HTTP 403" and len(found.records) == 1
     assert discovery.search.call_count == 2 and len(found.searches) == 1
+
+
+def test_view_only_never_downloads_an_original(record):
+    item, png = record
+    original = MagicMock()
+    thumbnail = MagicMock(return_value=png)
+    service = AdvisorService(media_fetch=original, thumbnail_fetch=thumbnail)
+    assert service.viewing_preview(item).startswith(b"\x89PNG")
+    for invalid in (b"<svg/>", b"x" * 2_000_001):
+        thumbnail.return_value = invalid
+        with pytest.raises((AdvisorError, OSError)):
+            service.viewing_preview(item)
+    original.assert_not_called()
+
+
+def test_future_and_replaced_media_are_not_timer_expiry(record):
+    row, _ = record
+    session = session_with(row)
+    for bad in (replace(row.evidence, retrieved_at_utc=(utcnow() + timedelta(days=1)).isoformat()),
+                replace(row.evidence, reasons=("EVIDENCE_STALE",))):
+        item = replace(row, evidence=bad)
+        decision = evaluate(item.asset, bad, session.preferences, Policy.load())
+        assert decision.reason_codes == ("EVIDENCE_STALE",)
+        assert not session.expired_only(item, decision)

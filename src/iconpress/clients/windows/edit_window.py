@@ -22,6 +22,7 @@ from iconpress.services.editing import EditingError
 class EditWindow:
     def __init__(self, parent, record, preferences):
         self.parent, self.record, self.preferences = parent, record, preferences
+        self.refreshing = False
         self.creating = record is None
         self.service = parent.edit_service
         self.window = tk.Toplevel(parent.root)
@@ -77,6 +78,10 @@ class EditWindow:
         self.key_button.pack(side="left")
         self.details_button = ttk.Button(actions, text="Error details", command=self.show_diagnostic, state="disabled")
         self.details_button.pack(side="left", padx=(8, 0))
+        self.google_costs = ttk.Frame(actions)
+        for label, field in (("Google spend & cap", "spend"), ("Prepaid balance", "billing")):
+            ttk.Button(self.google_costs, text=label,
+                       command=lambda key=field: webbrowser.open(SETUP["google"][key])).pack(side="left", padx=4)
         save = ttk.Frame(frame)
         save.pack(fill="x", pady=(0, 8))
         self.export_button = ttk.Button(save, text="Save all...", style="Accent.TButton",
@@ -115,6 +120,10 @@ class EditWindow:
     def _provider_changed(self, *_):
         google = self.provider.get() == "Google"
         local = self.provider.get() == "Local"
+        if google:
+            self.google_costs.pack(side="right")
+        else:
+            self.google_costs.pack_forget()
         if local:
             choices = LOCAL_PRESETS
             self.prompt_panel.pack_forget()
@@ -200,15 +209,24 @@ class EditWindow:
         self.parent._busy_controls(self.parent.busy)
         if not self.parent.closed:
             self.parent.render()
-        self.generate_button.configure(state="disabled" if busy or self.revoked.is_set() else "normal")
-        self._save_state("normal" if self._current_result() and not busy and not self.revoked.is_set() else "disabled")
+        self.generate_button.configure(state="normal" if not busy and self.valid() else "disabled")
+        self._save_state("normal" if self._current_result() and not busy and self.valid() else "disabled")
         self.provider_box.configure(state="disabled" if busy else "readonly")
         self.key_button.configure(state="disabled" if busy or self.provider.get() == "Local" else "normal")
         self.prompt_entry.configure(state="disabled" if busy else "normal")
         self.model_box.configure(state="disabled" if busy else "readonly" if self.provider.get() == "Local" else "normal")
 
+    def set_refreshing(self, pending):
+        if self.closed or self.revoked.is_set() or self.refreshing == pending:
+            return
+        self.refreshing = pending
+        if not self.busy:
+            self.generate_button.configure(state="disabled" if pending else "normal")
+            self._save_state("normal" if not pending and self._current_result() else "disabled")
+            self.message.set("Refreshing license verification..." if pending else "License verification refreshed.")
+
     def valid(self):
-        return not self.revoked.is_set()
+        return not self.revoked.is_set() and not self.refreshing
 
     def invalidate(self, reason):
         self.revoked.set()

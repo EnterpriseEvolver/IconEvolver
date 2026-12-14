@@ -154,3 +154,13 @@ def test_editing_search_matches_preferences_before_verification(record, credit, 
     assert params["license"] == [expected] and params["source"] == ["wikimedia"]
     assert len(results.records) == 1 and results.records[0].asset.width == 100
     verifier.verify.assert_called_once_with(results.records[0].asset)
+
+
+def test_broad_search_omits_license_parameter_and_preserves_other_versions(record):
+    from iconpress.services.advisor import AdvisorService, Preferences
+    rows = [dict(record, license_version="2.0")]
+    transport = MagicMock(return_value=json.dumps({"results": rows}).encode())
+    service = AdvisorService(discovery=OpenverseClient(transport), verifier=MagicMock())
+    results = service.search("test", 1, editing_preferences=Preferences(), all_licenses=True)
+    assert "license=" not in transport.call_args.args[0]
+    assert results.records[0].asset.license_version == "2.0"

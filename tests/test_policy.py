@@ -395,3 +395,19 @@ def test_direct_search_rechecks_file_without_openverse(sample, changed):
     assert "cat+%26+dog" in transport.call_args.args[0]
     discovery.search.assert_not_called()
     assert (evaluate(row.asset, row.evidence, prefs, Policy.load()).status == "eligible") == (not changed)
+
+
+def test_direct_broad_search_keeps_unsupported_license_for_inspection(sample):
+    from iconpress.discovery.commons_search import CommonsSearch
+    _, payload, _ = sample
+    page = payload["query"]["pages"][0]
+    page["index"] = 1
+    info = page["imageinfo"][0]
+    info["size"] = 100
+    info["extmetadata"]["LicenseUrl"]["value"] = "https://creativecommons.org/licenses/by-nc/3.0/"
+    transport = MagicMock(return_value=json.dumps(payload).encode())
+    client = CommonsSearch(transport)
+    asset, = client.search("panda", ()).assets
+    assert "hastemplate" not in transport.call_args.args[0]
+    assert (asset.license_code, asset.license_version) == ("by-nc", "3.0")
+    assert not client.search("panda", ("cc0", "by")).assets

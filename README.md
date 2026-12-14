@@ -63,10 +63,16 @@ Formatting runs locally, with online source rechecks and no paid generation.
 
 Choose **Commons direct** to search Wikimedia without Openverse, or **Find
 for editing** to search Commons via Openverse. Click **Find & modify**.
-Neither requires a key. Under **Image terms**, **No attribution required** starts
-with CC0. **I can credit the creator** adds CC BY 4.0. **I can credit and share
-edits under the same license** also includes CC BY-SA 4.0. Choose only terms
-you can meet. Search again to expand the candidates.
+Neither requires a key. **License preference** defaults to **All licenses**.
+**Show** starts on **All images found**, with eligible images first. You can
+preview excluded results. If acceptance is the only remaining step, review
+**Decision & obligations** and accept the terms for that image. You can undo
+this choice. It resets on a new search or a change of preferences.
+
+To narrow the next search, choose **No attribution required** for CC0 only.
+**Attribution acceptable** adds CC BY 4.0. **Attribution and ShareAlike acceptable**
+also includes CC BY-SA 4.0. These last two choices accept the indicated obligations
+for all matching images. All other verification checks still apply.
 See the [M6 illustrated Windows guide](docs/screenshots/m6-advisor/IconPress-M6-guide.pdf) including [BYOK (Bring Your Own Key) setup](docs/screenshots/m6-advisor/byok-setup.png).
 The 1-20 limit is a maximum. Use **Wikimedia Commons** or **All sources**
 for broader research and **All images found** to see reasons for exclusions.
@@ -182,7 +188,7 @@ and the default view shows policy-eligible records.
    preferences and the window remain responsive.
 2. **Your intended use** defaults to **Commercial / public software** in the Windows app,
    including for publicly distributed freeware. Choose **Private use** for a personal shortcut.
-   Changes to use or **Image terms** recheck loaded records
+   Changes to use or **License preference** recheck loaded records
    without refetching. **Advanced** optionally records your software license
    with exports. It does not filter images or check compatibility.
    **All images found** exposes excluded records and explanations.

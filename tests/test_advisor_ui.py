@@ -33,6 +33,7 @@ def app(record, tk_root):
     service = AdvisorService()
     service.search = MagicMock(return_value=AdvisorResults("synthetic", (record[0],), 1, 0, utcnow().isoformat()))
     service.preview = MagicMock(return_value=record[1])
+    service.viewing_preview = MagicMock(return_value=record[1])
     instance = AdvisorApp(root, service)
     yield instance
     instance.close()
@@ -53,8 +54,8 @@ def test_image_terms_and_optional_export_context(app):
     assert not app.advanced.grid_info()
     app.search()
     finish(app, lambda: not app.busy)
-    for index, credit, share, hint in [(1, True, False, "BY 4.0"), (2, True, True, "BY-SA"),
-                                      (0, False, False, "CC0 only")]:
+    for index, credit, share, hint in [(2, True, False, "BY 4.0"), (3, True, True, "BY-SA"),
+                                      (1, False, False, "CC0 only")]:
         app.terms_box.current(index)
         prefs = app.session.preferences
         assert (prefs.accepts_credit, prefs.accepts_share_alike) == (credit, share)
@@ -70,18 +71,29 @@ def test_image_terms_and_optional_export_context(app):
     app.service.search.assert_called_once()
 
 
+def test_desktop_default_use_applies_before_first_search(app):
+    assert app.use.get() == "Commercial / public software"
+    assert app.session.preferences.intended_use == "commercial"
+    app.search()
+    finish(app, lambda: not app.busy)
+    assert app.service.search.call_args.kwargs["editing_preferences"].intended_use == "commercial"
+    app.use.set("Private use")
+    assert app.session.preferences.intended_use == "private"
+    app.service.search.assert_called_once()
+
+
 def test_preferences_filters_preview_and_evidence(app):
     assert app.search_button["text"] == "Find & modify"
     app.search_button.invoke()
     assert app.editor_window is None
     finish(app, lambda: not app.busy)
     assert "1 evaluated" in app.summary.get() and "1 blocked" in app.summary.get()
-    assert app.tree.get_children() == ()  # eligible default
-    assert "All results" in app.result_message.get()
-    app.filter.set("All results")
+    assert app.tree.get_children() == ("0",)
+    assert app.filter.get() == "all"
+    app.filter.set("all")
     assert len(app.tree.get_children()) == 1
     assert "ATTRIBUTION_DECLINED" in app.details["Decision & obligations"].get("1.0", "end")
-    app.terms_box.current(2)
+    app.terms_box.current(3)
     assert "1 policy eligible" in app.summary.get()
     assert "Snapshot SHA-256" in app.details["Source evidence"].get("1.0", "end")
     app.load_preview()
@@ -89,12 +101,13 @@ def test_preferences_filters_preview_and_evidence(app):
     assert app.preview_photo is not None and len(app.thumbnails) == 1
     app.use.set("Brand identity")
     assert "1 review required" in app.summary.get()
-    assert str(app.preview_button["state"]) == "disabled"
+    assert str(app.preview_button["state"]) == "normal"
+    assert "view only" in app.preview_button["text"]
     app.service.search.assert_called_once()
 
 
 def test_empty_failure_clear_previous_rows(app):
-    app.filter.set("All results")
+    app.filter.set("all")
     app.search()
     finish(app, lambda: not app.busy)
     app.service.search.return_value = replace(app.session.results, records=(), returned_count=0)
@@ -129,10 +142,11 @@ def test_validation_background_work_and_late_events(app):
 
 
 def test_preview_failure_is_visible_and_retryable(app):
-    app.terms_box.current(2)
+    app.terms_box.current(3)
     app.search()
     finish(app, lambda: not app.busy)
     app.service.preview.side_effect = ValueError("untrusted response")
+    app.service.viewing_preview.side_effect = ValueError("bad thumbnail")
     app.load_preview()
     finish(app, lambda: not app.preview_busy)
     assert "Preview unavailable" in app.preview_message.get()
@@ -141,8 +155,8 @@ def test_preview_failure_is_visible_and_retryable(app):
 
 
 def test_preference_change_during_preview_does_not_display_late_image(app, record):
-    app.terms_box.current(2)
-    app.filter.set("All results")
+    app.terms_box.current(3)
+    app.filter.set("all")
     app.search()
     finish(app, lambda: not app.busy)
     app.terms_box.current(0)
@@ -157,18 +171,19 @@ def test_image_link_works_for_blocked_review_and_unverified_results(app, record,
     from iconpress.clients.windows import app as ui
     opened = []
     monkeypatch.setattr(ui.webbrowser, "open", opened.append)
-    app.filter.set("All results")
+    app.filter.set("all")
     app.search()
     finish(app, lambda: not app.busy)
     assert "1 blocked" in app.summary.get()
     assert str(app.source_button["state"]) == "normal"
     app.source_button.invoke()
     assert opened[-1] == "https://commons.wikimedia.org/w/index.php?curid=123"
-    app.terms_box.current(2)
+    app.terms_box.current(3)
     app.use.set("Brand identity")
     assert "1 review required" in app.summary.get()
     assert str(app.source_button["state"]) == "normal"
-    assert str(app.preview_button["state"]) == "disabled"
+    assert str(app.preview_button["state"]) == "normal"
+    assert "view only" in app.preview_button["text"]
     app.source_button.invoke()
     item = replace(record[0], evidence=None, asset=replace(record[0].asset,
                    discovery_id="12345678-1234-4234-8234-123456789abc", source="flickr"))
@@ -196,11 +211,11 @@ def test_ai_interpretation_is_reviewed_before_search_and_preserves_preferences(a
     finish(app, lambda: not app.busy)
     assert app.query.get() == "red panda"
     assert "synthetic-reported" in app.intent_message.get()
-    assert app.terms_box.current() == 0 and app.use.get() == "Private use"
+    assert app.terms_box.current() == 0 and app.use.get() == "Commercial / public software"
     app.service.search.assert_not_called()
     app.search()
     finish(app, lambda: not app.busy)
-    app.service.search.assert_called_once_with("red panda", 10, "wikimedia", app.service.search.call_args.args[3], editing_preferences=app.session.preferences)
+    app.service.search.assert_called_once_with("red panda", 10, "wikimedia", app.service.search.call_args.args[3], editing_preferences=app.session.preferences, all_licenses=True)
 
 
 def test_ai_failure_and_late_result_do_not_replace_description(app):
@@ -385,7 +400,7 @@ def test_ai_search_uses_selected_source_and_checks_results(app):
     from iconpress.domain.intent import IntentResult, SearchIntent
     app.source.set("Commons direct")
     app.limit.set("3")
-    app.terms_box.current(2)
+    app.terms_box.current(3)
     app.intent_service.parse = MagicMock(return_value=IntentResult(
         SearchIntent("printing press", "", "unspecified"), "google", "mock", None))
     app.interpret_button.invoke()
@@ -393,7 +408,7 @@ def test_ai_search_uses_selected_source_and_checks_results(app):
     app.service.search.assert_called_once()
     assert app.service.search.call_args.args[:3] == ("printing press", 3, "commons_direct")
     assert len(app.tree.get_children()) == 1
-    assert app.terms_box.current() == 2
+    assert app.terms_box.current() == 3
 
 
 def test_changed_source_during_ai_requires_review(app):
@@ -405,3 +420,203 @@ def test_changed_source_during_ai_requires_review(app):
     finish(app, lambda: not app.busy)
     app.service.search.assert_not_called()
     assert "No new search" in app.result_message.get()
+
+
+def test_filter_menu_counts_follow_policy_without_search(app):
+    menu = app.filter_menu
+    assert app.filter_button["text"].strip() == "All images found (0)"
+    app.search()
+    finish(app, lambda: not app.busy)
+    assert [menu.entrycget(i, "label").strip() for i in range(4)] == [
+        "Available to use (0)", "All images found (1)",
+        "Needs further verification (0)", "Excluded by license policy (1)"]
+    menu.invoke(3)
+    assert app.selected() == 0
+    assert str(app.preview_button["state"]) == "normal"
+    assert "view only" in app.preview_button["text"]
+    app.terms_box.current(3)
+    assert app.selected() is None and app.filter_button["text"].endswith("(0)")
+    menu.invoke(0)
+    assert app.selected() == 0 and app.filter_button["text"].endswith("(1)")
+    app.use.set("Brand identity")
+    menu.invoke(2)
+    assert app.selected() == 0 and app.filter_button["text"].endswith("(1)")
+    menu.invoke(1)
+    assert app.filter.get() == "all"
+    app.service.search.assert_called_once()
+    app._show_filter_tip()
+    assert app.filter_tip.winfo_exists()
+    app._hide_filter_tip(None)
+    assert app.filter_tip is None
+
+
+@pytest.mark.parametrize("review", [False, True])
+def test_view_only_thumbnail_cannot_authorize_an_edit(app, review):
+    app.filter.set("all")
+    if review:
+        app.terms_box.current(3)
+        app.use.set("Brand identity")
+    app.search()
+    finish(app, lambda: not app.busy)
+    assert app.session.counts()["review" if review else "blocked"] == 1
+    app.preview_button.invoke()
+    finish(app, lambda: not app.preview_busy)
+    assert "View only" in app.preview_message.get()
+    assert app.preview["image"] and app.tree.item("0", "image")
+    assert app.preview_photo is None and not app.photos
+    for button in (app.edit_button, app.original_button):
+        assert str(button["state"]) == "disabled"
+    app.service.preview.assert_not_called()
+    app.service.viewing_preview.assert_called_once()
+    app.use.set("Private use")
+    app.terms_box.current(3)
+    assert app.preview_photo is None
+    app.preview_button.invoke()
+    finish(app, lambda: not app.preview_busy)
+    assert app.preview_photo is not None
+    app.use.set("Brand identity")
+    assert app.preview["image"] and app.preview_photo is None
+    app.search()
+    assert not app.viewing_photos and not app.thumbnails
+    finish(app, lambda: not app.busy)
+
+
+def test_auto_preview_survives_source_expiry(app):
+    app.filter.set("eligible")
+    from datetime import timedelta
+    app.terms_box.current(3)
+    app.search()
+    finish(app, lambda: bool(app.viewing_photos))
+    assert app.preview["image"] and app.filter.get() == "eligible"
+    row = app.session.results.records[0]
+    expired = replace(row.evidence, retrieved_at_utc=(utcnow() - timedelta(minutes=16)).isoformat())
+    app.session.results = replace(app.session.results, records=(replace(row, evidence=expired),))
+    app.service.verifier = MagicMock()
+    app.service.verifier.verify.return_value = row.evidence
+    app._refresh_decisions()
+    assert app.filter.get() == "eligible" and app.selected() == 0
+    assert app.preview["image"] and "Refreshing license" in app.result_message.get()
+    assert "Review required" not in app.tree.item("0", "values")
+    assert "EVIDENCE_STALE" not in app.details["Decision & obligations"].get("1.0", "end")
+    assert str(app.preview_button["state"]) == "normal"
+    assert str(app.edit_button["state"]) == str(app.original_button["state"]) == "disabled"
+    app.service.viewing_preview.assert_called_once()
+    app.service.preview.assert_not_called()
+    finish(app, lambda: not app.refresh_queue)
+    assert app.selected() == 0 and app.preview["image"]
+    assert app.session.counts()["eligible"] == 1
+    assert str(app.edit_button["state"]) == str(app.original_button["state"]) == "normal"
+    app.service.verifier.verify.assert_called_once()
+    app.service.search.assert_called_once()
+
+
+@pytest.mark.parametrize("review", [False, True])
+def test_auto_preview_for_excluded_rows(app, review):
+    app.filter.set("all")
+    if review:
+        app.terms_box.current(3)
+        app.use.set("Brand identity")
+    app.search()
+    finish(app, lambda: bool(app.viewing_photos))
+    assert app.preview["image"] and "View only" in app.preview_message.get()
+    assert app.preview_photo is None and app.tree.item("0", "image")
+    app.service.preview.assert_not_called()
+    app.service.viewing_preview.assert_called_once()
+
+
+def expire_rows(app):
+    from datetime import timedelta
+    results = app.session.results
+    stamp = (utcnow() - timedelta(minutes=16)).isoformat()
+    rows = tuple(replace(row, evidence=replace(row.evidence, retrieved_at_utc=stamp))
+                 for row in results.records)
+    app.session.results = replace(results, records=rows)
+    app._refresh_decisions()
+
+
+@pytest.mark.parametrize("failure", ["offline", "changed"])
+def test_refresh_failure_stays_viewable_without_retry_loop(app, failure):
+    app.terms_box.current(3)
+    app.search()
+    finish(app, lambda: bool(app.viewing_photos))
+    app.service.verifier = MagicMock()
+    if failure == "offline":
+        app.service.verifier.verify.side_effect = OSError("private error")
+    else:
+        app.service.verifier.verify.return_value = replace(app.session.results.records[0].evidence, revision=888)
+    expire_rows(app)
+    finish(app, lambda: not app.refresh_queue)
+    app.render()
+    app._refresh_decisions()
+    assert app.filter.get() == "all" and app.selected() == 0 and app.preview["image"]
+    assert app.session.counts()["review"] == 1 and "private error" not in app.status.get()
+    assert str(app.edit_button["state"]) == str(app.original_button["state"]) == "disabled"
+    app.service.verifier.verify.assert_called_once()
+
+
+def test_late_refresh_cannot_replace_a_new_search(app):
+    app.terms_box.current(3)
+    app.search()
+    finish(app, lambda: not app.busy)
+    release = threading.Event()
+    initial = app.session.results.records[0]
+    app.service.verifier = MagicMock()
+    app.service.verifier.verify.side_effect = lambda _: release.wait(3) and initial.evidence
+    expire_rows(app)
+    stale = app.refresh_active
+    app.search()
+    release.set()
+    finish(app, lambda: not app.busy)
+    app._finish_refresh(0, stale, replace(initial), None)
+    assert app.session.results.records[0] is initial and not app.refresh_queue
+
+
+def test_refresh_rechecks_latest_preferences_and_prioritizes_selection(app):
+    app.terms_box.current(3)
+    data = app.service.search.return_value
+    app.service.search.return_value = replace(data, records=(data.records[0], replace(data.records[0])))
+    app.search()
+    finish(app, lambda: not app.busy)
+    app.tree.selection_set("1")
+    app.service.verifier = MagicMock()
+    app.service.verifier.verify.return_value = data.records[0].evidence
+    expire_rows(app)
+    assert app.refresh_active is app.session.results.records[1]
+    app.use.set("Brand identity")
+    finish(app, lambda: not app.refresh_queue)
+    assert app.session.counts()["eligible"] == 0 and app.service.verifier.verify.call_count == 2
+    assert not app.refresh_errors
+    assert str(app.edit_button["state"]) == "disabled"
+
+
+def test_all_licenses_scoped_acceptance_and_order(app, record):
+    assert app.terms.get() == "All licenses" and app.filter.get() == "all"
+    item = record[0]
+    app.service.search.return_value = replace(app.service.search.return_value, records=(item, item))
+    app.search()
+    finish(app, lambda: not app.busy)
+    assert app.tree.get_children() == ("0", "1")
+    app.tree.selection_set("1")
+    app.root.update()
+    assert "ShareAlike" in app.accept_button["text"]
+    app.accept_button.invoke()
+    assert app.tree.get_children() == ("1", "0") and app.selected() == 1
+    assert app.session.preferences_for(1).accepts_share_alike
+    assert not app.session.preferences_for(0).accepts_credit
+    assert app.session.counts()["eligible"] == 1
+    assert str(app.original_button["state"]) == "normal"
+    app.open_editor()
+    assert app.editor_window.preferences is app.session.preferences_for(1)
+    app.accept_button.invoke()
+    assert not app.editor_window.valid()
+    assert app.session.counts()["eligible"] == 0
+    app.accept_button.invoke()
+    app.use.set("Brand identity")
+    assert not app.session.accepted and not app.accept_button.winfo_manager()
+    assert not app.session.accept_terms(1)
+    app.use.set("Commercial / public software")
+    app.accept_button.invoke()
+    assert app.session.accepted
+    app.search()
+    finish(app, lambda: not app.busy)
+    assert not app.session.accepted and app.session.counts()["eligible"] == 0

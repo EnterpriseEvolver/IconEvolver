@@ -2,6 +2,8 @@
 
 import http.client
 import ipaddress
+import re
+from uuid import UUID
 import socket
 import ssl
 import time
@@ -75,7 +77,29 @@ class PinnedHTTPS(http.client.HTTPSConnection):
 
 
 def fetch(url: str, *, media: bool = False) -> bytes:
-    parsed = approved_url(url, media)
+    return _read(approved_url(url, media), media, MAX_MEDIA if media else MAX_METADATA)
+
+
+def fetch_thumbnail(media_url, discovery_id):
+    """Build a display-only derivative URL. Never follow a catalog thumbnail link."""
+    try:
+        source = approved_url(media_url or "", media=True)
+        match = re.fullmatch(r"/wikipedia/commons/([0-9a-f]/[0-9a-f]{2})/([^/]+)", source.path)
+        if not match or any(c in unquote(match[2]) for c in "/?#%"):
+            raise NetworkError("Unsupported Commons file path.")
+        folder, name = match.groups()
+        path = f"/wikipedia/commons/thumb/{folder}/{name}/500px-{name}"
+        parsed = source._replace(path=path, query="")
+    except NetworkError:
+        try:
+            identifier = UUID(discovery_id or "")
+        except (ValueError, TypeError, AttributeError):
+            raise NetworkError("No supported preview source.") from None
+        parsed = urlsplit(f"https://api.openverse.org/v1/images/{identifier}/thumb/")
+    return _read(parsed, True, MAX_METADATA)
+
+
+def _read(parsed, media, maximum):
     connection = None
     try:
         deadline = time.monotonic() + 15
@@ -84,9 +108,14 @@ def fetch(url: str, *, media: bool = False) -> bytes:
         if remaining <= 0:
             raise TimeoutError
         connection = PinnedHTTPS(parsed.hostname, address, remaining)
+        # Openverse negotiates the thumbnail endpoint before serving the raster.
+        # Keep the response type check strict even when the endpoint requires */*.
+        accept = "image/png,image/jpeg" if media else "application/json"
+        if media and parsed.hostname == "api.openverse.org":
+            accept = "*/*"
         connection.request("GET", parsed.path + ("?" + parsed.query if parsed.query else ""), headers={
             "User-Agent": USER_AGENT,
-            "Accept": "image/png,image/jpeg" if media else "application/json",
+            "Accept": accept,
             "Accept-Encoding": "identity",
         })
         response = connection.getresponse()
@@ -107,7 +136,6 @@ def fetch(url: str, *, media: bool = False) -> bytes:
             raise NetworkError("Source returned an unsupported content type.")
         if response.getheader("Content-Encoding", "identity") != "identity":
             raise NetworkError("Compressed HTTP responses are not accepted.")
-        maximum = MAX_MEDIA if media else MAX_METADATA
         size = response.getheader("Content-Length")
         if size is not None and (not size.isdecimal() or int(size) > maximum):
             raise NetworkError("Source response exceeded the size limit.")

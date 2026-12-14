@@ -18,7 +18,7 @@ CLAIMS = {
 }
 
 
-def _candidate(page):
+def _candidate(page, licenses):
     number = page["pageid"]
     title = page["title"]
     if (type(number) is not int or number <= 0 or page["ns"] != 6 or not title.startswith("File:")
@@ -28,11 +28,18 @@ def _candidate(page):
     if (info["mime"] not in ("image/jpeg", "image/png") or not 0 < info["size"] <= MAX_MEDIA
             or source_identity(info["descriptionurl"]) != "commons:" + title.replace("_", " ")):
         return None
-    metadata = info["extmetadata"]
-    uri = metadata["LicenseUrl"]["value"]
-    claim = CLAIMS.get(license_uri(uri))
-    if not claim:
+    metadata = info.get("extmetadata", {})
+    uri = metadata.get("LicenseUrl", {}).get("value")
+    normalized = license_uri(uri)
+    claim = CLAIMS.get(normalized)
+    if licenses and (not claim or claim[0] not in licenses):
         return None
+    if not claim:
+        if normalized:
+            code, version = normalized.rstrip("/").split("/")[-2:]
+            claim = ("pdm" if code == "mark" else code, version)
+        else:
+            claim = (None, None)
     return normalize({
         "id": f"commons:{number}", "source": "wikimedia", "provider": "wikimedia",
         "foreign_landing_url": f"https://commons.wikimedia.org/w/index.php?curid={number}",
@@ -55,7 +62,7 @@ class CommonsSearch:
         params = {
             "action": "query", "format": "json", "formatversion": 2, "maxlag": 5,
             "generator": "search", "gsrnamespace": 6, "gsrlimit": 20,
-            "gsrsearch": f"{query.strip()} filetype:bitmap hastemplate:{templates}",
+            "gsrsearch": f"{query.strip()} filetype:bitmap" + (f" hastemplate:{templates}" if templates else ""),
             "prop": "imageinfo", "iilimit": 1, "iiprop": "timestamp|url|size|mime|extmetadata",
             "iiextmetadatafilter": "LicenseUrl|Artist", "iiextmetadatalanguage": "en",
         }
@@ -76,10 +83,10 @@ class CommonsSearch:
                     raise ValueError
                 seen.add(page["pageid"])
                 try:
-                    asset = _candidate(page)
+                    asset = _candidate(page, licenses)
                 except (NetworkError, KeyError, ValueError, AttributeError, TypeError):
                     continue
-                if asset and asset.license_code in licenses:
+                if asset:
                     assets.append(asset)
             return SearchResults(query.strip(), tuple(assets), len(pages), 0, utcnow().isoformat())
         except NetworkError as exc:
