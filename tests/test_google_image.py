@@ -73,7 +73,7 @@ def test_google_transport_has_fixed_endpoint_no_retries_proxy_or_redirects_and_b
     captured = {}
     def construct(**kwargs):
         captured.update(kwargs)
-        return SimpleNamespace(close=kwargs["http_options"].httpx_client.close)
+        return SimpleNamespace(close=MagicMock())
     monkeypatch.setattr(genai, "Client", construct)
     client = google_image.create_client("synthetic-key")
     options = captured["http_options"]
@@ -90,6 +90,7 @@ def test_google_transport_has_fixed_endpoint_no_retries_proxy_or_redirects_and_b
     response = httpx.Response(200, request=request, stream=httpx.ByteStream(b"too large"))
     with pytest.raises(google_image.ImageProviderError): http.event_hooks["response"][0](response)
     client.close()
+    assert http.is_closed
 
 
 @pytest.mark.parametrize("finish", ["STOP", "CONTINUATION"])
@@ -122,3 +123,43 @@ def test_native_google_sdk_http_serialization_with_mock_transport(finish):
     assert base64.urlsafe_b64decode(sent["data"]) == original
     assert sent.get("mimeType", sent.get("mime_type")) == "image/png"
     transport.close()
+
+
+@pytest.mark.parametrize("code,status", [(400, "INVALID_ARGUMENT"), (403, "PERMISSION_DENIED"), (429, "RESOURCE_EXHAUSTED")])
+def test_native_sdk_error_retains_masked_reason_and_fields_without_retry(code, status):
+    import base64
+    import json
+    import httpx
+    from google import genai
+    from google.genai import types
+    original = png()
+    key, prompt = "synthetic-key", "private synthetic edit prompt"
+    calls = []
+    def respond(request):
+        calls.append(request)
+        return httpx.Response(code, headers={"set-cookie": "private-cookie", "x-request-id": "synthetic-request"},
+            json={"error": {"code": code, "status": status, "message": "Rejected option; " + key + " " + prompt,
+                "details": [{"@type": "type.googleapis.com/google.rpc.BadRequest", "fieldViolations": [
+                    {"field": "generationConfig.imageConfig.imageSize", "description": "Unsupported image size"}],
+                    "metadata": {"consumer": "projects/private"}, "data": base64.b64encode(original).decode()}]}})
+    http = httpx.Client(transport=httpx.MockTransport(respond))
+    def factory(secret):
+        return genai.Client(api_key=secret, vertexai=False, enterprise=False,
+            http_options=types.HttpOptions(base_url="https://generativelanguage.googleapis.com", httpx_client=http,
+                                          retry_options=types.HttpRetryOptions(attempts=1)))
+    adapter = google_image.GoogleImageEditor(ImageEditConfig("google", "synthetic-image"), key, factory)
+    with pytest.raises(google_image.ImageProviderError) as caught:
+        adapter.edit(original, prompt)
+    diagnostic = caught.value.diagnostic
+    assert diagnostic["response"]["http_status"] == code
+    assert diagnostic["response"]["error"]["status"] == status
+    assert "Rejected option" in diagnostic["response"]["error"]["message"]
+    assert "generationConfig.imageConfig.imageSize" in json.dumps(diagnostic)
+    assert diagnostic["request_summary"]["generation_options"]["max_output_tokens"] == 8192
+    assert diagnostic["response"]["headers"]["x-request-id"] == "synthetic-request"
+    assert len(calls) == 1
+    assert diagnostic["request_summary"]["endpoint"] == str(calls[0].url)
+    assert diagnostic["request_summary"]["headers"]["x-goog-api-key"] == "[REDACTED]"
+    http.close()  # This test owns its supplied transport, as create_client owns production transport.
+    rendered = str(caught.value) + json.dumps(diagnostic)
+    assert all(value not in rendered for value in (key, prompt, "private-cookie", "projects/private", base64.b64encode(original).decode()))

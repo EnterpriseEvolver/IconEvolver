@@ -7,17 +7,22 @@ import threading
 from uuid import uuid4
 
 from iconpress.credentials.store import CredentialStore
-from iconpress.domain.editing import EditedAsset, EditPreview, ImageEditConfig, ImageResult
+from iconpress.domain.editing import EditedAsset, EditPreview, ImageEditConfig, ImageProviderError, ImageResult
 from iconpress.domain.intent import bounded_text
 from iconpress.domain.verification import fingerprint
 from iconpress.policy.engine import Policy, evaluate
 from iconpress.services.export import bundle_files, write_new_bundle
 from iconpress.services.guard import AuthorizationError, GuardedEditor
 from iconpress.services.raster import decode_image, preview_png
+from iconpress.services.diagnostics import masked_diagnostic
 
 
 class EditingError(Exception):
     """Sanitized application-facing edit/export failure."""
+
+    def __init__(self, message, diagnostic=None):
+        super().__init__(message)
+        self.diagnostic = diagnostic
 
 
 class EditingService:
@@ -81,6 +86,11 @@ class EditingService:
             return preview
         except EditingError:
             raise
+        except ImageProviderError as exc:
+            secrets = (key, prompt)
+            message = masked_diagnostic(str(exc), secrets)
+            diagnostic = masked_diagnostic(exc.diagnostic, secrets) if exc.diagnostic else None
+            raise EditingError(message, diagnostic) from None
         except AuthorizationError as exc:
             raise EditingError("Source authorization failed: " + str(exc)) from None
         except ImportError:

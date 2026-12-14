@@ -10,12 +10,15 @@ and export a new bundle containing a 1024-square PNG, multi-size ICO, exact
 source/result bytes, attribution, artwork terms, evidence, provenance and hashes.
 Source, policy and preferences are checked again before upload and export.
 
-**276 offline tests passed**, including real Tk widgets and mocked Google SDK HTTP.
+**283 offline tests passed**, including real Tk widgets and mocked Google SDK HTTP.
 A labeled synthetic desktop demo displayed both images and exported a verified
 bundle. Those offline checks used no paid access. On December14, after the user
 reported enabling prepaid billing, one live image request returned HTTP400; no
 edited image/export was accepted. Model metadata lookup succeeded. Live image
 acceptance remains blocked pending the detailed Google error; no retry was made.
+The updated editor provides **Error details** with masked Google messages,
+rejected fields, actual request endpoint/options and response headers. Restart
+the source app to load it; no additional paid call was made for this patch.
 See [M5 instructions, screenshot and limits](docs/M5_GATED_EDITING.md).
 Existing ZIPs remain M3; M5 currently runs from source.
 

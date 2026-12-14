@@ -62,6 +62,20 @@ def test_success_sends_exact_original_and_exports_reopenable_files_and_hashes(ed
     assert "CC BY-SA 4.0" in (destination / "ARTWORK_LICENSE.txt").read_text()
 
 
+def test_controlled_provider_diagnostic_survives_service_with_defensive_masking(editing):
+    from iconpress.domain.editing import ImageProviderError
+    service, item, prefs, config, editor, *_ = editing
+    editor.edit.side_effect = ImageProviderError("Google HTTP 400 synthetic-api-key", {
+        "response": {"http_status": 400, "error": {"status": "INVALID_ARGUMENT", "message": "Unsupported option synthetic-api-key"}},
+        "prompt": "private prompt", "authorization": "Bearer different-token"})
+    with pytest.raises(EditingError) as caught:
+        service.generate(item, prefs, "Make a square", config)
+    assert caught.value.diagnostic["response"]["http_status"] == 400
+    assert "synthetic-api-key" not in str(caught.value) + str(caught.value.diagnostic)
+    assert "different-token" not in str(caught.value.diagnostic)
+    assert not service._edits
+
+
 @pytest.mark.parametrize("case", ["notices", "brand", "missing", "stale", "unsupported", "identity", "bytes", "context", "changed-source", "changed-policy"])
 def test_gate_blocks_provider_on_every_rejection(editing, case):
     service, item, prefs, config, editor, fetch, factory = editing

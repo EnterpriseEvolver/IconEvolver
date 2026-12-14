@@ -18,6 +18,35 @@ Google reason, so the cause remains unknown. See
 Actual charges were not inspected. Offline success below remains distinct from
 this failed live attempt; detailed masked provider diagnostics are needed next.
 
+**Diagnostic update (E030):** the adapter/service now retain a bounded masked
+Google API failure instead of replacing it twice with generic messages. A failed
+request enables **Error details** in the edit window. It shows HTTP status,
+Google's status/message and supplied field violations, selected structured error
+details, masked request/response headers, the actual SDK request endpoint, model,
+generation options and input MIME/byte count. Missing fields remain absent/null.
+The request summary is not a raw request-body dump.
+
+The read-only panel has **Copy masked report**. It stays in local memory unless
+you explicitly copy it; no automatic error-report file, telemetry or retry is
+introduced. API keys, auth/cookies, known prompt echoes and common personal
+identifiers are masked; image payloads and arbitrary provider metadata are
+omitted. Depth/list/string limits apply. The service masks again before passing
+data to the UI. Generic unexpected local exceptions still hide their raw details.
+Review before sharing; masking cannot identify every arbitrary sensitive phrase.
+
+Full offline/Tk regression after this update: **283 passed in 15.98s**, command
+`$env:ICONPRESS_TEST_TK='1'; .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp=build/test-m5-diagnostics-full`.
+Mocked native SDK400/403/429 checks retain actual field violations/endpoint and
+prove one request. Real Tk checks open/read the panel and clear diagnostics on
+the next attempt. The app-owned HTTP transport now closes explicitly because SDK
+close leaves an externally supplied client open. No dependency/policy change or
+new paid request was used to test this update.
+
+Restart source windows to load the change. A fresh **IconPress M5 - Updated
+diagnostics** window was launched without search/inference. The prior one-live-test
+window remains an old loaded process; its original detailed error cannot be
+recovered by installing this update. Another real attempt requires separate opt-in.
+
 ## Using the source application
 
 ```powershell

@@ -99,6 +99,29 @@ def test_failed_regeneration_clears_previous_result(editor):
     assert "synthetic-key" not in window.message.get()
 
 
+def test_error_details_reach_actual_widgets_and_clear_on_next_attempt(editor):
+    from tkinter.scrolledtext import ScrolledText
+    from iconpress.domain.editing import ImageProviderError
+    window, provider = editor
+    provider.edit.side_effect = ImageProviderError("Google HTTP 400: open Error details", {
+        "response": {"http_status": 400, "error": {"message": "Unsupported image size synthetic-key"}}})
+    window.generate();finish_edit(window)
+    assert "HTTP 400" in window.message.get()
+    assert str(window.details_button["state"]) == "normal"
+    popup = window.show_diagnostic()
+    def descendants(widget):
+        for child in widget.winfo_children():
+            yield child
+            yield from descendants(child)
+    contents = next(w for w in descendants(popup) if isinstance(w, ScrolledText)).get("1.0", "end")
+    assert "Unsupported image size" in contents and "synthetic-key" not in contents
+    assert window.result is None and str(window.export_button["state"]) == "disabled"
+    popup.destroy()
+    provider.edit.side_effect = RuntimeError("unhandled private exception")
+    window.generate();finish_edit(window)
+    assert window.diagnostic is None and str(window.details_button["state"]) == "disabled"
+
+
 def test_prompt_changes_require_regeneration_before_export(editor, tmp_path):
     window, provider = editor
     old_prompt = window.prompt.get()

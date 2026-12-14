@@ -7,6 +7,14 @@ from iconpress.domain.intent import ReasoningConfig
 from iconpress.domain.verification import Decision, Evidence, Preferences
 
 
+class ImageProviderError(Exception):
+    """Controlled adapter failure with optional masked diagnostic data."""
+
+    def __init__(self, message, diagnostic=None):
+        super().__init__(message)
+        self.diagnostic = diagnostic
+
+
 @dataclass(frozen=True)
 class ImageEditConfig:
     provider: str

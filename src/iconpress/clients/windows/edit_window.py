@@ -2,11 +2,13 @@
 
 from datetime import datetime, timezone
 from io import BytesIO
+import json
 from pathlib import Path
 import queue
 import threading
 import tkinter as tk
 from tkinter import filedialog, ttk
+from tkinter.scrolledtext import ScrolledText
 from uuid import uuid4
 
 from PIL import Image, ImageTk
@@ -29,6 +31,7 @@ class EditWindow:
         self.closed = False
         self.busy = False
         self.result = None
+        self.diagnostic = None
         self._completed_prompt = None
         self._completed_model = None
         self.photos = []
@@ -57,6 +60,8 @@ class EditWindow:
         self.export_button = ttk.Button(actions, text="Export PNG + ICO bundle", command=self.choose_export, state="disabled")
         self.export_button.pack(side="left", padx=(0, 8))
         ttk.Button(actions, text="AI / Google key settings", command=parent.open_ai_settings).pack(side="left")
+        self.details_button = ttk.Button(actions, text="Error details", command=self.show_diagnostic, state="disabled")
+        self.details_button.pack(side="left", padx=(8, 0))
         comparison = ttk.Frame(frame)
         comparison.pack(fill="both", expand=True)
         self.image_labels = []
@@ -123,6 +128,8 @@ class EditWindow:
         if self.result:
             self.service.discard(self.result.handle)
         self.result = None
+        self.diagnostic = None
+        self.details_button.configure(state="disabled")
         self._pending_prompt, self._pending_model = prompt, config.model
         self.photos.clear()
         for label in self.image_labels:
@@ -135,7 +142,7 @@ class EditWindow:
                 result = self.service.generate(self.record, self.preferences, prompt, config, context_valid=self.valid)
                 self.events.put(("generated", result))
             except Exception as exc:
-                message = str(exc) if isinstance(exc, EditingError) else "Image editing did not complete; no result was accepted."
+                message = exc if isinstance(exc, EditingError) else "Image editing did not complete; no result was accepted."
                 self.events.put(("error", message))
         self.parent.executor.submit(work)
 
@@ -188,9 +195,30 @@ class EditWindow:
             elif kind == "exported":
                 self.message.set("Export complete: " + str(value))
             else:
-                self.message.set(value)
+                self.message.set(str(value))
+                if isinstance(value, EditingError) and value.diagnostic:
+                    self.diagnostic = value.diagnostic
+                    self.details_button.configure(state="normal")
         if not self.closed:
             self._after_id = self.window.after(80, self._poll)
+
+    def show_diagnostic(self):
+        if not self.diagnostic:
+            return
+        window = tk.Toplevel(self.window)
+        window.title("IconPress - Masked Google error details")
+        window.geometry("900x600")
+        ttk.Label(window, text="Actual selected provider error fields; prompt/image data omitted. Review before sharing.", padding=10).pack(anchor="w")
+        report = json.dumps(self.diagnostic, indent=2, ensure_ascii=True)
+        text = ScrolledText(window, wrap="word")
+        text.pack(fill="both", expand=True, padx=10, pady=5)
+        text.insert("1.0", report)
+        text.configure(state="disabled")
+        def copy():
+            window.clipboard_clear()
+            window.clipboard_append(report)
+        ttk.Button(window, text="Copy masked report", command=copy).pack(anchor="w", padx=10, pady=10)
+        return window
 
     def close(self):
         self.invalidate("Editor closed.")

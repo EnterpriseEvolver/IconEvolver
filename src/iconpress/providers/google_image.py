@@ -1,16 +1,29 @@
 """Google image adapter: inline verified source, no tools, retries or fallback."""
 
+from hashlib import sha256
 import time
 
-from iconpress.domain.editing import ImageResult
+from iconpress.domain.editing import ImageProviderError, ImageResult
 from iconpress.domain.intent import bounded_text
+from iconpress.services.diagnostics import google_failure
 from iconpress.services.raster import decode_image
 
 MAX_RESPONSE_BYTES = 20_000_000
 
 
-class ImageProviderError(Exception):
-    """Controlled failure; SDK bodies/messages and credentials stay private."""
+class _OwnedClient:
+    def __init__(self, client, transport):
+        self.client, self.transport = client, transport
+
+    @property
+    def models(self):
+        return self.client.models
+
+    def close(self):
+        try:
+            self.client.close()
+        finally:
+            self.transport.close()
 
 
 def create_client(key):
@@ -32,9 +45,10 @@ def create_client(key):
         event_hooks={"request": [lambda request: request.extensions.update(iconpress_started=time.monotonic())],
                      "response": [bounded_response]})
     try:
-        return genai.Client(api_key=key, vertexai=False, enterprise=False,
+        client = genai.Client(api_key=key, vertexai=False, enterprise=False,
                             http_options=types.HttpOptions(base_url="https://generativelanguage.googleapis.com",
                                 timeout=120_000, retry_options=types.HttpRetryOptions(attempts=1), httpx_client=transport))
+        return _OwnedClient(client, transport)
     except Exception:
         transport.close()
         raise
@@ -48,6 +62,7 @@ class GoogleImageEditor:
         client = None
         try:
             from google.genai import types
+            from google.genai.errors import APIError
             prompt = bounded_text(prompt, 1000)
             if self._key in prompt or self._key in self.config.model:
                 raise ValueError("Credential in prompt/model")
@@ -56,14 +71,26 @@ class GoogleImageEditor:
                 pass
             mime = "image/png" if image_bytes.startswith(b"\x89PNG\r\n\x1a\n") else "image/jpeg"
             client = self._client_factory(self._key)
-            response = client.models.generate_content(model=self.config.model,
-                contents=[types.Content(role="user", parts=[types.Part.from_text(text=prompt),
-                    types.Part.from_bytes(data=image_bytes, mime_type=mime)])],
-                config=types.GenerateContentConfig(candidate_count=1, max_output_tokens=8192,
+            options = types.GenerateContentConfig(candidate_count=1, max_output_tokens=8192,
                     automatic_continuation=False,
                     automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
                     response_modalities=["TEXT", "IMAGE"],
-                    image_config=types.ImageConfig(aspect_ratio="1:1", image_size="1K")))
+                    image_config=types.ImageConfig(aspect_ratio="1:1", image_size="1K"))
+            try:
+                response = client.models.generate_content(model=self.config.model,
+                contents=[types.Content(role="user", parts=[types.Part.from_text(text=prompt),
+                    types.Part.from_bytes(data=image_bytes, mime_type=mime)])],
+                    config=options)
+            except APIError as exc:
+                request = {"method": "POST", "configured_api_host": "https://generativelanguage.googleapis.com",
+                    "model": self.config.model, "authentication": {"x-goog-api-key": "[REDACTED]"},
+                    "generation_options": options.model_dump(mode="json", exclude_none=True),
+                    "input_image": {"mime_type": mime, "byte_count": len(image_bytes), "sha256": sha256(image_bytes).hexdigest()}}
+                diagnostic = google_failure(exc, request, (self._key, prompt))
+                code = diagnostic["response"]["http_status"]
+                status = diagnostic["response"]["error"]["status"]
+                raise ImageProviderError(f"Google rejected the image request (HTTP {code}, {status or 'unspecified status'}). "
+                    "Open Error details for Google's masked explanation. No result was accepted; no automatic retry.", diagnostic) from None
             candidates = response.candidates or []
             feedback = getattr(response, "prompt_feedback", None)
             blocked = getattr(feedback, "block_reason", None)
@@ -98,6 +125,8 @@ class GoogleImageEditor:
                 return value
             return ImageResult(data, mime, "google", self.config.model,
                                metadata(response.model_version), metadata(response.response_id))
+        except ImageProviderError:
+            raise
         except Exception:
             raise ImageProviderError("Google image editing failed. Check model access, paid API billing, quota and connectivity. "
                                      "No image result was accepted and no alternate provider was called.") from None
