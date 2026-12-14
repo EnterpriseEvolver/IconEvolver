@@ -2,6 +2,8 @@
 
 Updated: 2026-12-14 Eastern | Baseline v0.1.0 | Codex
 
+- E039 - M5 subject/style search and separate text-only generation. Live Commons direct printing press cartoon in Tk returned four eligible previews, six review, seven duplicates removed. Offline/Tk 339 passed at build/test-m5-easy-styles3. See E039 for files and checks. New AI schema and text generation mock-tested. No paid calls. Next authorized live checks and M6 packaging.
+- E038 - Search relevance investigation. No eligible hits for printing press cartoon in default searches. Direct Commons with the quoted subject found a CC0 press diagram (140590961). Consider separating subject and requested style. No runtime change.
 - E037 - One-click AI search now runs Search & verify after interpretation. Optional Review keywords first and Restore description controls. Full Tk suite 330 passed in 30.48s. Simulated AI plus live search showed two eligible printing press images. Updated source app open. No paid AI call. M6 packaging pending.
 - E036 - User reports successful Google edit after E034. Added Windows and Teams export chooser, saved bundle reformatting and Google intent key reuse. Final offline/Tk pytest 328 passed in 26.39s at build/test-m5-easy-exports4. Live local example exports/Windows-Teams-db6fa6b6 validated. See E036 for files and limitations. Current window titled IconPress M5 - AI search and Windows / Teams export. No live inference this task. M6 packaging remains ahead.
 - E035 - Relaunched corrected M5 source app. Tk confirmed window visible. No paid request.

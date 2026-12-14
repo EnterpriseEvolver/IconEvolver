@@ -5,7 +5,7 @@ import json
 
 from iconpress.discovery.commons import unique_pairs
 from iconpress.domain.assets import Asset
-from iconpress.domain.editing import EditedAsset, ImageResult
+from iconpress.domain.editing import EditedAsset, GeneratedImage, ImageResult
 from iconpress.domain.verification import Decision, Evidence, Preferences, fingerprint
 from iconpress.services.export import digest
 from iconpress.services.guard import validate_raster
@@ -37,6 +37,21 @@ def read_bundle(folder):
     meta = json.loads(checked("provenance.json", 2_000_000), object_pairs_hook=unique_pairs)
     if meta["schema_version"] != 1 or meta["provider"] not in ("google", "openai", "local"):
         raise ValueError
+    if meta.get("origin") == "text_to_image":
+        if meta["provider"] not in ("google", "openai") or "asset" in meta or "source-evidence.json" in manifest:
+            raise ValueError
+        checked("policy.json")
+        png = "generated.png" in manifest
+        data = checked("generated.png" if png else "generated.jpg")
+        if digest(data) != meta["provider_output_sha256"]:
+            raise ValueError
+        mime = "image/png" if png else "image/jpeg"
+        with decode_image(data, mime):
+            pass
+        result = ImageResult(data, mime, meta["provider"], meta["requested_model"],
+                             meta["reported_model"], meta["provider_request_id"])
+        return GeneratedImage(Preferences(**meta["preferences"]), meta["policy_sha256"], result, digest(data),
+                              meta["edit_prompt"], meta["edited_at_utc"])
     for name in ("policy.json", "ARTWORK_LICENSE.txt", "ATTRIBUTION.txt"):
         if manifest[name] != meta["files_sha256"][name]:
             raise ValueError

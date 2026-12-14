@@ -17,22 +17,36 @@ class OpenAIImageEditor:
     def __init__(self, config, key, transport=None):
         self.config, self._key, self._transport = config, key, transport
 
+    def create(self, prompt):
+        return self._request(None, prompt)
+
     def edit(self, image_bytes, prompt):
+        if not image_bytes:
+            raise ImageProviderError("A verified original is required.")
+        return self._request(image_bytes, prompt)
+
+    def _request(self, image_bytes, prompt):
         import httpx
 
         prompt = bounded_text(prompt, 1000)
         if self.config.provider != "openai" or self._key in prompt or self._key in self.config.model:
             raise ImageProviderError("Check the selected provider, model and prompt.")
-        with decode_image(image_bytes):
-            pass
-        png = image_bytes.startswith(b"\x89PNG\r\n\x1a\n")
-        upload = ("original.png" if png else "original.jpg", image_bytes, "image/png" if png else "image/jpeg")
-        options = {"model": self.config.model, "n": "1", "size": "1024x1024", "output_format": "png"}
+        options = {"model": self.config.model, "n": 1, "size": "1024x1024", "output_format": "png"}
+        if image_bytes is None:
+            url = "https://api.openai.com/v1/images/generations"
+            payload = {"json": {**options, "prompt": prompt}}
+        else:
+            url = ENDPOINT
+            with decode_image(image_bytes):
+                pass
+            png = image_bytes.startswith(b"\x89PNG\r\n\x1a\n")
+            upload = ("original.png" if png else "original.jpg", image_bytes, "image/png" if png else "image/jpeg")
+            payload = {"data": {**options, "prompt": prompt}, "files": {"image[]": upload}}
         started = time.monotonic()
         try:
             with httpx.Client(transport=self._transport, timeout=120, trust_env=False, follow_redirects=False) as client:
-                with client.stream("POST", ENDPOINT, headers={"Authorization": "Bearer " + self._key},
-                                   data={**options, "prompt": prompt}, files={"image[]": upload}) as response:
+                with client.stream("POST", url, headers={"Authorization": "Bearer " + self._key},
+                                   **payload) as response:
                     body = bytearray()
                     for chunk in response.iter_bytes(chunk_size=65536):
                         body.extend(chunk)
@@ -49,7 +63,7 @@ class OpenAIImageEditor:
             error = payload.get("error") if isinstance(payload, dict) else None
             fields = {k: error[k] for k in ("type", "param", "code", "message")
                       if isinstance(error, dict) and isinstance(error.get(k), str)}
-            diagnostic = masked_diagnostic({"request": {"endpoint": ENDPOINT, **options},
+            diagnostic = masked_diagnostic({"request": {"endpoint": url, **options},
                                             "response": {"http_status": response.status_code, "error": fields}},
                                            (self._key, prompt))
             hint = {401: "Check your API key.", 403: "Check project access.", 429: "Check quota and billing.",

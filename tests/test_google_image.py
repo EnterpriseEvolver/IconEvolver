@@ -171,3 +171,13 @@ def test_native_sdk_error_retains_masked_reason_and_fields_without_retry(code, s
     http.close()  # This test owns its supplied transport, as create_client owns production transport.
     rendered = str(caught.value) + json.dumps(diagnostic)
     assert all(value not in rendered for value in (key, prompt, "private-cookie", "projects/private", base64.b64encode(original).decode()))
+
+
+def test_text_only_request_contains_no_image():
+    client = MagicMock()
+    client.models.generate_content.return_value = reply()
+    adapter = google_image.GoogleImageEditor(ImageEditConfig("google", "gemini-nano-banana-3"), "synthetic-key", lambda _: client)
+    assert adapter.create("a cartoon press").data == png()
+    parts = client.models.generate_content.call_args.kwargs["contents"][0].parts
+    assert len(parts) == 1 and parts[0].text == "a cartoon press" and parts[0].inline_data is None
+    client.models.generate_content.assert_called_once()

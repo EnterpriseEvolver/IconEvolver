@@ -22,9 +22,10 @@ from iconpress.services.editing import EditingError
 class EditWindow:
     def __init__(self, parent, record, preferences):
         self.parent, self.record, self.preferences = parent, record, preferences
+        self.creating = record is None
         self.service = parent.edit_service
         self.window = tk.Toplevel(parent.root)
-        self.window.title("IconPress - Edit and export")
+        self.window.title("IconPress - Generate from scratch" if self.creating else "IconPress - Edit and export")
         self.window.geometry("1020x740")
         self.window.minsize(900, 660)
         self.revoked = threading.Event()
@@ -38,19 +39,25 @@ class EditWindow:
         self.events = queue.Queue()
         self.provider = tk.StringVar(value="Google")
         self.model = tk.StringVar(value=parent.image_model or GOOGLE_IMAGE_MODELS[0])
-        suggested = parent.intent_result.intent.edit_prompt if parent.intent_result else ""
-        self.prompt = tk.StringVar(value=suggested or "Create a clean square application icon. Preserve the main subject.")
+        plan = parent.search_plan
+        suggested = plan.edit_prompt if plan else ""
+        if self.creating:
+            query = parent.query.get().strip()
+            if parent.intent_result and parent.intent_result.intent.search_terms == query:
+                query = parent.original_description or query
+            suggested = (f"Create an original square image of {query}." if len(query) < 950 else query) if query else ""
+        self.prompt = tk.StringVar(value=suggested if self.creating else suggested or "Create a clean square application icon. Preserve the main subject.")
         self.message = tk.StringVar(value="Review the prompt and model before editing. No request has been sent.")
         self.metadata = tk.StringVar(value="No generated result.")
         frame = ttk.Frame(self.window, padding=16)
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text=display(record.asset.title, 140), font=("Segoe UI", 15, "bold")).pack(anchor="w")
+        ttk.Label(frame, text="Generate from scratch" if self.creating else display(record.asset.title, 140), font=("Segoe UI", 15, "bold")).pack(anchor="w")
         self.guide = tk.StringVar()
         ttk.Label(frame, textvariable=self.guide, wraplength=850).pack(fill="x", pady=8)
         model_row = ttk.Frame(frame)
         model_row.pack(fill="x")
         ttk.Label(model_row, text="Edit with").pack(side="left", padx=(0, 8))
-        self.provider_box = ttk.Combobox(model_row, textvariable=self.provider, values=("Local", "Google", "OpenAI"),
+        self.provider_box = ttk.Combobox(model_row, textvariable=self.provider, values=("Google", "OpenAI") if self.creating else ("Local", "Google", "OpenAI"),
                                         state="readonly", width=12)
         self.provider_box.pack(side="left", padx=(0, 16))
         self.model_label = ttk.Label(model_row)
@@ -59,7 +66,7 @@ class EditWindow:
         self.model_box.pack(side="left", fill="x", expand=True)
         self.prompt_panel = ttk.Frame(frame)
         self.prompt_panel.pack(fill="x")
-        ttk.Label(self.prompt_panel, text="Describe the change. Each edit starts from the verified original.").pack(anchor="w", pady=(10, 4))
+        ttk.Label(self.prompt_panel, text="Describe the new image" if self.creating else "Describe the change. Each edit starts from the verified original.").pack(anchor="w", pady=(10, 4))
         self.prompt_entry = ttk.Entry(self.prompt_panel, textvariable=self.prompt)
         self.prompt_entry.pack(fill="x")
         actions = self.actions = ttk.Frame(frame)
@@ -75,7 +82,7 @@ class EditWindow:
         comparison = ttk.Frame(frame)
         comparison.pack(fill="both", expand=True)
         self.image_labels = []
-        for column, title in enumerate(("Verified original", "Edited result")):
+        for column, title in enumerate(("Input", "Generated image") if self.creating else ("Verified original", "Edited result")):
             panel = ttk.LabelFrame(comparison, text=title, padding=8)
             panel.grid(row=0, column=column, sticky="nsew", padx=5)
             label = ttk.Label(panel, text="No image loaded", anchor="center")
@@ -85,16 +92,17 @@ class EditWindow:
         comparison.rowconfigure(0, weight=1)
         ttk.Label(frame, textvariable=self.metadata, wraplength=970).pack(fill="x", pady=(8, 0))
         ttk.Label(frame, textvariable=self.message, wraplength=970).pack(fill="x", pady=8)
-        ttk.Label(frame, text="Artwork retains its applicable source terms. AI screening: not screened. Review the result before distribution.", wraplength=970).pack(fill="x")
+        ttk.Label(frame, text="Generated image. Rights and AI safety screening have not been verified." if self.creating else "Artwork retains its applicable source terms. AI screening: not screened. Review the result before distribution.", wraplength=970).pack(fill="x")
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self.provider.trace_add("write", self._provider_changed)
         self.prompt.trace_add("write", self._inputs_changed)
         self.model.trace_add("write", self._inputs_changed)
-        self.provider.set("Local")
-        if parent.preview_photo:
+        self.provider.set("Google" if self.creating or (plan and plan.style) else "Local")
+        if self.creating:
+            self.image_labels[0].configure(text="Text only. No source image will be sent.")
+        elif parent.preview_photo:
             self.image_labels[0].configure(image=parent.preview_photo, text="")
             self.photos.append(parent.preview_photo)
-        self.image_labels[1].configure(text="Choose a style and click Apply style.")
         self._after_id = self.window.after(80, self._poll)
 
     def _provider_changed(self, *_):
@@ -117,6 +125,12 @@ class EditWindow:
         self.model_box.configure(values=choices, state="readonly" if local else "normal")
         self.model.set((self.parent.image_model or choices[0]) if google else choices[0])
         self.generate_button.configure(text="Apply style (free)" if local else f"Edit with {self.provider.get()} (paid)")
+        if self.creating:
+            self.guide.set("Review the prompt and choose a provider. Generate sends only text and may incur charges. "
+                           "There is no verified source license. Review provider terms and the output before use.")
+            self.generate_button.configure(text=f"Generate with {self.provider.get()} (paid)")
+            if not self.result:
+                self.image_labels[1].configure(text="No generated image yet.")
         self.diagnostic = None
         self.details_button.configure(state="disabled")
         if not self.result and self.valid():
@@ -215,14 +229,17 @@ class EditWindow:
         self.details_button.configure(state="disabled")
         self._pending_prompt, self._pending_model = prompt, config.model
         # Keep the verified original visible during a request and after a rejection.
-        self.photos = self.photos[:1]
+        self.photos = [] if self.creating else self.photos[:1]
         self.image_labels[1].configure(image="", text="Waiting for a verified result")
         self.metadata.set("No generated result yet.")
         self._set_busy(True)
-        self.message.set("Verifying the original and applying the style on this PC..." if config.provider == "local" else "Rechecking source and eligibility, then requesting one image from the selected provider. Closing or changing preferences blocks later export.")
+        self.message.set("Requesting one image from text..." if self.creating else "Verifying the original and applying the style on this PC..." if config.provider == "local" else "Rechecking source and eligibility, then requesting one image from the selected provider. Closing or changing preferences blocks later export.")
         def work():
             try:
-                result = self.service.generate(self.record, self.preferences, prompt, config, context_valid=self.valid)
+                if self.creating:
+                    result = self.service.create(self.preferences, prompt, config, context_valid=self.valid)
+                else:
+                    result = self.service.generate(self.record, self.preferences, prompt, config, context_valid=self.valid)
                 self.events.put(("generated", result))
             except Exception as exc:
                 message = exc if isinstance(exc, EditingError) else "Image editing did not complete; no result was accepted."
@@ -239,7 +256,7 @@ class EditWindow:
             return
         handle = self.result.handle
         self._set_busy(True)
-        self.message.set("Rechecking source/policy and preparing a new export bundle...")
+        self.message.set("Checking export and preparing a new folder...")
         def work():
             try:
                 path = self.service.export(handle, self.preferences, destination, teams=teams, context_valid=self.valid)
@@ -265,12 +282,14 @@ class EditWindow:
                 self._completed_prompt, self._completed_model = self._pending_prompt, self._pending_model
                 self.photos.clear()
                 for label, data in zip(self.image_labels, (value.original_png, value.edited_png)):
+                    if not data:
+                        continue
                     with Image.open(BytesIO(data)) as image:
                         photo = ImageTk.PhotoImage(image, master=self.window)
                     self.photos.append(photo)
                     label.configure(image=photo, text="")
                 self.metadata.set(f"Local edit: {value.requested_model} (1024 x 1024)" if value.provider == "local" else f"Provider: {value.provider}. Requested model: {value.requested_model}. Reported model: {value.reported_model or 'not reported'}.")
-                self.message.set("Image edit completed. Review both images; export rechecks the source and current eligibility.")
+                self.message.set("Image generated. Review the output and provider terms before sharing." if self.creating else "Image edit completed. Review both images; export rechecks the source and current eligibility.")
                 self.export_button.configure(state="normal")
             elif kind == "exported":
                 self.message.set("Export complete: " + str(value))

@@ -65,3 +65,13 @@ class EditPreview:
     provider: str
     requested_model: str
     reported_model: str | None
+
+
+@dataclass(frozen=True)
+class GeneratedImage:
+    preferences: Preferences
+    policy_sha256: str
+    result: ImageResult
+    result_sha256: str
+    prompt: str
+    edited_at_utc: str

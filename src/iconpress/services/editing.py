@@ -7,7 +7,7 @@ import threading
 from uuid import uuid4
 
 from iconpress.credentials.store import CredentialStore
-from iconpress.domain.editing import EditedAsset, EditPreview, ImageEditConfig, ImageProviderError, ImageResult
+from iconpress.domain.editing import EditedAsset, GeneratedImage, EditPreview, ImageEditConfig, ImageProviderError, ImageResult
 from iconpress.domain.intent import bounded_text
 from iconpress.domain.verification import fingerprint
 from iconpress.policy.engine import Policy, evaluate
@@ -34,15 +34,28 @@ class EditingService:
         self._lock = threading.Lock()
 
     def generate(self, record, preferences, prompt, config, *, context_valid=lambda: True):
+        if record is None:
+            raise EditingError("Select a verified image to edit.")
+        return self._run(record, preferences, prompt, config, context_valid)
+
+    def create(self, preferences, prompt, config, *, context_valid=lambda: True):
+        return self._run(None, preferences, prompt, config, context_valid)
+
+    def _run(self, record, preferences, prompt, config, context_valid):
         local = False
         try:
             prompt = bounded_text(prompt, 1000)
             config = ImageEditConfig(config.provider, config.model)
             if not context_valid():
                 raise EditingError("Editing context changed; reopen the editor.")
-            decision = evaluate(record.asset, record.evidence, preferences, self.policy_loader())
-            if decision.status != "eligible":
-                raise EditingError("Editing blocked: " + ", ".join(decision.reason_codes))
+            policy = self.policy_loader()
+            if record is None:
+                if config.provider == "local" or not policy.validated() or preferences.intended_use == "brand":
+                    raise EditingError("New images require a paid provider, valid policy and non-brand use.")
+            else:
+                decision = evaluate(record.asset, record.evidence, preferences, policy)
+                if decision.status != "eligible":
+                    raise EditingError("Editing blocked: " + ", ".join(decision.reason_codes))
             local = config.provider == "local"
             if local:
                 prompt = f"Center crop to 1024 x 1024. Style: {config.model}."
@@ -52,8 +65,10 @@ class EditingService:
                 raise EditingError(f"Use Set up key to add your {name} API key. Paid image access is required.")
             if key and (key in prompt or key in config.model):
                 raise EditingError("Remove the API key from the prompt/model and use only the masked key field.")
-            guard = GuardedEditor(self.verifier, None, self.policy_loader, self.media_fetch)
-            original, evidence, decision = guard.prepare(record.asset, record.evidence, preferences, context_valid=context_valid)
+            original = None
+            if record is not None:
+                guard = GuardedEditor(self.verifier, None, self.policy_loader, self.media_fetch)
+                original, evidence, decision = guard.prepare(record.asset, record.evidence, preferences, context_valid=context_valid)
             if local:
                 from iconpress.services.raster import local_icon
             elif self.editor_factory is not None:
@@ -65,8 +80,8 @@ class EditingService:
                 from iconpress.providers.google_image import GoogleImageEditor
                 editor = GoogleImageEditor(config, key)
             current_policy = self.policy_loader()
-            if (not context_valid() or current_policy.digest != decision.policy_sha256
-                    or evaluate(record.asset, evidence, preferences, current_policy).status != "eligible"):
+            if (not context_valid() or current_policy.digest != policy.digest
+                    or (record is not None and evaluate(record.asset, evidence, preferences, current_policy).status != "eligible")):
                 raise EditingError("Editing context changed before upload; no image was sent.")
             if local:
                 result = ImageResult(local_icon(original, config.model), "image/png", "local", config.model)
@@ -81,15 +96,17 @@ class EditingService:
                     raise EditingError("Invalid provider metadata.")
             with decode_image(result.data, result.mime_type):
                 pass
-            latest = self.verifier.verify(record.asset)
-            policy = self.policy_loader()
-            if policy.digest != decision.policy_sha256 or not context_valid():
+            latest = self.verifier.verify(record.asset) if record is not None else None
+            if self.policy_loader().digest != policy.digest or not context_valid():
                 raise EditingError("Policy/preferences/context changed while editing; result is not available for export.")
-            GuardedEditor._check_source(record.asset, evidence, latest, preferences, policy)
-            artifact = EditedAsset(record.asset, evidence, preferences, decision, original,
-                sha256(original).hexdigest(), result, sha256(result.data).hexdigest(), prompt,
-                datetime.now(timezone.utc).isoformat())
-            preview = EditPreview(uuid4().hex, preview_png(original, evidence.media_type),
+            now = datetime.now(timezone.utc).isoformat()
+            if record is None:
+                artifact = GeneratedImage(preferences, policy.digest, result, sha256(result.data).hexdigest(), prompt, now)
+            else:
+                GuardedEditor._check_source(record.asset, evidence, latest, preferences, policy)
+                artifact = EditedAsset(record.asset, evidence, preferences, decision, original,
+                    sha256(original).hexdigest(), result, sha256(result.data).hexdigest(), prompt, now)
+            preview = EditPreview(uuid4().hex, preview_png(original, evidence.media_type) if original else b"",
                                   preview_png(result.data, result.mime_type), result.provider,
                                   result.requested_model, result.reported_model)
             with self._lock:
@@ -118,6 +135,11 @@ class EditingService:
         if not context_valid() or fingerprint(preferences) != fingerprint(artifact.preferences):
             raise EditingError("Preferences or editing context changed; reopen the editor.")
         policy = self.policy_loader()
+        if isinstance(artifact, GeneratedImage):
+            if (not policy.validated() or policy.digest != artifact.policy_sha256 or preferences.intended_use == "brand"
+                    or sha256(artifact.result.data).hexdigest() != artifact.result_sha256):
+                raise EditingError("Generated image or policy changed.")
+            return None, None, policy
         if (policy.digest != artifact.decision.policy_sha256
                 or sha256(artifact.original).hexdigest() != artifact.source_sha256
                 or sha256(artifact.result.data).hexdigest() != artifact.result_sha256):

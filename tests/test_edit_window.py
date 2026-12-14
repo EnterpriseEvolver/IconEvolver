@@ -223,3 +223,35 @@ def test_export_options_select_teams(editor, tmp_path, monkeypatch):
     finish_edit(window)
     assert list(tmp_path.glob("IconPress-*/teams-background.png"))
     provider.edit.assert_called_once()
+
+
+def test_create_with_selected_record_sends_only_prompt(editor):
+    window, provider = editor
+    app = window.parent
+    window.close()
+    app.query.set("printing press cartoon")
+    provider.create.return_value = provider.edit.return_value
+    creator = app.open_creator()
+    assert creator.record is None and "printing press cartoon" in creator.prompt.get()
+    assert "Local" not in creator.provider_box["values"]
+    provider.create.assert_not_called()
+    creator.generate_button.invoke()
+    finish_edit(creator)
+    assert creator.valid() and creator.result and len(creator.photos) == 1
+    provider.create.assert_called_once_with(creator.prompt.get())
+    provider.edit.assert_not_called()
+    creator.close()
+
+
+def test_cartoon_search_suggests_edit_but_does_not_send(editor):
+    window, provider = editor
+    app = window.parent
+    window.close()
+    app.query.set("printing press cartoon")
+    app.search()
+    finish(app, lambda: not app.busy)
+    assert app.service.search.call_args.kwargs["plan"].style == "cartoon"
+    result = app.open_editor()
+    assert "cartoon" in result.prompt.get() and "printing press" in result.prompt.get()
+    provider.edit.assert_not_called()
+    result.close()

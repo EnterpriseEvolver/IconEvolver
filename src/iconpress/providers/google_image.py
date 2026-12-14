@@ -58,7 +58,15 @@ class GoogleImageEditor:
     def __init__(self, config, key, client_factory=create_client):
         self.config, self._key, self._client_factory = config, key, client_factory
 
+    def create(self, prompt):
+        return self._request(None, prompt)
+
     def edit(self, image_bytes, prompt):
+        if not image_bytes:
+            raise ImageProviderError("A verified original is required.")
+        return self._request(image_bytes, prompt)
+
+    def _request(self, image_bytes, prompt):
         client = None
         try:
             from google.genai import types
@@ -66,10 +74,14 @@ class GoogleImageEditor:
             prompt = bounded_text(prompt, 1000)
             if self._key in prompt or self._key in self.config.model:
                 raise ValueError("Credential in prompt/model")
-            # Decode only to identify MIME. The exact source bytes are sent unchanged.
-            with decode_image(image_bytes) as image:
-                pass
-            mime = "image/png" if image_bytes.startswith(b"\x89PNG\r\n\x1a\n") else "image/jpeg"
+            parts = [types.Part.from_text(text=prompt)]
+            image_info = None
+            if image_bytes is not None:
+                with decode_image(image_bytes):
+                    pass
+                mime = "image/png" if image_bytes.startswith(b"\x89PNG\r\n\x1a\n") else "image/jpeg"
+                parts.append(types.Part.from_bytes(data=image_bytes, mime_type=mime))
+                image_info = {"mime_type": mime, "byte_count": len(image_bytes), "sha256": sha256(image_bytes).hexdigest()}
             client = self._client_factory(self._key)
             # Nano Banana 3 rejects an explicit output token budget, even for one image.
             model_id = self.config.model.removeprefix("models/")
@@ -81,14 +93,12 @@ class GoogleImageEditor:
                     image_config=types.ImageConfig(aspect_ratio="1:1", image_size="1K"))
             try:
                 response = client.models.generate_content(model=self.config.model,
-                contents=[types.Content(role="user", parts=[types.Part.from_text(text=prompt),
-                    types.Part.from_bytes(data=image_bytes, mime_type=mime)])],
-                    config=options)
+                    contents=[types.Content(role="user", parts=parts)], config=options)
             except APIError as exc:
                 request = {"method": "POST", "configured_api_host": "https://generativelanguage.googleapis.com",
                     "model": self.config.model, "authentication": {"x-goog-api-key": "[REDACTED]"},
                     "generation_options": options.model_dump(mode="json", exclude_none=True),
-                    "input_image": {"mime_type": mime, "byte_count": len(image_bytes), "sha256": sha256(image_bytes).hexdigest()}}
+                    "input_image": image_info}
                 diagnostic = google_failure(exc, request, (self._key, prompt))
                 code = diagnostic["response"]["http_status"]
                 status = diagnostic["response"]["error"]["status"]

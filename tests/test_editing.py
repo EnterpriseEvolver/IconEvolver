@@ -293,3 +293,42 @@ def test_saved_export_default_label_capitalization(editing, tmp_path):
     dest = service.export_saved(original, current, tmp_path / "saved")
     assert (dest / "icon.ico").is_file()
     editor.edit.assert_called_once()
+
+
+def test_generate_from_text_only_openai_and_export(editing, tmp_path, monkeypatch):
+    import httpx
+    import base64
+    from iconpress.providers import openai_image
+    service, _, prefs, config, editor, fetch, _ = editing
+    service.editor_factory = None
+    service.credentials.set("openai", "synthetic-openai-key")
+    calls = []
+    def respond(request):
+        calls.append(request)
+        return httpx.Response(200, json={"data": [{"b64_json": base64.b64encode(editor.edit.return_value.data).decode()}]})
+    adapter = openai_image.OpenAIImageEditor
+    monkeypatch.setattr(openai_image, "OpenAIImageEditor", lambda c, k: adapter(c, k, httpx.MockTransport(respond)))
+    result = service.create(prefs, "cartoon press", ImageEditConfig("openai", "test-image"))
+    assert len(calls) == 1 and str(calls[0].url) == "https://api.openai.com/v1/images/generations"
+    assert set(json.loads(calls[0].content)) == {"prompt", "model", "size", "n", "output_format"}
+    dest = service.export(result.handle, prefs, tmp_path / "fresh", teams="fit")
+    assert (dest / "icon.ico").exists() and (dest / "teams-background.png").exists()
+    assert not (dest / "source-evidence.json").exists()
+    meta = json.loads((dest / "provenance.json").read_text())
+    assert meta["origin"] == "text_to_image" and "artwork_license_uri" not in meta
+    assert "synthetic-openai-key" not in str(meta)
+    service.export_saved(dest, prefs, tmp_path / "reexport")
+    service.verifier.verify.assert_not_called()
+    fetch.assert_not_called()
+    assert len(calls) == 1
+
+
+def test_text_creation_rejects_ineligible_context(editing):
+    service, _, prefs, config, editor, fetch, factory = editing
+    with pytest.raises(EditingError):
+        service.create(replace(prefs, intended_use="brand"), "cartoon", config)
+    with pytest.raises(EditingError):
+        service.create(prefs, "cartoon", config, context_valid=lambda: False)
+    with pytest.raises(EditingError):
+        service.generate(None, prefs, "cartoon", config)
+    factory.assert_not_called()

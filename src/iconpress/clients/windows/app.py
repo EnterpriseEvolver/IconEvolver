@@ -1,6 +1,7 @@
 """Tk advisor: worker-only network operations, main-thread-only widget updates."""
 
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from datetime import datetime, timezone
 from io import BytesIO
 import json
@@ -17,6 +18,7 @@ from PIL import Image, ImageTk
 from iconpress.domain.verification import Preferences
 from iconpress.domain.intent import ReasoningConfig
 from iconpress.services.advisor import AdvisorError, AdvisorService, AdvisorSession, display
+from iconpress.services.search_plan import plan_search, variants
 from iconpress.services.intent import IntentError, IntentService, MissingIntentKey
 from iconpress.clients.windows.provider_setup import TEXT_MODELS
 from iconpress.services.editing import EditingError, EditingService
@@ -59,6 +61,7 @@ class AdvisorApp:
             self.default_intent = None
         if os.environ.get("ICONPRESS_REASONING_MODEL") or os.environ.get("ICONPRESS_REASONING_PROVIDER"):
             self.reasoning_config = self.default_intent
+        self.search_plan = None
         self.intent_result = None
         self.review_keywords = tk.BooleanVar(root, False)
         self.original_description = None
@@ -153,9 +156,11 @@ class AdvisorApp:
         ttk.Label(root, textvariable=self.summary, font=("Segoe UI", 12, "bold"), padding=(20, 0, 20, 5)).pack(anchor="w")
         tools = ttk.Frame(root, padding=(20, 0, 20, 8))
         tools.pack(fill="x")
+        self.create_button = ttk.Button(tools, text="Generate from scratch...", command=self.open_creator)
+        self.create_button.pack(side="right")
         ttk.Label(tools, text="Show").pack(side="left", padx=(0, 6))
         ttk.Combobox(tools, textvariable=self.filter, values=tuple(FILTERS), width=19, state="readonly").pack(side="left", padx=(0, 12))
-        ttk.Label(tools, textvariable=self.result_message, wraplength=780).pack(side="left")
+        ttk.Label(tools, textvariable=self.result_message, wraplength=565).pack(side="left")
         split = ttk.Panedwindow(root, orient="horizontal")
         split.pack(fill="both", expand=True, padx=20, pady=(0, 10))
         left, right = ttk.Frame(split), ttk.Frame(split)
@@ -244,7 +249,7 @@ class AdvisorApp:
 
     def _busy_controls(self, busy):
         self.restore_button.configure(state="disabled" if busy or self.editing_active or not self.original_description else "normal")
-        for button in (self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box):
+        for button in (self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box, self.create_button):
             button.configure(state="disabled" if busy or self.editing_active else "normal")
 
     def update_intent_label(self):
@@ -304,7 +309,7 @@ class AdvisorApp:
             self.status.set("Enter a search of 1–200 characters and a limit from 1 to 20.")
             return
         self.generation += 1
-        if self.editor_window and not self.editor_window.closed:
+        if self.editor_window and not self.editor_window.closed and self.editor_window.record is not None:
             self.editor_window.invalidate("Search changed. Close and reopen the editor for the selected source.")
         token = self.generation
         self.session.results = None
@@ -321,13 +326,21 @@ class AdvisorApp:
         if direct:
             source = "commons_direct"
         target = self.session.preferences if self.source.get() in ("Find for editing", "Commons direct") else None
+        intent = self.intent_result.intent if self.intent_result and self.intent_result.intent.search_terms == query else None
+        self.search_plan = plan_search(query.strip(), intent)
+        options = {}
+        if self.intent_result is None or intent is None:
+            self.intent_message.set("AI sends your description to the selected provider and may incur charges.")
+        if target and self.search_plan and (self.search_plan.style or self.search_plan.alternatives):
+            options["plan"] = self.search_plan
+            self.intent_message.set("Searching: " + " / ".join(variants(self.search_plan)))
         def work():
             try:
                 def progress(message):
                     if self.closed:
                         raise RuntimeError("Window closed")
                     self.events.put((token, "progress", message))
-                found = self.service.search(query, limit, source, progress, editing_preferences=target)
+                found = self.service.search(query, limit, source, progress, editing_preferences=target, **options)
                 self.events.put((token, "results", found))
             except Exception as exc:
                 # No remote response body or traceback is surfaced in the UI.
@@ -368,11 +381,15 @@ class AdvisorApp:
                         continue
                     self.original_description = original
                     self.restore_button.configure(state="normal")
+                    planned = plan_search(result.intent.search_terms, result.intent)
+                    result = replace(result, intent=planned)
                     self.intent_result = result
                     self.intent_accepted_at = datetime.now(timezone.utc)
                     self.query.set(result.intent.search_terms)
                     self.intent_message.set(f"Last AI: {result.provider} / requested {result.requested_model} / reported {result.reported_model or 'not reported'}. "
                                             f"Suggested use: {result.intent.requested_use}. Future edit: {display(result.intent.edit_prompt, 220)}")
+                    if (planned.style or planned.alternatives) and self.source.get() in ("Find for editing", "Commons direct"):
+                        self.intent_message.set("Planned searches: " + " / ".join(variants(planned)))
                     if review or scope != (self.source.get(), self.limit.get()):
                         self.status.set("Keywords ready. Review them and click Search & verify.")
                         self.result_message.set("Suggested keywords only. No new search yet.")
@@ -383,6 +400,15 @@ class AdvisorApp:
                 self._busy_controls(False)
                 if kind == "results":
                     self.session.results = payload
+                    if payload.searches:
+                        self.intent_message.set("Searched: " + " / ".join(payload.searches) +
+                                                f". Removed {payload.duplicates_removed} duplicates.")
+                    for index, png in payload.previews:
+                        if self.session.rows()[index][2].status == "eligible":
+                            with Image.open(BytesIO(png)) as image:
+                                self.photos[index] = ImageTk.PhotoImage(image)
+                                image.thumbnail((56, 56))
+                                self.thumbnails[index] = ImageTk.PhotoImage(image)
                     if self.use.get() == "Brand identity":
                         self.status.set("Brand identity requires separate review. Editing is disabled for this use.")
                     elif self.session.counts()["eligible"]:
@@ -391,6 +417,10 @@ class AdvisorApp:
                         self.status.set("Try other keywords or inspect All results. Accept credit only if you can provide it, then search again.")
                 else:
                     self.status.set("Search failed: " + display(payload))
+                if kind == "results" and payload.partial_error:
+                    self.status.set("Showing partial results. " + display(payload.partial_error, 180))
+                elif kind == "results" and payload.previews and self.session.counts()["eligible"]:
+                    self.status.set("Select a source and click Edit & export to apply the style, or Generate from scratch to use text only.")
                 self.render()
             elif kind in {"preview", "preview_error"}:
                 self.preview_busy = False
@@ -429,14 +459,14 @@ class AdvisorApp:
         rows = self.session.rows(FILTERS[self.filter.get()])
         for index, record, decision in rows:
             a = record.asset
-            kwargs = {"image": self.thumbnails[index]} if index in self.thumbnails else {}
+            kwargs = {"image": self.thumbnails[index]} if index in self.thumbnails and decision.status == "eligible" else {}
             self.tree.insert("", "end", iid=str(index), text="—", values=(display(a.title, 120), display(a.source, 30), display(f"{a.license_code or '?'} {a.license_version or ''}", 35), LABELS[decision.status]), tags=(decision.status,), **kwargs)
         if self.busy:
             message = "Searching and checking source evidence…"
         elif self.session.results is None:
             message = "No results loaded."
         elif total == 0:
-            message = "No results found. Try another keyword or switch search sources."
+            message = "No results found. Try Commons direct or Generate from scratch."
         elif not rows:
             message = "No matches here. Choose All results for reasons or search again with different preferences."
         else:
@@ -461,14 +491,14 @@ class AdvisorApp:
         self.edit_button.configure(state="disabled")
         if self.editor_window and not self.editor_window.closed:
             current = self.session.results.records[index] if index is not None and self.session.results else None
-            if current is not self.editor_window.record:
+            if self.editor_window.record is not None and current is not self.editor_window.record:
                 self.editor_window.invalidate("Selected source changed. Close and reopen the editor.")
         if index is None:
             self.preview_message.set("Select a result. Use All results to inspect excluded images.")
         else:
             _, record, decision = self.session.rows()[index]
             asset, evidence = record.asset, record.evidence
-            if index in self.photos:
+            if index in self.photos and decision.status == "eligible":
                 self.preview_photo = self.photos[index]
                 self.preview.configure(image=self.preview_photo)
                 self.preview_message.set(f"Preview · {display(evidence.creator if evidence else asset.creator, 100)} · {display(asset.license_code, 20).upper()} {display(asset.license_version, 15)}")
@@ -514,6 +544,23 @@ class AdvisorApp:
             if url:
                 webbrowser.open(url)
 
+    def open_creator(self):
+        if self.busy or self.editing_active:
+            return
+        if self.session.preferences.intended_use == "brand":
+            self.status.set("Brand use requires separate review.")
+            return
+        if self.editor_window and not self.editor_window.closed:
+            if self.editor_window.record is None and self.editor_window.valid():
+                self.editor_window.window.lift()
+                return self.editor_window
+            self.status.set("Save any edit you want to keep and close the editor first.")
+            self.editor_window.window.lift()
+            return
+        from iconpress.clients.windows.edit_window import EditWindow
+        self.editor_window = EditWindow(self, None, self.session.preferences)
+        return self.editor_window
+
     def open_editor(self):
         index = self.selected()
         if index is None or self.busy or self.editing_active:
@@ -526,6 +573,10 @@ class AdvisorApp:
             if self.editor_window.record is record and self.editor_window.valid():
                 self.editor_window.window.lift()
                 return self.editor_window
+            if self.editor_window.record is None and self.editor_window.result:
+                self.status.set("Save or close the generated image before editing another image.")
+                self.editor_window.window.lift()
+                return
             self.editor_window.close()
         from iconpress.clients.windows.edit_window import EditWindow
         self.editor_window = EditWindow(self, record, self.session.preferences)

@@ -188,3 +188,11 @@ def test_tracing_disabled_even_when_enabled_in_environment(monkeypatch):
     store = CredentialStore(environ={});store.set("openai", "synthetic-key")
     IntentService(store, lambda *args: Chat()).parse("find a cat", ReasoningConfig("openai", "synthetic-model"))
     assert seen == [False]
+
+
+def test_style_and_alternatives_are_bounded():
+    intent = SearchIntent.from_mapping({**VALID, "style": "cartoon", "alternatives": ["lesser panda"]})
+    assert intent.alternatives == ("lesser panda",) and intent.style == "cartoon"
+    for invalid in (["a", "b", "c"], "string", ["a\nb"], [None]):
+        with pytest.raises(ValueError):
+            SearchIntent.from_mapping({**VALID, "alternatives": invalid})

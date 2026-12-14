@@ -2,6 +2,28 @@
 
 IconPress combines Openverse discovery, exact-file Commons corroboration and deterministic license policy with a Windows advisor. M4 adds configured reasoning adapters; M5 adds local icon styles and gated Google and OpenAI image editing, comparison and PNG/ICO export with provenance and notices. Google text intent has a real smoke check; local editing and export were verified on a real Commons photo. The user reported a successful live Google edit. OpenAI image editing remains mock-tested. See `docs/STATUS.md` for verified results.
 
+## Find a subject and choose its style
+
+Try **printing press cartoon** with **Commons direct** and **Search & verify**.
+For a recognized style, IconPress searches the style and the underlying subject.
+The printing press example also checks letterpress and Gutenberg press.
+**Search with AI** can propose up to two related terms for other subjects and
+separate style from the edit request. Select **Review keywords first** to see
+the planned terms before discovery. Expansion applies to **Find for editing**
+and **Commons direct**. The broad research scopes keep single-query behavior.
+
+For graphic styles, IconPress compares up to four eligible previews locally
+using flat areas and edge contrast alongside title matches. This can surface
+useful photographs. It cannot guarantee what an image depicts. Select an image
+and open **Edit & export** to review the suggested style prompt before paying.
+
+Alternatively select **Generate from scratch** to start with text alone. No
+image is sent, including when a search result is selected. Check the prompt,
+provider, account costs and model before pressing the paid Generate button.
+Generated images have no verified Commons license. Review the output, provider
+terms and possible third-party rights before use. Windows and Teams export work
+for both workflows. Text-only generation has only been tested with mocks.
+
 ## Windows shortcut and Teams meeting exports
 
 After editing, select **Export for Windows / Teams**. Windows picks the right
@@ -25,15 +47,14 @@ share-alike to include BY-SA 4.0. Search again to expand the candidates.
 The 1-20 limit is a maximum. Use **Wikimedia Commons** or **All sources**
 for broader research and **All results** to see reasons for exclusions.
 
-Select an eligible image, then **Edit & export selected image…**. The editor starts in
-**Local** mode. Pick Rounded square, Circle or Square crop and click **Apply
+Select an eligible image, then **Edit & export selected image…**. For a style request the editor suggests Google with the style prompt ready. Otherwise it starts in **Local** mode. Pick Rounded square, Circle or Square crop and click **Apply
 style (free)** to center crop on this PC. Source checks require internet.
 For custom AI edits choose Google or OpenAI and use **Set up key** if needed. Enter instructions, compare the result
 and export a new bundle containing a 1024-square PNG, multi-size ICO, exact
 source/result bytes, attribution, artwork terms, evidence, provenance and hashes.
 Source, policy and preferences are checked again before upload and export.
 
-**330 offline tests passed**, including real Tk widgets and mocked Google and OpenAI HTTP.
+**339 offline tests passed**, including real Tk widgets and mocked Google and OpenAI HTTP.
 A labeled synthetic desktop demo displayed both images and exported a verified
 bundle. Those offline checks used no paid access. On December14, after the user
 reported enabling prepaid billing, one live image request returned HTTP400; no

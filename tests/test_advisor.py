@@ -126,3 +126,44 @@ def test_display_inert_bounded_control_free():
     assert display(None) == "Unknown"
     assert display("abc\x00\u202edef", 5) == "abcde"
     assert display("<script>text</script>") == "<script>text</script>"
+
+
+def test_expanded_search_dedup_conflicts_and_visual_ranking(record):
+    from iconpress.services.search_plan import plan_search, variants
+    plan = plan_search("printing press cartoon")
+    assert plan.search_terms == "printing press" and "cartoon" in plan.edit_prompt
+    assert variants(plan) == ("printing press cartoon", '"printing press"', "letterpress", "Gutenberg press")
+    row, png = record
+    discovery, verifier = MagicMock(), MagicMock()
+    discovery.search.return_value = SearchResults("test", (row.asset,), 1, 0, utcnow().isoformat())
+    verifier.verify.return_value = row.evidence
+    svc = AdvisorService(discovery, verifier, media_fetch=MagicMock(return_value=png))
+    result = svc.search("printing press cartoon", 2, plan=plan, editing_preferences=Preferences(accepts_credit=True, accepts_share_alike=True))
+    assert len(result.records) == 1 and result.duplicates_removed == 3
+    assert len(result.previews) == 1 and discovery.search.call_count == 4
+    batch = discovery.search.return_value
+    discovery.search.side_effect = [batch, replace(batch, assets=(replace(row.asset, license_version="2.0"),)), batch, batch]
+    result = svc.search("test", 2, plan=plan, editing_preferences=Preferences(accepts_credit=True, accepts_share_alike=True))
+    assert "LICENSE_CONFLICT" in result.records[0].asset.warnings and not result.previews
+
+
+def test_rank_matches_before_unrelated_titles(record):
+    from iconpress.services.search_plan import plan_search, title_score, graphic_score
+    plan = plan_search("printing press cartoon")
+    assert title_score(replace(record[0].asset, title="Vintage printing press"), plan) > title_score(record[0].asset, plan)
+    assert graphic_score(record[1]) == 0
+
+
+def test_stop_expansion_on_challenge_keep_completed_batch(record):
+    from iconpress.services.search_plan import plan_search
+    plan = plan_search("cartoon of a printing press")
+    assert plan.search_terms == "printing press"
+    row, _ = record
+    discovery, verifier = MagicMock(), MagicMock()
+    discovery.search.side_effect = [SearchResults("test", (row.asset,), 1, 0, utcnow().isoformat()),
+                                    DiscoveryError("HTTP 403")]
+    verifier.verify.return_value = row.evidence
+    svc = AdvisorService(discovery, verifier, media_fetch=MagicMock(side_effect=OSError))
+    found = svc.search("test", 1, plan=plan, editing_preferences=Preferences(accepts_credit=True, accepts_share_alike=True))
+    assert found.partial_error == "HTTP 403" and len(found.records) == 1
+    assert discovery.search.call_count == 2 and len(found.searches) == 1

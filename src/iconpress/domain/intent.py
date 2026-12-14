@@ -32,17 +32,23 @@ class SearchIntent:
     search_terms: str
     edit_prompt: str
     requested_use: str
+    style: str = ""
+    alternatives: tuple[str, ...] = ()
 
     @classmethod
     def from_mapping(cls, value):
-        if not isinstance(value, dict) or set(value) != {"search_terms", "edit_prompt", "requested_use"}:
+        if not isinstance(value, dict) or set(value) - {"style", "alternatives"} != {"search_terms", "edit_prompt", "requested_use"}:
             raise ValueError("AI returned unexpected intent fields.")
         terms = bounded_text(value["search_terms"], 200)
         prompt = bounded_text(value["edit_prompt"], 1000, empty=True)
         use = value["requested_use"]
         if not isinstance(use, str) or use not in USES:
             raise ValueError("AI returned an unsupported intended use.")
-        return cls(terms, prompt, use)
+        style = bounded_text(value.get("style", ""), 60, empty=True)
+        alternatives = value.get("alternatives", [])
+        if not isinstance(alternatives, list) or len(alternatives) > 2:
+            raise ValueError("Expected up to two alternate subjects.")
+        return cls(terms, prompt, use, style, tuple(bounded_text(a, 100) for a in alternatives))
 
 
 @dataclass(frozen=True)

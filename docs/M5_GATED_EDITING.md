@@ -197,3 +197,25 @@ References checked during implementation:
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en),
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en),
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode.en).
+
+
+## Subject and style search and text-only generation
+
+A style search can run up to four bounded requests on the selected editing
+source. The UI lists the variants. The result limit applies to files taken
+through source verification. The local graphic score uses verified previews
+of up to four eligible candidates for selected illustration styles. It detects
+flat areas and edge contrast, without identifying the subject or licensing it.
+Automatic previews download approved originals for local checks. No candidate
+image goes to a model during discovery. On a source error, additional queries
+stop. Earlier candidates can still be verified with a partial-results warning.
+
+Generate from scratch opens a separate text-only mode. The provider receives
+one user-confirmed prompt without source bytes. No automatic fallback from
+search or failed edits. Brand use remains review-only. Generated exports
+identify text_to_image in provenance.json and include the generated file,
+policy, prompt, provider metadata, icon files, optional Teams PNG and hashes.
+They carry no Commons evidence, attribution or verified source license. This
+workflow is mock-tested. The image APIs are described in the
+[Google image guide](https://aistudio.google.com/docs/image-generation) and
+[OpenAI image guide](https://developers.openai.com/api/docs/guides/image-generation).

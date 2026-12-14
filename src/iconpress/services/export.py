@@ -11,6 +11,7 @@ import tempfile
 
 from PIL import Image, ImageFilter, ImageOps
 
+from iconpress.domain.editing import GeneratedImage
 from iconpress.services.advisor import display
 from iconpress.services.raster import decode_image
 
@@ -80,6 +81,25 @@ def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=No
         canvas.save(ico, format="ICO", sizes=ICO_SIZES)
         canvas.close()
         fitted.close()
+    if isinstance(artifact, GeneratedImage):
+        result = artifact.result
+        files = {**extras, "icon.png": png.getvalue(), "icon.ico": ico.getvalue(),
+                 "generated.png" if result.mime_type == "image/png" else "generated.jpg": result.data,
+                 "policy.json": policy.document.encode("utf-8"),
+                 "README.txt": ("Generated from text. No source image or verified source license.\n"
+                                "Check provider terms and review for third-party rights before distribution.\n"
+                                "Use icon.ico for a Windows shortcut. Only share the intended output image.\n"
+                                + instructions).encode("utf-8")}
+        files["provenance.json"] = json_bytes({
+            "schema_version": 1, "origin": "text_to_image", "provider": result.provider,
+            "requested_model": result.requested_model, "reported_model": result.reported_model,
+            "provider_request_id": result.request_id, "edit_prompt": artifact.prompt,
+            "provider_output_sha256": artifact.result_sha256, "edited_at_utc": artifact.edited_at_utc,
+            "exported_at_utc": datetime.now(timezone.utc).isoformat(), "preferences": asdict(artifact.preferences),
+            "policy_sha256": policy.digest, "screening_status": "not screened", "imported_bundle": imported,
+            "modifications": changes, "files_sha256": {name: digest(data) for name, data in files.items()}})
+        files["SHA256SUMS.json"] = json_bytes({name: digest(data) for name, data in files.items()})
+        return files
     source_name = "original.png" if artifact.evidence.media_type == "image/png" else "original.jpg"
     edit_name = "edited.png" if artifact.result.mime_type == "image/png" else "edited.jpg"
     evidence, asset = artifact.evidence, artifact.asset
