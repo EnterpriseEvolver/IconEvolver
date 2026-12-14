@@ -67,7 +67,7 @@ Neither requires a key. Under **Image terms**, **No attribution required** start
 with CC0. **I can credit the creator** adds CC BY 4.0. **I can credit and share
 edits under the same license** also includes CC BY-SA 4.0. Choose only terms
 you can meet. Search again to expand the candidates.
-See the [illustrated advisor guide](docs/screenshots/m5-advisor/IconPress-M5-guide.pdf).
+See the [M6 illustrated Windows guide](docs/screenshots/m6-advisor/IconPress-M6-guide.pdf) including [BYOK (Bring Your Own Key) setup](docs/screenshots/m6-advisor/byok-setup.png).
 The 1-20 limit is a maximum. Use **Wikimedia Commons** or **All sources**
 for broader research and **All results** to see reasons for exclusions.
 

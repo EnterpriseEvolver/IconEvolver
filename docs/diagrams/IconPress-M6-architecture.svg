@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1320" width="1800" height="1320" role="img" aria-labelledby="title desc"><title id="title">IconPress M6 logical system architecture</title><desc id="desc">Desktop search and source verification, optional text and image AI, and the Windows storage and HTTPS trust boundaries.</desc>
+<rect x="0" y="0" width="1800" height="1320" fill="#FFFFFF" stroke="none"/>
+<rect x="0" y="0" width="1800" height="134" fill="#102D43" stroke="none"/>
+<rect x="0" y="0" width="13" height="134" fill="#39C6B2" stroke="none"/>
+<text x="52" y="46" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#84E1D1" >ICONPRESS    /    SYSTEM DESIGN</text>
+<text x="50" y="103" font-family="Arial,Helvetica,sans-serif" font-size="48" font-weight="700" text-anchor="start" fill="#FFFFFF" >Logical system architecture</text>
+<text x="1748" y="54" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="end" fill="#FFFFFF" >WINDOWS  x64      /      0.4.0-M6</text>
+<text x="1748" y="99" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="400" text-anchor="end" fill="#CDDFEC" >Python 3.12   +   Tkinter / ttk   +   PyInstaller</text>
+<rect x="44" y="161" width="1048" height="841" fill="#F2F7F9" stroke="none"/>
+<rect x="1320" y="161" width="436" height="841" fill="#F2F7F9" stroke="none"/>
+<text x="68" y="199" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#102D43" >01    DESKTOP APPLICATION</text>
+<text x="1068" y="199" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" text-anchor="end" fill="#486478" >Local decisions and image processing</text>
+<text x="1340" y="199" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#102D43" >02    EXTERNAL SERVICES</text>
+<line x1="1206" y1="219" x2="1206" y2="1002" stroke="#934113" stroke-width="2" stroke-dasharray="9 8"/>
+<text x="1206" y="189" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#934113" >HTTPS</text>
+<text x="1206" y="210" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#934113" >trust boundary</text>
+<g id="description">
+<rect x="142" y="229" width="926" height="146" fill="#FFFFFF" stroke="#C1D1DB"/>
+<rect x="142" y="229" width="6" height="146" fill="#2456A0" stroke="none"/>
+<rect x="166" y="247" width="41" height="37" fill="#EDF4FF" stroke="none"/>
+<text x="186" y="273" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#2456A0" >1</text>
+<text x="222" y="274" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#102D43" >Describe the image</text>
+<text x="1046" y="272" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="end" fill="#2456A0" >Tkinter  /  LangChain</text>
+<text x="168" y="311" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#2D485D" >Choose Find &amp; modify or Create from scratch. Enter a prompt and intended use.</text>
+<text x="168" y="340" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#2D485D" >Optional AI search converts a description into structured keywords and style.</text>
+<rect x="1340" y="229" width="396" height="146" fill="#EDF4FF" stroke="none"/>
+<text x="1360" y="272" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#2456A0" >Text AI  /  BYOK</text>
+<text x="1360" y="309" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#2D485D" >Google, OpenAI or Anthropic</text>
+<text x="1360" y="337" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#2D485D" >Returns suggestions for search.</text>
+<rect x="1093" y="246" width="226" height="29" fill="#FFFFFF" stroke="none"/>
+<text x="1206" y="268" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#2456A0" >Description</text>
+<rect x="1093" y="302" width="226" height="29" fill="#FFFFFF" stroke="none"/>
+<text x="1206" y="324" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#2456A0" >Search intent</text>
+<line x1="1068" y1="281" x2="1340" y2="281" stroke="#2456A0" stroke-width="3" />
+<line x1="1340" y1="281" x2="1329" y2="274" stroke="#2456A0" stroke-width="3" />
+<line x1="1340" y1="281" x2="1329" y2="288" stroke="#2456A0" stroke-width="3" />
+<line x1="1340" y1="337" x2="1068" y2="337" stroke="#2456A0" stroke-width="3" />
+<line x1="1068" y1="337" x2="1079" y2="344" stroke="#2456A0" stroke-width="3" />
+<line x1="1068" y1="337" x2="1079" y2="330" stroke="#2456A0" stroke-width="3" />
+</g>
+<g id="discovery">
+<rect x="142" y="412" width="926" height="146" fill="#FFFFFF" stroke="#C1D1DB"/>
+<rect x="142" y="412" width="6" height="146" fill="#006D66" stroke="none"/>
+<rect x="166" y="430" width="41" height="37" fill="#DEF4EF" stroke="none"/>
+<text x="186" y="456" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#006D66" >2</text>
+<text x="222" y="457" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#102D43" >Find existing images</text>
+<text x="1046" y="455" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="end" fill="#006D66" >AdvisorService  /  HTTPS</text>
+<text x="168" y="494" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#2D485D" >Search Openverse or query Commons directly. Normalize and deduplicate results.</text>
+<text x="168" y="523" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#2D485D" >Check file identity, revision and license against Wikimedia Commons records.</text>
+<rect x="1340" y="412" width="396" height="146" fill="#DEF4EF" stroke="none"/>
+<text x="1360" y="455" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#006D66" >Search and metadata</text>
+<text x="1360" y="492" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#2D485D" >Openverse API and Wikimedia</text>
+<text x="1360" y="520" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#2D485D" >Commons via the MediaWiki API.</text>
+<rect x="1093" y="429" width="226" height="29" fill="#FFFFFF" stroke="none"/>
+<text x="1206" y="451" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#006D66" >Terms or file ID</text>
+<rect x="1093" y="485" width="226" height="29" fill="#FFFFFF" stroke="none"/>
+<text x="1206" y="507" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#006D66" >Records + evidence</text>
+<line x1="1068" y1="464" x2="1340" y2="464" stroke="#006D66" stroke-width="3" />
+<line x1="1340" y1="464" x2="1329" y2="457" stroke="#006D66" stroke-width="3" />
+<line x1="1340" y1="464" x2="1329" y2="471" stroke="#006D66" stroke-width="3" />
+<line x1="1340" y1="520" x2="1068" y2="520" stroke="#006D66" stroke-width="3" />
+<line x1="1068" y1="520" x2="1079" y2="527" stroke="#006D66" stroke-width="3" />
+<line x1="1068" y1="520" x2="1079" y2="513" stroke="#006D66" stroke-width="3" />
+</g>
+<g id="eligibility">
+<rect x="142" y="595" width="926" height="174" fill="#FFFFFF" stroke="#C1D1DB"/>
+<rect x="142" y="595" width="6" height="174" fill="#934113" stroke="none"/>
+<rect x="166" y="613" width="41" height="37" fill="#FFF1E3" stroke="none"/>
+<text x="186" y="639" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#934113" >3</text>
+<text x="222" y="640" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#102D43" >Verify before use</text>
+<text x="1046" y="638" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="end" fill="#934113" >Python  /  JSON rules v0.1.0</text>
+<text x="168" y="677" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#2D485D" >Match the exact license and version to the intended use and accepted obligations.</text>
+<text x="168" y="706" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#2D485D" >Recheck revision and SHA-1. Verify PNG/JPEG format, size, pixels and frame count.</text>
+<text x="168" y="735" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#2D485D" >Review required or blocked: show reasons and prevent editing, upload and export.</text>
+<rect x="1340" y="595" width="396" height="174" fill="#FFF1E3" stroke="none"/>
+<text x="1360" y="638" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#934113" >Wikimedia Commons</text>
+<text x="1360" y="675" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#2D485D" >Allowlisted hosts, no redirects.</text>
+<text x="1360" y="703" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#2D485D" >Download only the approved file</text>
+<text x="1360" y="731" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#2D485D" >from upload.wikimedia.org.</text>
+<rect x="1093" y="626" width="226" height="29" fill="#FFFFFF" stroke="none"/>
+<text x="1206" y="648" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#934113" >File ID + media URL</text>
+<rect x="1093" y="682" width="226" height="29" fill="#FFFFFF" stroke="none"/>
+<text x="1206" y="704" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#934113" >Metadata + file</text>
+<line x1="1068" y1="661" x2="1340" y2="661" stroke="#934113" stroke-width="3" />
+<line x1="1340" y1="661" x2="1329" y2="654" stroke="#934113" stroke-width="3" />
+<line x1="1340" y1="661" x2="1329" y2="668" stroke="#934113" stroke-width="3" />
+<line x1="1340" y1="717" x2="1068" y2="717" stroke="#934113" stroke-width="3" />
+<line x1="1068" y1="717" x2="1079" y2="724" stroke="#934113" stroke-width="3" />
+<line x1="1068" y1="717" x2="1079" y2="710" stroke="#934113" stroke-width="3" />
+</g>
+<g id="imaging">
+<rect x="142" y="806" width="926" height="175" fill="#FFFFFF" stroke="#C1D1DB"/>
+<rect x="142" y="806" width="6" height="175" fill="#2456A0" stroke="none"/>
+<rect x="166" y="824" width="41" height="37" fill="#EDF4FF" stroke="none"/>
+<text x="186" y="850" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#2456A0" >4</text>
+<text x="222" y="851" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#102D43" >Save, edit or generate</text>
+<text x="1046" y="849" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="end" fill="#2456A0" >Pillow  /  LangChain</text>
+<text x="168" y="888" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#2D485D" >Local: save the original or apply a style on this PC. No model call is needed.</text>
+<text x="168" y="917" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#2D485D" >Paid edit: send the verified image and prompt. New image: send the prompt alone.</text>
+<text x="168" y="946" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#2D485D" >Generation requires valid policy and non-brand use. Check returned image bytes.</text>
+<rect x="1340" y="806" width="396" height="175" fill="#EDF4FF" stroke="none"/>
+<text x="1360" y="849" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#2456A0" >Image AI  /  BYOK</text>
+<text x="1360" y="886" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#2D485D" >Google Gen AI SDK or OpenAI</text>
+<text x="1360" y="914" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#2D485D" >via HTTPX. The user confirms a</text>
+<text x="1360" y="942" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#2D485D" >paid request to one provider.</text>
+<rect x="1093" y="837.5" width="226" height="29" fill="#FFFFFF" stroke="none"/>
+<text x="1206" y="859.5" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#2456A0" >Prompt or prompt + file</text>
+<rect x="1093" y="893.5" width="226" height="29" fill="#FFFFFF" stroke="none"/>
+<text x="1206" y="915.5" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#2456A0" >Image + metadata</text>
+<line x1="1068" y1="872.5" x2="1340" y2="872.5" stroke="#2456A0" stroke-width="3" />
+<line x1="1340" y1="872.5" x2="1329" y2="865.5" stroke="#2456A0" stroke-width="3" />
+<line x1="1340" y1="872.5" x2="1329" y2="879.5" stroke="#2456A0" stroke-width="3" />
+<line x1="1340" y1="928.5" x2="1068" y2="928.5" stroke="#2456A0" stroke-width="3" />
+<line x1="1068" y1="928.5" x2="1079" y2="935.5" stroke="#2456A0" stroke-width="3" />
+<line x1="1068" y1="928.5" x2="1079" y2="921.5" stroke="#2456A0" stroke-width="3" />
+</g>
+<line x1="315" y1="375" x2="315" y2="410" stroke="#006D66" stroke-width="3" />
+<line x1="315" y1="410" x2="308" y2="399" stroke="#006D66" stroke-width="3" />
+<line x1="315" y1="410" x2="322" y2="399" stroke="#006D66" stroke-width="3" />
+<text x="335" y="400" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#006D66" >Keywords</text>
+<line x1="315" y1="558" x2="315" y2="593" stroke="#006D66" stroke-width="3" />
+<line x1="315" y1="593" x2="308" y2="582" stroke="#006D66" stroke-width="3" />
+<line x1="315" y1="593" x2="322" y2="582" stroke="#006D66" stroke-width="3" />
+<text x="335" y="583" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#006D66" >Candidates + evidence</text>
+<line x1="315" y1="769" x2="315" y2="804" stroke="#006D66" stroke-width="3" />
+<line x1="315" y1="804" x2="308" y2="793" stroke="#006D66" stroke-width="3" />
+<line x1="315" y1="804" x2="322" y2="793" stroke="#006D66" stroke-width="3" />
+<text x="335" y="794" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#006D66" >Eligible source only</text>
+<line x1="142" y1="300" x2="80" y2="300" stroke="#6246A2" stroke-width="3" />
+<line x1="80" y1="300" x2="80" y2="886" stroke="#6246A2" stroke-width="3" />
+<line x1="80" y1="886" x2="141" y2="886" stroke="#6246A2" stroke-width="3" />
+<line x1="141" y1="886" x2="130" y2="879" stroke="#6246A2" stroke-width="3" />
+<line x1="141" y1="886" x2="130" y2="893" stroke="#6246A2" stroke-width="3" />
+<text x="115" y="593" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#6246A2" transform="rotate(-90 115 593)">CREATE FROM SCRATCH    /    TEXT ONLY</text>
+<line x1="44" y1="1038" x2="1756" y2="1038" stroke="#934113" stroke-width="2" stroke-dasharray="9 8"/>
+<rect x="42" y="1016" width="382" height="42" fill="#FFFFFF" stroke="none"/>
+<text x="50" y="1045" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#102D43" >03    WINDOWS STORAGE</text>
+<rect x="1160" y="1015" width="402" height="42" fill="#FFFFFF" stroke="none"/>
+<text x="1361" y="1045" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#934113" >Local storage trust boundary</text>
+<line x1="530" y1="981" x2="530" y2="1073" stroke="#486478" stroke-width="3" />
+<line x1="530" y1="1073" x2="523" y2="1062" stroke="#486478" stroke-width="3" />
+<line x1="530" y1="1073" x2="537" y2="1062" stroke="#486478" stroke-width="3" />
+<line x1="498" y1="1073" x2="498" y2="981" stroke="#486478" stroke-width="3" />
+<line x1="498" y1="981" x2="505" y2="992" stroke="#486478" stroke-width="3" />
+<line x1="498" y1="981" x2="491" y2="992" stroke="#486478" stroke-width="3" />
+<line x1="926" y1="981" x2="926" y2="1073" stroke="#006D66" stroke-width="3" />
+<line x1="926" y1="1073" x2="919" y2="1062" stroke="#006D66" stroke-width="3" />
+<line x1="926" y1="1073" x2="933" y2="1062" stroke="#006D66" stroke-width="3" />
+<text x="949" y="1022" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#006D66" >Recheck before saving</text>
+<g id="storage">
+<rect x="44" y="1074" width="682" height="169" fill="#F2F7F9" stroke="none"/>
+<rect x="744" y="1074" width="1012" height="169" fill="#F2F7F9" stroke="none"/>
+<text x="68" y="1114" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" text-anchor="start" fill="#006D66" >BYOK  /  Bring Your Own Key</text>
+<text x="68" y="1150" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#2D485D" >Supply your provider key for text or image AI.</text>
+<text x="68" y="1179" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#2D485D" >Use a session or environment key, or save it with</text>
+<text x="68" y="1208" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#2D485D" >keyring in Windows Credential Manager.</text>
+<text x="768" y="1114" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" text-anchor="start" fill="#102D43" >Export folder</text>
+<text x="768" y="1150" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#2D485D" >Full-size image, Windows ICO, PNG and optional Teams background. SHA-256 hashes</text>
+<text x="768" y="1179" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#2D485D" >and provenance record the output. Source-based work retains evidence and notices.</text>
+<text x="768" y="1208" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#2D485D" >Prompts can be included. Re-export checks file hashes and the current policy.</text>
+</g>
+<text x="48" y="1288" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#102D43" >Trust model</text>
+<text x="184" y="1288" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#486478" >Treat external data as untrusted. Local rules decide eligibility. Generated images have no verified source license.</text>
+<text x="1753" y="1288" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#006D66" >M6   /   01</text>
+</svg>

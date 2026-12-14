@@ -1,5 +1,23 @@
 # Architecture and portability
 
+## M6 runtime architecture
+
+[Editable SVG](diagrams/IconPress-M6-architecture.svg) | [Vector PDF](diagrams/IconPress-M6-architecture.pdf) | [High-resolution PNG](diagrams/IconPress-M6-architecture.png)
+
+![IconPress Windows application, external services and local storage boundaries](diagrams/IconPress-M6-architecture.png)
+
+**BYOK (Bring Your Own Key)** applies to optional AI search, image editing and generation. Supply a provider API key for the session, use an environment variable or opt into Windows Credential Manager. Ordinary search, local styles and exports need no AI key. See the [annotated setup screen](screenshots/m6-advisor/byok-setup.png).
+
+The diagram describes the 0.4.0-M6 desktop build. Solid arrows indicate data flow. Dashed lines mark the network and local storage trust boundaries. The purple path takes a description directly to generation. It supplies no source image or Commons license. The numbered boxes are logical responsibilities within the same Windows process. IconPress operates without an application server.
+
+### Implementation references
+
+- [Intent](../src/iconpress/orchestration/intent.py) validates structured search suggestions. The user controls intended use and license preferences.
+- [Discovery](../src/iconpress/services/advisor.py) and [HTTPS transport](../src/iconpress/discovery/network.py) handle catalog queries. The discovery limits are 2 MB of metadata and 10 MB of media. These limits apply to discovery traffic.
+- [Policy](../src/iconpress/policy/engine.py) classifies source records. The [source guard](../src/iconpress/services/guard.py) rechecks metadata around download and verifies the file against the Commons SHA-1. Only eligible sources can be edited. Brand use requires review.
+- [Editing and generation](../src/iconpress/services/editing.py) use [LangChain orchestration](../src/iconpress/orchestration/editing.py) for explicit provider calls. The model cannot authorize a source.
+- [Credentials](../src/iconpress/credentials/store.py) are separate from [exports](../src/iconpress/services/export.py). Treat prompts and source metadata as potentially private. [Re-import](../src/iconpress/services/saved_bundle.py) verifies hashes against the local manifest. These hashes do not authenticate the author of a bundle.
+
 ## Two kinds of portability
 
 Development harness (Codex, Copilot, Claude Code) supplies tools, approvals, context discovery and model selection. Instructions belong to the harness, not GPT or Claude weights. Model switching inside Copilot does not change repo files. Switching harnesses may change context loading, tool access, shell, permissions, sessions and sandbox; do not assume a shared transcript. Use the same checkout, explicit guide read and status log. Avoid simultaneous writes; commit/review first or use separate branches/worktrees. Claude Code import syntax is specific to that harness; other stubs explicitly direct agents to read the shared files.
