@@ -61,16 +61,33 @@ class CommonsSearch:
         templates = "|".join(TEMPLATES[code] for code in licenses)
         params = {
             "action": "query", "format": "json", "formatversion": 2, "maxlag": 5,
-            "generator": "search", "gsrnamespace": 6, "gsrlimit": 20,
+            "generator": "search", "gsrnamespace": 6,
             "gsrsearch": f"{query.strip()} filetype:bitmap" + (f" hastemplate:{templates}" if templates else ""),
             "prop": "imageinfo", "iilimit": 1, "iiprop": "timestamp|url|size|mime|extmetadata",
             "iiextmetadatafilter": "LicenseUrl|Artist", "iiextmetadatalanguage": "en",
         }
         try:
-            raw = self.transport("https://commons.wikimedia.org/w/api.php?" + urlencode(params))
-            if len(raw) > MAX_METADATA:
-                raise ValueError
-            data = json.loads(raw, object_pairs_hook=unique_pairs)
+            params["gsrlimit"] = 20
+            for filename_only in (False, True):
+                raw = self.transport("https://commons.wikimedia.org/w/api.php?" + urlencode(params))
+                if len(raw) > MAX_METADATA:
+                    raise ValueError
+                data = json.loads(raw, object_pairs_hook=unique_pairs)
+                if not isinstance(data, dict):
+                    raise ValueError
+                error = data.get("error")
+                code = error.get("code") if isinstance(error, dict) else None
+                if code == "cirrussearch-too-busy-error" and not filename_only:
+                    # Commons also maintains a filename index independent of full-text search.
+                    prefix = query.strip().strip('"').strip()
+                    if len(prefix) >= 2:
+                        params = {k: v for k, v in params.items() if not k.startswith("gsr")}
+                        params.update(generator="allimages", gailimit=20,
+                                      gaiprefix=prefix[0].upper() + prefix[1:])
+                        continue
+                if code in ("cirrussearch-too-busy-error", "maxlag", "ratelimited"):
+                    raise DiscoveryError("Wikimedia Commons is busy. Wait a moment and retry your search.")
+                break
             if "error" in data or "warnings" in data or ("query" not in data and "batchcomplete" not in data):
                 raise ValueError
             pages = data.get("query", {"pages": []})["pages"]
@@ -78,7 +95,12 @@ class CommonsSearch:
                 raise ValueError
             assets = []
             seen = set()
-            for page in sorted(pages, key=lambda p: p["index"]):
+            if not filename_only:
+                pages = sorted(pages, key=lambda p: p["index"])
+            for page in pages:
+                if filename_only and not page["title"].replace("_", " ").casefold().startswith(
+                        "file:" + prefix.replace("_", " ").casefold()):
+                    continue
                 if page["pageid"] in seen:
                     raise ValueError
                 seen.add(page["pageid"])
@@ -88,7 +110,7 @@ class CommonsSearch:
                     continue
                 if asset:
                     assets.append(asset)
-            return SearchResults(query.strip(), tuple(assets), len(pages), 0, utcnow().isoformat())
+            return SearchResults(query.strip(), tuple(assets), len(pages), 0, utcnow().isoformat(), filename_only=filename_only)
         except NetworkError as exc:
             raise DiscoveryError(f"Commons search failed. {exc}") from None
         except (KeyError, ValueError, AttributeError, TypeError, RecursionError):

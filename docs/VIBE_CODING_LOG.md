@@ -585,3 +585,31 @@ Updated app.py, README and ITCH_SHARING. Ran build/check82.py with PYTHONPATH=sr
 Switched from clean master to feature/itch-quick-publish. Updated version.py, pyproject, uv.lock, portable README, docs, Community and sharing dialogs, app header, itch_setup.py and test_community.py. Consulted itch.io registration, creator and Butler documentation and Cloudflare challenge help. No account creation or paid calls. Browser interactions mocked. Checked header and tabs via build/check83.py and build/button83.png, build/guide83-0.png and build/guide83-2.png. Routed the repeating checks button to in-app help afterward.
 
 ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test83b passed 382. Ran build/m6-env/Scripts/python.exe tools/build_portable.py and verified the matching ZIP SHA256, file version 0.5.0, 14 checks via --self-test build/smoke83.json and visible Community title after Start-Process. No push.
+
+## E084 - 2026-12-14 Eastern - Share button style
+
+Updated edit_window.py and test_edit_window.py on master. With ICONPRESS_TEST_TK=1 and PYTHONPATH=src;build, ran .venv/Scripts/python.exe -m pytest -q -p capture84 -p no:cacheprovider --tb=short --basetemp=build/test84. All 382 passed. Inspected build/share84-button.png from the synthetic creation test. Built with build/m6-env/Scripts/python.exe build/share84.py --preview (separate output folders) and verified packaged --self-test in build/smoke84.json. No paid calls or uploads.
+
+## E085 - 2026-12-14 Eastern - Public name and license preview
+
+Updated editing and itch services, edit and share windows, docs/ITCH_SHARING.md and tests/test_itch.py and test_edit_window.py. Checked the Creative Commons CC0 deed. Only eligible GeneratedImage handles receive the proposal. Shared wording appears in CREDITS.txt for each image. Consent remains separate. No upload or paid call.
+
+Ran ICONPRESS_TEST_TK=1 with PYTHONPATH=src;build and .venv/Scripts/python.exe -m pytest -q -p capture85 -p no:cacheprovider --tb=short --basetemp=build/test85b (382 passed). Inspected build/share85-form.png using synthetic data. Built build/m6-env/Scripts/python.exe build/share85.py --preview with isolated output directories and verified packaged --self-test build/smoke85.json.
+
+## E086 - 2026-12-14 Eastern - Local projects and optional uploader
+
+Updated services/itch.py, itch_window.py, itch_setup.py, sharing docs and tests on master. Checked official Butler installation instructions and the itch desktop active version path. No uploader detected. Initialized previously absent local settings with the user's public project. Picker reads local history only. No network submission, paid call or install.
+
+Inspected synthetic build/share86-first.png and build/share86-ready.png. ICONPRESS_TEST_TK=1, PYTHONPATH=src;build, .venv/Scripts/python.exe -m pytest -q -p capture86 -p no:cacheprovider --tb=short --basetemp=build/test86b passed 384. Built with build/m6-env/Scripts/python.exe build/share86.py --preview in separate directories. Packaged --self-test passed in build/smoke86.json. zipfile confirmed no settings.json or butler.exe entries.
+
+## E087 - 2026-12-14 Eastern - Sharing clarity and search investigation
+
+Inspected live sharing and synthetic revised UI via Computer Use. Prefilled the existing local form without accepting CC0 or uploading. Redesigned itch_window.py with a public sharing route, local-only option, generic visual keyword suggestions and outcome-specific guidance. Updated guide, tests and docs. Synthetic screenshots build/share87-first.png and build/result87-manual.png. No real upload or paid generation.
+
+Public metadata probes build/probe87.py and build/commons87.py confirmed Openverse 403 with a challenge header, Commons overload for red panda and 17 detective dog candidates. Updated default, error messages, explicit Commons retry, and tests. First offline run 386 passed and one stale source-switch assumption failed. Corrected that test and 387 passed. First package share87 failed the live search and the smoke test. The synthetic service only mocked Openverse and attempted a Commons search for synthetic test.
+
+## E088 - 2026-12-14 Eastern - Verified search recovery
+
+Updated tools/synthetic_advisor.py to inject both discovery adapters. A reduced full-text query and a quoted query still hit overload. build/checkprefix.py found 11 candidates via the Commons filename index. Implemented one same-provider prefix lookup on the specific overload response, surfaced partial results through SearchResults and advisor.py and tested conflict handling. No credential changes.
+
+ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test88b passed 390. Built build/m6-env/Scripts/python.exe build/share88.py --preview with isolated output directories. Packaged --self-test build/self-test-88.json passed 14 checks. Packaged --live-search-test build/live-search-test-88.json used default Commons direct, 20 returned, 2 displayed and eligible with partial-results notice. No live Butler test.

@@ -93,7 +93,7 @@ class EditWindow:
         self.options_button.pack(side="right")
         if self.creating:
             self.share_button = ttk.Button(save, text="Share on itch.io...", state="disabled",
-                                           command=self.share)
+                                           style="Accent.TButton", command=self.share)
             self.share_button.pack(side="right", padx=6)
         comparison = ttk.Frame(frame)
         comparison.pack(fill="both", expand=True)
@@ -284,7 +284,10 @@ class EditWindow:
     def share(self):
         if self.creating and self._current_result() and self.valid() and not self.busy:
             from iconpress.clients.windows.itch_window import ShareWindow
-            return ShareWindow(self)
+            try:
+                return ShareWindow(self)
+            except EditingError as exc:
+                self.message.set(str(exc))
 
     def quick_save(self):
         if not self._current_result() or self.busy or not self.valid():

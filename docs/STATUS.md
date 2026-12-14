@@ -121,3 +121,11 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E082 - Search Community Creations (itch.io) uses the Create from scratch accent style. Latest preview under dist/community82. Verified minimum window size, 380 tests and packaged self-test. Next review the preview.
 
 - E083 - IconPress 0.5.0 Community on feature/itch-quick-publish. Guided itch.io setup available from Community and Share. Built and launched dist/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. 382 tests and 14 packaged checks passed. Next review manual onboarding.
+
+- E084 - Share on itch.io matches the teal search style on master. Latest preview in dist/share84. 382 tests and packaged self-test passed. Use the new executable to see the change.
+
+- E085 - Public name / alias and copyable CC0 proposal for current text-only creations. Latest preview under dist/share85. 382 tests and packaged self-test passed. Next review the sharing form.
+
+- E086 - Share form now remembers project URLs and public aliases, suggests titles and keywords, and detects optional Butler. Preview dist/share86. 384 offline tests and packaged self-test passed. Live Butler login and push remain untested.
+
+- E087/E088 - Community-first sharing, explicit upload outcomes and Commons direct by default. Use dist/share88/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. 390 tests and 14 packaged checks passed. Live red panda search displayed two eligible results through the filename index. Openverse still challenges requests. Next verify an actual upload when authorized.

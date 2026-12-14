@@ -23,7 +23,6 @@ def live_search_test(destination):
     app.query.set("red panda")
     app.limit.set("10")
     app.filter.set("all")
-    app.source.set("Commons direct")
     app.terms_box.current(3)
     started = time.monotonic()
     result = {"version": VERSION, "milestone": MILESTONE, "frozen": bool(getattr(sys, "frozen", False)),

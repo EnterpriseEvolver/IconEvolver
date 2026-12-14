@@ -110,7 +110,8 @@ def test_openverse_headers_support_anonymous_json_search():
 
 
 @pytest.mark.parametrize("status,headers,message", [
-    (403, {"cf-mitigated": "challenge"}, "bearer token is not a proven fix"),
+    (403, {"cf-mitigated": "challenge"}, "browser verification required"),
+    (403, {}, "request denied"),
     (429, {"Retry-After": "45"}, "Wait 45 seconds"),
     (429, {"Retry-After": "sensitive remote text"}, "Wait before searching"),
 ])
@@ -153,3 +154,23 @@ def test_view_only_uses_fixed_thumbnail_paths(monkeypatch):
         with pytest.raises(NetworkError):
             network.fetch_thumbnail(bad, "https://evil.invalid")
     assert len(seen) == 2
+
+
+def test_commons_busy_is_distinct_from_bad_metadata():
+    from iconpress.discovery.commons_search import CommonsSearch
+    from iconpress.discovery.openverse import DiscoveryError
+    client = CommonsSearch(lambda _: b'{"error":{"code":"cirrussearch-too-busy-error","info":"private"}}')
+    with pytest.raises(DiscoveryError, match="Wikimedia Commons is busy") as exc:
+        client.search("panda", ())
+    assert "private" not in str(exc.value)
+
+
+def test_commons_busy_uses_filename_index_once():
+    from iconpress.discovery.commons_search import CommonsSearch
+    transport = MagicMock(side_effect=[b'{"error":{"code":"cirrussearch-too-busy-error"}}', b'{"batchcomplete":true}'])
+    found = CommonsSearch(transport).search("red panda", ())
+    assert found.filename_only and not found.assets
+    assert transport.call_count == 2
+    assert "gsrlimit=20" in transport.call_args_list[0].args[0]
+    second = transport.call_args_list[1].args[0]
+    assert "gaiprefix=Red+panda" in second and "generator=allimages" in second and "gsr" not in second

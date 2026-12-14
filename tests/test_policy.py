@@ -376,7 +376,8 @@ def test_real_commons_cc0_template_and_conflict(sample, template):
 
 
 @pytest.mark.parametrize("changed", [False, True])
-def test_direct_search_rechecks_file_without_openverse(sample, changed):
+@pytest.mark.parametrize("overloaded", [False, True])
+def test_direct_search_rechecks_file_without_openverse(sample, changed, overloaded):
     from iconpress.discovery.commons_search import CommonsSearch
     from iconpress.services.advisor import AdvisorService
     _, payload, _ = sample
@@ -386,13 +387,23 @@ def test_direct_search_rechecks_file_without_openverse(sample, changed):
     page["imageinfo"][0]["size"] = 100
     if changed:
         payload["query"]["pages"][0]["imageinfo"][0]["extmetadata"]["LicenseUrl"]["value"] = "https://creativecommons.org/licenses/by-sa/4.0/"
-    transport = MagicMock(return_value=json.dumps(search).encode())
+    query = "cat & dog"
+    if overloaded:
+        query = page["title"][5:]
+        del page["index"]
+        transport = MagicMock(side_effect=[b'{"error":{"code":"cirrussearch-too-busy-error"}}',
+                                           json.dumps(search).encode()])
+    else:
+        transport = MagicMock(return_value=json.dumps(search).encode())
     discovery = MagicMock()
     prefs = Preferences(accepts_credit=True)
     service = AdvisorService(discovery, verifier(payload), commons_search=CommonsSearch(transport))
-    row, = service.search("cat & dog", 1, "commons_direct", editing_preferences=prefs).records
+    results = service.search(query, 1, "commons_direct", editing_preferences=prefs)
+    row, = results.records
+    assert ("filename" in results.partial_error) == overloaded
     assert transport.call_args.args[0].startswith("https://commons.wikimedia.org/w/api.php?")
-    assert "cat+%26+dog" in transport.call_args.args[0]
+    if not overloaded:
+        assert "cat+%26+dog" in transport.call_args.args[0]
     discovery.search.assert_not_called()
     assert (evaluate(row.asset, row.evidence, prefs, Policy.load()).status == "eligible") == (not changed)
 

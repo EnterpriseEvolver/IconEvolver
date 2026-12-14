@@ -111,6 +111,8 @@ class AdvisorService:
                             raise
                         partial_error = str(exc)
                         break  # Keep completed searches and stop on throttling or a challenge.
+                if source == "commons_direct" and any(b.filename_only for b in batches):
+                    partial_error = "Commons full-text search was busy. Used filename prefixes for busy queries. " + partial_error
                 terms = terms[:len(batches)]
                 found = batches[0] if not plan else merge_searches(query, batches, plan)
                 def matches(asset):

@@ -19,13 +19,20 @@ def test_guard_and_pack(editing, tmp_path, monkeypatch):
     edited = service.generate(source, prefs, "private", config)
     preview = service.create(prefs, "private", config)
     monkeypatch.setattr(itch, "home", lambda: tmp_path)
+    assert service.creation_license(preview.handle, prefs, lambda: True) == itch.CC0_NOTICE
+    for handle in (edited.handle, "unknown"):
+        with pytest.raises(EditingError):
+            service.creation_license(handle, prefs, lambda: True)
+    with pytest.raises(EditingError):
+        service.creation_license(preview.handle, prefs, lambda: False)
     calls = []
 
     def upload(exe, archive, target):
         with ZipFile(archive) as z:
             calls.append((target, z.namelist()))
             notes = z.read("CREDITS.txt").decode()
-            assert "Ada" in notes and "CC0" in notes and "synthetic-reported" in notes
+            assert notes.count(itch.CC0_NOTICE) == len(z.namelist()) - 1
+            assert "Shared by Ada" in notes and "CC0" in notes and "synthetic-reported" in notes
             assert all(secret not in notes for secret in ("private", "synthetic-api-key", "synthetic-request"))
             assert Image.open(BytesIO(z.read("icon-001.png"))).size == (80, 40)
 
@@ -80,3 +87,35 @@ def test_butler_command(tmp_path, monkeypatch):
     run.side_effect = subprocess.TimeoutExpired("butler", 180)
     with pytest.raises(itch.ShareError):
         itch.push(str(exe), "icons.zip", "user/pack:iconpress-123")
+
+
+def test_project_history(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(itch, "home", lambda: tmp_path)
+    settings = tmp_path / "settings.json"
+    settings.write_text(json.dumps(dict(credit="First", url="ada/icons", butler="old")))
+    itch.remember("Second", "https://ada.itch.io/other/")
+    itch.remember("Updated", "ada/icons")
+    assert list(itch.projects().items()) == [
+        ("https://ada.itch.io/icons", "Updated"), ("https://ada.itch.io/other", "Second")]
+    with pytest.raises(itch.ShareError):
+        itch.remember("Secret", "https://ada.itch.io/icons?secret=private")
+    assert "private" not in settings.read_text()
+    settings.write_text("broken")
+    assert itch.projects() == {}
+
+
+def test_itch_desktop_detection(tmp_path, monkeypatch):
+    monkeypatch.setattr(itch, "home", lambda: tmp_path)
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    root = tmp_path / "itch" / "broth" / "butler"
+    exe = root / "versions" / "15.21.0" / "butler.exe"
+    exe.parent.mkdir(parents=True)
+    exe.touch()
+    marker = root / ".chosen-version"
+    marker.write_text("../untrusted")
+    assert itch.find_butler() == ""
+    marker.write_text("15.21.0\n")
+    assert itch.find_butler() == str(exe)
+    assert not itch.valid_tool("butler.exe")
+    assert not itch.valid_tool(str(marker))

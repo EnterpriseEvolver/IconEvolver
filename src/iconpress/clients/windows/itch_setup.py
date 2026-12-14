@@ -1,15 +1,16 @@
 """User-driven setup. Account details and verification stay in the browser."""
 import tkinter as tk
-from tkinter import ttk
+from tkinter import filedialog, ttk
 import webbrowser
 
 from iconpress.services import itch
 
 
 class SetupGuide:
-    def __init__(self, parent, project_url=None):
+    def __init__(self, parent, project_url=None, tool=None):
         self.parent = parent
         self.project_url = project_url
+        self.tool = tool
         win = self.window = tk.Toplevel(parent)
         win.title("Set up itch.io sharing")
         win.transient(parent)
@@ -63,18 +64,22 @@ class SetupGuide:
              "Use View page to find the project address. Leave out any private sharing key.")
         self.address = tk.StringVar(win, project_url.get() if project_url is not None else "")
         if project_url is not None:
-            note(project, "Optional project URL for your sharing form (https://artist.itch.io/my-icons)")
-            ttk.Entry(project, textvariable=self.address).pack(fill="x")
+            note(project, "Public project URL for your sharing form (https://artist.itch.io/my-icons)")
+            ttk.Combobox(project, textvariable=self.address, values=list(itch.projects())).pack(fill="x")
             ttk.Button(project, text="Use this project", command=self.use_project).pack(anchor="w", pady=6)
         else:
             note(project, "Keep the project URL for the Share on itch.io form in Create from scratch.")
 
         upload = page("4  Upload")
-        note(upload, "First time? In Create from scratch, open Share on itch.io and choose Save single ZIP. "
-             "Upload the ZIP to your draft as Graphical assets. This route requires no Butler installation.")
-        note(upload, "For repeat uploads, install Butler from itch.io and run butler login once in its folder. "
-             "Approve access in your browser. Choose butler.exe and enter the project URL in the sharing form.")
-        link(upload, "Butler installation guide", "https://itch.io/docs/butler/installing")
+        note(upload, "For a single image, save a ZIP and upload it as Graphical assets on your dashboard. "
+             "No extra software is needed.")
+        note(upload, "For direct uploads, use Butler, the itch.io uploader. Install it once, then open "
+             "PowerShell in its folder and run .\\butler.exe login to sign in through your browser.")
+        link(upload, "Get Butler from itch.io", "https://itch.io/docs/butler/installing")
+        if tool is not None:
+            self.location = tk.StringVar(win, tool.get() or "No uploader found. Choose butler.exe after installation.")
+            ttk.Label(upload, textvariable=self.location, wraplength=490).pack(anchor="w", pady=3)
+            ttk.Button(upload, text="Choose butler.exe...", command=self.choose_tool).pack(anchor="w", pady=4)
         note(upload, "Review the download, public credit and permanent CC0 dedication. When ready, "
              "select Public and Save on itch.io. Uploading alone does not publish a draft.")
         link(upload, "Open dashboard", "https://itch.io/dashboard")
@@ -88,6 +93,17 @@ class SetupGuide:
         self.next.pack(side="right")
         tabs.bind("<<NotebookTabChanged>>", self.changed)
         win.grab_set()
+
+    def choose_tool(self):
+        path = filedialog.askopenfilename(parent=self.window, title="Select the official itch.io uploader",
+                                         filetypes=[("Butler", "butler.exe")])
+        if path:
+            if not itch.valid_tool(path):
+                self.status.set("Choose a local file named butler.exe from the official installation.")
+                return
+            self.tool.set(path)
+            self.location.set(path)
+            self.status.set("Selected. Finish setup after signing in with Butler.")
 
     def open(self, url):
         try:

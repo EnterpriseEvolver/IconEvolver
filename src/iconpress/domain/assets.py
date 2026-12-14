@@ -33,3 +33,4 @@ class SearchResults:
     returned_count: int
     duplicates_removed: int
     retrieved_at_utc: str
+    filename_only: bool = False

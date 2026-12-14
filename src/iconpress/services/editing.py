@@ -150,17 +150,26 @@ class EditingService:
             raise EditingError("Export context changed; export refused.")
         return latest, evaluate(artifact.asset, latest, preferences, policy), policy
 
+    def _shareable_creation(self, handle, preferences, context_valid):
+        with self._lock:
+            artifact = self._edits.get(handle)
+        if not isinstance(artifact, GeneratedImage):
+            raise EditingError("Only a current Create from scratch result can be shared.")
+        self._authorize_export(artifact, preferences, context_valid)
+        return artifact
+
+    def creation_license(self, handle, preferences, context_valid):
+        from iconpress.services.itch import CC0_NOTICE
+
+        self._shareable_creation(handle, preferences, context_valid)
+        return CC0_NOTICE
+
     def share_creation(self, handle, preferences, title, credit, consent, *, url="", exe="",
                          destination=None, context_valid=lambda: True, community_keywords=None):
         from iconpress.services import community, itch
 
         def authorize():
-            with self._lock:
-                artifact = self._edits.get(handle)
-            if not isinstance(artifact, GeneratedImage):
-                raise EditingError("Only a current Create from scratch result can be shared.")
-            self._authorize_export(artifact, preferences, context_valid)
-            return artifact
+            return self._shareable_creation(handle, preferences, context_valid)
 
         artifact = authorize()
         key = self.credentials.get(artifact.result.provider)

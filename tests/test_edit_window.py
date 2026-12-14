@@ -335,6 +335,7 @@ def test_share_from_scratch(editor, tmp_path, monkeypatch):
     app.create_button.invoke()
     creator = app.editor_window
     creator.prompt.set("Synthetic poker dog")
+    assert creator.share_button["style"] == app.community_button["style"] == "Accent.TButton"
     assert creator.share_button.instate(["disabled"])
     creator.generate()
     finish_edit(creator)
@@ -342,20 +343,68 @@ def test_share_from_scratch(editor, tmp_path, monkeypatch):
     upload = MagicMock()
     monkeypatch.setattr(itch, "push", upload)
     dialog = creator.share()
+    assert dialog.license_text == itch.CC0_NOTICE
+    assert not dialog.credit.get() and not dialog.consent.get()
+    clear, copy = MagicMock(), MagicMock()
+    monkeypatch.setattr(dialog.window, "clipboard_clear", clear)
+    monkeypatch.setattr(dialog.window, "clipboard_append", copy)
+    dialog.copy.invoke()
+    clear.assert_called_once()
+    copy.assert_called_once_with(itch.CC0_NOTICE)
+    assert not dialog.consent.get()
+    upload.assert_not_called()
+    assert dialog.include.get() and dialog.title.get() == "Poker Dog"
+    assert dialog.send["text"] == "Save ZIP & open itch.io..."
+    assert "poker" in dialog.keywords.get()
+    dialog.keywords.set("my tags")
     dialog.title.set("Against all odds")
+    assert dialog.keywords.get() == "my tags"
+    dialog.url.set("bob/pack")
+    assert dialog.credit.get() == "bob"
+    dialog.remember_project()
     dialog.credit.set("Ada")
     dialog.url.set("artist/icons")
-    dialog.exe.set("synthetic")
+    exe = tmp_path / "butler.exe"
+    exe.touch()
+    dialog.exe.set(str(exe))
     dialog.send.invoke()
     upload.assert_not_called()
     dialog.consent.set(True)
     dialog.send.invoke()
     finish(app, lambda: not dialog.busy)
     upload.assert_called_once()
+    assert dialog.heading == "Upload accepted by itch.io"
     assert not dialog.consent.get()
     dialog.close()
     again = creator.share()
-    assert again.credit.get() == "Ada" and again.url.get() == "artist/icons"
-    assert not again.title.get() and not again.consent.get()
+    assert again.credit.get() == "Ada" and again.url.get() == "https://artist.itch.io/icons"
+    assert again.title.get() == "Poker Dog" and not again.consent.get()
+    assert again.exe.get() == str(exe)
+    again.consent.set(True)
+    again.picker.current(1)
+    again.picker.event_generate("<<ComboboxSelected>>")
+    assert again.credit.get() == "bob" and not again.consent.get()
     again.close()
+    browser = MagicMock(return_value=True)
+    monkeypatch.setattr("webbrowser.open", browser)
+    monkeypatch.setattr(itch, "find_butler", lambda: "")
+    for sharing in (True, False):
+        manual = creator.share()
+        manual.include.set(sharing)
+        manual.consent.set(True)
+        path = tmp_path / f"manual-{sharing}.zip"
+        monkeypatch.setattr("tkinter.filedialog.asksaveasfilename", lambda **kw: str(path))
+        manual.send.invoke()
+        finish(app, lambda: not manual.busy)
+        assert path.is_file()
+        assert manual.heading == ("ZIP saved. Upload still needed." if sharing else "ZIP saved on this PC")
+        browser.assert_called_once_with("https://itch.io/dashboard")
+        upload.assert_called_once()
+        manual.close()
     creator.close()
+
+
+def test_public_words():
+    from iconpress.clients.windows.itch_window import suggested_title
+    assert suggested_title("A cartoon of a detective dog", "1234") == "Cartoon Detective Dog"
+    assert suggested_title("my private family address 125", "1234") == "IconPress 1234"

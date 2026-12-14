@@ -25,7 +25,7 @@ For a recognized style, IconPress searches the style and the underlying subject.
 The printing press example also checks letterpress and Gutenberg press.
 **Search with AI** can propose up to two related terms for other subjects and
 separate style from the edit request. Select **Review keywords first** to see
-the planned terms before discovery. Expansion applies to **Find for editing**
+the planned terms before discovery. Expansion applies to **Openverse for editing**
 and **Commons direct**. The broad research scopes keep single-query behavior.
 
 For graphic styles, IconPress compares up to four eligible previews locally
@@ -61,8 +61,7 @@ Formatting runs locally, with online source rechecks and no paid generation.
 
 ## M5: gated editing and export (source version 0.3.0)
 
-Choose **Commons direct** to search Wikimedia without Openverse, or **Find
-for editing** to search Commons via Openverse. Click **Find & modify**.
+The default **Commons direct** searches Wikimedia directly. Choose it to avoid Openverse, or **Openverse for editing** to search Commons via Openverse. Click **Find & modify**.
 Neither requires a key. **License preference** defaults to **All licenses**.
 **Show** starts on **All images found**, with eligible images first. You can
 preview excluded results. If acceptance is the only remaining step, review
@@ -74,7 +73,7 @@ To narrow the next search, choose **No attribution required** for CC0 only.
 also includes CC BY-SA 4.0. These last two choices accept the indicated obligations
 for all matching images. All other verification checks still apply.
 See the [M6 illustrated Windows guide](docs/screenshots/m6-advisor/IconPress-M6-guide.pdf) including [BYOK (Bring Your Own Key) setup](docs/screenshots/m6-advisor/byok-setup.png).
-The 1-20 limit is a maximum. Use **Wikimedia Commons** or **All sources**
+The 1-20 limit is a maximum. Use **Openverse Commons** or **All sources**
 for broader research and **All images found** to see reasons for exclusions.
 
 The **Show** menu counts only images evaluated in this search. **Available to use**
@@ -163,7 +162,7 @@ Headers identify the client and desired format; they cannot guarantee access
 through a service outage or security challenge.
 
 For HTTP 429, wait before trying again; the app displays a safe numeric
-`Retry-After` value when available. For HTTP 403, retry later and contact
+`Retry-After` value when available. For HTTP 403, click **Search Commons direct** to retry through Wikimedia. Contact
 Openverse support if persistent. Earlier tests showed that bearer authentication
 also encountered the security challenge, so registering is not a proven cure.
 Optional registered access is for higher usage limits; M3 does not implement
@@ -310,4 +309,6 @@ New in 0.5.0 Community, open **Search Community Creations (itch.io) > Set up itc
 
 After Create from scratch, choose **Share on itch.io** to add a credited PNG to your CC0 asset pack or save a single ZIP. See [setup and collection management](docs/ITCH_SHARING.md).
 
-Choose **Search  Community Creations  (itch.io)** and search for **dog playing poker** to find *Against All Odds*. [Community discovery and opt-in listings](docs/ITCH_SHARING.md#discover-artwork-in-iconpress-community) use a bundled catalog and local metadata. Open the creator page to review the artwork and terms.
+Choose **Search  Community Creations  (itch.io)** and search for **dog playing poker** to find *Against All Odds*. [Community discovery and local listings](docs/ITCH_SHARING.md#discover-artwork-in-iconpress-community) use a bundled catalog and local metadata. Open the creator page to review the artwork and terms.
+
+When Commons reports that full-text search is overloaded, IconPress tries the Commons filename index once for queries of at least two characters. The partial-results notice indicates narrower coverage. File verification and license checks still apply.

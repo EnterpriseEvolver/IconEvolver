@@ -66,41 +66,112 @@ class Contribution:
         return digest, entry, self.png
 
 
+CC0_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
+CC0_NOTICE = (
+    "I dedicate any copyright and related rights I hold in this AI-generated image "
+    "under CC0 1.0 Universal. You may copy, modify and share it, including commercially, "
+    "without credit. Third-party rights may still apply.\n" + CC0_URL
+)
+
+
 def pack(path, rows):
-    notes = ["IconPress • AI-generated artwork\n\nCC0 1.0 Universal\n"
-             "https://creativecommons.org/publicdomain/zero/1.0/\n"
-             "Each contributor dedicates any copyright and related rights they hold in "
-             "their contribution under CC0. Credit is welcome and optional. Third-party "
-             "rights may still apply. No rights clearance is guaranteed.\n"]
+    notes = ["IconPress | AI-generated artwork\nNo rights clearance is guaranteed.\n"]
     with ZipFile(path, "x") as archive:
         for number, (digest, entry, data) in enumerate(rows, 1):
             if sha256(data).hexdigest() != digest:
                 raise ShareError("Local collection changed. Check the saved artwork.")
             name = f"icon-{number:03d}.png"
             archive.writestr(name, data)
-            notes.append(f"{name} — {entry}")
+            notes.append(f"{name} — {entry}{CC0_NOTICE}\n")
         archive.writestr("CREDITS.txt", "\n".join(notes).encode("utf-8"))
 
 
-def defaults():
+def project_url(value):
+    owner, slug = project(value).split("/")
+    return f"https://{owner}.itch.io/{slug}"
+
+
+def projects():
+    """Most recent first. Import the previous single-project settings on read."""
     try:
         data = json.loads((home() / "settings.json").read_text(encoding="utf-8"))
-        return tuple(str(data[k]) for k in ("credit", "url", "butler"))
-    except (OSError, ValueError, KeyError, TypeError):
-        return "", "", ""
+        records = data.get("projects", [data])
+        if not isinstance(records, list):
+            return {}
+    except (OSError, ValueError, AttributeError, RecursionError):
+        return {}
+    result = {}
+    for record in records[:100]:
+        try:
+            url = project_url(bounded_text(record["url"], 200))
+            credit = bounded_text(record["credit"], 60)
+            result.setdefault(url, credit)
+        except (KeyError, TypeError, ValueError, ShareError):
+            continue
+    return result
 
 
-def remember(credit, url, butler):
-    home().mkdir(parents=True, exist_ok=True)
-    (home() / "settings.json").write_text(
-        json.dumps(dict(credit=credit, url=url, butler=butler)), encoding="utf-8")
+def valid_tool(value):
+    if not isinstance(value, str) or not value or "\x00" in value:
+        return False
+    tool = Path(value)
+    try:
+        return (tool.is_absolute() and tool.name.lower() == "butler.exe"
+                and not str(tool).startswith("\\\\") and tool.is_file())
+    except OSError:
+        return False
+
+
+def find_butler():
+    """Only consider a previously selected tool or the itch app's active version."""
+    try:
+        saved = json.loads((home() / "settings.json").read_text(encoding="utf-8")).get("butler")
+        if valid_tool(saved):
+            return saved
+    except (OSError, ValueError, AttributeError, RecursionError):
+        pass
+    base = Path(os.environ.get("APPDATA", ""))
+    if not base.is_absolute() or str(base).startswith("\\\\"):
+        return ""
+    root = base / "itch" / "broth" / "butler"
+    try:
+        with (root / ".chosen-version").open(encoding="ascii") as stream:
+            version = stream.read(64).strip()
+        if re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}", version):
+            path = root / "versions" / version / "butler.exe"
+            if valid_tool(str(path)) and path.resolve() == path:
+                return str(path)
+    except (OSError, ValueError, RuntimeError):
+        pass
+    return ""
+
+
+def remember(credit, url, butler=""):
+    recent = projects()
+    url = project_url(url)
+    recent.pop(url, None)
+    entries = [{"url": url, "credit": bounded_text(credit, 60)}]
+    entries.extend({"url": u, "credit": c} for u, c in recent.items())
+    settings = dict(projects=entries[:100], butler=butler if valid_tool(butler) else find_butler())
+    folder = home()
+    folder.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=folder) as temp:
+        path = Path(temp) / "settings.json"
+        path.write_text(json.dumps(settings), encoding="utf-8")
+        path.replace(folder / "settings.json")
+
+
+def keywords(title):
+    words = re.findall(r"[^\W_]+", title.casefold())
+    return ", ".join(list(dict.fromkeys(["iconpress", "ai-generated"] + [
+        w for w in words if 2 < len(w) <= 40 and w not in {"the", "and", "with", "for", "from"}
+        and not re.fullmatch("[0-9a-f]{8}", w)]))[:12])
 
 
 def push(exe, archive, target):
-    tool = Path(exe)
-    if (not tool.is_absolute() or tool.name.lower() != "butler.exe"
-            or str(tool).startswith("\\\\") or not tool.is_file()):
+    if not valid_tool(exe):
         raise ShareError("Choose your installed butler.exe and run butler login first.")
+    tool = Path(exe)
     # Use Butler's own login. Never forward provider keys or an ambient CI token.
     env = {k: os.environ[k] for k in ("SYSTEMROOT", "USERPROFILE", "LOCALAPPDATA",
            "APPDATA", "TEMP", "TMP", "HOMEDRIVE", "HOMEPATH") if k in os.environ}

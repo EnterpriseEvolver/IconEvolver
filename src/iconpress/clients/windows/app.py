@@ -112,7 +112,7 @@ class AdvisorApp:
         self.query_edited = False
         self.query.trace_add("write", self.mark_query_edited)
         self.limit = tk.StringVar(value="10")
-        self.source = tk.StringVar(value="Find for editing")
+        self.source = tk.StringVar(value="Commons direct")
         self.use = tk.StringVar(value="Commercial / public software")
         self.software = tk.StringVar(value="Unspecified")
         self.terms = tk.StringVar(value=next(iter(IMAGE_TERMS)))
@@ -143,6 +143,7 @@ class AdvisorApp:
         style.configure("TLabel", background="#eef3f7", foreground="#172c40", font=("Segoe UI", 10))
         style.configure("TCheckbutton", background="#eef3f7", font=("Segoe UI", 10))
         style.configure("TButton", padding=(12, 7), font=("Segoe UI", 10))
+        style.configure("TRadiobutton", background="#eef3f7", font=("Segoe UI", 10))
         style.configure("Accent.TButton", foreground="white", background="#126d76")
         style.configure("Treeview", font=("Segoe UI", 10), rowheight=64, background="white", fieldbackground="white")
         style.configure("Treeview.Heading", font=("Segoe UI", 10, "bold"), padding=7)
@@ -169,7 +170,7 @@ class AdvisorApp:
         search.grid(row=0, column=0, sticky="ew", padx=(0, 12))
         self.search_button = ttk.Button(search, text="Find & modify", style="Accent.TButton", command=self.search)
         self.search_button.pack(side="left", padx=(0, 8))
-        ttk.Combobox(search, textvariable=self.source, values=("Find for editing", "Commons direct", "Wikimedia Commons", "All sources"), state="readonly", width=21).pack(side="left", padx=5)
+        ttk.Combobox(search, textvariable=self.source, values=("Commons direct", "Openverse for editing", "Openverse Commons", "All sources"), state="readonly", width=21).pack(side="left", padx=5)
         ttk.Label(search, text="Limit").pack(side="left", padx=(10, 3))
         self.limit_box = ttk.Combobox(search, values=tuple(range(1, 21)), state="readonly", textvariable=self.limit, width=4)
         self.limit_box.pack(side="left", padx=(0, 10))
@@ -290,7 +291,10 @@ class AdvisorApp:
             scroll.pack(side="right", fill="y")
             text.pack(fill="both", expand=True)
             self.details[name] = text
-        ttk.Label(root, textvariable=self.status, wraplength=1250, padding=(20, 5)).pack(fill="x")
+        feedback = ttk.Frame(root)
+        feedback.pack(fill="x", padx=20)
+        self.retry_direct = ttk.Button(feedback, text="Search Commons direct", command=self.search_commons)
+        ttk.Label(feedback, textvariable=self.status, wraplength=900, padding=(0, 5)).pack(side="left", fill="x", expand=True)
         ttk.Label(root, text="Metadata corroboration is not ownership or trademark clearance. AI screening: not screened. Local styles are free. Google and OpenAI edits require paid API access.", foreground="#536577", padding=(20, 0, 20, 12)).pack(fill="x")
         self.render()
 
@@ -429,6 +433,11 @@ class AdvisorApp:
                 self.events.put((token, "intent_error", message))
         self.executor.submit(work)
 
+    def search_commons(self):
+        if not self.busy and not self.editing_active:
+            self.source.set("Commons direct")
+            self.search()
+
     def search(self):
         if self.busy or self.editing_active:
             return
@@ -439,6 +448,7 @@ class AdvisorApp:
         except ValueError:
             self.status.set("Enter a search of 1–200 characters and a limit from 1 to 20.")
             return
+        self.retry_direct.pack_forget()
         self.generation += 1
         if self.editor_window and not self.editor_window.closed and self.editor_window.record is not None:
             self.editor_window.invalidate("Search changed. Close and reopen the editor for the selected source.")
@@ -462,7 +472,7 @@ class AdvisorApp:
         if direct:
             source = "commons_direct"
         broad = self.terms.get() == "All licenses"
-        target = self.session.preferences if not broad or self.source.get() in ("Find for editing", "Commons direct") else None
+        target = self.session.preferences if not broad or self.source.get() in ("Openverse for editing", "Commons direct") else None
         intent = self.intent_result.intent if self.intent_result and self.intent_result.intent.search_terms == query else None
         self.search_plan = plan_search(query.strip(), intent)
         options = {"all_licenses": True} if broad and target else {}
@@ -528,7 +538,7 @@ class AdvisorApp:
                     self.query.set(result.intent.search_terms)
                     self.intent_message.set(f"Last AI: {result.provider} / requested {result.requested_model} / reported {result.reported_model or 'not reported'}. "
                                             f"Suggested use: {result.intent.requested_use}. Future edit: {display(result.intent.edit_prompt, 220)}")
-                    if (planned.style or planned.alternatives) and self.source.get() in ("Find for editing", "Commons direct"):
+                    if (planned.style or planned.alternatives) and self.source.get() in ("Openverse for editing", "Commons direct"):
                         self.intent_message.set("Planned searches: " + " / ".join(variants(planned)))
                     if review or scope != (self.source.get(), self.limit.get()):
                         self.status.set("Keywords ready. Review them and click Find & modify.")
@@ -557,6 +567,8 @@ class AdvisorApp:
                         self.status.set("Select an image to check its requirements. You can accept terms when that is the only step left.")
                 else:
                     self.status.set("Search failed: " + display(payload))
+                    if "Commons direct" in payload:
+                        self.retry_direct.pack(side="right")
                 if kind == "results" and payload.partial_error:
                     self.status.set("Showing partial results. " + display(payload.partial_error, 180))
                 elif kind == "results" and payload.previews and self.session.counts()["eligible"]:
@@ -661,7 +673,7 @@ class AdvisorApp:
         elif self.session.results is None:
             message = "No results loaded."
         elif total == 0:
-            message = "No results found. Try Commons direct or Create from scratch."
+            message = "No results found. Try fewer keywords or another source."
         elif not rows:
             message = "No matches here. Choose All images found for reasons or search again with different preferences."
         else:

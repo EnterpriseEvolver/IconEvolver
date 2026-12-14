@@ -32,4 +32,4 @@ def synthetic_service(original):
     def fetch(url, **kwargs):
         assert url == asset.media_url and kwargs == {"media": True}
         return original
-    return AdvisorService(Discovery(), Verifier(), media_fetch=fetch, thumbnail_fetch=lambda *_: original)
+    return AdvisorService(Discovery(), Verifier(), commons_search=Discovery(), media_fetch=fetch, thumbnail_fetch=lambda *_: original)

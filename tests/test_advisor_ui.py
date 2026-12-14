@@ -215,7 +215,7 @@ def test_ai_interpretation_is_reviewed_before_search_and_preserves_preferences(a
     app.service.search.assert_not_called()
     app.search()
     finish(app, lambda: not app.busy)
-    app.service.search.assert_called_once_with("red panda", 10, "wikimedia", app.service.search.call_args.args[3], editing_preferences=app.session.preferences, all_licenses=True)
+    app.service.search.assert_called_once_with("red panda", 10, "commons_direct", app.service.search.call_args.args[3], editing_preferences=app.session.preferences, all_licenses=True)
 
 
 def test_ai_failure_and_late_result_do_not_replace_description(app):
@@ -331,7 +331,7 @@ def test_model_dropdowns_allow_custom_ids_and_keep_image_choice_out_of_intent(ap
 
 
 def test_editing_scope_and_bounded_limit(app):
-    assert app.source.get() == "Find for editing"
+    assert app.source.get() == "Commons direct"
     assert app.limit_box.instate(["readonly"])
     assert tuple(map(int, app.limit_box["values"])) == tuple(range(1, 21))
     app.limit_box.insert(0, "99")
@@ -344,14 +344,17 @@ def test_editing_scope_and_bounded_limit(app):
 
 
 def test_direct_search_after_openverse_error(app):
+    app.source.set("Openverse for editing")
     app.service.search.side_effect = AdvisorError("Openverse HTTP 403")
     app.search()
     finish(app, lambda: not app.busy)
     assert "Commons direct" in app.status.get()
     app.service.search.side_effect = None
-    app.source.set("Commons direct")
-    app.search()
+    assert app.retry_direct.winfo_manager() == "pack"
+    assert app.service.search.call_count == 1
+    app.retry_direct.invoke()
     finish(app, lambda: not app.busy)
+    assert not app.retry_direct.winfo_manager()
     assert app.service.search.call_args.args[2] == "commons_direct"
     assert app.service.search.call_args.kwargs["editing_preferences"] == app.session.preferences
 
@@ -376,7 +379,7 @@ def test_interpret_reuses_existing_google_key_without_setup(app, monkeypatch):
     assert app.query.get() == "photo printing press"
     assert mock.call_args.args[:3] == (text, app.default_intent, "synthetic-google-key")
     app.service.search.assert_called_once()
-    assert app.service.search.call_args.args[:3] == ("photo printing press", 10, "wikimedia")
+    assert app.service.search.call_args.args[:3] == ("photo printing press", 10, "commons_direct")
     app.restore_button.invoke()
     assert app.query.get() == text
     mock.assert_called_once()
@@ -416,7 +419,7 @@ def test_changed_source_during_ai_requires_review(app):
     app.intent_service.parse = MagicMock(return_value=IntentResult(
         SearchIntent("printing press", "", "unspecified"), "google", "mock", None))
     app.interpret_button.invoke()
-    app.source.set("Commons direct")
+    app.source.set("Openverse for editing")
     finish(app, lambda: not app.busy)
     app.service.search.assert_not_called()
     assert "No new search" in app.result_message.get()
