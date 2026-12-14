@@ -223,15 +223,18 @@ class AdvisorApp:
         self.advanced.grid_remove()
         summary = ttk.Frame(root, padding=(20, 0, 20, 5))
         summary.pack(fill="x")
-        ttk.Label(summary, textvariable=self.summary, font=("Segoe UI", 12, "bold")).pack(side="left")
+        ttk.Label(summary, textvariable=self.summary, font=("Segoe UI", 12, "bold")).pack(anchor="w")
         self.browser_recovery = None
         self.recovery = ttk.Frame(summary)
         self.browser_button = ttk.Button(self.recovery, text="Open in browser", command=self.open_openverse)
-        self.browser_button.pack(side="left", padx=6)
-        self.import_button = ttk.Button(self.recovery, text="Import browser results", command=self.import_browser)
+        self.browser_button.pack(side="left")
+        self.copy_hint = ttk.Label(self.recovery, text="On the Openverse results page, press Ctrl+A then Ctrl+C.",
+                                   font=("Segoe UI", 10, "bold"))
+        self.copy_hint.pack(side="left", padx=12)
+        self.import_button = ttk.Button(self.recovery, text="Import from clipboard", command=self.import_browser)
         self.import_button.pack(side="left", padx=(0, 6))
         self.retry_button = ttk.Button(self.recovery, text="Retry search", command=self.search)
-        self.retry_button.pack(side="left")
+        self.retry_button.pack(side="right")
         tools = ttk.Frame(root, padding=(20, 0, 20, 8))
         tools.pack(fill="x")
         ttk.Label(tools, text="Show").pack(side="left", padx=(0, 6))
@@ -481,7 +484,7 @@ class AdvisorApp:
         try:
             text = self.root.clipboard_get()
         except tk.TclError:
-            self.status.set("Copy the entire JSON response in your browser first (Ctrl+A, Ctrl+C).")
+            self.status.set("Copy the Openverse results page first (Ctrl+A, Ctrl+C).")
             return
         token = self.generation
         self.busy = True
@@ -510,8 +513,8 @@ class AdvisorApp:
         except (OSError, webbrowser.Error):
             opened = False
         if opened:
-            self.status.set("Complete any browser challenge. Copy the full JSON (Ctrl+A, Ctrl+C), "
-                            "then click Import browser results. Copy only the search response.")
+            self.status.set("After the challenge, click inside the Image List page. Press Ctrl+A and Ctrl+C, "
+                            "then click Import from clipboard. The full page or raw JSON works.")
         else:
             self.status.set("Could not open your default browser. Check your browser settings or use Commons direct.")
 
@@ -651,7 +654,7 @@ class AdvisorApp:
                     if self.search_scope[1] in ("Openverse Commons", "Openverse for editing"):
                         self.retry_direct.pack(side="right")
                 if self.recovery_url:
-                    self.recovery.pack(side="right")
+                    self.recovery.pack(fill="x", pady=(4, 0))
                 if kind == "results" and payload.partial_error:
                     prefix = "Showing partial results. " if payload.records else "Search incomplete. "
                     self.status.set(prefix + display(payload.partial_error, 240))

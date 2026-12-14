@@ -643,6 +643,8 @@ def test_openverse_browser_and_retry(app, record, monkeypatch, scope):
     assert app.recovery.winfo_manager() and "403" in app.status.get()
     assert bool(app.tree.get_children()) == (scope == "All sources")
     browser.assert_not_called()
+    assert "Ctrl+A then Ctrl+C" in app.copy_hint["text"]
+    assert app.import_button["text"] == "Import from clipboard"
     app.browser_button.invoke()
     browser.assert_called_once_with(transport.call_args.args[0])
     assert "red+%26+blue%23test" in app.recovery_url and "challenge" in app.status.get()

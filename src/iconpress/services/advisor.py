@@ -9,7 +9,7 @@ from PIL import Image
 from iconpress.discovery.commons import CommonsVerifier
 from iconpress.discovery.network import MAX_METADATA, NetworkError, fetch, fetch_thumbnail
 from iconpress.discovery.commons_search import CommonsSearch
-from iconpress.discovery.openverse import MAX_BYTES, DiscoveryError, OpenverseClient, parse_results, search_url
+from iconpress.discovery.openverse import DiscoveryError, OpenverseClient, browser_response, parse_results, search_url
 from iconpress.domain.assets import Asset, SearchResults
 from iconpress.domain.intent import SearchIntent
 from iconpress.domain.verification import Evidence, Preferences, utcnow
@@ -170,14 +170,15 @@ class AdvisorService:
     def import_browser_results(self, recovery: BrowserRecovery, text: str, progress=None):
         """Resume one failed query with untrusted metadata, never browser credentials."""
         try:
-            if not isinstance(text, str) or len(text) > MAX_BYTES:
-                raise ValueError
-            batch = parse_results(text.encode("utf-8"), recovery.term, recovery.page_size, browser=True)
+            raw = browser_response(text, recovery.url)
+            batch = parse_results(raw, recovery.term, recovery.page_size, browser=True)
             if recovery.wikimedia_only and any(
                     a.source not in ("wikimedia", "wikimedia_commons") for a in batch.assets):
-                raise ValueError
-        except (ValueError, DiscoveryError):
-            raise AdvisorError("Copy the complete Openverse JSON response for this search (up to 2 MB), then import again.") from None
+                raise AdvisorError("This search requires Wikimedia results. Copy the page opened by IconPress.")
+        except DiscoveryError as exc:
+            raise AdvisorError(str(exc)) from None
+        except ValueError:
+            raise AdvisorError("Invalid browser response. Copy the complete Openverse JSON again.") from None
         if not batch.assets:
             raise AdvisorError("The browser returned no images. Existing results are unchanged.")
         return self._evaluate_batches(

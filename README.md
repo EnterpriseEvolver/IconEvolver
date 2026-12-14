@@ -170,15 +170,17 @@ For HTTP 429, wait before trying again; the app displays a safe numeric
 using Commons results or bring the failed search back from your browser.
 
 1. Click **Open in browser** and complete any challenge on api.openverse.org.
-2. When the JSON response appears, copy the whole response (Ctrl+A, Ctrl+C).
-   Use the raw JSON view if the browser adds formatting. Never copy cookies or headers.
-3. Click **Import browser results** in IconPress. Keep the same search settings.
+2. Click inside the **Image List** page when the results appear. Press Ctrl+A,
+   then Ctrl+C. IconPress recognizes the full Openverse page, including its
+   response headings, and also accepts raw JSON. Never copy browser credentials.
+3. Click **Import from clipboard** in IconPress. Keep the same search settings.
    **Retry search** instead makes a new request from the desktop app, which can
    still be blocked.
 
 Import reads clipboard text only when clicked. It accepts one Openverse image
 response up to 2 MB and the requested page size (at most 20). Check that you
-copied the right tab because the JSON cannot prove which query produced it.
+copied the right tab. IconPress checks the request shown on an Image List page
+against the failed search. Raw JSON alone cannot confirm the query.
 IconPress merges it with completed searches, applies the shared limit, and
 rechecks original sources and licenses. Some Openverse thumbnails may still
 be unavailable. The app never imports browser cookies.

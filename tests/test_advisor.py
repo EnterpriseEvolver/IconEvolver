@@ -273,3 +273,66 @@ def test_browser_import_rejects_invalid_input_before_verification():
         assert "private" not in str(invalid.value)
     verifier.verify.assert_not_called()
     discovery.search.assert_called_once()
+
+
+# Synthetic representation of Edge Select All on the Openverse browsable API.
+BROWSER_PAGE = """Django REST framework
+Spectacular Redoc
+/ Image List
+GET
+Extra Actions
+Image List
+Viewset for all endpoints pertaining to images.
+GET /v1/images/?page=1&page_size=20&q=red+panda
+HTTP 200 OK
+Allow: GET, HEAD, OPTIONS
+Content-Type: application/json
+Vary: Accept
+X-RateLimit-Available-anon_burst: 99
+
+{
+    "result_count": 240,
+    "page_count": 12,
+    "page_size": 20,
+    "page": 1,
+    "results": [
+        {
+            "id": "12345678-1234-4234-8234-123456789abc",
+            "title": "Synthetic {panda}",
+            "source": "flickr",
+            "provider": "flickr"
+        }
+    ]
+}
+"""
+
+
+def test_import_edge_select_all():
+    discovery, direct, verifier = MagicMock(), MagicMock(), MagicMock()
+    discovery.search.side_effect = DiscoveryError("HTTP 403")
+    direct.search.return_value = SearchResults("red panda", (), 0, 0, utcnow().isoformat())
+    svc = AdvisorService(discovery, verifier, commons_search=direct)
+    recovery = svc.search("red panda", source=None, editing_preferences=Preferences(), all_licenses=True).recovery
+    result = svc.import_browser_results(recovery, BROWSER_PAGE.replace("\n", "\r\n"))
+    assert result.records[0].asset.title == "Synthetic {panda}"
+    verifier.verify.assert_called_once_with(result.records[0].asset)
+    discovery.search.assert_called_once()
+    direct.search.assert_called_once()
+    assert not result.recovery
+
+
+@pytest.mark.parametrize("bad", [
+    BROWSER_PAGE.replace("red+panda", "different"), BROWSER_PAGE.replace("200 OK", "403 Forbidden"),
+    BROWSER_PAGE.replace("application/json", "text/html"), BROWSER_PAGE[:-6],
+    BROWSER_PAGE + '{"results":[]}', BROWSER_PAGE.replace("/v1/images/", "/v1/audio/"),
+    BROWSER_PAGE.replace('"page": 1', '"page": 1, "page": 2'),
+])
+def test_browser_wrapper_rejects_unrelated_or_invalid_response(bad):
+    discovery, verifier = MagicMock(), MagicMock()
+    discovery.search.side_effect = DiscoveryError("HTTP 403")
+    svc = AdvisorService(discovery, verifier, commons_search=discovery)
+    with pytest.raises(AdvisorError) as failure:
+        svc.search("red panda", 20, source=None)
+    with pytest.raises(AdvisorError):
+        svc.import_browser_results(failure.value.recovery, bad)
+    verifier.verify.assert_not_called()

@@ -116,7 +116,11 @@ def self_test(destination):
         wait_until(lambda: not app.busy)
         result["checks"]["synthetic_search"] = len(app.tree.get_children()) == 1
         # Simulate a pasted browser response without accessing the system clipboard.
-        root.clipboard_get = lambda: json.dumps({"results": [synthetic_record()]})
+        def copied_page():
+            return ("Django REST framework\nImage List\nGET /v1/images/?page=1&page_size=20&q=synthetic+test\n"
+                    "HTTP 200 OK\nContent-Type: application/json\n\n"
+                    + json.dumps({"results": [synthetic_record()]}))
+        root.clipboard_get = copied_page
         app.import_button.invoke()
         wait_until(lambda: not app.busy)
         result["checks"]["browser_import"] = (

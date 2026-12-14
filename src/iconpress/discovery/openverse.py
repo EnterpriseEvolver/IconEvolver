@@ -3,9 +3,9 @@
 from datetime import datetime, timezone
 from dataclasses import replace
 import json
+import re
 import socket
-from urllib.parse import urlencode, urlsplit
-from uuid import UUID
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 from iconpress.discovery.commons import unique_pairs
 from iconpress.discovery.network import NetworkError, fetch as bounded_fetch
@@ -68,6 +68,32 @@ class OpenverseClient:
         return parse_results(raw, query, limit)
 
 
+def browser_response(text: str, expected_url: str) -> bytes:
+    """Accept raw JSON or the text copied from the Openverse Image List page."""
+    if not isinstance(text, str) or not text.strip():
+        raise DiscoveryError("Copy the Openverse results page first (Ctrl+A, Ctrl+C).")
+    if len(text) > MAX_BYTES or len(text.encode("utf-8")) > MAX_BYTES:
+        raise DiscoveryError("The copied response exceeds 2 MB. Try a smaller search.")
+    text = text.strip().lstrip("\ufeff").lstrip()
+    if text.startswith("{"):
+        return text.encode("utf-8")
+
+    # Select All in the browsable API includes the navigation and HTTP metadata.
+    # Treat the printed request as text only, never as a URL to fetch.
+    start = text.find("{")
+    if start < 0 or start > 8192:
+        raise DiscoveryError("No JSON found. Copy the results page after the browser challenge, not the address.")
+    header = " ".join(text[:start].split())
+    request = re.search(r"\bGET\s+(/v1/images/\?\S+)\s+HTTP(?:/\d\.\d)?\s+200\s+OK\b", header)
+    if not request or not re.search(r"\bContent-Type:\s*application/json\b", header, re.I):
+        raise DiscoveryError("Expected an Openverse Image List response. Copy the full page or just the JSON.")
+    actual = urlsplit(request[1])
+    expected = urlsplit(expected_url)
+    if actual.fragment or parse_qs(actual.query, keep_blank_values=True, max_num_fields=20) != parse_qs(expected.query):
+        raise DiscoveryError("This page belongs to a different search. Click Open in browser and copy the new page.")
+    return text[start:].encode("utf-8")
+
+
 def parse_results(raw: bytes, query: str, limit: int, *, browser=False) -> SearchResults:
     """Apply identical response bounds and normalization to API and browser data."""
     if len(raw) > MAX_BYTES:
@@ -86,7 +112,8 @@ def parse_results(raw: bytes, query: str, limit: int, *, browser=False) -> Searc
     for record in records:
         if browser:
             identifier = record.get("id")
-            if not isinstance(identifier, str) or str(UUID(identifier)) != identifier.lower():
+            if not isinstance(identifier, str) or not re.fullmatch(
+                    r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", identifier, re.I):
                 raise DiscoveryError("Invalid Openverse image ID.")
             for value in record.values():
                 if isinstance(value, str):
