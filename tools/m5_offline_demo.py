@@ -5,8 +5,7 @@ is test evidence, not a claim that a Google image was generated. No real keys.
 """
 
 import argparse
-from dataclasses import replace
-from hashlib import sha1, sha256
+from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
@@ -18,14 +17,12 @@ from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from synthetic_advisor import synthetic_service
 from PIL import Image, ImageDraw
 from iconpress.clients.windows.app import AdvisorApp
 from iconpress.credentials.store import CredentialStore
-from iconpress.discovery.normalize import normalize
-from iconpress.domain.assets import SearchResults
 from iconpress.domain.editing import ImageResult
-from iconpress.domain.verification import Evidence, fingerprint, utcnow
-from iconpress.services.advisor import AdvisorService
+from iconpress.domain.verification import utcnow
 from iconpress.services.editing import EditingService
 from iconpress.services.intent import IntentError, IntentService
 
@@ -37,27 +34,7 @@ def main(output, close=False):
     ImageDraw.Draw(edited).ellipse((110, 40, 210, 140), fill=(255, 180, 30, 255))
     edited.save(result_buffer, format="PNG")
     original, result_bytes = original_buffer.getvalue(), result_buffer.getvalue()
-    asset = normalize({"id": "00000000-0000-4000-8000-000000000001", "title": "SYNTHETIC TEST: blue rectangle",
-        "creator": "IconPress synthetic test fixture", "provider": "wikimedia", "source": "wikimedia",
-        "foreign_landing_url": "https://commons.wikimedia.org/wiki/File:IconPress_Synthetic_Test.png",
-        "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/IconPress_Synthetic_Test.png",
-        "license": "by-sa", "license_version": "4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "width": 320, "height": 180})
-    snapshot = json.dumps({"synthetic_fixture": True, "notice": "No actual Commons file or third-party artwork is used."})
-    evidence = Evidence(fingerprint(asset), asset.canonical_source_id, "wikimedia_commons", 12345, 1,
-        "2026-01-01T00:00:00+00:00", asset.media_url, sha1(original).hexdigest(), "image/png", 320, 180,
-        asset.declared_license_uri, asset.creator, asset.creator, (), utcnow().isoformat(), snapshot,
-        sha256(snapshot.encode()).hexdigest(), ())
-    class Discovery:
-        def search(self, query, limit=10, *, source=None, licenses=()):
-            return SearchResults(query, (asset,), 1, 0, utcnow().isoformat())
-    class Verifier:
-        def verify(self, item):
-            assert item == asset
-            return replace(evidence, retrieved_at_utc=utcnow().isoformat())
-    def fetch(url, **kwargs):
-        assert url == asset.media_url and kwargs == {"media": True}
-        return original
+    app_service = synthetic_service(original)
     calls = []
     class SyntheticEditor:
         def edit(self, data, prompt):
@@ -71,9 +48,7 @@ def main(output, close=False):
     def no_ai(*args):
         raise IntentError("This is an offline synthetic demo; real AI interpretation is unavailable.")
     intent.parse = no_ai
-    verifier = Verifier()
-    app_service = AdvisorService(Discovery(), verifier, media_fetch=fetch)
-    editing = EditingService(verifier, fetch, credentials, editor_factory=lambda *args: SyntheticEditor())
+    editing = EditingService(app_service.verifier, app_service.media_fetch, credentials, editor_factory=lambda *args: SyntheticEditor())
     root = tk.Tk()
     app = AdvisorApp(root, app_service, intent, editing)
     root.title("IconPress M5 - OFFLINE SYNTHETIC TEST (no AI calls)")

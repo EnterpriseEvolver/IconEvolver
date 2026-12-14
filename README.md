@@ -1,4 +1,13 @@
-# IconPress - source v0.3.0 (M5)
+# IconPress 0.4.0 (M6)
+
+## Windows quick start
+
+Extract the entire private ZIP from `dist/IconPress-0.4.0-M6-windows-x64.zip`
+to your chosen location and run **IconPress-0.4.0-M6.exe**. Keep the
+`_internal` directory with it. The optional `-single` edition embeds the runtime
+in its executable. Both are unsigned and bundle Python. Keep M3 separate.
+See [build instructions and verification limits](docs/PACKAGING.md) and
+[the packaged window](docs/screenshots/m6-windows.jpg).
 
 IconPress combines Openverse discovery, exact-file Commons corroboration and deterministic license policy with a Windows advisor. M4 adds configured reasoning adapters; M5 adds local icon styles and gated Google and OpenAI image editing, comparison and PNG/ICO export with provenance and notices. Google text intent has a real smoke check; local editing and export were verified on a real Commons photo. The user reported a successful live Google edit. OpenAI image editing remains mock-tested. See `docs/STATUS.md` for verified results.
 
@@ -109,11 +118,11 @@ Clicking Interpret sends your description to the selected provider and may
 incur charges; that action sends no image bytes. M5's separate explicit Edit action
 sends the verified original and prompt to the chosen image provider. Provider contracts and UI are tested
 offline; one real Google Gemini intent-to-search smoke check has passed (10 returned/displayed results). See [M4 setup and acceptance](docs/M4_LANGCHAIN_SETUP.md).
-Current ZIPs below remain M3; no M4 executable has been built.
+The M6 package includes the M4 and M5 features.
 
-## Portable M3 executable
+## Historical M3 executable
 
-The latest private Windows x64 snapshot is `dist/IconPress-0.1.2-M3-windows-x64.zip`.
+The last M3 Windows x64 snapshot is `dist/IconPress-0.1.2-M3-windows-x64.zip`.
 Extract the whole ZIP wherever you want, launch the executable inside its folder,
 and create a desktop shortcut named **IconPress M3**. Keep `_internal` and notices
 beside the executable. Both the version and milestone appear in the UI.

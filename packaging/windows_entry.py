@@ -20,15 +20,15 @@ def live_search_test(destination):
 
     root = tk.Tk()
     app = AdvisorApp(root)
-    app.query.set("Red Panda at Singalila National Park")
+    app.query.set("red panda")
     app.limit.set("10")
     app.filter.set("All results")
-    app.credit.set(True)
-    app.share.set(True)
+    app.source.set("Commons direct")
+    app.terms_box.current(2)
     started = time.monotonic()
     result = {"version": VERSION, "milestone": MILESTONE, "frozen": bool(getattr(sys, "frozen", False)),
               "tested_at_utc": datetime.now(timezone.utc).isoformat(), "query": app.query.get(),
-              "authentication": "anonymous", "passed": False}
+              "source": app.source.get(), "authentication": "anonymous", "passed": False}
     def finish():
         if app.busy and time.monotonic() - started < 180:
             root.after(100, finish)
@@ -40,7 +40,7 @@ def live_search_test(destination):
         result["passed"] = found is not None and result["displayed_rows"] > 0 and not app.busy
         Path(destination).write_text(json.dumps(result, indent=2), encoding="utf-8")
         app.close()
-    app.search()
+    app.search_button.invoke()
     root.after(100, finish)
     root.mainloop()
     return 0 if result["passed"] else 1
@@ -56,7 +56,7 @@ def self_test(destination):
     root = None
     try:
         result["checks"]["bundled_policy"] = Policy.load().validated() is not None
-        result["policy_path"] = str(DEFAULT_POLICY)
+        result["policy_file"] = DEFAULT_POLICY.name
         root = tk.Tk()
         root.withdraw()
         ttk.Label(root, text="Offline bundle check").pack()
@@ -68,8 +68,67 @@ def self_test(destination):
         root.update()
         result["checks"]["tk_ttk"] = True
         result["tk_version"] = str(root.tk.call("info", "patchlevel"))
+        from google import genai
+        from langchain_openai import ChatOpenAI
+        from langchain_anthropic import ChatAnthropic
+        from langchain_google_genai import ChatGoogleGenerativeAI
+        from langchain_core.prompts import ChatPromptTemplate
+        from keyring.backends.Windows import WinVaultKeyring
+        result["checks"]["provider_imports"] = all(callable(cls) for cls in
+            (genai.Client, ChatOpenAI, ChatAnthropic, ChatGoogleGenerativeAI, ChatPromptTemplate, WinVaultKeyring))
+        from synthetic_advisor import synthetic_service
+        from iconpress.clients.windows.app import AdvisorApp
+        from iconpress.credentials.store import CredentialStore
+        from iconpress.services.intent import IntentService
+        from tempfile import TemporaryDirectory
+        from uuid import uuid4
+        import time
+
+        def wait_until(done):
+            deadline = time.monotonic() + 30
+            while not done():
+                if time.monotonic() > deadline:
+                    raise TimeoutError("Timed out waiting for advisor")
+                root.update()
+                time.sleep(0.02)
+
+        buffer = BytesIO()
+        Image.new("RGB", (320, 180), "teal").save(buffer, format="PNG")
+        store = CredentialStore(backend=object(), environ={})
+        app = AdvisorApp(root, synthetic_service(buffer.getvalue()), IntentService(store))
+        app.reasoning_config = None
+        app.image_model = ""
+        dialog = app.open_ai_settings()
+        panel = dialog.winfo_children()[0]
+        entry = next(w for w in panel.winfo_children() if isinstance(w, ttk.Entry) and w.cget("show") == "*")
+        sample = uuid4().hex
+        entry.insert(0, sample)
+        next(w for w in panel.winfo_children() if isinstance(w, ttk.Button) and w["text"] == "Apply settings").invoke()
+        result["checks"]["masked_session_entry"] = store.get("google") == sample
+        store.clear()
+        app.query.set("synthetic test")
+        app.terms_box.current(2)
+        app.search_button.invoke()
+        wait_until(lambda: not app.busy)
+        result["checks"]["synthetic_search"] = len(app.tree.get_children()) == 1
+        editor = app.open_editor()
+        if editor is None or editor.provider.get() != "Local":
+            raise RuntimeError("Expected eligible local editor")
+        editor.generate_button.invoke()
+        wait_until(lambda: not editor.busy)
+        with TemporaryDirectory() as temp:
+            folder = Path(temp) / "offline"
+            editor.export_to(folder, teams="fit")
+            wait_until(lambda: not editor.busy)
+            with Image.open(folder / "icon.ico") as icon, Image.open(folder / "teams-background.png") as teams:
+                result["checks"]["windows_teams_export"] = (256, 256) in icon.ico.sizes() and teams.size == (1920, 1080)
+            result["checks"]["notices"] = (folder / "ATTRIBUTION.txt").is_file()
+        app.close()
+        root = None
     except Exception as exc:
-        result["error"] = type(exc).__name__ + ": " + str(exc)
+        result["error"] = type(exc).__name__
+        if isinstance(exc, ImportError):
+            result["missing_module"] = exc.name
     finally:
         if root is not None:
             root.destroy()

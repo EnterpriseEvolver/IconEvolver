@@ -1,3 +1,69 @@
+# IconPress 0.4.0-M6 for Windows x64
+
+## Run the private build
+
+Use `dist/IconPress-0.4.0-M6-windows-x64.zip` for the standard folder build.
+Extract the whole archive to a permanent folder and launch
+`IconPress-0.4.0-M6.exe`. Keep `_internal` alongside it. A missing file can
+break startup. The alternative `dist/IconPress-0.4.0-M6-single-windows-x64.zip`
+includes a self-extracting executable with no adjacent runtime directory.
+It needs writable temporary storage and can take longer to start. Keep the
+included README, notices and build records with either edition.
+
+Both editions are unsigned. Windows may warn about the publisher. Check
+the ZIP using `Get-FileHash -Algorithm SHA256` against the corresponding
+trusted report below. Follow local security policy. No installation or
+administrator access is intended. Keep M3 and M6 in separate folders.
+To make a shortcut, right-click the executable and choose **Show more options
+> Send to > Desktop (create shortcut)**. Name it **IconPress M6**. Keep that
+folder in place. Exports live in your chosen destination. Remove any saved
+provider credentials through AI settings before removing the app if desired.
+
+## Build and verify
+
+Use Windows x64, Git, uv and Python 3.12. Run from the project root in PowerShell.
+The build checks the pinned dependencies and refuses an existing release path.
+Use a fresh checkout for rebuilding a version already present.
+
+```powershell
+$env:UV_PROJECT_ENVIRONMENT = 'build/m6-env'
+uv sync --locked --extra ai --group build --no-dev --python 3.12
+$py = 'build/m6-env/Scripts/python.exe'
+& $py tools/build_portable.py
+& $py tools/verify_portable.py --live
+& $py tools/build_portable.py --onefile
+& $py tools/verify_portable.py --onefile --live
+```
+
+Omit `--live` for offline verification. Only use the verifier with locally built
+archives. It runs the packaged application. Pass `--report` with a new JSON
+path to save results. Build artifacts stay under ignored build and dist
+directories. The ZIP contains a build manifest, individual file hashes and
+third-party notices. The ZIP hash is also written alongside it. These builds
+include uncommitted changes recorded by source hashes in BUILD-INFO.json.
+
+## M6 acceptance
+
+- [Folder edition report](m6-folder-smoke.json)
+- [Single-file edition report](m6-single-smoke.json)
+- [Packaged advisor screenshot](screenshots/m6-windows.jpg)
+
+The verifier checks the ZIP digest, CRCs and all files in the manifest, then
+launches the extracted program from a temporary directory with only Windows
+System32 on PATH. The offline test checks the policy, Pillow, Tk, provider
+imports, a random masked session value, synthetic search, local editing,
+Windows ICO, 1920 x 1080 Teams PNG and attribution. No real key is loaded or
+saved by the test. The separate live search uses Commons direct and accepted
+notice preferences. Results can vary.
+
+This Windows 11 development host has Python installed. Clean-machine behavior,
+persistent vault use and live paid inference in the packaged builds remain
+unverified. Before wider distribution repeat both tests on Windows x64 without
+Python, check shortcut launch and manually open an exported icon and background.
+No signing or public release is included.
+
+---
+
 # Portable M3 Windows snapshot
 
 ## Latest patch: 0.1.2-M3 - image links

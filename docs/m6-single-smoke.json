@@ -1,0 +1,47 @@
+{
+  "archive": "IconPress-0.4.0-M6-single-windows-x64.zip",
+  "sha256": "97b5b9409c4c15893b1ca6031f0cc5bcd45880fc1cd3d77cba00ebacc02a5658",
+  "bytes": 45564737,
+  "tested_at_utc": "2026-12-14T07:41:03.499633+00:00",
+  "host": "Windows-11-10.0.26300-SP0",
+  "clean_machine": false,
+  "python_on_child_path": false,
+  "verified_files": 107,
+  "self-test": {
+    "version": "0.4.0",
+    "milestone": "M6",
+    "frozen": true,
+    "checks": {
+      "bundled_policy": true,
+      "pillow_imagetk": true,
+      "tk_ttk": true,
+      "provider_imports": true,
+      "masked_session_entry": true,
+      "synthetic_search": true,
+      "windows_teams_export": true,
+      "notices": true
+    },
+    "policy_file": "license_rules.v0.1.0.json",
+    "tk_version": "8.6.15",
+    "passed": true
+  },
+  "live-search-test": {
+    "version": "0.4.0",
+    "milestone": "M6",
+    "frozen": true,
+    "tested_at_utc": "2026-12-14T07:41:24.834564+00:00",
+    "query": "red panda",
+    "source": "Commons direct",
+    "authentication": "anonymous",
+    "passed": true,
+    "returned_count": 20,
+    "displayed_rows": 8,
+    "counts": {
+      "eligible": 8,
+      "review": 0,
+      "blocked": 0
+    },
+    "status": "Choose an eligible image to preview or edit. Search again after changing license preferences.",
+    "timed_out": false
+  }
+}

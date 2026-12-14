@@ -68,7 +68,7 @@ def setup_step(provider, index):
         return (item["keys"], (("Open sign-in / API keys", item["signup"]), ("Key setup instructions", item["key_help"])))
     if index == 2:
         return ("Select a suggested intent model from the dropdown or type an exact API model ID. Suggestions are not a live list of your account's models. "
-                + item["models"] + "\n\nThe separate Google image-model field defaults to Nano Banana 3 for M5 editing. "
+                + item["models"] + "\n\nThe separate Google image-model field defaults to Nano Banana 3 for image editing. "
                 "It does not power text interpretation and has no API free tier. Edit with Google is a separate, explicit paid action.",
                 (("Open model guide", item["model_url"]), ("Check API billing / project", item["billing"])))
     if index == 3:

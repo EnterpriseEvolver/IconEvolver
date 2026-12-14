@@ -295,7 +295,7 @@ def test_model_dropdowns_allow_custom_ids_and_keep_image_choice_out_of_intent(ap
     text_model = next(w for w in panel.winfo_children() if isinstance(w, ttk.Combobox) and str(w["state"]) == "normal")
     assert text_model.get() == TEXT_MODELS["google"][0]
     assert tuple(text_model["values"]) == TEXT_MODELS["google"]
-    image_panel = next(w for w in panel.winfo_children() if isinstance(w, ttk.LabelFrame) and "M5" in w["text"])
+    image_panel = next(w for w in panel.winfo_children() if isinstance(w, ttk.LabelFrame) and w["text"] == "Google image editing")
     image_model = next(w for w in image_panel.winfo_children() if isinstance(w, ttk.Combobox))
     assert image_model.get() == GOOGLE_IMAGE_MODELS[0] == "gemini-nano-banana-3"
     assert str(image_model["state"]) == "normal"

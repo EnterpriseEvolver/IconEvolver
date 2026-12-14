@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import importlib.metadata as metadata
 import json
+import argparse
+import platform
 from pathlib import Path
 import shutil
 import subprocess
@@ -28,12 +30,22 @@ def main():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     if project["project"]["version"] != VERSION:
         raise SystemExit("Version mismatch between pyproject.toml and version.py")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--onefile", action="store_true", help="Also support a separate self-extracting build")
+    args = parser.parse_args()
+    if platform.machine().upper() != "AMD64" or sys.maxsize <= 2**32:
+        raise SystemExit("Use 64-bit Python on Windows x64.")
+    for requirement in project["project"]["dependencies"] + project["project"]["optional-dependencies"]["ai"] + project["dependency-groups"]["build"]:
+        name, version = requirement.split("==")
+        if metadata.version(name) != version:
+            raise SystemExit(f"Install the locked version of {name}.")
+    release = RELEASE_NAME + ("-single" if args.onefile else "")
     dist = ROOT / "dist"
-    bundle = dist / RELEASE_NAME
-    archive = dist / f"{RELEASE_NAME}-windows-x64.zip"
-    if bundle.exists() or archive.exists():
+    bundle = dist / release
+    archive = dist / f"{release}-windows-x64.zip"
+    if bundle.exists() or archive.exists() or archive.with_suffix(".zip.sha256").exists():
         raise SystemExit("This release already exists. Preserve it or explicitly move it before rebuilding.")
-    work = ROOT / "build" / RELEASE_NAME
+    work = ROOT / "build" / release
     work.mkdir(parents=True, exist_ok=True)
     version_file = work / "windows-version.txt"
     parts = tuple(map(int, VERSION.split("."))) + (0,)
@@ -47,11 +59,17 @@ def main():
         StringStruct('ProductVersion', '{VERSION}-{MILESTONE}'),
         StringStruct('OriginalFilename', '{RELEASE_NAME}.exe')])]),
         VarFileInfo([VarStruct('Translation', [1033, 1200])])])''', encoding="utf-8")
-    command = [sys.executable, "-m", "PyInstaller", "--onedir", "--windowed", "--noupx",
-               "--name", RELEASE_NAME, "--paths", str(ROOT / "src"),
-               "--distpath", str(dist), "--workpath", str(work / "pyinstaller"),
+    command = [sys.executable, "-m", "PyInstaller", "--onefile" if args.onefile else "--onedir", "--windowed", "--noupx",
+               "--name", RELEASE_NAME, "--paths", str(ROOT / "src"), "--paths", str(ROOT / "tools"),
+               "--distpath", str(bundle if args.onefile else dist), "--workpath", str(work / "pyinstaller"),
                "--specpath", str(work), "--version-file", str(version_file),
                "--add-data", f"{ROOT / 'policy' / 'license_rules.v0.1.0.json'}:policy",
+               "--hidden-import", "keyring.backends.Windows",
+               "--collect-submodules", "tiktoken_ext",
+               "--collect-data", "langchain_core",
+               "--recursive-copy-metadata", "langchain-core",
+               "--copy-metadata", "langchain-openai", "--copy-metadata", "langchain-anthropic",
+               "--copy-metadata", "langchain-google-genai", "--copy-metadata", "google-genai",
                str(ROOT / "packaging" / "windows_entry.py")]
     subprocess.run(command, cwd=ROOT, check=True)
     shutil.copy2(ROOT / "packaging" / "PORTABLE_README.txt", bundle / "README.txt")
@@ -66,16 +84,18 @@ def main():
     if tcl_license.is_file():
         shutil.copy2(tcl_license, notices / "Tcl-license.terms")
     shutil.copytree(ROOT / "packaging" / "third_party", notices / "supplemental")
-    for package in ("pillow", "pyinstaller", "pyinstaller-hooks-contrib"):
-        distribution = metadata.distribution(package)
+    for distribution in metadata.distributions():
+        package = distribution.metadata["Name"]
         for item in distribution.files or ():
-            if "/licenses/" in str(item).replace("\\", "/") or item.name.lower() in {"copying.txt", "license.txt", "license"}:
+            if "/licenses/" in item.as_posix() or item.name.lower().startswith(("copying", "license", "notice")):
                 source = Path(distribution.locate_file(item))
                 if source.is_file():
-                    target = notices / package / item.name
-                    target.parent.mkdir(exist_ok=True)
+                    if ".." in item.parts or item.is_absolute():
+                        continue
+                    target = notices / package / item
+                    target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(source, target)
-    info = {"product": "IconPress", "version": VERSION, "milestone": MILESTONE,
+    info = {"onefile": args.onefile, "product": "IconPress", "version": VERSION, "milestone": MILESTONE,
             "built_at_utc": datetime.now(timezone.utc).isoformat(), "source_commit": git("rev-parse", "HEAD"),
             "source_tree_dirty": bool(git("status", "--porcelain")),
             "python": sys.version.split()[0], "platform": "windows-x64", "signed": False,
@@ -90,7 +110,7 @@ def main():
     hashes = {str(p.relative_to(bundle)).replace("\\", "/"): sha256(p.read_bytes()).hexdigest()
               for p in sorted(bundle.rglob("*")) if p.is_file()}
     (bundle / "FILES.sha256.json").write_text(json.dumps(hashes, indent=2), encoding="utf-8")
-    shutil.make_archive(str(archive)[:-4], "zip", dist, RELEASE_NAME)
+    shutil.make_archive(str(archive)[:-4], "zip", dist, release)
     digest = sha256(archive.read_bytes()).hexdigest()
     archive.with_suffix(".zip.sha256").write_text(f"{digest}  {archive.name}\n", encoding="ascii")
     print(json.dumps({"zip": str(archive), "sha256": digest, "bytes": archive.stat().st_size}))

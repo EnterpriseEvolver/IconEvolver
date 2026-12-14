@@ -118,7 +118,7 @@ def show_settings(app):
     ttk.Button(panel, text="Apply settings", command=apply).grid(row=7, column=0, pady=8)
     ttk.Button(panel, text="Forget saved key", command=forget).grid(row=7, column=1, sticky="w")
     ttk.Button(panel, text="Provider setup guide", command=lambda: webbrowser.open(GUIDES[provider.get()])).grid(row=8, column=0, columnspan=2, sticky="w", pady=6)
-    image_settings = ttk.LabelFrame(panel, text="Google image editing - M5", padding=10)
+    image_settings = ttk.LabelFrame(panel, text="Google image editing", padding=10)
     image_settings.grid(row=9, column=0, columnspan=2, sticky="ew", pady=(12, 0))
     ttk.Combobox(image_settings, textvariable=image_model, values=GOOGLE_IMAGE_MODELS, state="normal", width=55).pack(fill="x")
     ttk.Label(image_settings, text="Choose Google or OpenAI in the editor. Use Set up key there for image editing alone. Applying settings makes no image call.", wraplength=480).pack(fill="x", pady=(6, 0))
