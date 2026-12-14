@@ -34,3 +34,14 @@ def test_frozen_resource_location_and_fail_closed(tmp_path, monkeypatch):
     missing.parent.mkdir()
     missing.write_bytes(DEFAULT_POLICY.read_bytes())
     assert Policy.load(missing).validated() is not None
+
+
+def test_windows_icon_sizes_and_decoding():
+    from PIL import Image
+    with Image.open(resource_root() / "packaging" / "iconpress.ico") as icon:
+        assert icon.format == "ICO"
+        assert icon.ico.sizes() == {(s, s) for s in (16, 24, 32, 48, 64, 128, 256)}
+        for size in icon.ico.sizes():
+            frame = icon.ico.getimage(size)
+            frame.load()
+            assert frame.size == size

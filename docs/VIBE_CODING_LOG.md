@@ -492,3 +492,14 @@ Started AdvisorApp via .venv/Scripts/python.exe with PYTHONPATH=src. Tk winfo_vi
 
 - Reused the E062 Windows advisor captures from 0ea74cd and E049 Google result. Updated SUBMISSION.md and M7_SHORT.md. No runtime changes, new paid requests or uploads.
 - Ran ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-short-m7-e063 (360 passed). Built short materials with build/M7-62/short.py, build/M7-63/movie.cjs, deck.mjs and FFmpeg. Retried deck export after inputs finished. Verified duration 1:50, inspected the Google reveal, 12 rendered slides and one script page. Checked matching notes, manual advance and ZIP integrity. Microphone recording remains with the presenter.
+
+
+## E064 - 2026-12-14 Eastern - Windows panda icon
+
+- Reused the seven-size ICO from the E049 export. The exported JPEG SHA-256 matched the M7 panda. Added packaging/iconpress.ico, provenance in PORTABLE_README.txt, PyInstaller icon and data flags, Tk default icons, packaging checks, preview paths in build_portable.py and verify_portable.py, and PACKAGING.md instructions. No model call or policy change.
+- Ran ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-icon64 (361 passed). Built with build/m6-env/Scripts/python.exe tools/build_portable.py --preview and verified with .venv/Scripts/python.exe tools/verify_portable.py --preview --report build/panda-verified.json (1,381 files and all 14 checks passed). Folder build only.
+- A System.Drawing preview showed noise. Verified separately with the Windows Shell using SHGetFileInfoW and DrawIconEx via ctypes. The 32 px executable matched the source exactly. A fresh shortcut without an icon override differed only at the Windows shortcut arrow in the lower left. Captured docs/screenshots/windows-panda-shortcut.png. Repointed IconPress - Auto Preview to the verified build. Prior versions preserved.
+
+## E065 - 2026-12-14 Eastern - Shortcut branch handoff
+
+Created m7_update_shortcut from local master at 704ed71 with git switch -c. Verified the same nine modified files and one untracked screenshot with git status --short --branch. No commit or push.

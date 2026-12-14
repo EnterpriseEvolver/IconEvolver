@@ -2,6 +2,7 @@
 
 Updated: 2026-12-14 Eastern | Baseline v0.1.0 | Codex
 
+- E064 - Embedded the E049 panda ICO in Windows packaging and Tk. The verified folder build is under dist/preview. Desktop Auto Preview points there. 361 tests and 14 packaged checks passed. See E064 for native shortcut verification. Single-file build not repeated.
 - E063 - Short M7 narration and recording kit in docs/M7_SHORT.md and dist/IconPress-M7-Short.zip. Twelve slides, 1:50 reference video, 360 tests passed. Next record voiceover. See E063 for checks.
 - E062 - M7 refreshed. See SUBMISSION.md and M7_WALKTHROUGH.md, three m7-latest screenshots, private Google Doc and dist/IconPress-M7-Refresh.zip. 360 offline tests passed. E062 lists verification commands. Next review narration, sharing and submission. No app change.
 - E061 - M7 search comparison only. Live dog playing poker check found 2 Openverse results versus 5 through Commons direct on retry. Coolidge public-domain metadata remains unresolved. See E061 for commands. Next consider a visible direct-search option after sparse results and separate public-domain review.
@@ -82,3 +83,5 @@ Updated: 2026-12-14 Eastern | Baseline v0.1.0 | Codex
 
 ## Handoff template
 Date/time; harness/model (if known); branch/commit; milestone; completed changes/files; exact commands and actual results; known failures/risks; user decisions; next smallest task; evidence log entry IDs. Never include credentials.
+
+E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes remain unstaged for review and commit.

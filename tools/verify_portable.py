@@ -17,9 +17,9 @@ sys.path.insert(0, str(ROOT / "src"))
 from iconpress.version import RELEASE_NAME, VERSION, MILESTONE
 
 
-def verify(onefile, live):
+def verify(onefile, live, preview=False):
     release = RELEASE_NAME + ("-single" if onefile else "")
-    archive = ROOT / "dist" / f"{release}-windows-x64.zip"
+    archive = ROOT / "dist" / ("preview" if preview else "") / f"{release}-windows-x64.zip"
     digest = sha256(archive.read_bytes()).hexdigest()
     if archive.with_suffix(".zip.sha256").read_text().split()[0] != digest:
         raise ValueError("Unexpected archive checksum")
@@ -57,11 +57,12 @@ def verify(onefile, live):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--preview", action="store_true")
     parser.add_argument("--onefile", action="store_true")
     parser.add_argument("--live", action="store_true", help="Also query free Wikimedia Commons search")
     parser.add_argument("--report", type=Path, help="Write a new JSON evidence file")
     args = parser.parse_args()
-    output = json.dumps(verify(args.onefile, args.live), indent=2)
+    output = json.dumps(verify(args.onefile, args.live, args.preview), indent=2)
     if args.report:
         with args.report.open("x", encoding="utf-8") as stream:
             stream.write(output + "\n")

@@ -20,3 +20,13 @@ Use AI settings for your own key. Saving in Windows Credential Manager is
 optional. A session key is cleared on exit. No keys are supplied.
 Share only intended outputs and required notices. Export folders can include
 your prompt, metadata and original image. Keep them private by default.
+
+
+The executable includes the red panda icon. Create a Windows shortcut to
+the executable to use it. Keep the entire folder together for folder builds.
+
+Artwork credit: Red Panda (24986761703) by Mathias Appel, CC0 1.0.
+https://commons.wikimedia.org/w/index.php?curid=53194723
+https://creativecommons.org/publicdomain/zero/1.0/
+Google added sunglasses and a leather jacket. IconPress exported the ICO.
+This artwork carries no claim of trademark clearance or exclusivity.

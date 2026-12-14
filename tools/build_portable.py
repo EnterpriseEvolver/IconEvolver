@@ -32,6 +32,7 @@ def main():
         raise SystemExit("Version mismatch between pyproject.toml and version.py")
     parser = argparse.ArgumentParser()
     parser.add_argument("--onefile", action="store_true", help="Also support a separate self-extracting build")
+    parser.add_argument("--preview", action="store_true", help="Build separately under dist/preview")
     args = parser.parse_args()
     if platform.machine().upper() != "AMD64" or sys.maxsize <= 2**32:
         raise SystemExit("Use 64-bit Python on Windows x64.")
@@ -40,12 +41,12 @@ def main():
         if metadata.version(name) != version:
             raise SystemExit(f"Install the locked version of {name}.")
     release = RELEASE_NAME + ("-single" if args.onefile else "")
-    dist = ROOT / "dist"
+    dist = ROOT / "dist" / ("preview" if args.preview else "")
     bundle = dist / release
     archive = dist / f"{release}-windows-x64.zip"
     if bundle.exists() or archive.exists() or archive.with_suffix(".zip.sha256").exists():
         raise SystemExit("This release already exists. Preserve it or explicitly move it before rebuilding.")
-    work = ROOT / "build" / release
+    work = ROOT / "build" / ("preview" if args.preview else "") / release
     work.mkdir(parents=True, exist_ok=True)
     version_file = work / "windows-version.txt"
     parts = tuple(map(int, VERSION.split("."))) + (0,)
@@ -59,7 +60,9 @@ def main():
         StringStruct('ProductVersion', '{VERSION}-{MILESTONE}'),
         StringStruct('OriginalFilename', '{RELEASE_NAME}.exe')])]),
         VarFileInfo([VarStruct('Translation', [1033, 1200])])])''', encoding="utf-8")
+    icon = ROOT / "packaging" / "iconpress.ico"
     command = [sys.executable, "-m", "PyInstaller", "--onefile" if args.onefile else "--onedir", "--windowed", "--noupx",
+               "--icon", str(icon), "--add-data", f"{icon}:packaging",
                "--name", RELEASE_NAME, "--paths", str(ROOT / "src"), "--paths", str(ROOT / "tools"),
                "--distpath", str(bundle if args.onefile else dist), "--workpath", str(work / "pyinstaller"),
                "--specpath", str(work), "--version-file", str(version_file),

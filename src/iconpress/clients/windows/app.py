@@ -10,6 +10,7 @@ import queue
 from uuid import UUID
 import tkinter as tk
 from tkinter import filedialog, ttk
+from iconpress.resources import resource_root
 from iconpress.clients.windows.export_options import choose_destination, choose_formats, show_saved
 import webbrowser
 
@@ -62,6 +63,13 @@ def image_page(record):
 class AdvisorApp:
     def __init__(self, root, service=None, intent_service=None, edit_service=None):
         self.root = root
+        if os.name == "nt":
+            # Tk inherits the default for future dialogs. Decode each embedded PNG
+            # explicitly because older Tk iconbitmap readers expect bitmap ICOs.
+            with Image.open(resource_root() / "packaging" / "iconpress.ico") as icon:
+                sizes = sorted(icon.ico.sizes(), reverse=True)
+                self.window_icons = [ImageTk.PhotoImage(icon.ico.getimage(size), master=root) for size in sizes]
+            root.iconphoto(True, *self.window_icons)
         self.service = service if service is not None else AdvisorService()
         self.session = AdvisorSession(self.service.policy_loader)
         self.intent_service = intent_service if intent_service is not None else IntentService()
