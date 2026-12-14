@@ -663,3 +663,19 @@ Tested the supplied blue bird page unchanged in the advisor and in the Tk Import
 Updated discovery/openverse.py for JSON toolbar text and bounded plain-text footers, services/advisor.py and clients/windows/app.py for imported counts even alongside partial errors, README, packaging/windows_entry.py and tests/test_advisor.py and test_advisor_ui.py. Kept request matching and strict rejection of extra objects, arrays, markup and ambiguous duplicate fields. .venv/Scripts/python.exe -m pytest tests/test_advisor.py -q -p no:cacheprovider --tb=short passed 32. ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test90clip passed 410.
 
 Built build/m6-env/Scripts/python.exe build/clipboard90.py --preview with separate preview paths. Verified ZIP SHA256 with Get-FileHash. Frozen --self-test build/smoke90.json exited 0 with all 15 checks true. git diff --check passed. Next verify additional browser formats if encountered.
+
+## E091 - 2026-12-14 Eastern - iOS feasibility
+
+Reviewed docs/ARCHITECTURE.md, Apple Personal Team limits (https://developer.apple.com/help/account/basics/about-your-developer-account), membership (https://developer.apple.com/programs/whats-included/), Safari web apps and Shortcuts custom Home Screen images. Discussed native versus mobile web scope. Effort ranges are planning estimates. No software changes, device tests, account creation or paid actions. Ran git diff --check.
+
+## E092 - 2026-12-14 Eastern - Local image import for company assets
+
+On master, preserved existing E091 notes. User asked for an inexpensive way to modify local images for internal company use. Added services/internal_image.py, clients/windows/internal_window.py and tests/test_internal_image.py. Updated app.py, export_options.py, raster.py, package self-test and both READMEs. Local PNG and JPEG only. No SVG execution, new dependencies, paid calls, external asset transfers or public license assignment. This is a separate internal workflow with a version 1 permission record. Existing catalog policy and model gates are unchanged. No authenticated proof of permission or enforcement outside the app. Keep company export folders private.
+
+First nine focused tests passed with --basetemp=build/test92a. Inspected build/head92.png and build/editor92.png from PYTHONPATH=src .venv/Scripts/python.exe build/check92.py using synthetic artwork. Saved the editor screenshot in docs/screenshots/internal-editor92.png. Fixed a post-save widget update after dialog destruction and added a callback assertion, EXIF orientation and oversize tests. Source packaging/windows_entry.py --self-test build/source92.json passed 16 checks. ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test92b passed 420.
+
+Built build/m6-env/Scripts/python.exe build/internal92.py --preview (tools/build_portable.py with separate preview directories). PyInstaller warned about pycparser tables and tzdata. Get-FileHash matched the ZIP SHA256 and frozen --self-test build/smoke92.json exited 0 with 16 checks including internal_image. git diff --check passed with line-ending warnings. No clean-machine or company data tests. No commit or push.
+
+## E093 - 2026-12-14 Eastern - Image import feature branch
+
+User requested a feature branch and local merge into master. Checked git status and diff, then ran git switch -c feature/internal-image-import from 9ad948b with the E092 implementation, tests, packaging, screenshot and documentation, preserving the adjacent E091 notes. ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test93 passed 420. Local merge strategy is git merge --no-ff with a feature commit and a separate merge commit. No remote publication requested.
