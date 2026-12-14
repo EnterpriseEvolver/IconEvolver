@@ -1,9 +1,9 @@
-# IconPress 0.4.0 (M6)
+# IconPress 0.5.0 Community (M6)
 
 ## Windows quick start
 
-Extract the entire private ZIP from `dist/IconPress-0.4.0-M6-windows-x64.zip`
-to your chosen location and run **IconPress-0.4.0-M6.exe**. Keep the
+Extract the entire private ZIP from `dist/IconPress-0.5.0-M6-windows-x64.zip`
+to your chosen location and run **IconPress-0.5.0-M6.exe**. Keep the
 `_internal` directory with it. The optional `-single` edition embeds the runtime
 in its executable. Both are unsigned and bundle Python. Keep M3 separate.
 See [build instructions and verification limits](docs/PACKAGING.md) and
@@ -305,6 +305,8 @@ Official implementation references: [Commons imageinfo](https://www.mediawiki.or
 No harness's chat history is required. Keep the repository as the source of truth. Development AI subscription access is separate from runtime API access and billing.
 
 ## itch.io sharing preview
+
+New in 0.5.0 Community, open **Search Community Creations (itch.io) > Set up itch.io** for a guided walkthrough before spending generation credits. Existing creators can skip to Project. Account verification stays in your browser.
 
 After Create from scratch, choose **Share on itch.io** to add a credited PNG to your CC0 asset pack or save a single ZIP. See [setup and collection management](docs/ITCH_SHARING.md).
 

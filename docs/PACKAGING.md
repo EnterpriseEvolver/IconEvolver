@@ -1,18 +1,18 @@
-# IconPress 0.4.0-M6 for Windows x64
+# IconPress 0.5.0-M6 for Windows x64
 
 ## Run the private build
 
-Use `dist/IconPress-0.4.0-M6-windows-x64.zip` for the standard folder build.
+Use `dist/IconPress-0.5.0-M6-windows-x64.zip` for the standard folder build.
 Extract the whole archive to a permanent folder and launch
-`IconPress-0.4.0-M6.exe`. Keep `_internal` alongside it. A missing file can
-break startup. The alternative `dist/IconPress-0.4.0-M6-single-windows-x64.zip`
+`IconPress-0.5.0-M6.exe`. Keep `_internal` alongside it. A missing file can
+break startup. The optional single-file build, when built with `--onefile`,
 includes a self-extracting executable with no adjacent runtime directory.
 It needs writable temporary storage and can take longer to start. Keep the
 included README, notices and build records with either edition.
 
 Both editions are unsigned. Windows may warn about the publisher. Check
 the ZIP using `Get-FileHash -Algorithm SHA256` against the corresponding
-trusted report below. Follow local security policy. No installation or
+trusted build checksum for this version. Follow local security policy. No installation or
 administrator access is intended. Keep M3 and M6 in separate folders.
 To make a shortcut, right-click the executable and choose **Show more options
 > Send to > Desktop (create shortcut)**. Name it **IconPress M6**. Keep that

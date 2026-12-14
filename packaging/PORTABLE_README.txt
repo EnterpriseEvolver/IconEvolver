@@ -1,10 +1,15 @@
-IconPress 0.4.0 - M6 | Windows x64 | Unsigned private test build
+IconPress 0.5.0 Community - M6 | Windows x64 | Unsigned private test build
 
-Extract the entire ZIP to a new permanent folder. Run IconPress-0.4.0-M6.exe.
+Extract the entire ZIP to a new permanent folder. Run IconPress-0.5.0-M6.exe.
 No Python installation is required. Keep _internal next to the executable
 when present. The single-file edition unpacks its runtime at startup.
 Right-click the EXE and use Send to > Desktop (create shortcut).
 Keep earlier versions in separate folders. Do not overwrite your M3 demo.
+
+Open Search Community Creations (itch.io) > Set up itch.io for the
+publishing guide. Browsing does not require an account or generation.
+Complete verification in your own browser. You can also start from
+Share on itch.io > Guided setup after generating a new image.
 
 Windows may warn about an unknown publisher. Verify the ZIP hash against
 the builder's trusted copy before launching. Follow your computer's policy.

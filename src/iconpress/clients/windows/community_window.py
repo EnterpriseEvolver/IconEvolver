@@ -3,6 +3,8 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 import webbrowser
 
+from iconpress.clients.windows.itch_setup import SetupGuide
+
 from iconpress.services import community
 
 
@@ -50,6 +52,8 @@ class CommunityWindow:
         self.visit.pack(side="left")
         self.export = ttk.Button(actions, text="Save listing for review...", command=self.save)
         self.export.pack(side="left", padx=8)
+        self.setup = ttk.Button(actions, text="Set up itch.io", command=lambda: SetupGuide(win))
+        self.setup.pack(side="left")
         ttk.Button(actions, text="Close", command=win.destroy).pack(side="right")
         self.query.trace_add("write", self.render)
         self.render()

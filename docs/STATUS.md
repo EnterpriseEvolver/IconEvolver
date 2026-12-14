@@ -119,3 +119,5 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E081 - Community preview on feature/itch-quick-publish. Community (itch.io) finds Against All Odds. Opt-in listings stay local until reviewed and bundled. See E081 for build commands and checks (380 tests, 14 packaged checks). Run dist/community/IconPress-0.4.0-M6/IconPress-0.4.0-M6.exe in place. Next review the submission workflow before distribution.
 
 - E082 - Search Community Creations (itch.io) uses the Create from scratch accent style. Latest preview under dist/community82. Verified minimum window size, 380 tests and packaged self-test. Next review the preview.
+
+- E083 - IconPress 0.5.0 Community on feature/itch-quick-publish. Guided itch.io setup available from Community and Share. Built and launched dist/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. 382 tests and 14 packaged checks passed. Next review manual onboarding.

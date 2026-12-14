@@ -96,3 +96,45 @@ def test_browser(app, monkeypatch):
         app.service.search.assert_not_called()
     finally:
         window.window.destroy()
+
+@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Tk opt-in")
+def test_guided_setup(app, monkeypatch):
+    import tkinter as tk
+    from iconpress.clients.windows.itch_setup import SetupGuide
+    browser = Mock(return_value=True)
+    monkeypatch.setattr("webbrowser.open", browser)
+    parent = app.open_community().window
+    url = tk.StringVar(parent, "artist/original")
+    guide = SetupGuide(parent, url)
+    browser.assert_not_called()
+    browser.return_value = False
+    guide.register.invoke()
+    assert "https://itch.io/register" in guide.status.get()
+    browser.assert_called_once_with("https://itch.io/register")
+    guide.next.invoke()
+    guide.next.invoke()
+    assert guide.tabs.index("current") == 2
+    guide.address.set("https://artist.itch.io/pack?secret=private")
+    guide.use_project()
+    assert url.get() == "artist/original" and guide.status.get()
+    guide.address.set("artist/pack")
+    guide.use_project()
+    assert url.get() == "https://artist.itch.io/pack"
+    assert guide.tabs.index("current") == 3
+    assert browser.call_count == 1
+    guide.next.invoke()
+    assert parent.grab_current() == parent
+    parent.destroy()
+
+
+@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Tk opt-in")
+def test_guide_without_account_or_generation(app, monkeypatch):
+    browser = Mock(return_value=False)
+    monkeypatch.setattr("webbrowser.open", browser)
+    window = app.open_community()
+    window.setup.invoke()
+    guide = window.window.grab_current()
+    assert guide.title() == "Set up itch.io sharing"
+    browser.assert_not_called()
+    guide.destroy()
+    window.window.destroy()

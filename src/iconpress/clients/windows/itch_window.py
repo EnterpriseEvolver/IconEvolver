@@ -5,6 +5,8 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 import webbrowser
 
+from iconpress.clients.windows.itch_setup import SetupGuide
+
 from iconpress.services import itch
 from iconpress.services.editing import EditingError
 
@@ -69,12 +71,15 @@ class ShareWindow:
              "Anyone can reuse or modify the artwork commercially without credit.")
         ttk.Separator(box).pack(fill="x", pady=6)
         ttk.Label(box, text="One-time setup", font=("Segoe UI", 11, "bold")).pack(anchor="w")
-        note("Create a free asset pack on itch.io. Set AI Disclosure for graphics, explain the CC0 dedication "
-             "and choose Public when ready. Install Butler and run butler login once.")
+        note("New to itch.io? Start with Guided setup. For manual uploads, save a ZIP. "
+             "Use Butler to publish from IconPress.")
         links = ttk.Frame(box)
         links.pack(fill="x")
+        self.setup = ttk.Button(links, text="Guided setup", style="Accent.TButton",
+                                command=lambda: SetupGuide(win, self.url))
+        self.setup.pack(side="left", padx=3)
+        self.controls.append(self.setup)
         for label, link in (("itch.io dashboard", "https://itch.io/dashboard"),
-                            ("Butler setup", "https://itch.io/docs/butler/installing"),
                             ("Read CC0", "https://creativecommons.org/publicdomain/zero/1.0/")):
             ttk.Button(links, text=label, command=lambda u=link: webbrowser.open(u)).pack(side="left", padx=3)
         field("Project URL", self.url)

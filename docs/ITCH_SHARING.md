@@ -2,6 +2,15 @@
 
 Use **Create from scratch → Share on itch.io** after generating an image. Sharing uses the existing result and costs no additional generation credits. The same form can save a single ZIP locally without an itch.io account. For a local ZIP choose a new filename.
 
+## Guided setup in 0.5.0 Community
+
+Open **Search Community Creations (itch.io) > Set up itch.io** before generating an image, or **Share on itch.io > Guided setup** afterward. Choose any tab to skip completed steps. The guide opens links in your default browser only when you click. IconPress does not sign in, check account status or solve challenges.
+
+1. [Register on itch.io](https://itch.io/register) and choose the option to distribute content, or sign in with an existing account.
+2. Verify the email before uploading. For repeated human checks, keep the same browser profile open and check that JavaScript and cookies work on itch.io. See [Cloudflare challenge help](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/challenge-pages/resolve-challenge/) or [itch.io support](https://itch.io/support).
+3. Save a draft on your dashboard. In the guide opened from Share, paste the public project address without private keys and click **Use this project**. This fills the form without uploading.
+4. For a first upload, use **Save single ZIP** and upload the file as Graphical assets on the dashboard. For repeated updates, follow the Butler steps below. Review the draft before making it public.
+
 ## Set up once
 
 1. From the [itch.io dashboard](https://itch.io/dashboard), create a free downloadable asset pack. Pick a public handle and a project URL. Add a cover, sample artwork and a description. Start in Draft while you check the files.

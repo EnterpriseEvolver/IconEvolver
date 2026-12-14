@@ -579,3 +579,9 @@ Ran build/m6-env/Scripts/python.exe build/community_build.py --preview with a co
 ## E082 - 2026-12-14 Eastern - Community button
 
 Updated app.py, README and ITCH_SHARING. Ran build/check82.py with PYTHONPATH=src and inspected build/button82.png at 1080x760. Button width matched the requested 251 pixels. ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-community82 passed 380 tests. Ran build/m6-env/Scripts/python.exe build/community82.py --preview using separate preview directories. Packaged --self-test passed in build/smoke82.json.
+
+## E083 - 2026-12-14 Eastern - Community version and registration guide
+
+Switched from clean master to feature/itch-quick-publish. Updated version.py, pyproject, uv.lock, portable README, docs, Community and sharing dialogs, app header, itch_setup.py and test_community.py. Consulted itch.io registration, creator and Butler documentation and Cloudflare challenge help. No account creation or paid calls. Browser interactions mocked. Checked header and tabs via build/check83.py and build/button83.png, build/guide83-0.png and build/guide83-2.png. Routed the repeating checks button to in-app help afterward.
+
+ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test83b passed 382. Ran build/m6-env/Scripts/python.exe tools/build_portable.py and verified the matching ZIP SHA256, file version 0.5.0, 14 checks via --self-test build/smoke83.json and visible Community title after Start-Process. No push.

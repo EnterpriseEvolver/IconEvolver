@@ -149,7 +149,7 @@ class AdvisorApp:
         top = ttk.Frame(root, padding=(20, 8))
         top.pack(fill="x")
         ttk.Label(top, text=DISPLAY_NAME, font=("Segoe UI", 23, "bold")).pack(side="left")
-        ttk.Label(top, text="Modify an existing image or create one from text.", padding=(18, 0)).pack(side="left")
+        ttk.Label(top, text="Find, create and share icons.", padding=(18, 0)).pack(side="left")
         self.saved_button = ttk.Button(top, text="Re-export saved edit...", command=self.choose_saved)
         self.saved_button.pack(side="right", padx=8)
         self.policy_label = ttk.Label(top, text="Policy 0.1.0 · Draft")
