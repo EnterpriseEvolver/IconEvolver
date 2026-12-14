@@ -69,7 +69,20 @@ edits under the same license** also includes CC BY-SA 4.0. Choose only terms
 you can meet. Search again to expand the candidates.
 See the [M6 illustrated Windows guide](docs/screenshots/m6-advisor/IconPress-M6-guide.pdf) including [BYOK (Bring Your Own Key) setup](docs/screenshots/m6-advisor/byok-setup.png).
 The 1-20 limit is a maximum. Use **Wikimedia Commons** or **All sources**
-for broader research and **All results** to see reasons for exclusions.
+for broader research and **All images found** to see reasons for exclusions.
+
+The **Show** menu counts only images evaluated in this search. **Available to use**
+means eligible under the current policy and intended use. It does not establish ownership
+or trademark rights. **Needs further verification** and **Excluded by license policy**
+let you inspect the reasons. Switching views does not repeat the search or enable editing.
+
+Before using Google, open **AI settings** or choose Google in the editor.
+[Spend & cap](https://aistudio.google.com/spend) opens AI Studio to check monthly
+spending for the project associated with your key.
+[Prepaid balance](https://aistudio.google.com/billing) opens the billing account view.
+IconPress sends no key in either link and cannot read your remaining budget.
+[Google documents processing delays](https://ai.google.dev/gemini-api/docs/billing#project-spend-caps)
+that can allow spending above a project cap.
 
 Select an eligible image, then **Edit & export…**. For a style request the editor suggests Google with the style prompt ready. Otherwise it starts in **Local** mode. Pick Rounded square, Circle or Square crop and click **Apply
 style (free)** to center crop on this PC. Source checks require internet.
@@ -167,24 +180,37 @@ and the default view shows policy-eligible records.
 
 1. Enter a keyword and select **Find & modify**. Source checks run in a worker;
    preferences and the window remain responsive.
-2. Set your intended use and **Image terms**. Changes recheck loaded records
+2. **Your intended use** defaults to **Commercial / public software** in the Windows app,
+   including for publicly distributed freeware. Choose **Private use** for a personal shortcut.
+   Changes to use or **Image terms** recheck loaded records
    without refetching. **Advanced** optionally records your software license
    with exports. It does not filter images or check compatibility.
-   **All results** exposes excluded records and explanations.
+   **All images found** exposes excluded records and explanations.
 3. Select a row to inspect reason codes, obligations, attribution, exact licenses,
    source identity/revision, timestamps, hashes and the captured metadata snapshot.
    **View image online** in the right-hand pane opens its Commons or Openverse
    page in your browser for any license status, including blocked/review results.
-   Choose **All results** to see excluded images.
+   Choose **All images found** to see excluded images.
 4. For a policy-eligible record, **Load verified preview** refreshes source metadata,
    downloads only the approved original PNG/JPEG under the existing byte/pixel limits,
    verifies its source hash and decodes it safely. The preview and row thumbnail are
    reduced locally. Index thumbnail URLs are never fetched. Failed previews stay explicit.
 
-Only selected previews are fetched, on request. Loaded previews remain locally
-viewable when preferences change, but another download is disabled for excluded
-records. Eligibility is rechecked periodically for expired evidence and on each
-preview request. This UI never authorizes editing through a stored approval flag;
+Select **All images found** to include blocked and review-required rows.
+Selecting any row automatically requests a small view-only thumbnail from a fixed Commons or
+Openverse endpoint. Only single-frame PNG/JPEG thumbnails up to 2 MB and 2 million
+pixels can be displayed. If original verification fails, the same view-only fallback
+is available. If the source cannot supply a thumbnail, try **View image online**.
+After 15 minutes the Windows advisor automatically refreshes records whose only issue is
+the age of the evidence. It checks the selected file first, then the others one at a time.
+**Refreshing license verification** keeps previews available while editing and saving
+wait for the same file, revision and rights evidence to pass again. The refresh requests
+only source metadata. It does not repeat the catalog search or call an AI provider.
+If the source changes or cannot be reached, the image stays under review. The selected
+row remains visible in **All images found**. Use **Find & modify** to retry after a failure.
+Cached previews remain visible when preferences change. Thumbnails never authorize
+editing or saving and are never sent to a model. Eligibility is rechecked periodically
+and before verified original previews. This UI never authorizes editing through a stored approval flag;
 the core editor guard remains separate. Source links are reconstructed on the fixed
 Commons host or the fixed Openverse host with a validated image identifier.
 There are no live AI, editing or export controls in M3.
