@@ -1,0 +1,27 @@
+{
+  "observed_at_utc": "2026-12-14T02:40:03.586598+00:00",
+  "provider": "google",
+  "requested_model": "gemini-4-hydrogen",
+  "reported_model": "gemini-4-hydrogen",
+  "description": "Find a red panda",
+  "observed_extracted_keywords": "red panda",
+  "ai_intent_validated": true,
+  "agent_triggered_ai_requests": 1,
+  "fresh_search_triggered_and_completed_in_ui": true,
+  "returned_count": 10,
+  "observed_displayed_rows": 10,
+  "observed_filter": "All results",
+  "counts": {
+    "eligible": 0,
+    "review": 1,
+    "blocked": 9
+  },
+  "notice_preferences_changed": false,
+  "key_value_read_by_agent": false,
+  "key_saved_in_evidence": false,
+  "image_bytes_sent_to_ai": false,
+  "image_editing_tested": false,
+  "screenshot": "docs/screenshots/m4-intent/03-live-google-intent-results.png",
+  "automatic_report": "docs/m4-live-check.json",
+  "automatic_report_note": "Automatic snapshot recorded one displayed row under Review required before the agent switched to All results. Final screenshot confirms ten displayed rows after the fresh search."
+}

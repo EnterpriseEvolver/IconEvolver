@@ -161,3 +161,133 @@ def test_image_link_works_for_blocked_review_and_unverified_results(app, record,
     app.session.results = None
     app.render()
     assert str(app.source_button["state"]) == "disabled"
+
+
+def test_ai_interpretation_is_reviewed_before_search_and_preserves_preferences(app):
+    from iconpress.domain.intent import IntentResult, ReasoningConfig, SearchIntent
+    app.reasoning_config = ReasoningConfig("google", "synthetic-model")
+    app.intent_service.parse = MagicMock(return_value=IntentResult(
+        SearchIntent("red panda", "make an icon", "commercial"), "google", "synthetic-model", "synthetic-reported"))
+    app.query.set("Find a red panda for my commercial app")
+    app.interpret_button.invoke()
+    assert str(app.search_button["state"]) == "disabled"
+    finish(app, lambda: not app.busy)
+    assert app.query.get() == "red panda"
+    assert "synthetic-reported" in app.intent_message.get()
+    assert not app.credit.get() and not app.share.get() and app.use.get() == "Private use"
+    app.service.search.assert_not_called()
+    app.search()
+    finish(app, lambda: not app.busy)
+    app.service.search.assert_called_once_with("red panda", 10, "wikimedia", app.service.search.call_args.args[3])
+
+
+def test_ai_failure_and_late_result_do_not_replace_description(app):
+    import threading
+    from iconpress.domain.intent import IntentResult, ReasoningConfig, SearchIntent
+    from iconpress.services.intent import IntentError
+    app.reasoning_config = ReasoningConfig("openai", "synthetic-model")
+    app.query.set("find a cat")
+    app.intent_service.parse = MagicMock(side_effect=IntentError("AI failed; use keyword search."))
+    app.interpret()
+    finish(app, lambda: not app.busy)
+    assert app.query.get() == "find a cat" and "AI failed" in app.status.get()
+    app.service.search.assert_not_called()
+    release = threading.Event()
+    entered = threading.Event()
+    def parse(*args):
+        entered.set()
+        release.wait(3)
+        return IntentResult(SearchIntent("cat", "", "unspecified"), "openai", "synthetic-model", None)
+    app.intent_service.parse = parse
+    app.interpret()
+    assert entered.wait(2)
+    app.query.set("find a tree")
+    release.set()
+    finish(app, lambda: not app.busy)
+    assert app.query.get() == "find a tree" and "ignored" in app.status.get()
+
+
+def test_ai_settings_masks_key_and_clears_it_on_provider_switch(app):
+    from tkinter import ttk
+    window = app.open_ai_settings()
+    panel = window.winfo_children()[0]
+    widgets = panel.winfo_children()
+    model = next(w for w in widgets if isinstance(w, ttk.Combobox) and str(w["state"]) == "normal")
+    key = next(w for w in widgets if isinstance(w, ttk.Entry) and not isinstance(w, ttk.Combobox))
+    assert str(key["show"]) == "*"
+    model.set("synthetic-model")
+    key.insert(0, "synthetic-key")
+    provider = next(w for w in widgets if isinstance(w, ttk.Combobox))
+    provider.set("anthropic")
+    assert key.get() == "" and model.get() == "claude-haiku-5-5"
+    window.destroy()
+
+
+def test_guided_setup_navigates_and_uses_only_selected_provider_links(app, monkeypatch):
+    from tkinter import ttk
+    from iconpress.clients.windows import ai_settings
+    from iconpress.clients.windows.provider_setup import SETUP
+    opened = []
+    monkeypatch.setattr(ai_settings.webbrowser, "open", opened.append)
+    window = app.open_ai_settings()
+    panel = window.winfo_children()[0]
+    guide = next(w for w in panel.winfo_children() if isinstance(w, ttk.LabelFrame))
+    def descendants(parent):
+        return [child for w in parent.winfo_children() for child in [w, *descendants(w)]]
+    def button(label):
+        return next(w for w in descendants(guide) if isinstance(w, ttk.Button) and w.cget("text") == label)
+    def copy():
+        return " ".join(str(w.getvar(w.cget("textvariable"))) for w in descendants(guide)
+                        if isinstance(w, ttk.Label) and w.cget("textvariable"))
+    assert "Google Gemini" in copy() and "Free tier" in copy()
+    assert opened == []
+    assert str(button("Back")["state"]) == "disabled"
+    button("Next step").invoke()
+    assert "Create your key" in copy()
+    button("Open sign-in / API keys").invoke()
+    assert opened == [SETUP["google"]["signup"]]
+    button("Next step").invoke()
+    assert "exact API model ID" in copy()
+    button("Next step").invoke()
+    assert "does not validate access" in copy()
+    assert str(button("Next step")["state"]) == "disabled"
+    provider = next(w for w in panel.winfo_children() if isinstance(w, ttk.Combobox))
+    provider.set("openai")
+    assert "ChatGPT Plus" in copy() and "activate" in copy()
+    button("Free tier / subscription benefits").invoke()
+    assert opened[-1] == SETUP["openai"]["benefits"]
+    provider.set("anthropic")
+    assert "Claude Pro" in copy() and "linking" in copy()
+    assert app.reasoning_config is None
+    window.destroy()
+
+
+def test_model_dropdowns_allow_custom_ids_and_keep_image_choice_out_of_intent(app):
+    from tkinter import ttk
+    from iconpress.clients.windows.provider_setup import TEXT_MODELS, GOOGLE_IMAGE_MODELS
+    from iconpress.credentials.store import CredentialStore
+    from iconpress.services.intent import IntentService
+    app.intent_service = IntentService(CredentialStore(environ={}))
+    window = app.open_ai_settings()
+    panel = window.winfo_children()[0]
+    text_model = next(w for w in panel.winfo_children() if isinstance(w, ttk.Combobox) and str(w["state"]) == "normal")
+    assert text_model.get() == TEXT_MODELS["google"][0]
+    assert tuple(text_model["values"]) == TEXT_MODELS["google"]
+    image_panel = next(w for w in panel.winfo_children() if isinstance(w, ttk.LabelFrame) and "M5" in w["text"])
+    image_model = next(w for w in image_panel.winfo_children() if isinstance(w, ttk.Combobox))
+    assert image_model.get() == GOOGLE_IMAGE_MODELS[0] == "gemini-nano-banana-3"
+    assert str(image_model["state"]) == "normal"
+    image_model.set("synthetic-custom-image")
+    text_model.set("synthetic-custom-text")
+    key = next(w for w in panel.winfo_children() if isinstance(w, ttk.Entry) and not isinstance(w, ttk.Combobox))
+    key.insert(0, "synthetic-key")
+    apply = next(w for w in panel.winfo_children() if isinstance(w, ttk.Button) and w["text"] == "Apply settings")
+    apply.invoke()
+    assert app.reasoning_config.model == "synthetic-custom-text"
+    assert app.image_model == "synthetic-custom-image"
+    assert app.reasoning_config.model != app.image_model
+    window = app.open_ai_settings()
+    panel = window.winfo_children()[0]
+    text_model = next(w for w in panel.winfo_children() if isinstance(w, ttk.Combobox) and str(w["state"]) == "normal")
+    assert text_model.get() == "synthetic-custom-text"
+    window.destroy()

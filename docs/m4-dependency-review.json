@@ -1,0 +1,496 @@
+{
+  "source": "https://pypi.org/pypi/{package}/json",
+  "direct_candidates": [
+    {
+      "name": "langchain-core",
+      "version": "1.9.4",
+      "requires_python": "<4.0.0,>=3.11.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "langchain-openai",
+      "version": "1.8.9",
+      "requires_python": "<4.0.0,>=3.11.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "langchain-anthropic",
+      "version": "1.9.1",
+      "requires_python": "<4.0.0,>=3.11.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "langchain-google-genai",
+      "version": "4.6.0",
+      "requires_python": "<4.0.0,>=3.11.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "requires_python": ">=3.10",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "keyring",
+      "version": "25.7.0",
+      "requires_python": ">=3.9",
+      "license": "MIT",
+      "advisories": []
+    }
+  ],
+  "locked_packages": [
+    {
+      "name": "altgraph",
+      "version": "0.17.5",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "anthropic",
+      "version": "2.20.0",
+      "license": "Apache-2.0",
+      "advisories": []
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "license": "MPL-2.0",
+      "advisories": []
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "license": "MIT-0",
+      "advisories": []
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "license": "",
+      "advisories": [],
+      "installed_license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "installed_license_files": [
+        "colorama-0.4.6.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "cryptography",
+      "version": "51.0.1",
+      "license": "Apache-2.0 OR BSD-3-Clause",
+      "advisories": []
+    },
+    {
+      "name": "distro",
+      "version": "1.9.0",
+      "license": "Apache License, Version 2.0",
+      "advisories": []
+    },
+    {
+      "name": "docstring-parser",
+      "version": "0.18.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "filetype",
+      "version": "1.2.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "google-auth",
+      "version": "2.63.5",
+      "license": "Apache 2.0",
+      "advisories": []
+    },
+    {
+      "name": "google-genai",
+      "version": "3.9.0",
+      "license": "Apache-2.0",
+      "advisories": []
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "httpcore",
+      "version": "1.0.9",
+      "license": "BSD-3-Clause",
+      "advisories": []
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.18.1",
+      "license": "BSD-3-Clause",
+      "advisories": []
+    },
+    {
+      "name": "httpx",
+      "version": "0.29.0",
+      "license": "BSD-3-Clause",
+      "advisories": []
+    },
+    {
+      "name": "httpx2",
+      "version": "2.18.1",
+      "license": "BSD-3-Clause",
+      "advisories": []
+    },
+    {
+      "name": "httpx2-jsfetch",
+      "version": "1.0",
+      "license": "BSD-3-Clause",
+      "advisories": []
+    },
+    {
+      "name": "idna",
+      "version": "3.22",
+      "license": "BSD-3-Clause",
+      "advisories": []
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "jaraco-classes",
+      "version": "3.4.0",
+      "license": null,
+      "advisories": [],
+      "installed_license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "installed_license_files": [
+        "jaraco.classes-3.4.0.dist-info/LICENSE"
+      ]
+    },
+    {
+      "name": "jaraco-context",
+      "version": "6.1.2",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "jaraco-functools",
+      "version": "4.6.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "jeepney",
+      "version": "0.9.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "jiter",
+      "version": "0.19.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "jsonpatch",
+      "version": "1.48",
+      "license": "BSD-3-Clause",
+      "advisories": []
+    },
+    {
+      "name": "jsonpointer",
+      "version": "3.12",
+      "license": "BSD-3-Clause",
+      "advisories": []
+    },
+    {
+      "name": "keyring",
+      "version": "25.7.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "langchain-anthropic",
+      "version": "1.9.1",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "langchain-core",
+      "version": "1.9.4",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "langchain-google-genai",
+      "version": "4.6.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "langchain-openai",
+      "version": "1.8.9",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "langchain-protocol",
+      "version": "0.0.22",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "langsmith",
+      "version": "0.16.12",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "macholib",
+      "version": "1.16.4",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "meteorjson",
+      "version": "3.13.0",
+      "license": "MPL-2.0 AND (Apache-2.0 OR MIT)",
+      "advisories": []
+    },
+    {
+      "name": "more-itertools",
+      "version": "11.2.1",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "openai",
+      "version": "3.68.0",
+      "license": "Apache-2.0",
+      "advisories": []
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.46.1",
+      "license": "Apache-2.0",
+      "advisories": []
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "license": "Apache-2.0 OR BSD-2-Clause",
+      "advisories": []
+    },
+    {
+      "name": "pefile",
+      "version": "2024.8.26",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0",
+      "license": "MIT-CMU",
+      "advisories": []
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "pyasn1",
+      "version": "0.6.5",
+      "license": "BSD-2-Clause",
+      "advisories": []
+    },
+    {
+      "name": "pyasn1-modules",
+      "version": "0.4.2",
+      "license": "BSD",
+      "advisories": []
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12",
+      "license": "BSD-3-Clause",
+      "advisories": []
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "pydantic-core",
+      "version": "2.50.5",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "pygments",
+      "version": "2.21.0",
+      "license": "BSD-2-Clause",
+      "advisories": []
+    },
+    {
+      "name": "pyinstaller",
+      "version": "6.22.3",
+      "license": "GPLv2-or-later with a special exception which allows to use PyInstaller to build and distribute non-free programs (including commercial ones)",
+      "advisories": []
+    },
+    {
+      "name": "pyinstaller-hooks-contrib",
+      "version": "2026.11",
+      "license": null,
+      "advisories": [],
+      "installed_metadata_unavailable": true
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "pywin32-ctypes",
+      "version": "0.2.3",
+      "license": "BSD-3-Clause",
+      "advisories": []
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.4",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "regex",
+      "version": "2026.12.10",
+      "license": "Apache-2.0 AND CNRI-Python",
+      "advisories": []
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "license": "Apache-2.0",
+      "advisories": []
+    },
+    {
+      "name": "requests-toolbelt",
+      "version": "1.0.0",
+      "license": "Apache 2.0",
+      "advisories": []
+    },
+    {
+      "name": "secretstorage",
+      "version": "3.5.0",
+      "license": "BSD-3-Clause",
+      "advisories": []
+    },
+    {
+      "name": "setuptools",
+      "version": "84.2.1",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "sniffio",
+      "version": "1.3.1",
+      "license": "MIT OR Apache-2.0",
+      "advisories": []
+    },
+    {
+      "name": "tenacity",
+      "version": "9.1.4",
+      "license": "Apache 2.0",
+      "advisories": []
+    },
+    {
+      "name": "tiktoken",
+      "version": "0.14.0",
+      "license": "MIT License\n        \n        Copyright (c) 2022 OpenAI, Shantanu Jain\n        \n        Permission is hereby granted, free of charge, to any person obtaining a copy\n        of this software and associated documentation files (the \"Software\"), to deal\n        in the Software without restriction, including without limitation the rights\n        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n        copies of the Software, and to permit persons to whom the Software is\n        furnished to do so, subject to the following conditions:\n        \n        The above copyright notice and this permission notice shall be included in all\n        copies or substantial portions of the Software.\n        \n        THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n        SOFTWARE.\n        ",
+      "advisories": []
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "license": "PSF-2.0",
+      "advisories": []
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "license": "MIT",
+      "advisories": []
+    },
+    {
+      "name": "uuid-utils",
+      "version": "0.20.0",
+      "license": "BSD-3-Clause",
+      "advisories": []
+    },
+    {
+      "name": "websockets",
+      "version": "17.4",
+      "license": "BSD-3-Clause",
+      "advisories": []
+    },
+    {
+      "name": "xxhash",
+      "version": "4.1.0",
+      "license": "BSD-2-Clause",
+      "advisories": []
+    },
+    {
+      "name": "zstandard",
+      "version": "0.26.0",
+      "license": "BSD-3-Clause",
+      "advisories": []
+    }
+  ],
+  "checked_at_utc": "2026-12-14T00:23:31.632385+00:00",
+  "scope": "Public PyPI exact-version metadata only; not a comprehensive vulnerability or license audit."
+}

@@ -1,6 +1,27 @@
-# IconPress — implementation starter v0.1.0
+# IconPress - source v0.2.0 (M4)
 
-M1–M3 implement Openverse discovery, exact-file Commons corroboration, deterministic license policy, a command-line interface and a Windows-first advisor UI. A core guard validates source bytes before an injected editor can receive them; no live AI provider or export exists yet. See `docs/STATUS.md` for verified results.
+M1–M3 implement Openverse discovery, exact-file Commons corroboration, deterministic license policy, a command-line interface and a Windows-first advisor UI. A core guard validates source bytes before an injected editor can receive them; M4 source adds configured reasoning adapters; Google live intent access is verified; other providers remain mock-tested and editing/export are not implemented. See `docs/STATUS.md` for verified results.
+
+## M4: natural-language search (source version 0.2.0)
+
+M4 adds **AI settings** and **Interpret with AI** to the advisor. Choose Google,
+OpenAI or Anthropic, select a suggested text model (or type a custom ID) and enter a masked local API key,
+then review extracted keywords before **Search & verify**. AI suggestions do not
+change licensing preferences or approval. Keyword search still works without AI.
+
+```powershell
+uv sync --locked --inexact --extra ai --group dev
+$env:PYTHONPATH = 'src'
+.venv/Scripts/python.exe -m iconpress.clients.windows
+```
+
+AI settings includes a four-step provider setup guide with official sign-up/key,
+free-tier/credit, plan/billing and model links. Google is the default starting path.
+Keys remain in memory unless explicitly saved in Windows Credential Manager.
+Only clicking Interpret sends your description to the selected provider and may
+incur charges. No image bytes are sent. Provider contracts and UI are tested
+offline; one real Google Gemini intent-to-search smoke check has passed (10 returned/displayed results). See [M4 setup and acceptance](docs/M4_LANGCHAIN_SETUP.md).
+Current ZIPs below remain M3; no M4 executable has been built.
 
 ## Portable M3 executable
 
@@ -80,6 +101,8 @@ Evidence: [M3 UI screenshots and acceptance record](docs/screenshots/m3-advisor/
 ### Offline validation
 
 ```powershell
+# Install optional AI dependencies to run the complete M4 suite.
+uv sync --locked --inexact --extra ai --group dev
 # Default headless suite; actual Tk widget checks are opt-in.
 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider
 

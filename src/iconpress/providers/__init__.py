@@ -1,0 +1,1 @@
+"""Explicit, interchangeable provider adapters."""

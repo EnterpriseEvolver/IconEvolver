@@ -1,0 +1,5 @@
+{
+  "synthetic_write_read_delete_passed": true,
+  "backend": "keyring.backends.Windows.WinVaultKeyring",
+  "real_credentials_used": false
+}

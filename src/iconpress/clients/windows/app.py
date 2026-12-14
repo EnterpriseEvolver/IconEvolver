@@ -1,8 +1,10 @@
 """Tk advisor: worker-only network operations, main-thread-only widget updates."""
 
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from io import BytesIO
 import json
+import os
 import queue
 from uuid import UUID
 import tkinter as tk
@@ -12,7 +14,9 @@ import webbrowser
 from PIL import Image, ImageTk
 
 from iconpress.domain.verification import Preferences
+from iconpress.domain.intent import ReasoningConfig
 from iconpress.services.advisor import AdvisorError, AdvisorService, AdvisorSession, display
+from iconpress.services.intent import IntentError, IntentService
 from iconpress.version import DISPLAY_NAME
 
 USES = {"Private use": "private", "Noncommercial sharing": "noncommercial",
@@ -34,10 +38,21 @@ def image_page(record):
 
 
 class AdvisorApp:
-    def __init__(self, root, service=None):
+    def __init__(self, root, service=None, intent_service=None):
         self.root = root
         self.service = service if service is not None else AdvisorService()
         self.session = AdvisorSession(self.service.policy_loader)
+        self.intent_service = intent_service if intent_service is not None else IntentService()
+        self.reasoning_config = None
+        self.image_model = os.environ.get("ICONPRESS_IMAGE_MODEL", "")
+        if os.environ.get("ICONPRESS_REASONING_MODEL"):
+            try:
+                self.reasoning_config = ReasoningConfig(os.environ.get("ICONPRESS_REASONING_PROVIDER", "google"), os.environ["ICONPRESS_REASONING_MODEL"])
+            except ValueError:
+                pass
+        self.intent_result = None
+        self.intent_accepted_at = None
+        self.intent_message = tk.StringVar(value="Keyword search needs no key. AI interpretation sends only your description and may incur charges.")
         self.executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="iconpress")
         self.events = queue.Queue()
         self.generation = 0
@@ -101,6 +116,13 @@ class AdvisorApp:
         ttk.Spinbox(search, from_=1, to=20, textvariable=self.limit, width=4).pack(side="left", padx=(0, 10))
         self.search_button = ttk.Button(search, text="Search & verify", style="Accent.TButton", command=self.search)
         self.search_button.pack(side="left")
+        ai = ttk.Frame(root, padding=(20, 0, 20, 8))
+        ai.pack(fill="x")
+        self.ai_settings_button = ttk.Button(ai, text="AI settings", command=self.open_ai_settings)
+        self.ai_settings_button.pack(side="left", padx=(0, 8))
+        self.interpret_button = ttk.Button(ai, text="Interpret with AI", command=self.interpret)
+        self.interpret_button.pack(side="left", padx=(0, 10))
+        ttk.Label(ai, textvariable=self.intent_message, wraplength=870).pack(side="left", fill="x", expand=True)
         prefs = ttk.LabelFrame(root, text="Your intended use", padding=12)
         prefs.pack(fill="x", padx=20, pady=(0, 10))
         ttk.Combobox(prefs, textvariable=self.use, values=tuple(USES), state="readonly", width=28).grid(row=0, column=0, padx=(0, 14), sticky="w")
@@ -163,6 +185,41 @@ class AdvisorApp:
         self.session.preferences = Preferences(USES[self.use.get()], self.software.get(), self.credit.get(), self.share.get())
         self.render()
 
+    def open_ai_settings(self):
+        if not self.busy:
+            from iconpress.clients.windows.ai_settings import show_settings
+            return show_settings(self)
+
+    def _busy_controls(self, busy):
+        for button in (self.search_button, self.interpret_button, self.ai_settings_button):
+            button.configure(state="disabled" if busy else "normal")
+
+    def interpret(self):
+        if self.busy:
+            return
+        if self.reasoning_config is None:
+            self.status.set("Configure a provider, model and local key in AI settings first.")
+            self.open_ai_settings()
+            return
+        description = self.query.get()
+        if not 1 <= len(description.strip()) <= 2000:
+            self.status.set("Enter a description of 1-2000 characters for AI interpretation.")
+            return
+        self.generation += 1
+        token, config = self.generation, self.reasoning_config
+        self.busy = True
+        self.preview_busy = False
+        self._busy_controls(True)
+        self.status.set(f"Interpreting with {config.provider} / {config.model}...")
+        def work():
+            try:
+                result = self.intent_service.parse(description, config)
+                self.events.put((token, "intent", (description, result)))
+            except Exception as exc:
+                message = str(exc) if isinstance(exc, IntentError) else "AI interpretation failed; use keyword search or review AI settings."
+                self.events.put((token, "intent_error", message))
+        self.executor.submit(work)
+
     def search(self):
         if self.busy:
             return
@@ -181,7 +238,7 @@ class AdvisorApp:
         self.preview_errors.clear()
         self.preview_busy = False
         self.busy = True
-        self.search_button.configure(state="disabled")
+        self._busy_controls(True)
         self.status.set("Searching Openverse… You can change preferences while verification runs.")
         self.render()
         query, source = self.query.get(), "wikimedia" if self.source.get() == "Wikimedia Commons" else None
@@ -206,9 +263,25 @@ class AdvisorApp:
                 continue
             if kind == "progress":
                 self.status.set(payload)
+            elif kind in {"intent", "intent_error"}:
+                self.busy = False
+                self._busy_controls(False)
+                if kind == "intent_error":
+                    self.status.set(payload)
+                else:
+                    original, result = payload
+                    if self.query.get() != original:
+                        self.status.set("Description changed while AI ran. Result ignored; interpret again when ready.")
+                        continue
+                    self.intent_result = result
+                    self.intent_accepted_at = datetime.now(timezone.utc)
+                    self.query.set(result.intent.search_terms)
+                    self.intent_message.set(f"Last AI: {result.provider} / requested {result.requested_model} / reported {result.reported_model or 'not reported'}. "
+                                            f"Suggested use: {result.intent.requested_use}. Future edit: {display(result.intent.edit_prompt, 220)}")
+                    self.status.set("AI keywords ready. Review them, set your intended use/notice preferences, then Search & verify. No preferences were changed.")
             elif kind in {"results", "error"}:
                 self.busy = False
-                self.search_button.configure(state="normal")
+                self._busy_controls(False)
                 if kind == "results":
                     self.session.results = payload
                     self.status.set("Source checks complete. Preferences reclassify these records without refetching.")
@@ -342,6 +415,7 @@ class AdvisorApp:
         self.closed = True
         self.generation += 1
         self.executor.shutdown(wait=False, cancel_futures=True)
+        self.intent_service.credentials.clear()
         self.root.destroy()
 
 

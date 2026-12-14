@@ -1,9 +1,14 @@
 [project]
 name = "iconpress"
-version = "0.1.2"
+version = "0.2.0"
 description = "License-aware image discovery for IconPress"
 requires-python = ">=3.12"
 dependencies = ["pillow==13.0.0"]
+
+[project.optional-dependencies]
+ai = ["langchain-core==1.9.4", "langchain-openai==1.8.9",
+      "langchain-anthropic==1.9.1", "langchain-google-genai==4.6.0",
+      "keyring==25.7.0"]
 
 [dependency-groups]
 dev = ["pytest==9.2.0"]
