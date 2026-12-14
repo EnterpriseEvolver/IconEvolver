@@ -27,14 +27,16 @@ without this extra. No autonomous agent or unrestricted tools are enabled.
    and makes no API call. To persist it, explicitly select **Save this key in
    Windows Credential Manager**. Never put keys in chat, source or screenshots.
 3. Type a description, e.g. “Find a red panda for my commercial app and make a
-   square icon.” Select **Interpret with AI**. This sends the typed description
+   square icon.” Select **Search with AI**. This sends the typed description
    to the chosen provider and may incur usage charges. No images, source
    metadata, browser cookies or other provider keys are sent.
-4. Review the extracted keywords in the search box. The AI line records provider,
+4. The app searches the selected source with the extracted keywords. The AI line records provider,
    requested/reported model (when supplied), suggested use and future edit text.
    These suggestions cannot accept notice obligations or change eligibility.
-5. Set intended use/notices yourself, then **Search & verify**. Interpretation
-   does not automatically search or edit. Keyword search needs no AI call/key.
+5. To inspect keywords before sharing them with a search source, check
+   **Review keywords first**, click **Suggest keywords**, then **Search & verify**.
+   **Restore description** returns your original text without another AI call.
+   Literal keyword search needs no key. No search starts an edit.
 
 Provider/model selections last for the session. For development, set
 `ICONPRESS_REASONING_PROVIDER`, `ICONPRESS_REASONING_MODEL` and the matching
@@ -48,7 +50,7 @@ dictionaries clear on close; this does not guarantee memory zeroization.
 ## Boundaries
 
 IntentService -> explicit provider factory -> LangChain prompt/structured-output
-chain -> strict domain SearchIntent validation -> user review -> existing search.
+chain -> strict domain SearchIntent validation -> optional user review -> existing search.
 Input is capped at 2,000 characters, keywords at 200, future edit text at 1,000.
 Unexpected fields, controls, invalid enums and known-key echoes are rejected.
 No generated approval flag, preference mutation, arbitrary endpoint or tool call.

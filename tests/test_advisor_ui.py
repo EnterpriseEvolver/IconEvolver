@@ -164,6 +164,7 @@ def test_image_link_works_for_blocked_review_and_unverified_results(app, record,
 
 
 def test_ai_interpretation_is_reviewed_before_search_and_preserves_preferences(app):
+    app.review_box.invoke()
     from iconpress.domain.intent import IntentResult, ReasoningConfig, SearchIntent
     app.reasoning_config = ReasoningConfig("google", "synthetic-model")
     app.intent_service.parse = MagicMock(return_value=IntentResult(
@@ -317,3 +318,70 @@ def test_direct_search_after_openverse_error(app):
     finish(app, lambda: not app.busy)
     assert app.service.search.call_args.args[2] == "commons_direct"
     assert app.service.search.call_args.kwargs["editing_preferences"] == app.session.preferences
+
+
+def test_interpret_reuses_existing_google_key_without_setup(app, monkeypatch):
+    from iconpress.credentials.store import CredentialStore
+    from iconpress.domain.intent import IntentResult, SearchIntent
+    from iconpress.clients.windows.provider_setup import TEXT_MODELS
+    app.reasoning_config = None
+    store = CredentialStore(environ={})
+    store.set("google", "synthetic-google-key")
+    app.intent_service.credentials = store
+    app.open_ai_settings = MagicMock()
+    text = "I am looking for a printing press for pictures"
+    app.query.set(text)
+    mock = MagicMock(return_value=IntentResult(SearchIntent("photo printing press", "", "unspecified"),
+                                               "google", TEXT_MODELS["google"][0], None))
+    monkeypatch.setattr("iconpress.orchestration.intent.parse_intent", mock)
+    app.interpret_button.invoke()
+    finish(app, lambda: not app.busy)
+    app.open_ai_settings.assert_not_called()
+    assert app.query.get() == "photo printing press"
+    assert mock.call_args.args[:3] == (text, app.default_intent, "synthetic-google-key")
+    app.service.search.assert_called_once()
+    assert app.service.search.call_args.args[:3] == ("photo printing press", 10, "wikimedia")
+    app.restore_button.invoke()
+    assert app.query.get() == text
+    mock.assert_called_once()
+
+
+def test_missing_google_key_opens_setup_without_using_another_provider(app):
+    from iconpress.credentials.store import CredentialStore
+    vault = MagicMock()
+    vault.get_password.return_value = None
+    app.intent_service.credentials = CredentialStore(backend=vault, environ={"OPENAI_API_KEY": "synthetic-other"})
+    app.open_ai_settings = MagicMock()
+    app.query.set("a printing press")
+    app.interpret_button.invoke()
+    finish(app, lambda: not app.busy)
+    app.open_ai_settings.assert_called_once()
+    assert app.query.get() == "a printing press" and "key" in app.status.get()
+    vault.get_password.assert_called_once_with("IconPress.reasoning", "google")
+
+
+def test_ai_search_uses_selected_source_and_checks_results(app):
+    from iconpress.domain.intent import IntentResult, SearchIntent
+    app.source.set("Commons direct")
+    app.limit.set("3")
+    app.credit.set(True)
+    app.share.set(True)
+    app.intent_service.parse = MagicMock(return_value=IntentResult(
+        SearchIntent("printing press", "", "unspecified"), "google", "mock", None))
+    app.interpret_button.invoke()
+    finish(app, lambda: not app.busy)
+    app.service.search.assert_called_once()
+    assert app.service.search.call_args.args[:3] == ("printing press", 3, "commons_direct")
+    assert len(app.tree.get_children()) == 1
+    assert app.credit.get() and app.share.get()
+
+
+def test_changed_source_during_ai_requires_review(app):
+    from iconpress.domain.intent import IntentResult, SearchIntent
+    app.intent_service.parse = MagicMock(return_value=IntentResult(
+        SearchIntent("printing press", "", "unspecified"), "google", "mock", None))
+    app.interpret_button.invoke()
+    app.source.set("Commons direct")
+    finish(app, lambda: not app.busy)
+    app.service.search.assert_not_called()
+    assert "No new search" in app.result_message.get()

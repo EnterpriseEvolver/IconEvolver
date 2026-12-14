@@ -315,3 +315,19 @@ Record actual prompts, responses, iterations and tests. This is a factual record
 ## E035 - 2026-12-14 Eastern - Requested relaunch
 
 Started AdvisorApp via .venv/Scripts/python.exe with PYTHONPATH=src. Tk winfo_viewable returned 1 and the process remained running. No application changes or API requests.
+
+
+## E036 - 2026-12-14 Eastern - Windows and Teams exports and intent setup
+
+- User confirmed Google editing succeeded after E034, requested Windows shortcut and Teams meeting backgrounds, deferred Mac. Inspected guide, canonical materials, clean M5 checkout and Microsoft guidance (https://learn.microsoft.com/en-us/windows/apps/design/style/iconography/app-icon-construction and https://support.microsoft.com/en-us/teams/meetings/change-your-background-in-microsoft-teams-meetings). Selected 1920 x 1080 opaque PNG for Teams. No shortcut modification or Teams upload.
+- Added clients/windows/export_options.py, services/saved_bundle.py, updated export/editing services, Windows app/editor and tests. Seven icon sizes, optional fit with blur or crop with preview on new edits, output guidance and open-folder action. Saved bundles use bounded fixed filenames, integrity checks, current policy, matching preferences and live source verification before publishing to a new folder. Hashes do not authenticate authorship. Use trusted bundles only.
+- Re-exported the earlier local red panda example through EditingService.export_saved to exports/Windows-Teams-db6fa6b6 with fresh Commons checks. Verified 16/24/32/48/64/128/256 ICO, RGB PNG 1920x1080 and all hashes. Final reader opened both versions. No access to the user's in-memory AI output or confirmation of its export.
+- User's printing press example exposed a setup check before shared key resolution. Updated services/intent.py and Windows app/ai_settings to show the provider and reuse the selected key on explicit Interpret. Test simulates Google interpretation and missing-key setup, with no automatic search, provider switch or AI call on startup. Launched updated source app with example text only, verified window and controls visible.
+- Full Tk runs 325 then 326 passed, then 327 passed with one missing-key message assertion failure. Restored wording and ran $env:ICONPRESS_TEST_TK='1' then .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-m5-easy-exports4. 328 passed in 26.39s. git diff --check passed. No real provider key read, paid requests, commit, push or new executable. M6 packaging pending.
+
+
+## E037 - 2026-12-14 Eastern - Connect AI interpretation to search
+
+- Read project context and existing tests. Interpret previously replaced text and left the prior counts on screen until Search & verify. Updated Windows app, AI settings, provider guidance, Tk tests, README and M4 guide. Search with AI now submits validated keywords to the selected source through the same search path. Optional keyword review preserves previous flow. Restore description recovers literal text. Changed text or search scope, missing keys and failures prevent automatic submission. Preferences remain unchanged.
+- Free AdvisorService queries with limit 5 and defaults gave two eligible for photo printing press, three eligible and two review for printing press. User-specific AI output unknown. Tk button check with simulated text output photo printing press and live default Openverse/Commons returned two visible eligible rows. No real AI calls or credentials. Launched separate One-click AI search window with original example ready.
+- ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test-m5-easy-aisearch1 passed 330 tests in 30.48s. git diff --check passed. No new binary, commit or push. M6 remains next.

@@ -8,7 +8,8 @@ import os
 import queue
 from uuid import UUID
 import tkinter as tk
-from tkinter import ttk
+from tkinter import filedialog, ttk
+from iconpress.clients.windows.export_options import choose_formats, show_saved
 import webbrowser
 
 from PIL import Image, ImageTk
@@ -16,8 +17,9 @@ from PIL import Image, ImageTk
 from iconpress.domain.verification import Preferences
 from iconpress.domain.intent import ReasoningConfig
 from iconpress.services.advisor import AdvisorError, AdvisorService, AdvisorSession, display
-from iconpress.services.intent import IntentError, IntentService
-from iconpress.services.editing import EditingService
+from iconpress.services.intent import IntentError, IntentService, MissingIntentKey
+from iconpress.clients.windows.provider_setup import TEXT_MODELS
+from iconpress.services.editing import EditingError, EditingService
 from iconpress.version import DISPLAY_NAME
 
 USES = {"Private use": "private", "Noncommercial sharing": "noncommercial",
@@ -50,14 +52,18 @@ class AdvisorApp:
             self.service.verifier, self.service.media_fetch, self.intent_service.credentials, self.service.policy_loader)
         self.editor_window = None
         self.editing_active = False
-        if os.environ.get("ICONPRESS_REASONING_MODEL"):
-            try:
-                self.reasoning_config = ReasoningConfig(os.environ.get("ICONPRESS_REASONING_PROVIDER", "google"), os.environ["ICONPRESS_REASONING_MODEL"])
-            except ValueError:
-                pass
+        provider = os.environ.get("ICONPRESS_REASONING_PROVIDER", "google")
+        try:
+            self.default_intent = ReasoningConfig(provider, os.environ.get("ICONPRESS_REASONING_MODEL") or TEXT_MODELS[provider][0])
+        except (KeyError, ValueError):
+            self.default_intent = None
+        if os.environ.get("ICONPRESS_REASONING_MODEL") or os.environ.get("ICONPRESS_REASONING_PROVIDER"):
+            self.reasoning_config = self.default_intent
         self.intent_result = None
+        self.review_keywords = tk.BooleanVar(root, False)
+        self.original_description = None
         self.intent_accepted_at = None
-        self.intent_message = tk.StringVar(value="Keyword search needs no key. AI interpretation sends only your description and may incur charges.")
+        self.intent_message = tk.StringVar(value="AI may cost money. It sends your description to the provider and the keywords to the search source.")
         self.executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="iconpress")
         self.events = queue.Queue()
         self.generation = 0
@@ -108,6 +114,8 @@ class AdvisorApp:
         top.pack(fill="x")
         ttk.Label(top, text=DISPLAY_NAME, font=("Segoe UI", 23, "bold")).pack(side="left")
         ttk.Label(top, text="Create with AI. Publish with provenance.", padding=(18, 0)).pack(side="left")
+        self.saved_button = ttk.Button(top, text="Re-export saved edit...", command=self.choose_saved)
+        self.saved_button.pack(side="right", padx=8)
         self.policy_label = ttk.Label(top, text="Policy 0.1.0 · Draft")
         self.policy_label.pack(side="right")
         search = ttk.Frame(root, padding=(20, 0, 20, 10))
@@ -128,7 +136,13 @@ class AdvisorApp:
         self.ai_settings_button.pack(side="left", padx=(0, 8))
         self.interpret_button = ttk.Button(ai, text="Interpret with AI", command=self.interpret)
         self.interpret_button.pack(side="left", padx=(0, 10))
-        ttk.Label(ai, textvariable=self.intent_message, wraplength=870).pack(side="left", fill="x", expand=True)
+        self.review_box = ttk.Checkbutton(ai, text="Review keywords first", variable=self.review_keywords,
+                                          command=self.update_intent_label)
+        self.review_box.pack(side="left", padx=(0, 8))
+        self.restore_button = ttk.Button(ai, text="Restore description", command=self.restore_description, state="disabled")
+        self.restore_button.pack(side="left", padx=(0, 8))
+        self.update_intent_label()
+        ttk.Label(ai, textvariable=self.intent_message, wraplength=445).pack(side="left", fill="x", expand=True)
         prefs = ttk.LabelFrame(root, text="Your intended use", padding=12)
         prefs.pack(fill="x", padx=20, pady=(0, 10))
         ttk.Combobox(prefs, textvariable=self.use, values=tuple(USES), state="readonly", width=28).grid(row=0, column=0, padx=(0, 14), sticky="w")
@@ -198,36 +212,82 @@ class AdvisorApp:
                             "Search again to find images matching your current license preferences.")
         self.render()
 
+    def choose_saved(self):
+        if self.busy or self.editing_active:
+            return
+        folder = filedialog.askdirectory(parent=self.root, title="Choose the existing IconPress export folder", mustexist=True)
+        if folder:
+            return choose_formats(self.root, lambda dest, teams: self.export_saved(folder, dest, teams))
+
+    def export_saved(self, folder, destination, teams):
+        if self.busy or self.editing_active:
+            return
+        self.busy = True
+        self._busy_controls(True)
+        prefs, token = self.session.preferences, self.generation
+        self.status.set("Checking the saved files and current source license...")
+        def valid():
+            return not self.closed and self.generation == token and self.session.preferences is prefs
+        def work():
+            try:
+                path = self.edit_service.export_saved(folder, prefs, destination, teams=teams, context_valid=valid)
+                self.events.put((token, "saved", path))
+            except Exception as exc:
+                message = str(exc) if isinstance(exc, EditingError) else "Could not export the saved edit."
+                self.events.put((token, "saved_error", message))
+        self.executor.submit(work)
+
     def open_ai_settings(self):
         if not self.busy and not self.editing_active:
             from iconpress.clients.windows.ai_settings import show_settings
             return show_settings(self)
 
     def _busy_controls(self, busy):
-        for button in (self.search_button, self.interpret_button, self.ai_settings_button):
+        self.restore_button.configure(state="disabled" if busy or self.editing_active or not self.original_description else "normal")
+        for button in (self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box):
             button.configure(state="disabled" if busy or self.editing_active else "normal")
+
+    def update_intent_label(self):
+        config = self.reasoning_config or self.default_intent
+        name = {"google": "Google", "openai": "OpenAI", "anthropic": "Anthropic"}
+        action = "Suggest keywords" if self.review_keywords.get() else "Search with AI"
+        self.interpret_button.configure(text=action + (f" ({name[config.provider]})" if config else ""))
+
+    def restore_description(self):
+        if self.original_description and not self.busy and not self.editing_active:
+            self.query.set(self.original_description)
+            self.original_description = None
+            self.restore_button.configure(state="disabled")
+            self.query_entry.focus_set()
+            self.status.set("Description restored. Choose Search & verify for literal search.")
 
     def interpret(self):
         if self.busy or self.editing_active:
             return
-        if self.reasoning_config is None:
-            self.status.set("Configure a provider, model and local key in AI settings first.")
+        config = self.reasoning_config or self.default_intent
+        if config is None:
+            self.status.set("Choose a valid text provider and model in AI settings.")
             self.open_ai_settings()
             return
         description = self.query.get()
+        review = self.review_keywords.get()
+        scope = (self.source.get(), self.limit.get())
         if not 1 <= len(description.strip()) <= 2000:
             self.status.set("Enter a description of 1-2000 characters for AI interpretation.")
             return
         self.generation += 1
-        token, config = self.generation, self.reasoning_config
+        token = self.generation
         self.busy = True
         self.preview_busy = False
         self._busy_controls(True)
+        self.result_message.set("Finding search keywords...")
         self.status.set(f"Interpreting with {config.provider} / {config.model}...")
         def work():
             try:
                 result = self.intent_service.parse(description, config)
-                self.events.put((token, "intent", (description, result)))
+                self.events.put((token, "intent", (description, result, review, scope)))
+            except MissingIntentKey as exc:
+                self.events.put((token, "intent_key", str(exc)))
             except Exception as exc:
                 message = str(exc) if isinstance(exc, IntentError) else "AI interpretation failed; use keyword search or review AI settings."
                 self.events.put((token, "intent_error", message))
@@ -284,22 +344,40 @@ class AdvisorApp:
                 continue
             if kind == "progress":
                 self.status.set(payload)
-            elif kind in {"intent", "intent_error"}:
+            elif kind in {"saved", "saved_error"}:
                 self.busy = False
                 self._busy_controls(False)
-                if kind == "intent_error":
-                    self.status.set(payload)
+                self.render()
+                if kind == "saved":
+                    self.status.set("Export complete: " + str(payload))
+                    show_saved(self.root, payload)
                 else:
-                    original, result = payload
+                    self.status.set(payload)
+            elif kind in {"intent", "intent_error", "intent_key"}:
+                self.busy = False
+                self._busy_controls(False)
+                self.render()
+                if kind in {"intent_error", "intent_key"}:
+                    self.status.set(payload)
+                    if kind == "intent_key":
+                        self.open_ai_settings()
+                else:
+                    original, result, review, scope = payload
                     if self.query.get() != original:
                         self.status.set("Description changed while AI ran. Result ignored; interpret again when ready.")
                         continue
+                    self.original_description = original
+                    self.restore_button.configure(state="normal")
                     self.intent_result = result
                     self.intent_accepted_at = datetime.now(timezone.utc)
                     self.query.set(result.intent.search_terms)
                     self.intent_message.set(f"Last AI: {result.provider} / requested {result.requested_model} / reported {result.reported_model or 'not reported'}. "
                                             f"Suggested use: {result.intent.requested_use}. Future edit: {display(result.intent.edit_prompt, 220)}")
-                    self.status.set("AI keywords ready. Review them, set your intended use/notice preferences, then Search & verify. No preferences were changed.")
+                    if review or scope != (self.source.get(), self.limit.get()):
+                        self.status.set("Keywords ready. Review them and click Search & verify.")
+                        self.result_message.set("Suggested keywords only. No new search yet.")
+                    else:
+                        self.search()
             elif kind in {"results", "error"}:
                 self.busy = False
                 self._busy_controls(False)

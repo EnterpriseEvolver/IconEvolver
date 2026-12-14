@@ -1,6 +1,19 @@
 # IconPress - source v0.3.0 (M5)
 
-IconPress combines Openverse discovery, exact-file Commons corroboration and deterministic license policy with a Windows advisor. M4 adds configured reasoning adapters; M5 adds local icon styles and gated Google and OpenAI image editing, comparison and PNG/ICO export with provenance and notices. Google text intent has a real smoke check; local editing and export were verified on a real Commons photo. Paid image generation has only passed mocked tests. See `docs/STATUS.md` for verified results.
+IconPress combines Openverse discovery, exact-file Commons corroboration and deterministic license policy with a Windows advisor. M4 adds configured reasoning adapters; M5 adds local icon styles and gated Google and OpenAI image editing, comparison and PNG/ICO export with provenance and notices. Google text intent has a real smoke check; local editing and export were verified on a real Commons photo. The user reported a successful live Google edit. OpenAI image editing remains mock-tested. See `docs/STATUS.md` for verified results.
+
+## Windows shortcut and Teams meeting exports
+
+After editing, select **Export for Windows / Teams**. Windows picks the right
+size from **icon.ico**. Keep that file in a permanent folder. Right-click your
+shortcut and choose **Properties > Shortcut > Change Icon > Browse**.
+
+For a meeting background, choose blurred edges or a center crop. In Teams
+select **Video effects > Add new** and upload **teams-background.png**.
+Only upload the PNG. The full folder contains the original, prompt and notices.
+To reuse a prior result, choose **Re-export saved edit** and select the
+complete export folder. Keep the original use and notice preferences.
+Formatting runs locally, with online source rechecks and no paid generation.
 
 ## M5: gated editing and export (source version 0.3.0)
 
@@ -20,13 +33,13 @@ and export a new bundle containing a 1024-square PNG, multi-size ICO, exact
 source/result bytes, attribution, artwork terms, evidence, provenance and hashes.
 Source, policy and preferences are checked again before upload and export.
 
-**315 offline tests passed**, including real Tk widgets and mocked Google and OpenAI HTTP.
+**330 offline tests passed**, including real Tk widgets and mocked Google and OpenAI HTTP.
 A labeled synthetic desktop demo displayed both images and exported a verified
 bundle. Those offline checks used no paid access. On December14, after the user
 reported enabling prepaid billing, one live image request returned HTTP400; no
 edited image/export was accepted. Model metadata lookup succeeded. A later user-run
 edit showed Nano Banana 3 rejected max_output_tokens. The adapter now omits
-that field for this model. Live success after the fix remains unverified.
+that field for this model. The user reported a successful Google edit after the fix.
 The updated editor provides **Error details** with masked Google messages,
 rejected fields, actual request endpoint/options and response headers. Restart
 the source app to load it; no additional paid call was made for this patch.
@@ -35,9 +48,16 @@ Existing ZIPs remain M3; M5 currently runs from source.
 
 ## M4: natural-language search (source version 0.2.0)
 
-M4 adds **AI settings** and **Interpret with AI** to the advisor. Choose Google,
+**Search with AI** shows the text provider and reuses its session,
+environment or Windows key. Google is the default. If no key is available,
+setup opens. Keys entered for a session are only available in that instance.
+The app searches the selected source with the extracted keywords and checks
+licenses. Select **Review keywords first** for suggestions only, then click
+**Search & verify** when ready. **Restore description** brings back your text.
+
+M4 adds **AI settings** and **Search with AI** to the advisor. Choose Google,
 OpenAI or Anthropic, select a suggested text model (or type a custom ID) and enter a masked local API key,
-then review extracted keywords before **Search & verify**. AI suggestions do not
+then search using a description. AI suggestions do not
 change licensing preferences or approval. Keyword search still works without AI.
 
 ```powershell

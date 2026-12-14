@@ -9,12 +9,30 @@ import os
 from pathlib import Path
 import tempfile
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 
 from iconpress.services.advisor import display
 from iconpress.services.raster import decode_image
 
-ICO_SIZES = ((16, 16), (32, 32), (48, 48), (256, 256))
+ICO_SIZES = tuple((size, size) for size in (16, 24, 32, 48, 64, 128, 256))
+TEAMS_SIZE = (1920, 1080)
+TEAMS_FILE = "teams-background.png"
+
+
+def teams_background(image, layout, size=TEAMS_SIZE):
+    """Render an opaque widescreen image, keeping the source aspect ratio."""
+    if layout not in ("fit", "crop"):
+        raise ValueError("Unknown Teams background layout.")
+    image = ImageOps.exif_transpose(image)
+    fill = ImageOps.fit(image, size, method=Image.Resampling.LANCZOS)
+    background = Image.new("RGB", size, (33, 42, 56))
+    background.paste(fill, mask=fill.getchannel("A"))
+    if layout == "fit" and image.width * size[1] != image.height * size[0]:
+        background = background.filter(ImageFilter.GaussianBlur(size[0] / 40))
+        front = ImageOps.contain(image, size, Image.Resampling.LANCZOS)
+        offset = ((size[0] - front.width) // 2, (size[1] - front.height) // 2)
+        background.paste(front, offset, front.getchannel("A"))
+    return background
 
 
 def digest(data):
@@ -43,9 +61,18 @@ def supplied_notices(snapshot):
     return result
 
 
-def bundle_files(artifact, export_evidence, export_decision, policy):
+def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=None, imported=False):
+    extras = {}
+    changes = ["aspect-preserving resize and transparent padding", "ICO variants"]
+    instructions = ""
     with decode_image(artifact.result.data, artifact.result.mime_type) as image:
-        fitted = ImageOps.contain(image, (1024, 1024), Image.Resampling.LANCZOS)
+        if teams is not None:
+            output = BytesIO()
+            teams_background(image, teams).save(output, format="PNG")
+            extras[TEAMS_FILE] = output.getvalue()
+            changes.append("Teams background 1920x1080, " + ("blurred fill" if teams == "fit" else "center crop"))
+            instructions = "Teams: Video effects > Add new. Select teams-background.png (1920 x 1080).\n"
+        fitted = ImageOps.contain(ImageOps.exif_transpose(image), (1024, 1024), Image.Resampling.LANCZOS)
         canvas = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
         canvas.paste(fitted, ((1024 - fitted.width) // 2, (1024 - fitted.height) // 2))
         png, ico = BytesIO(), BytesIO()
@@ -64,7 +91,7 @@ def bundle_files(artifact, export_evidence, export_decision, policy):
         f"Creator: {display(evidence.creator, 2_000_000)}", f"Supplied attribution: {display(evidence.attribution, 2_000_000)}",
         f"Source: https://commons.wikimedia.org/w/index.php?curid={evidence.page_id}",
         f"License: {license_uri}", "", f"Changes: {modification}. See provenance.json for details.",
-        "local aspect-preserving resize and transparent padding to 1024x1024; ICO size variants.",
+        ", ".join(changes) + ".",
         "Existing source notices and prior modification information: retained in source-evidence.json.",
         "Applicable source notices/disclaimers must accompany distribution.", "",
         "Source-supplied notices (untrusted, inert text):", *supplied_notices(evidence.snapshot), "",
@@ -89,6 +116,7 @@ def bundle_files(artifact, export_evidence, export_decision, policy):
               "No claim of copyright in AI-only elements that lack applicable copyright protection.\n"
               "These artwork terms do not relicense the application/software code.\n")
     files = {
+        **extras,
         "icon.png": png.getvalue(), "icon.ico": ico.getvalue(), source_name: artifact.original,
         edit_name: artifact.result.data,
         "ATTRIBUTION.txt": (attribution + "\n").encode("utf-8"),
@@ -97,7 +125,9 @@ def bundle_files(artifact, export_evidence, export_decision, policy):
         "policy.json": policy.document.encode("utf-8"),
         "README.txt": ("IconPress artwork export\n\nDistribute this folder's artwork with its applicable attribution and license notices.\n"
                        "original.* and edited.* retain the exact source/provider image bytes. icon.png is a padded 1024 square.\n"
-                       "icon.ico contains 16, 32, 48 and 256 pixel variants. Transparency is preserved.\n"
+                       "Windows: keep icon.ico in a permanent location. Right-click the shortcut, then choose\n"
+                       "Properties > Shortcut > Change Icon > Browse and select icon.ico. Windows chooses the size.\n"
+                       f"{instructions}"
                        "provenance.json records the source, decisions, prompt, actual provider/model metadata and hashes.\n"
                        "SHA256SUMS.json hashes every other bundle file; it does not hash itself.\n"
                        "Source metadata is untrusted historical evidence, not instructions or a legal certificate.\n"
@@ -112,7 +142,8 @@ def bundle_files(artifact, export_evidence, export_decision, policy):
         "provider": artifact.result.provider, "requested_model": artifact.result.requested_model,
         "reported_model": artifact.result.reported_model, "provider_request_id": artifact.result.request_id,
         "edit_prompt": artifact.prompt, "edited_at_utc": artifact.edited_at_utc,
-        "modifications": [modification, "aspect-preserving resize and transparent padding", "ICO variants"],
+        "modifications": [modification, *changes],
+        "imported_bundle": imported,
         "screening_status": "not screened", "artwork_license_uri": license_uri,
         "files_sha256": {name: digest(data) for name, data in files.items()},
     }

@@ -234,3 +234,62 @@ def test_openai_rejects_unusable_results(record, response):
     adapter = OpenAIImageEditor(ImageEditConfig("openai", "test-image"), "synthetic-key", transport)
     with pytest.raises(ImageProviderError, match="one valid PNG"):
         adapter.edit(record[1], "test prompt")
+
+
+@pytest.mark.parametrize("layout", ["fit", "crop", None])
+def test_reformat_saved_bundle_without_another_model_request(editing, tmp_path, layout):
+    service, item, prefs, config, editor, fetch, factory = editing
+    result = service.generate(item, prefs, "test", config)
+    original = service.export(result.handle, prefs, tmp_path / "old")
+    service.clear()
+    new = service.export_saved(original, prefs, tmp_path / "new", teams=layout)
+    assert not (original / "teams-background.png").exists()
+    assert (new / "edited.png").read_bytes() == (original / "edited.png").read_bytes()
+    with Image.open(new / "icon.ico") as ico:
+        assert {(s, s) for s in (16, 24, 32, 48, 64, 128, 256)} == ico.ico.sizes()
+    background = new / "teams-background.png"
+    assert background.exists() == bool(layout)
+    if layout:
+        with Image.open(background) as image:
+            assert image.mode == "RGB" and image.size == (1920, 1080)
+        assert json.loads((new / "SHA256SUMS.json").read_text())[background.name] == sha256(background.read_bytes()).hexdigest()
+    assert json.loads((new / "provenance.json").read_text())["imported_bundle"]
+    editor.edit.assert_called_once()
+
+
+@pytest.mark.parametrize("failure", ["edited", "preferences", "source", "context", "layout"])
+def test_reformat_fails_closed(editing, tmp_path, failure):
+    service, item, prefs, config, editor, fetch, factory = editing
+    result = service.generate(item, prefs, "test", config)
+    original = service.export(result.handle, prefs, tmp_path / "old")
+    if failure == "edited":
+        (original / "edited.png").write_bytes(b"changed")
+    if failure == "preferences":
+        prefs = Preferences()
+    if failure == "source":
+        service.verifier.verify.return_value = replace(item.evidence, revision=1234567)
+    with pytest.raises(EditingError):
+        service.export_saved(original, prefs, tmp_path / "new", teams="bad" if failure == "layout" else "fit",
+                             context_valid=lambda: failure != "context")
+    assert not (tmp_path / "new").exists()
+
+
+def test_teams_background_framing():
+    from iconpress.services.export import teams_background
+    original = Image.new("RGBA", (90, 90), "red")
+    original.paste("blue", (0, 0, 90, 15))
+    fit = teams_background(original, "fit", (160, 90))
+    crop = teams_background(original, "crop", (160, 90))
+    assert fit.getpixel((80, 3)) == (0, 0, 255)
+    assert crop.getpixel((80, 3)) == (255, 0, 0)
+
+
+def test_saved_export_default_label_capitalization(editing, tmp_path):
+    service, item, prefs, config, editor, _, _ = editing
+    prefs = replace(prefs, software_license_label="unspecified")
+    result = service.generate(item, prefs, "test", config)
+    original = service.export(result.handle, prefs, tmp_path / "old")
+    current = replace(prefs, software_license_label="Unspecified")
+    dest = service.export_saved(original, current, tmp_path / "saved")
+    assert (dest / "icon.ico").is_file()
+    editor.edit.assert_called_once()

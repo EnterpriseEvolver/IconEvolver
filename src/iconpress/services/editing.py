@@ -128,16 +128,34 @@ class EditingService:
             raise EditingError("Export context changed; export refused.")
         return latest, evaluate(artifact.asset, latest, preferences, policy), policy
 
-    def export(self, handle, preferences, destination, *, context_valid=lambda: True):
+    def export(self, handle, preferences, destination, *, teams=None, context_valid=lambda: True):
         if not isinstance(handle, str):
             raise EditingError("A service-issued result handle is required.")
         with self._lock:
             artifact = self._edits.get(handle)
         if artifact is None:
             raise EditingError("No current service-issued image result. Generate an eligible edit first.")
+        return self._publish(artifact, preferences, destination, teams, context_valid, False)
+
+    def export_saved(self, folder, preferences, destination, *, teams=None, context_valid=lambda: True):
+        from iconpress.services.saved_bundle import read_bundle
+        try:
+            artifact = read_bundle(folder)
+        except Exception:
+            raise EditingError("Choose a complete, unchanged IconPress export folder with its original and edited images.") from None
+        saved = artifact.preferences
+        if (saved.intended_use != preferences.intended_use or saved.accepts_credit != preferences.accepts_credit
+                or saved.accepts_share_alike != preferences.accepts_share_alike
+                or saved.software_license_label.casefold() != preferences.software_license_label.casefold()):
+            raise EditingError("Match the use, software license and notice settings in the saved provenance.json first.")
+        # Older builds recorded the default label with two different capitalizations.
+        preferences = saved
+        return self._publish(artifact, preferences, destination, teams, context_valid, True)
+
+    def _publish(self, artifact, preferences, destination, teams, context_valid, imported):
         try:
             evidence, decision, policy = self._authorize_export(artifact, preferences, context_valid)
-            files = bundle_files(artifact, evidence, decision, policy)
+            files = bundle_files(artifact, evidence, decision, policy, teams=teams, imported=imported)
             return write_new_bundle(destination, files,
                 authorize=lambda: self._authorize_export(artifact, preferences, context_valid))
         except EditingError:

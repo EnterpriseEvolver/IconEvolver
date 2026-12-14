@@ -3,7 +3,7 @@
 **December 14 update (E034)** A later user-run edit exposed Google's HTTP 400
 reason. Nano Banana 3 rejects max_output_tokens. The adapter omits it for this
 model and keeps the single-image and transport bounds. The SDK request body was
-tested offline. Live success still requires an explicitly authorized test.
+tested offline. The user subsequently reported a successful Google edit.
 Restart IconPress before trying the corrected request.
 
 Source **0.3.0 / M5**, branch `M5_Gated_image_editing`. Implemented and tested
@@ -86,7 +86,8 @@ $env:PYTHONPATH = 'src'
 5. Enter instructions and click the selected provider's **Edit** button (paid) when ready to send
    the verified original and prompt to that provider. Each edit starts from the original.
    Compare both displayed images.
-6. Click **Export PNG + ICO bundle** and choose a parent folder. A new uniquely
+6. Click **Export for Windows / Teams**. Choose a Teams layout or skip the
+   background, then choose a permanent parent folder. A new uniquely
    named subfolder is created. Changing prompt/model requires regeneration or
    restoring the original fields before export.
 
@@ -129,7 +130,17 @@ new folder only after final authorization; existing destinations are refused.
 ## Export contents
 
 - `icon.png`: 1024 × 1024 RGBA, aspect ratio preserved with transparent padding.
-- `icon.ico`: 16, 32, 48 and 256 pixel images.
+- `icon.ico` includes 16, 24, 32, 48, 64, 128 and 256 pixel images. Windows
+  selects a size. In shortcut properties select Change Icon and browse to this file.
+- Optional `teams-background.png` is an opaque 1920 x 1080 RGB PNG. Fit preserves
+  the whole edit with blurred edge fill. Crop fills the frame from the center.
+  Transparent regions are composited on a dark neutral background. In Teams,
+  choose Video effects > Add new and upload this PNG alone.
+- Re-export saved edit accepts a complete M5 export folder. The app checks
+  hashes, source and policy again and writes to a new folder. Use only your own
+  trusted exports. Hashes detect accidental changes and do not authenticate the
+  person who created a bundle. Imported provider history is marked in provenance.
+  Re-exporting never invokes the image model.
 - `original.png`/`.jpg`, `edited.png`/`.jpg`: exact source/provider bytes.
 - `ATTRIBUTION.txt`, `ARTWORK_LICENSE.txt`: source credit/link, modification
   disclosure, supplied notices and applicable artwork terms, including BY-SA
@@ -176,9 +187,8 @@ original bytes, displayed images, PNG/ICO sizes and ten verified file hashes.
 [Actual UI screenshot](screenshots/m5-edit-export/01-offline-synthetic-edit-export.png)
 captures the running demo, not a composed mockup or Google output.
 
-Remaining conditional acceptance: explicitly authorized live image editing after
-paid project access is enabled, followed by inspection/export of its actual
-output. M6 covers Windows packaging and clean-machine checks. Existing M3 ZIPs
+The user reported successful Google editing. Export of that particular
+result has not been independently verified. OpenAI editing remains mock-tested. M6 covers Windows packaging and clean-machine checks. Existing M3 ZIPs
 remain preserved; source changes do not update those executables.
 
 References checked during implementation:

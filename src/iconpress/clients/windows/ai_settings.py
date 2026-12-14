@@ -38,7 +38,7 @@ def show_settings(app):
     ttk.Entry(panel, textvariable=key, show="*", width=48).grid(row=2, column=1)
     ttk.Label(panel, text="Leave key blank to use an existing session, environment or Windows key.", wraplength=480).grid(row=3, column=0, columnspan=2, pady=6)
     ttk.Checkbutton(panel, text="Save this key in Windows Credential Manager", variable=remember).grid(row=4, column=0, columnspan=2, sticky="w")
-    ttk.Label(panel, text="Interpret with AI sends your description to the selected provider and may incur charges.\nNo images are sent. Provider/model availability depends on your account.", wraplength=480).grid(row=5, column=0, columnspan=2, pady=10)
+    ttk.Label(panel, text="The AI button sends your description to the selected provider and may incur charges.\nNo images are sent. Provider/model availability depends on your account.", wraplength=480).grid(row=5, column=0, columnspan=2, pady=10)
     ttk.Label(panel, textvariable=message, wraplength=480).grid(row=6, column=0, columnspan=2, pady=8)
     guide = ttk.LabelFrame(panel, text="Guided setup - start here if you need a key", padding=14)
     guide.grid(row=0, column=2, rowspan=10, sticky="nsew", padx=(20, 0))
@@ -102,10 +102,11 @@ def show_settings(app):
             message.set(str(exc))
             return
         app.reasoning_config = config
+        app.update_intent_label()
         app.image_model = planned_image
         key.set("")
         google_key.set("")
-        app.status.set(f"AI configured: {config.provider} / {config.model}. Select Interpret with AI to send your description.")
+        app.status.set(f"AI configured: {config.provider} / {config.model}. Use the AI button to send your description.")
         window.destroy()
     def forget():
         key.set("")

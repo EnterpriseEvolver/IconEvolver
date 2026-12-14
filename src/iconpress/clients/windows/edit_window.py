@@ -1,19 +1,17 @@
 """Explicit paid edit action, side-by-side results and guarded export."""
 
-from datetime import datetime, timezone
 from io import BytesIO
 import json
-from pathlib import Path
 import queue
 import threading
 import webbrowser
 import tkinter as tk
-from tkinter import filedialog, ttk
+from tkinter import ttk
 from tkinter.scrolledtext import ScrolledText
-from uuid import uuid4
 
 from PIL import Image, ImageTk
 
+from iconpress.clients.windows.export_options import choose_formats, show_saved
 from iconpress.clients.windows.provider_setup import GOOGLE_IMAGE_MODELS, OPENAI_IMAGE_MODELS, SETUP
 from iconpress.credentials.store import CredentialError
 from iconpress.domain.editing import ImageEditConfig, LOCAL_PRESETS
@@ -68,7 +66,7 @@ class EditWindow:
         actions.pack(fill="x", pady=12)
         self.generate_button = ttk.Button(actions, text="Edit with Google (paid)", command=self.generate)
         self.generate_button.pack(side="left", padx=(0, 8))
-        self.export_button = ttk.Button(actions, text="Export PNG + ICO bundle", command=self.choose_export, state="disabled")
+        self.export_button = ttk.Button(actions, text="Export for Windows / Teams...", command=self.choose_export, state="disabled")
         self.export_button.pack(side="left", padx=(0, 8))
         self.key_button = ttk.Button(actions, text="Set up key", command=self.setup_key)
         self.key_button.pack(side="left")
@@ -234,13 +232,9 @@ class EditWindow:
     def choose_export(self):
         if not self._current_result() or self.busy or not self.valid():
             return
-        parent = filedialog.askdirectory(parent=self.window, title="Choose the parent folder for a new IconPress export", mustexist=True)
-        if not parent:
-            return
-        name = "IconPress-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S") + "-" + uuid4().hex[:8]
-        self.export_to(Path(parent) / name)
+        return choose_formats(self.window, self.export_to, self.result.edited_png)
 
-    def export_to(self, destination):
+    def export_to(self, destination, *, teams=None):
         if not self._current_result() or self.busy or not self.valid():
             return
         handle = self.result.handle
@@ -248,7 +242,7 @@ class EditWindow:
         self.message.set("Rechecking source/policy and preparing a new export bundle...")
         def work():
             try:
-                path = self.service.export(handle, self.preferences, destination, context_valid=self.valid)
+                path = self.service.export(handle, self.preferences, destination, teams=teams, context_valid=self.valid)
                 self.events.put(("exported", path))
             except Exception as exc:
                 message = str(exc) if isinstance(exc, EditingError) else "Export did not complete; no new complete bundle was published."
@@ -280,6 +274,7 @@ class EditWindow:
                 self.export_button.configure(state="normal")
             elif kind == "exported":
                 self.message.set("Export complete: " + str(value))
+                show_saved(self.window, value)
             else:
                 if self.result is None:
                     self.image_labels[1].configure(image="", text="Edit failed. See the message below.")

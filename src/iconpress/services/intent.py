@@ -8,6 +8,10 @@ class IntentError(Exception):
     """Safe error for UI; no SDK message, response body, key or traceback."""
 
 
+class MissingIntentKey(IntentError):
+    """The selected provider has no configured credential."""
+
+
 class IntentService:
     def __init__(self, credentials=None, factory=None):
         self.credentials = credentials if credentials is not None else CredentialStore()
@@ -31,7 +35,7 @@ class IntentService:
             config = ReasoningConfig(config.provider, config.model)
             key = self.credentials.get(config.provider)
             if not key:
-                raise IntentError("No API key configured. Open AI settings or use keyword search.")
+                raise MissingIntentKey(f"No API key found for {config.provider}. Set one up or use keyword search.")
             valid_key(key)
             if key in description or key in config.model:
                 raise IntentError("API key detected in description/model. Remove it and use the masked key field.")

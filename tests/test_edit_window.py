@@ -207,3 +207,19 @@ def test_free_edit_export_without_keys_or_upload(editor, tmp_path, style):
     assert "AI-assisted" not in (dest / "ATTRIBUTION.txt").read_text()
     provider.edit.assert_not_called()
     window.service.credentials.get.assert_not_called()
+
+
+def test_export_options_select_teams(editor, tmp_path, monkeypatch):
+    from tkinter import ttk
+    from iconpress.clients.windows import export_options
+    window, provider = editor
+    window.generate()
+    finish_edit(window)
+    monkeypatch.setattr(export_options.filedialog, "askdirectory", lambda **kwargs: str(tmp_path))
+    dialog = window.choose_export()
+    widgets = dialog.winfo_children()[0].winfo_children()
+    next(w for w in widgets if isinstance(w, ttk.Radiobutton) and w["value"] == "crop").invoke()
+    next(w for w in widgets if isinstance(w, ttk.Button)).invoke()
+    finish_edit(window)
+    assert list(tmp_path.glob("IconPress-*/teams-background.png"))
+    provider.edit.assert_called_once()
