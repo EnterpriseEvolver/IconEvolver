@@ -1,0 +1,12 @@
+{
+  "tested_at_utc": "2026-12-14T05:07:25.073911+00:00",
+  "operation": "model metadata GET only; no generation",
+  "requested_model": "gemini-nano-banana-3",
+  "success": true,
+  "name": "models/gemini-nano-banana-3",
+  "supported_actions": [
+    "generateContent",
+    "countTokens",
+    "batchGenerateContent"
+  ]
+}

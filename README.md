@@ -12,7 +12,10 @@ Source, policy and preferences are checked again before upload and export.
 
 **276 offline tests passed**, including real Tk widgets and mocked Google SDK HTTP.
 A labeled synthetic desktop demo displayed both images and exported a verified
-bundle. Paid access is not enabled; no live image call or billing change was made.
+bundle. Those offline checks used no paid access. On December14, after the user
+reported enabling prepaid billing, one live image request returned HTTP400; no
+edited image/export was accepted. Model metadata lookup succeeded. Live image
+acceptance remains blocked pending the detailed Google error; no retry was made.
 See [M5 instructions, screenshot and limits](docs/M5_GATED_EDITING.md).
 Existing ZIPs remain M3; M5 currently runs from source.
 

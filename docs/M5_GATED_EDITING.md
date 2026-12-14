@@ -6,6 +6,18 @@ Gemini access is not enabled. **No live image-model request, billing change or
 M5 executable build was made.** Earlier Google text-intent acceptance does not
 establish image-model access.
 
+**December 14 live update:** the user reports $20 prepaid credit and a $5 cap.
+The first controlled real image request returned HTTP400 after source/policy
+checks; no image or export was accepted and no retry was made. A separate model
+metadata GET recognized the key/model and generateContent capability, but does
+not verify paid project access. Current error handling discarded the detailed
+Google reason, so the cause remains unknown. See
+[failed live report](m5-live-acceptance.json),
+[model metadata check](m5-model-metadata-check.json) and
+[actual failure screenshot](screenshots/m5-edit-export/02-live-google-http400.png).
+Actual charges were not inspected. Offline success below remains distinct from
+this failed live attempt; detailed masked provider diagnostics are needed next.
+
 ## Using the source application
 
 ```powershell
