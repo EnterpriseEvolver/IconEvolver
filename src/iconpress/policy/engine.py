@@ -144,10 +144,11 @@ def evaluate(asset: Asset, evidence: Evidence | None, preferences: Preferences, 
         if not all((evidence.page_id, evidence.revision, evidence.media_sha1,
                     evidence.media_timestamp, evidence.media_url, evidence.width, evidence.height)):
             reasons.append("SOURCE_UNAVAILABLE")
-        if evidence.media_url != asset.media_url:
+        if evidence.media_url and evidence.media_url != asset.media_url:
             reasons.append("IDENTITY_MISMATCH")
         if not evidence.license_uri:
-            reasons.append("LICENSE_MISSING")
+            if "SOURCE_UNAVAILABLE" not in evidence.reasons:
+                reasons.append("LICENSE_MISSING")
         elif not asset.declared_license_uri and evidence.license_uri in (CC0, MARK):
             reasons.append("LICENSE_MISSING")
         elif not agency and evidence.license_uri != declared:

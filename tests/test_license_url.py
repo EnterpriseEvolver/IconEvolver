@@ -121,7 +121,7 @@ def test_url_dialog(sample, tmp_path, monkeypatch, tk_root):
         dialog.entry.insert(0, FILE)
         dialog.run.invoke()
         finish(app, lambda: dialog.closed and not app.busy)
-        assert "Validated" in app.tree.item("0", "values")
+        assert "Policy eligible" in app.tree.item("0", "values")
         assert app.edit_button.instate(["!disabled"])
         model.assert_called_once()
         app.license_url_button.invoke()
@@ -132,7 +132,7 @@ def test_url_dialog(sample, tmp_path, monkeypatch, tk_root):
         detail, = [w for w in dialog.window.winfo_children() if isinstance(w, tk.Toplevel)]
         assert detail.title() == "AI license assessment"
         assert model.call_count == 2
-        assert "Validated" in app.tree.item("0", "values")
+        assert "Policy eligible" in app.tree.item("0", "values")
         dialog.close()
     finally:
         app.close()

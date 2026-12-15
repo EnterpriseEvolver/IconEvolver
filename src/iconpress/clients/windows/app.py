@@ -312,7 +312,10 @@ class AdvisorApp:
         self.preview_button.pack(side="left", padx=(0, 8))
         self.source_button = ttk.Button(actions, text="Source ↗", width=-1, command=self.open_source, state="disabled")
         self.source_button.pack(side="left")
-        self.review_license = ttk.Button(actions, text="Test license with AI", width=-1,
+        self.verify_license = ttk.Button(actions, text="Verify license", width=-1,
+                                         command=self.verify_source, state="disabled")
+        self.verify_license.pack(side="left", padx=(8, 0))
+        self.review_license = ttk.Button(actions, text="AI review...", width=-1,
                                          command=self.test_license, state="disabled")
         self.review_license.pack(side="left", padx=(8, 0))
         self.accept_button = ttk.Button(right, command=self.toggle_acceptance)
@@ -323,9 +326,9 @@ class AdvisorApp:
         self.original_button.pack(side="left", padx=(0, 8))
         self.edit_button = ttk.Button(output, text="Edit & export...", command=self.open_editor, state="disabled")
         self.edit_button.pack(side="left")
-        for button in (self.preview_button, self.source_button, self.review_license,
+        for button in (self.preview_button, self.source_button, self.verify_license, self.review_license,
                        self.accept_button, self.original_button, self.edit_button):
-            button.configure(padding=(10, 4))
+            button.configure(padding=(5 if button.master is actions else 10, 4))
         self.edit_hint = tk.StringVar(root)
         self.hint_label = ttk.Label(right, textvariable=self.edit_hint, wraplength=390)
         self.hint_label.pack(fill="x", padx=10, pady=(2, 6))
@@ -397,7 +400,36 @@ class AdvisorApp:
             self.status.set("Terms accepted for this image until you search again or change preferences.")
         else:
             self.footer_error("Review the current decision before continuing.", "License review")
+        self.render_decision(index)
+
+    def render_decision(self, index):
+        decision = self.session.rows()[index][2]
+        if self.selected() == index and self.filter.get() not in ("all", decision.status):
+            self.filter.set("all")
         self.render()
+        return decision
+
+    def verify_source(self):
+        index = self.selected()
+        if index is None or self.busy or self.editing_active or index in self.refresh_queue:
+            return
+        _, record, decision = self.session.rows()[index]
+        if decision.status == "eligible" or "SOURCE_UNAPPROVED" in decision.reason_codes:
+            return
+        token = self.generation
+        self.busy = True
+        self._busy_controls(True)
+        self.inspect()
+        self.status.set("Checking the original Commons file and license for free...")
+
+        def work():
+            try:
+                evidence = self.service.verifier.verify(record.asset)
+            except Exception:
+                evidence = None
+            self.events.put((token, "source_check", (index, record, evidence)))
+
+        self.executor.submit(work)
 
     def test_url(self):
         if not self.busy and not self.editing_active:
@@ -774,7 +806,23 @@ class AdvisorApp:
                 continue
             if token != self.generation:
                 continue
-            if kind in ("license_note", "license_error"):
+            if kind == "source_check":
+                self.busy = False
+                self._busy_controls(False)
+                index, record, evidence = payload
+                results = self.session.results
+                if not results or index >= len(results.records) or results.records[index] is not record:
+                    self.render()
+                    continue
+                rows = list(results.records)
+                rows[index] = replace(record, evidence=evidence)
+                self.session.results = replace(results, records=tuple(rows))
+                self.session.accepted.pop(index, None)
+                self.refresh_errors.pop(index, None)
+                decision = self.render_decision(index)
+                self.status.set(f"{display(record.asset.title, 80)} · {LABELS[decision.status]} · "
+                                + decision.explanations[0])
+            elif kind in ("license_note", "license_error"):
                 self.busy = False
                 self._busy_controls(False)
                 if kind == "license_error":
@@ -789,14 +837,17 @@ class AdvisorApp:
                         rows[index] = replace(record, evidence=replace(record.evidence,
                                                                      retrieved_at_utc=note.snapshot_time))
                         self.session.results = replace(results, records=tuple(rows))
-                    self.render()
-                    decision = self.session.rows()[index][2]
+                    decision = self.render_decision(index)
                     if "VERIFIED_TEXT_GRANT" in decision.obligations:
-                        message = "Validated for use, editing and packaging without mandatory credit."
+                        message = "Policy eligible. Validated for use, editing and packaging without mandatory credit."
                     elif decision.status == "eligible":
                         message = "This image already qualifies under its verified terms."
+                    elif self.session.can_accept(decision):
+                        message = "Review and accept the terms shown above Save to enable editing."
                     else:
                         message = "Editing remains disabled. " + decision.explanations[0]
+                        if note.rating == "Favorable":
+                            message += " A favorable AI rating cannot override restrictions or replace an exact, unconditional file license."
                     self.status.set(message)
                     messagebox.showinfo("AI license assessment",
                                         display(record.asset.title, 100) + "\n\n" + message
@@ -1015,7 +1066,7 @@ class AdvisorApp:
             license_text = ("US federal" if record.evidence and record.evidence.license_uri == STATUTE
                             else display(f"{a.license_code or '?'} {a.license_version or ''}", 35))
             if "VERIFIED_TEXT_GRANT" in decision.obligations:
-                label, license_text = "Validated", "No credit"
+                label, license_text = "Policy eligible", "No credit"
             self.tree.insert("", "end", iid=str(index), text="—", values=(display(a.title, 120), display(a.source, 30), license_text, label), tags=(decision.status,), **kwargs)
         results = self.session.results
         if not self.busy:
@@ -1096,7 +1147,8 @@ class AdvisorApp:
             self.root.after_cancel(self.preview_timer)
             self.preview_timer = None
         self.accept_button.pack_forget()
-        self.review_license.configure(state="disabled", text="Test license with AI")
+        self.verify_license.configure(state="disabled")
+        self.review_license.configure(state="disabled", text="AI review...")
         self.edit_hint.set("Select an image to check editing requirements.")
         for text in self.details.values():
             text.configure(state="normal")
@@ -1118,14 +1170,19 @@ class AdvisorApp:
             agency = verified_agency(asset, evidence)
             path = license_review.report_path(record, self.session.preferences, self.service.policy_loader())
             note = license_review.read_report(path)
-            if path and not self.busy and not self.editing_active:
-                self.review_license.configure(state="normal", text=f"AI: {note.rating}..." if note else "Test license with AI")
+            if (not eligible and "SOURCE_UNAPPROVED" not in decision.reason_codes
+                    and not self.busy and not self.editing_active and index not in self.refresh_queue):
+                self.verify_license.configure(state="normal")
+            if path and not self.busy and not self.editing_active and index not in self.refresh_queue:
+                self.review_license.configure(state="normal", text=f"AI: {note.rating}..." if note else "AI review...")
             hint = "Save includes the original, shortcut icon and Teams background."
             if not eligible:
                 reason = next((message for code, message in zip(decision.reason_codes, decision.explanations)
                                if code not in {"FEDERAL_SCOPE", "ATTRIBUTION_DECLINED", "SHARE_ALIKE_DECLINED"}),
                               decision.explanations[0])
                 hint = "Edit disabled · " + reason
+                if "SOURCE_UNAVAILABLE" in decision.reason_codes and "SOURCE_UNAPPROVED" not in decision.reason_codes:
+                    hint = "Click Verify license to retry Commons for free. AI review needs a verified file."
                 if decision.reason_codes == ("FEDERAL_SCOPE",):
                     hint = f"Edit disabled · Review {agency} restrictions and confirm U.S. use above."
             elif self.busy or self.editing_active:

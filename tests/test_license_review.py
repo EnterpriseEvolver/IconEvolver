@@ -290,7 +290,7 @@ def test_ui_text_grant(sample, tmp_path, monkeypatch, tk_root):
         app.review_license.invoke()
         finish(app, lambda: not app.busy)
         assert app.edit_button.instate(["!disabled"]) and app.original_button.instate(["!disabled"])
-        assert "Validated" in app.tree.item("0", "values") and app.validation_timer
+        assert "Policy eligible" in app.tree.item("0", "values") and app.validation_timer
         assert "No credit" in app.edit_hint.get()
         stub.assert_called_once()
     finally:

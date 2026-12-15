@@ -716,3 +716,54 @@ def test_footer_keeps_full_error_and_clears_on_success(app):
     app.search()
     finish(app, lambda: not app.busy)
     assert not app.error_details and not app.error_link.winfo_manager()
+
+
+def test_retry_missing_commons_license(app, record):
+    from iconpress.domain.verification import fingerprint
+    row, _ = record
+    uri = "https://creativecommons.org/publicdomain/zero/1.0/"
+    asset = replace(row.asset, license_code="cc0", license_version="1.0", declared_license_uri=uri)
+    fresh = replace(row.evidence, asset_fingerprint=fingerprint(asset), license_uri=uri)
+    failed = replace(fresh, page_id=None, revision=None, media_url=None, media_sha1=None,
+                     license_uri=None, reasons=("SOURCE_UNAVAILABLE",))
+    row = replace(row, asset=asset, evidence=failed)
+    app.session.results = AdvisorResults("retry", (row,), 1, 0, utcnow().isoformat())
+    app.filter.set("review")
+    app.service.verifier = MagicMock()
+    app.service.verifier.verify.side_effect = [failed, fresh]
+    app.render()
+    assert app.session.rows()[0][2].reason_codes == ("SOURCE_UNAVAILABLE",)
+    assert app.review_license.instate(["disabled"])
+    for expected in ("review", "eligible"):
+        assert app.verify_license.instate(["!disabled"])
+        app.verify_license.invoke()
+        assert app.verify_license.instate(["disabled"])
+        finish(app, lambda: not app.busy)
+        assert app.session.rows()[0][2].status == expected
+    assert app.selected() == 0 and app.filter.get() == "all"
+    assert "Policy eligible" in app.tree.item("0", "values")
+    assert "1 policy eligible" in app.summary.get()
+    assert app.edit_button.instate(["!disabled"]) and app.original_button.instate(["!disabled"])
+    assert app.review_license.instate(["!disabled"])
+    app.service.search.assert_not_called()
+
+
+def test_verify_does_not_accept_terms_or_bypass_provider(app, record):
+    row, _ = record
+    app.session.results = AdvisorResults("retry", (row,), 1, 0, utcnow().isoformat())
+    app.filter.set("blocked")
+    app.service.verifier = MagicMock()
+    app.service.verifier.verify.return_value = row.evidence
+    app.render()
+    app.verify_license.invoke()
+    finish(app, lambda: not app.busy)
+    assert app.session.rows()[0][2].status == "blocked"
+    app.accept_button.invoke()
+    assert app.selected() == 0 and app.session.rows()[0][2].status == "eligible"
+    assert app.edit_button.instate(["!disabled"])
+    other = replace(row, asset=replace(row.asset, source="flickr"), evidence=None)
+    app.session.results = replace(app.session.results, records=(other,))
+    app.render()
+    assert app.verify_license.instate(["disabled"])
+    app.verify_source()
+    app.service.verifier.verify.assert_called_once_with(row.asset)
