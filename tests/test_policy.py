@@ -69,7 +69,7 @@ def test_exact_source_and_policy(sample):
     assert evidence.creator == "Synthetic Creator"
     decision = evaluate(asset, evidence, preferences, Policy.load())
     assert decision.status == "eligible" and decision.reason_codes == ("ELIGIBLE",)
-    assert decision.policy_version == "0.2.0" and decision.screening_status == "not screened"
+    assert decision.policy_version == "0.3.0" and decision.screening_status == "not screened"
     assert "CREDIT_CREATOR" in decision.obligations
 
 
@@ -330,7 +330,7 @@ def test_cli_policy_counts_and_preferences(sample, capsys):
         assert main(["synthetic", "--live", "--verify", "--accept-credit", "--source", "wikimedia"]) == 0
         output = json.loads(capsys.readouterr().out)
         assert output["counts"] == {"eligible": 1, "review": 0, "blocked": 0}
-        assert output["policy_version"] == "0.2.0"
+        assert output["policy_version"] == "0.3.0"
         assert output["records"][0]["evidence"]["page_id"] == 1234
         assert main(["synthetic", "--live", "--verify"]) == 0
         assert json.loads(capsys.readouterr().out)["counts"]["blocked"] == 1

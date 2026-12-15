@@ -137,18 +137,23 @@ if your use is within the United States and you have the necessary permissions.
 Other government files and unsupported claims remain subject to review.
 See [policy and references](docs/LICENSE_POLICY.md).
 
-**Test license with AI** offers a separate, optional paid text assessment.
-Configure a text model in **AI settings**. After confirmation IconPress rechecks
-the exact Commons revision and sends its public file description, rights
-metadata and intended use. No image or private draft is uploaded. A saved
-**Favorable**, **Concern** or **Unclear** note appears on the button and in
-**Decision & obligations**. Click the saved rating to read it again for free.
-Another test requires confirmation. An AI opinion cannot grant editing rights.
+**Test license with AI** can unlock **Edit & export** for a Commons image
+whose rights were unclear. Choose a text model in **AI settings**. After you
+confirm a potentially paid request, IconPress rechecks the file and sends
+public page text, metadata and intended use. It sends no image or private draft.
 
-Notes are plain JSON under %LOCALAPPDATA%/IconPress/LicenseReviews. A changed
-revision, file hash, metadata snapshot, use, software license setting or policy
-selects a different note. Very long pages and unmatched sources are not sent.
-This preview uses policy 0.2.0. Keep the previous build for re-exporting bundles
+**Validated** means the model cited a supported grant that IconPress matched
+to the file. The grant must allow use, editing, redistribution in a package
+and commercial use without required credit or other conditions. **Favorable**
+alone leaves unresolved issues in place. Open **Decision & obligations** for
+details. A saved result can be read for free.
+
+The local JSON record under `%LOCALAPPDATA%/IconPress/LicenseReviews` expires
+15 minutes after metadata retrieval. Changing the revision, file hash, metadata,
+use, software license setting or policy invalidates the match. Reopening the
+image does not renew validation or start a paid call. Very long pages and
+unmatched sources are not sent.
+This preview uses policy 0.3.0. Keep the previous build for re-exporting bundles
 bound to the earlier policy.
 
 Before using Google, open **AI settings** or choose Google in the editor.
@@ -378,7 +383,7 @@ uv run --no-sync python -m iconpress 'red panda' --source wikimedia --limit 5 --
 
 Supported conditional licenses are CC0 1.0, CC BY 4.0 and CC BY-SA 4.0. Public Domain Mark requires review; unsupported licenses/versions are blocked. Missing/ambiguous licenses, creator conflicts, restrictions, source errors and mismatched or replaced files cannot authorize editing. Commons title links and exact numeric `curid` links are supported. Metadata snapshots retain relevant attribution and licensing fields with SHA-256, page ID, description revision, upload timestamp and file SHA-1. HTML metadata stays inert text. A snapshot corroborates source assertions, not ownership.
 
-Policy comes from `policy/license_rules.v0.2.0.json`. Missing, malformed, duplicate-key or unsupported policy disables approval. The schema validator accepts only the documented v0.2.0 semantics; policy expansion requires a reviewed new version. Evidence expires after 15 minutes; changing preferences re-evaluates retained evidence without refetching. AI screening is explicitly **not screened**.
+Policy comes from `policy/license_rules.v0.3.0.json`. Missing, malformed, duplicate-key or unsupported policy disables approval. The schema validator accepts only the documented v0.3.0 semantics; policy expansion requires a reviewed new version. Evidence expires after 15 minutes; changing preferences re-evaluates retained evidence without refetching. AI screening is explicitly **not screened**.
 
 `GuardedEditor` ignores caller approval flags: it evaluates policy, refreshes exact source evidence, downloads only eligible original PNG/JPEG bytes, verifies their source SHA-1, type, dimensions, single-frame format and decode integrity, then refreshes source evidence and checks policy again before invoking an injected editor. It returns source SHA-256 alongside the result and decision. M5's connected editing service builds on this boundary and rechecks policy/source identity during export.
 
@@ -398,7 +403,7 @@ Official implementation references: [Commons imageinfo](https://www.mediawiki.or
 - `docs/DESIGN_BASELINE_v0.1.0.md`: dated design record, immutable after publication.
 - `docs/PROJECT_SPEC.md`: functional requirements and testable acceptance criteria.
 - `docs/ARCHITECTURE.md`: contracts, data flow and runtime provider portability.
-- `docs/LICENSE_POLICY.md` and `policy/license_rules.v0.2.0.json`: conservative draft policy and machine-readable rules.
+- `docs/LICENSE_POLICY.md` and `policy/license_rules.v0.3.0.json`: conservative draft policy and machine-readable rules.
 - `docs/MILESTONES.md`, `docs/STATUS.md`: execution plan and actual handoff state.
 - `docs/AGENT_GUIDE.md`: shared agent instructions; `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` are thin entrypoints.
 - `docs/VIBE_CODING_LOG.md`, `docs/SUBMISSION.md`: coursework evidence and submission checklist.

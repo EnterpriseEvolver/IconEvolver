@@ -154,7 +154,7 @@ class AdvisorApp:
         ttk.Label(top, text=DISPLAY_NAME, font=("Segoe UI", 23, "bold")).pack(side="left")
         self.saved_button = ttk.Button(top, text="Re-export saved edit...", command=self.choose_saved)
         self.saved_button.pack(side="right", padx=8)
-        self.policy_label = ttk.Label(top, text="Policy 0.2.0 · Draft")
+        self.policy_label = ttk.Label(top, text="Policy 0.3.0 · Draft")
         self.policy_label.pack(side="right")
         description = ttk.Frame(root, padding=(20, 0, 20, 8))
         description.pack(fill="x")
@@ -299,6 +299,7 @@ class AdvisorApp:
         self.tree.tag_configure("review", foreground="#8a5600")
         self.tree.tag_configure("blocked", foreground="#a12639")
         self.tree.bind("<<TreeviewSelect>>", lambda _: self.inspect())
+        self.validation_timer = None
         self.preview_source = None
         self.preview = ttk.Label(right, anchor="center")
         self.preview.pack(fill="x", pady=(0, 4))
@@ -320,6 +321,9 @@ class AdvisorApp:
         self.original_button.pack(side="left", padx=(0, 8))
         self.edit_button = ttk.Button(output, text="Edit & export...", command=self.open_editor, state="disabled")
         self.edit_button.pack(side="left")
+        for button in (self.preview_button, self.source_button, self.review_license,
+                       self.accept_button, self.original_button, self.edit_button):
+            button.configure(padding=(10, 4))
         self.edit_hint = tk.StringVar(root)
         self.hint_label = ttk.Label(right, textvariable=self.edit_hint, wraplength=390)
         self.hint_label.pack(fill="x", padx=10, pady=(2, 6))
@@ -330,7 +334,7 @@ class AdvisorApp:
         for name in ("Decision & obligations", "Source evidence"):
             panel = ttk.Frame(tabs)
             tabs.add(panel, text=name)
-            text = tk.Text(panel, wrap="word", font=("Segoe UI", 10), bg="white", fg="#172c40", relief="flat", padx=12, pady=10, width=48, height=8)
+            text = tk.Text(panel, wrap="word", font=("Segoe UI", 10), bg="white", fg="#172c40", relief="flat", padx=12, pady=5, width=48, height=8)
             scroll = ttk.Scrollbar(panel, command=text.yview)
             text.configure(yscrollcommand=scroll.set)
             scroll.pack(side="right", fill="y")
@@ -405,7 +409,7 @@ class AdvisorApp:
             return
         note = license_review.read_report(path)
         if note and not messagebox.askyesno("Saved AI license assessment",
-                note.description() + "\n\nAdvisory only. Run another potentially paid check?",
+                note.description() + "\n\nRun another potentially paid check?",
                 default="no", parent=self.root):
             return
         config = self.reasoning_config or self.default_intent
@@ -416,7 +420,7 @@ class AdvisorApp:
             f"{display(record.asset.title, 100)} · {prefs.intended_use} use\n\n"
             f"Send the public Commons file page text, rights metadata and intended use to "
             f"{config.provider} ({config.model})? Charges may apply. No image is sent.\n\n"
-            "The assessment is saved locally for this revision and use. It cannot grant rights or unlock editing.",
+            "An exact, unconditional no-credit grant can enable editing until the metadata expires. Results are saved locally.",
             default="no", parent=self.root)
         if not confirmed:
             return
@@ -434,7 +438,7 @@ class AdvisorApp:
             try:
                 note = license_review.review(self.service, self.intent_service, record, prefs, config,
                                              confirmed=confirmed, context_valid=valid)
-                self.events.put((token, "license_note", (record, note)))
+                self.events.put((token, "license_note", (index, record, note)))
             except license_review.ReviewError as exc:
                 self.events.put((token, "license_error", str(exc)))
         self.executor.submit(work)
@@ -755,15 +759,30 @@ class AdvisorApp:
             if kind in ("license_note", "license_error"):
                 self.busy = False
                 self._busy_controls(False)
-                self.render()
                 if kind == "license_error":
+                    self.render()
                     self.footer_error(payload, "AI license test")
                 else:
-                    record, note = payload
-                    self.status.set("AI assessment saved locally. Editing still requires verified eligibility.")
+                    index, record, note = payload
+                    results = self.session.results
+                    if results.records[index] is record and note.snapshot_time != record.evidence.retrieved_at_utc:
+                        # Only an explicit test of stale metadata can renew its timestamp.
+                        rows = list(results.records)
+                        rows[index] = replace(record, evidence=replace(record.evidence,
+                                                                     retrieved_at_utc=note.snapshot_time))
+                        self.session.results = replace(results, records=tuple(rows))
+                    self.render()
+                    decision = self.session.rows()[index][2]
+                    if "VERIFIED_TEXT_GRANT" in decision.obligations:
+                        message = "Validated for use, editing and packaging without mandatory credit."
+                    elif decision.status == "eligible":
+                        message = "This image already qualifies under its verified terms."
+                    else:
+                        message = "Editing remains disabled. " + decision.explanations[0]
+                    self.status.set(message)
                     messagebox.showinfo("AI license assessment",
-                                        display(record.asset.title, 100) + "\n\n" + note.description()
-                                        + "\n\nAdvisory only. Check Decision & obligations.", parent=self.root)
+                                        display(record.asset.title, 100) + "\n\n" + message
+                                        + "\n\n" + note.description(), parent=self.root)
             elif kind == "batch":
                 self.session.results = payload
                 redraw = True
@@ -941,8 +960,9 @@ class AdvisorApp:
     def render(self, keep_selection=True, keep_preview_message=False):
         selected = self.selected() if keep_selection else None
         policy = self.service.policy_loader().validated()
-        self.policy_label.configure(text="Policy 0.2.0 · Draft" if policy else "Policy invalid · approval disabled")
+        self.policy_label.configure(text="Policy 0.3.0 · Draft" if policy else "Policy invalid · approval disabled")
         records = self.session.rows()
+        self._schedule_validation_expiry(records)
         self._last_decisions = tuple((d.status, d.reason_codes, d.policy_sha256) for _, _, d in records)
         for index, record, decision in records:
             if index not in self.refresh_errors and self.session.expired_only(record, decision):
@@ -976,6 +996,8 @@ class AdvisorApp:
             kwargs = {"image": self.thumbnails[index]} if index in self.thumbnails else {}
             license_text = ("US federal" if record.evidence and record.evidence.license_uri == STATUTE
                             else display(f"{a.license_code or '?'} {a.license_version or ''}", 35))
+            if "VERIFIED_TEXT_GRANT" in decision.obligations:
+                label, license_text = "Validated", "No credit"
             self.tree.insert("", "end", iid=str(index), text="—", values=(display(a.title, 120), display(a.source, 30), license_text, label), tags=(decision.status,), **kwargs)
         results = self.session.results
         if not self.busy:
@@ -1011,6 +1033,21 @@ class AdvisorApp:
             self.tree.selection_set(str(rows[0][0]))
         self.inspect(keep_message=keep_preview_message)
 
+    def _schedule_validation_expiry(self, rows):
+        if self.validation_timer is not None:
+            self.root.after_cancel(self.validation_timer)
+            self.validation_timer = None
+        expiries = []
+        policy = self.service.policy_loader()
+        for _, record, decision in rows:
+            if "VERIFIED_TEXT_GRANT" in decision.obligations:
+                note = license_review.read_report(license_review.report_path(record, self.session.preferences, policy))
+                if note:
+                    expiries.append(note.expires)
+        if expiries:
+            delay = (min(expiries) - datetime.now(timezone.utc)).total_seconds()
+            self.validation_timer = self.root.after(max(1, int(delay * 1000) + 1), self.render)
+
     def _size_preview(self, event=None):
         panel = self.preview.master
         width = max(240, panel.winfo_width() - 24)
@@ -1022,7 +1059,9 @@ class AdvisorApp:
                     + self.hint_label.winfo_reqheight() + 113)
         if self.accept_button.winfo_manager():
             reserved += self.accept_button.winfo_reqheight()
-        height = max(42, panel.winfo_height() - reserved)
+        # Keep the license tabs readable even when a full-size preview and
+        # per-image acceptance button are both present.
+        height = max(42, min(120, panel.winfo_height() - reserved - 110))
         if photo.height() > height or photo.width() > width:
             thumb = ImageTk.getimage(photo)
             thumb.thumbnail((width, height), Image.Resampling.LANCZOS)
@@ -1075,6 +1114,9 @@ class AdvisorApp:
                 hint = "Edit disabled · Wait for the current task or close the active editor."
             elif agency:
                 hint = f"{agency} · U.S. scope confirmed. Retain credit and avoid endorsement."
+            if note and "VERIFIED_TEXT_GRANT" in decision.obligations and not self.busy and not self.editing_active:
+                hint = f"No credit required. Validation expires at {note.expires.astimezone():%H:%M:%S}."
+                self.review_license.configure(text="Validated...")
             if note and note.rating == "Concern":
                 hint = "AI flagged a concern. Read the saved note. " + hint
             self.edit_hint.set(hint)
@@ -1129,7 +1171,7 @@ class AdvisorApp:
                 explanation[2:2] = [f"{agency} · U.S. federal work, 17 USC 105. Check agency use restrictions.",
                                      "https://www.nasa.gov/nasa-brand-center/images-and-media/" if agency == "NASA" else STATUTE]
             if note:
-                explanation[2:2] = [note.description(), "Advisory only. This assessment cannot change eligibility."]
+                explanation[2:2] = [note.description(), "The independent file and source checks still apply."]
             self.details["Decision & obligations"].insert("end", "\n".join(explanation))
             facts = [f"Source page: {display(asset.source_page_url)}", f"Identity: {display(asset.canonical_source_id)}", f"Discovery retrieved: {self.session.results.retrieved_at_utc}", f"Policy: {decision.policy_version or 'invalid'}", f"Intent fingerprint: {decision.intent_fingerprint}"]
             if evidence:

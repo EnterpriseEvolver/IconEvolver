@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "policy_version": "0.3.0",
+  "status": "draft",
+  "default_decision": "review",
+  "approved_source_providers": ["wikimedia_commons"],
+  "require_source_identity_match": true,
+  "require_license_corroboration": true,
+  "allow_review_override": false,
+  "brand_use_decision": "review",
+  "rules": [
+    {"id": "CC0-1.0", "uri": "https://creativecommons.org/publicdomain/zero/1.0/", "commercial": true, "adapt_and_distribute": true, "requires_attribution": false, "requires_share_alike": false, "disposition": "conditional_eligible"},
+    {"id": "CC-BY-4.0", "uri": "https://creativecommons.org/licenses/by/4.0/", "commercial": true, "adapt_and_distribute": true, "requires_attribution": true, "requires_share_alike": false, "disposition": "conditional_eligible"},
+    {"id": "CC-BY-SA-4.0", "uri": "https://creativecommons.org/licenses/by-sa/4.0/", "commercial": true, "adapt_and_distribute": true, "requires_attribution": true, "requires_share_alike": true, "disposition": "conditional_eligible"},
+    {"id": "PUBLIC-DOMAIN", "uri": "https://creativecommons.org/publicdomain/mark/1.0/", "commercial": null, "adapt_and_distribute": null, "requires_attribution": null, "requires_share_alike": null, "disposition": "review", "reason": "PUBLIC_DOMAIN_UNVERIFIED"}
+  ],
+  "unsupported_license_families": ["CC-BY-NC", "CC-BY-NC-SA", "CC-BY-ND", "CC-BY-NC-ND"],
+  "text_grant": {"ttl_minutes": 15, "requires_exact_quote": true, "requires_no_credit": true},
+  "us_federal": {"agencies": ["NASA", "NOAA", "USGS"], "jurisdiction": "US", "requires_scope_confirmation": true},
+  "notes": "US federal works require exact agency, file revision, source and rights evidence. A time-limited text grant requires independent corroboration of the exact AI-extracted license and unconditional reuse rights."
+}

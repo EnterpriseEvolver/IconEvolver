@@ -1,6 +1,8 @@
 """Synthetic federal file revisions and mocked language model only."""
 from dataclasses import replace
 import os
+import json
+from datetime import datetime, timedelta
 from unittest.mock import MagicMock
 
 import pytest
@@ -15,6 +17,7 @@ from iconpress.services.editing import EditingService
 from iconpress.services.intent import IntentService
 from iconpress.services import license_review as review
 from test_policy import sample, verifier
+from test_advisor_ui import tk_root
 
 
 def federal(sample, agency="NASA", template="PD-USGov-NASA", extra=""):
@@ -63,7 +66,8 @@ def test_conflicting_page_stays_locked(sample, extra):
 def model_service():
     from langchain_core.runnables import RunnableLambda
     supplied = MagicMock(return_value={
-        "parsed": {"rating": "Favorable", "basis": "Federal attribution", "conditions": "Check usage."},
+        "parsed": {"rating": "Favorable", "basis": "Federal attribution", "conditions": "Check usage.",
+                   "quote": "{{PD-USGov-NASA}}", "permissions": {k: False for k in review.CHECKS}},
         "raw": MagicMock(response_metadata={"model_name": "reported-test"}), "parsing_error": None})
     factory = MagicMock()
     factory.return_value.with_structured_output.return_value = RunnableLambda(lambda value: supplied(value))
@@ -121,6 +125,13 @@ def test_license_actions(sample, tmp_path, monkeypatch):
         app.render()
         app.root.update()
         assert "NASA" in app.edit_hint.get() and app.edit_button.instate(["disabled"])
+        # A large preview must leave room for the license text and the acceptance row.
+        app.viewing_photos[0] = tk.PhotoImage(master=app.root, width=320, height=240)
+        app.inspect()
+        app.root.update_idletasks()
+        assert app.preview.displayed.height() <= 120
+        assert app.details["Decision & obligations"].winfo_height() >= 120
+        assert app.accept_button.winfo_ismapped()
         monkeypatch.setattr("tkinter.messagebox.askyesno", MagicMock(side_effect=[False, True, False, True]))
         monkeypatch.setattr("tkinter.messagebox.showinfo", MagicMock())
         app.review_license.invoke()
@@ -177,3 +188,110 @@ def test_ai_rejects_malformed_result_and_cancellation(sample, monkeypatch, tmp_p
             review.review(service, intent, record, prefs, config, confirmed=True, context_valid=lambda: valid)
         assert review.read_report(review.report_path(record, prefs, Policy.load())) is None
     model.assert_called_once()
+
+
+GRANT = "You may use, modify, and redistribute this image for commercial purposes without attribution."
+
+
+def free_file(sample, grant=GRANT):
+    data, payload, image = sample
+    data.update(license=None, license_version=None, license_url=None)
+    page = payload["query"]["pages"][0]
+    page["revisions"][0]["slots"] = {"main": {"content": "{{Information\n|Source={{own}}\n}}\n== Licensing ==\n" + grant}}
+    meta = page["imageinfo"][0]["extmetadata"]
+    meta.pop("Attribution")
+    meta.pop("LicenseUrl")
+    meta.update(AttributionRequired={"value": "false"}, License={"value": "free use"},
+                LicenseShortName={"value": "Free use"}, UsageTerms={"value": "Free use"})
+    if grant == "{{PD-self}}":
+        meta.update(License={"value": "pd"}, Copyrighted={"value": "false"},
+                    LicenseShortName={"value": "Public domain"}, UsageTerms={"value": "Public domain"})
+    if grant == "{{self|cc-zero}}":
+        meta.update(License={"value": "cc-zero"}, Copyrighted={"value": "false"},
+                    LicenseShortName={"value": "CC0"}, UsageTerms={"value": "CC0"})
+    asset = normalize(data)
+    source = verifier(payload)
+    record = AdvisorRecord(asset, source.verify(asset))
+    intent, stub = model_service()
+    stub.return_value["parsed"].update(quote=grant, permissions={k: True for k in review.CHECKS},
+                                        basis="File license", conditions="None")
+    return record, source, intent, stub
+
+
+@pytest.mark.parametrize("grant", [GRANT, "{{PD-self}}", "{{self|cc-zero}}",
+                                   "This work may be used, modified and distributed for any purpose. No credit is required.",
+                                   "You are free to use, edit and package this file for commercial use without credit."])
+def test_free_grant_roundtrip(sample, tmp_path, monkeypatch, grant):
+    from iconpress.domain.editing import ImageEditConfig
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    row, source, intent, stub = free_file(sample, grant)
+    prefs, policy = Preferences("commercial"), Policy.load()
+    before = evaluate(row.asset, row.evidence, prefs, policy)
+    assert before.status == "review"
+    report = review.review(AdvisorService(verifier=source), intent, row, prefs,
+                           ReasoningConfig("google", "test-model"), confirmed=True, context_valid=lambda: True)
+    expiry = datetime.fromisoformat(row.evidence.retrieved_at_utc) + timedelta(minutes=15)
+    assert report.expires == expiry
+    fresh = source.verify(row.asset)
+    decision = evaluate(row.asset, fresh, prefs, Policy.load())
+    assert decision.status == "eligible" and "VERIFIED_TEXT_GRANT" in decision.obligations
+    assert evaluate(row.asset, fresh, Preferences("brand"), policy).status != "eligible"
+    assert evaluate(row.asset, fresh, Preferences("private"), policy).status != "eligible"
+    service = EditingService(source, MagicMock(return_value=sample[2]))
+    preview = service.generate(row, prefs, "test", ImageEditConfig("local", "Circle"))
+    folder = service.export(preview.handle, prefs, tmp_path / "package")
+    assert grant in (folder / "ARTWORK_LICENSE.txt").read_text()
+    assert json.loads((folder / "provenance.json").read_text())["license_text_validation"]["expires"] == expiry.isoformat()
+    assert (folder / "icon.ico").is_file()
+    path = review.report_path(row, prefs, policy)
+    assert review.read_report(path, expiry) is None
+    still_fresh = replace(fresh, retrieved_at_utc=(expiry-timedelta(seconds=30)).isoformat())
+    assert evaluate(row.asset, still_fresh, prefs, policy, now=expiry).status != "eligible"
+    stub.assert_called_once()
+
+
+@pytest.mark.parametrize("failure", [*review.CHECKS, "incorrect_quote", "changed_file", "conflict", "unclear"])
+def test_incomplete_grants_never_authorize(sample, tmp_path, monkeypatch, failure):
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    row, source, intent, stub = free_file(sample)
+    fields = stub.return_value["parsed"]
+    if failure in review.CHECKS:
+        fields["permissions"][failure] = False
+    elif failure == "incorrect_quote":
+        fields["quote"] = "Invented grant"
+    elif failure == "unclear":
+        fields["rating"] = "Unclear"
+    prefs = Preferences()
+    review.review(AdvisorService(verifier=source), intent, row, prefs, ReasoningConfig("google", "test-model"),
+                  confirmed=True, context_valid=lambda: True)
+    if failure == "changed_file":
+        row = replace(row, evidence=replace(row.evidence, media_sha1="a"*40))
+    if failure == "conflict":
+        row = replace(row, evidence=replace(row.evidence, reasons=("LICENSE_CONFLICT",)))
+    assert evaluate(row.asset, row.evidence, prefs, Policy.load()).status != "eligible"
+
+
+@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
+def test_ui_text_grant(sample, tmp_path, monkeypatch, tk_root):
+    import tkinter as tk
+    from iconpress.clients.windows.app import AdvisorApp
+    from test_advisor_ui import finish
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    row, source, intent, stub = free_file(sample)
+    service = AdvisorService(verifier=source)
+    service.viewing_preview = MagicMock(return_value=sample[2])
+    app = AdvisorApp(tk.Toplevel(tk_root), service, intent)
+    try:
+        app.session.results = AdvisorResults("test", (row,), 1, 0, utcnow().isoformat())
+        app.render()
+        assert app.edit_button.instate(["disabled"])
+        monkeypatch.setattr("tkinter.messagebox.askyesno", MagicMock(return_value=True))
+        monkeypatch.setattr("tkinter.messagebox.showinfo", MagicMock())
+        app.review_license.invoke()
+        finish(app, lambda: not app.busy)
+        assert app.edit_button.instate(["!disabled"]) and app.original_button.instate(["!disabled"])
+        assert "Validated" in app.tree.item("0", "values") and app.validation_timer
+        assert "No credit" in app.edit_hint.get()
+        stub.assert_called_once()
+    finally:
+        app.close()

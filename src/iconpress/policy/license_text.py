@@ -1,0 +1,178 @@
+"""Match cited, unconditional grants to the exact public file revision."""
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+
+from iconpress.domain.intent import ReasoningConfig, bounded_text
+from iconpress.domain.licenses import license_uri
+from iconpress.domain.verification import utcnow
+from iconpress.policy.federal import MARK
+
+TTL = timedelta(minutes=15)
+CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
+RATINGS = ("Favorable", "Unclear", "Concern")
+CHECKS = ("use", "modify", "package", "commercial", "no_credit", "unconditional")
+
+
+@dataclass(frozen=True)
+class Report:
+    rating: str
+    basis: str
+    conditions: str
+    provider: str
+    requested: str
+    reported: str
+    checked: str
+    quote: str
+    permissions: dict
+    snapshot_time: str
+    binding: str
+
+    def __post_init__(self):
+        if self.rating not in RATINGS or not isinstance(self.permissions, dict):
+            raise ValueError
+        if set(self.permissions) != set(CHECKS) or any(type(v) is not bool for v in self.permissions.values()):
+            raise ValueError
+        ReasoningConfig(self.provider, self.requested)
+        bounded_text(self.quote, 1000, empty=True)
+        for value in (self.basis, self.conditions, self.reported, self.checked, self.snapshot_time, self.binding):
+            bounded_text(value, 500)
+
+    @property
+    def expires(self):
+        return datetime.fromisoformat(self.snapshot_time) + TTL
+
+    def description(self):
+        rights = ("Use", "Edit", "Package", "Commercial", "No credit", "No other conditions")
+        details = "   ".join(f"{label}: {'yes' if self.permissions[key] else 'unconfirmed'}"
+                             for label, key in zip(rights, CHECKS))
+        return (f"AI assessment · {self.rating}\n{details}\n\n{self.basis}\n\n{self.conditions}\n"
+                f"Source excerpt: {self.quote or 'none'}\n\n"
+                f"{self.provider} · requested {self.requested} · reported {self.reported}\n"
+                f"Expires {self.expires.astimezone():%Y-%m-%d %H:%M:%S %Z}")
+
+
+def cache_path(ev, preferences, policy):
+    if (not ev or not ev.page_id or not ev.revision or not ev.media_sha1
+            or ev.provider != "wikimedia_commons" or not policy.validated()
+            or {"IDENTITY_MISMATCH", "SOURCE_UNAPPROVED", "SOURCE_UNAVAILABLE"} & set(ev.reasons)):
+        return None
+    identity = (ev.page_id, ev.revision, ev.media_sha1, ev.snapshot_sha256,
+                preferences.intended_use, preferences.software_license_label, policy.digest)
+    name = sha256(json.dumps(identity).encode()).hexdigest()
+    return Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "IconPress" / "LicenseReviews" / (name + ".json")
+
+
+def read_report(path, now=None):
+    if path is None:
+        return None
+    try:
+        with path.open("rb") as stream:
+            data = stream.read(16385)
+        if len(data) > 16384:
+            return None
+        report = Report(**json.loads(data))
+        checked = datetime.fromisoformat(report.checked)
+        if (report.binding == path.stem and datetime.fromisoformat(report.snapshot_time)
+                <= checked <= (now or utcnow()) < report.expires):
+            return report
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        pass
+    return None
+
+
+def explicit_release(text):
+    """Recognize affirmative grants only. Never infer rights from loose keywords."""
+    active = (r"(?:i, the copyright holder, (?:allow|permit) anyone to |"
+              r"(?:anyone|you) (?:may|can|are free to) )(?:freely )?"
+              r"(?:copy, )?use, (?:edit|modify|adapt),? and (?:redistribute|distribute|package) "
+              r"(?:this|the) (?:image|file|work)")
+    passive = (r"(?:this|the) (?:image|file|work) may be (?:freely )?used, (?:edited|modified|adapted),? "
+               r"and (?:redistributed|distributed|packaged)")
+    purpose = (r"(?:for any purpose,? )?(?:including |even )?(?:for )?commercial (?:use|purposes)"
+               r"|for any purpose")
+    credit = r"without (?:credit|attribution)(?: or permission)?"
+    separate = r"[.] (?:no (?:credit|attribution) (?:is )?required|(?:credit|attribution) is not required)"
+    return bool(re.fullmatch(rf"(?:{active}|{passive}),? (?:(?:{purpose})(?:,? {credit}|{separate})|"
+                             rf"{credit},? (?:{purpose}))[.]?", text.casefold()))
+
+
+def grant_from_page(page):
+    """Only a standalone licensing section, never a caption, comment or link label."""
+    try:
+        content = page["revisions"][0]["slots"]["main"]["content"]
+        meta = page["imageinfo"][0]["extmetadata"]
+
+        def field(key):
+            return meta.get(key, {}).get("value", "").strip().casefold()
+
+        if (not isinstance(content, str) or len(content) > 16000
+                or field("AttributionRequired") not in {"", "false"}
+                or any(field(k) for k in ("Attribution", "Restrictions", "CopyrightNotice", "Permission"))
+                or re.search(r"(?i)<!--|<nowiki|<pre\b|<syntaxhighlight|<includeonly|<noinclude|"
+                             r"\b(?:noncommercial|no derivatives|"
+                             r"third.party|trademark|all rights reserved|copyvio|disputed|share.alike)\b|"
+                             r"\{\{\s*(?:delete|permission|OTRS|GFDL|cc.by|PD.USGov|restricted)", content)):
+            return None
+        parts = re.split(r"(?im)^==[ \t]*(?:\{\{int:license-header\}\}|licensing|license)[ \t]*==[ \t]*$", content)
+        if len(parts) != 2 or re.search(r"(?i)\{\{\s*(?:pd[-_]|cc[-_0]|self\b|copyrighted)", parts[0]):
+            return None
+        if re.search(r"(?i)\b(?:credit|attribution) required\b|\|permission\s*=\s*[^\s|}]", parts[0]):
+            return None
+        section = re.sub(r"(?im)^\[\[Category:[^\]\n]+\]\]\s*$", "", parts[1]).strip()
+        if not section or len(section) > 1000:
+            return None
+        grant = " ".join(section.split())
+        template = grant.lower().replace("_", " ")
+        label, code = field("LicenseShortName"), field("License")
+        terms = field("UsageTerms")
+        if re.search(r"(?i)noncommercial|no derivatives|share.alike|cc.by", terms):
+            return None
+        if re.fullmatch(r"\{\{\s*(?:self\s*\|\s*)?(?:cc-zero|cc0)\s*\}\}", template):
+            if (label in {"cc0", "cc0 1.0"} and code in {"cc0", "cc-zero"}
+                    and field("Copyrighted") == "false" and terms in {"cc0", "cc0 1.0", "creative commons cc0 waiver"}):
+                return "CC0", grant
+        if (template == "{{pd-self}}" and label == terms == "public domain" and code == "pd"
+                and field("Copyrighted") == "false" and re.search(r"(?i)\{\{own\}\}", parts[0])):
+            return "PD-self", grant
+        if template == "{{copyrighted free use}}" and label == "copyrighted free use" and code == "copyrighted free use":
+            if terms in {"copyrighted free use", "free use"}:
+                return "Free use", grant
+        if (label in {"", "free use", "copyrighted free use"} and code in {"", "free use", "copyrighted free use"}
+                and terms in {"", "free use", "copyrighted free use", grant.casefold()}
+                and explicit_release(grant)):
+            return "Explicit grant", grant
+    except (KeyError, IndexError, ValueError, AttributeError, TypeError):
+        pass
+    return None
+
+
+def confirmed_grant(asset, evidence, preferences, policy, now):
+    if (not evidence or not evidence.creator or evidence.restrictions or asset.restrictions
+            or set(evidence.reasons) - {"LICENSE_MISSING"} or "LICENSE_CONFLICT" in asset.warnings
+            or asset.license_code not in (None, "pdm", "cc0") or asset.license_version not in (None, "1.0")
+            or evidence.license_uri not in (None, MARK, CC0)):
+        return None
+    report = read_report(cache_path(evidence, preferences, policy), now)
+    if not report or report.rating != "Favorable" or not all(report.permissions.values()):
+        return None
+    try:
+        page = json.loads(evidence.snapshot)["query"]["pages"][0]
+        match = grant_from_page(page)
+        if (not match or match[1] != report.quote or page["pageid"] != evidence.page_id
+                or page["revisions"][0]["revid"] != evidence.revision
+                or page["imageinfo"][0]["sha1"] != evidence.media_sha1):
+            return None
+        uri = {"CC0": CC0, "PD-self": MARK}.get(match[0])
+        code = {"CC0": "cc0", "PD-self": "pdm"}.get(match[0])
+        if (asset.license_code not in (None, code) or evidence.license_uri not in (None, uri)
+                or (asset.declared_license_uri and (not uri or license_uri(asset.declared_license_uri) != uri))):
+            return None
+        return match[0], report
+    except (KeyError, TypeError, IndexError, ValueError, RecursionError):
+        return None

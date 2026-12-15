@@ -14,6 +14,8 @@ from PIL import Image, ImageFilter, ImageOps
 from iconpress.domain.editing import GeneratedImage
 from iconpress.services.advisor import display
 from iconpress.policy.federal import STATUTE, verified_agency
+from iconpress.policy.license_text import CC0, confirmed_grant
+from iconpress.domain.verification import utcnow
 from iconpress.services.raster import decode_image
 
 ICO_SIZES = tuple((size, size) for size in (16, 24, 32, 48, 64, 128, 256))
@@ -105,6 +107,17 @@ def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=No
     edit_name = "edited.png" if artifact.result.mime_type == "image/png" else "edited.jpg"
     evidence, asset = artifact.evidence, artifact.asset
     license_uri = evidence.license_uri
+    validation = None
+    if "VERIFIED_TEXT_GRANT" in export_decision.obligations:
+        grant = confirmed_grant(asset, export_evidence, artifact.preferences, policy, utcnow())
+        if not grant:
+            raise ValueError("License validation expired. Test the license again.")
+        kind, report = grant
+        license_uri = CC0 if kind == "CC0" else f"https://commons.wikimedia.org/w/index.php?oldid={evidence.revision}"
+        validation = {"grant": kind, "excerpt": report.quote, "checked": report.checked,
+                      "expires": report.expires.isoformat(), "provider": report.provider,
+                      "requested_model": report.requested, "reported_model": report.reported,
+                      "permissions": report.permissions}
     modification = (f"Local center crop, {artifact.result.requested_model}" if artifact.result.provider == "local"
                     else "AI-assisted image modification")
     if artifact.result.provider == "local" and artifact.result.requested_model == "Original":
@@ -122,7 +135,12 @@ def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=No
         "Source-supplied notices (untrusted, inert text):", *supplied_notices(evidence.snapshot), "",
         "Software licensing is separate from this artwork. This record is not ownership or trademark clearance.",
     ])
-    if license_uri == STATUTE and verified_agency(asset, evidence):
+    if validation:
+        terms = (f"Source rights basis: {kind}. File revision {evidence.revision}.\n"
+                 f"License text or template: {report.quote}\n"
+                 "Use, modification and redistribution including commercial packaging are supported "
+                 "without mandatory credit. Source details are retained for provenance.\n")
+    elif license_uri == STATUTE and verified_agency(asset, evidence):
         agency = verified_agency(asset, evidence)
         terms = (f"US federal work attributed to {agency}. U.S. public domain basis under 17 USC 105.\n"
                  "U.S. scope only. Retain source credit. Do not imply endorsement. Check agency identifiers, "
@@ -177,6 +195,7 @@ def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=No
         "modifications": [modification, *changes],
         "imported_bundle": imported,
         "screening_status": "not screened", "artwork_license_uri": license_uri,
+        "license_text_validation": validation,
         "files_sha256": {name: digest(data) for name, data in files.items()},
     }
     files["provenance.json"] = json_bytes(provenance)

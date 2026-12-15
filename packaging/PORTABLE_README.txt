@@ -49,5 +49,7 @@ This artwork carries no claim of trademark clearance or exclusivity.
 Check the reason under Edit & export. For supported U.S. federal work,
 review agency restrictions and confirm the scope for the selected image.
 Test license with AI is optional and may cost money. Only public file page
-text, metadata and use are sent after confirmation. Local notes cannot
-grant editing rights. Older exports may require their original policy build.
+text, metadata and use are sent after confirmation. A verified unconditional grant can unlock
+editing until the file metadata expires (15 minutes from retrieval).
+A favorable summary alone cannot override conflicting terms.
+Older exports may require their original policy build.

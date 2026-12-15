@@ -1,4 +1,4 @@
-"""Validate v0.2.0 rules and fail closed on uncorroborated claims."""
+"""Validate v0.3.0 rules and fail closed on uncorroborated claims."""
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -11,12 +11,14 @@ from iconpress.domain.licenses import license_uri
 from iconpress.domain.verification import Decision, Evidence, Preferences, fingerprint, utcnow
 from iconpress.resources import resource_root
 from iconpress.policy.federal import AGENCIES, verified_agency
+from iconpress.policy.license_text import CC0, MARK, TTL, confirmed_grant
 
-DEFAULT_POLICY = resource_root() / "policy" / "license_rules.v0.2.0.json"
+DEFAULT_POLICY = resource_root() / "policy" / "license_rules.v0.3.0.json"
 
 # Supported schema semantics. Widening these requires a reviewed policy version.
 EXPECTED = {
-    "schema_version": 1, "policy_version": "0.2.0", "status": "draft",
+    "schema_version": 1, "policy_version": "0.3.0", "status": "draft",
+    "text_grant": {"ttl_minutes": 15, "requires_exact_quote": True, "requires_no_credit": True},
     "us_federal": {"agencies": list(AGENCIES), "jurisdiction": "US", "requires_scope_confirmation": True},
     "default_decision": "review", "approved_source_providers": ["wikimedia_commons"],
     "require_source_identity_match": True, "require_license_corroboration": True,
@@ -146,13 +148,15 @@ def evaluate(asset: Asset, evidence: Evidence | None, preferences: Preferences, 
             reasons.append("IDENTITY_MISMATCH")
         if not evidence.license_uri:
             reasons.append("LICENSE_MISSING")
+        elif not asset.declared_license_uri and evidence.license_uri in (CC0, MARK):
+            reasons.append("LICENSE_MISSING")
         elif not agency and evidence.license_uri != declared:
             reasons.append("LICENSE_CONFLICT")
         if evidence.restrictions:
             reasons.append("THIRD_PARTY_RESTRICTION")
         try:
             retrieved = datetime.fromisoformat(evidence.retrieved_at_utc)
-            if retrieved.utcoffset() is None or not timedelta(0) <= now - retrieved <= timedelta(minutes=15):
+            if retrieved.utcoffset() is None or not timedelta(0) <= now - retrieved < TTL:
                 reasons.append("EVIDENCE_STALE")
         except (TypeError, ValueError):
             reasons.append("EVIDENCE_STALE")
@@ -170,6 +174,10 @@ def evaluate(asset: Asset, evidence: Evidence | None, preferences: Preferences, 
                 blocked.append("SHARE_ALIKE_DECLINED")
     if preferences.intended_use == "brand":
         reasons.append("BRAND_REVIEW")
+    if (not blocked and reasons and set(reasons) <= {"LICENSE_MISSING", "PUBLIC_DOMAIN_UNVERIFIED"}
+            and confirmed_grant(asset, evidence, preferences, policy, now)):
+        reasons.clear()
+        obligations.append("VERIFIED_TEXT_GRANT")
     status = "blocked" if blocked else "review" if reasons else "eligible"
     codes = tuple(dict.fromkeys((*blocked, *reasons))) or ("ELIGIBLE",)
     return Decision(status, codes, tuple(obligations), rules["policy_version"] if rules else None,

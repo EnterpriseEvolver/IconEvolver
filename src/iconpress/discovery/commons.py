@@ -11,6 +11,7 @@ from iconpress.discovery.network import MAX_METADATA, NetworkError, canonical_me
 from iconpress.discovery.normalize import license_uri, source_identity
 from iconpress.domain.assets import Asset
 from iconpress.policy.federal import STATUTE, agency_for
+from iconpress.policy.license_text import grant_from_page
 from iconpress.domain.verification import Evidence, fingerprint, utcnow
 
 
@@ -162,7 +163,9 @@ class CommonsVerifier:
             }
             label = value("LicenseShortName")
             if fields["license_uri"] != STATUTE and label and (label not in known_labels or known_labels[label] != fields["license_uri"]):
-                reasons.append("LICENSE_CONFLICT")
+                # An absent URL is a gap, not a contradiction, for an exact file-level grant.
+                if raw_license or not grant_from_page(page):
+                    reasons.append("LICENSE_CONFLICT")
             license_templates = {
                 "https://creativecommons.org/licenses/by/4.0/": {"cc-by-4.0"},
                 "https://creativecommons.org/licenses/by-sa/4.0/": {"cc-by-sa-4.0"},

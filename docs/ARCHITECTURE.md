@@ -79,7 +79,10 @@ Use pytest and injected mock transport/adapters; fixtures synthetic and explicit
 
 The verified Commons revision supplies inert wikitext and rights metadata.
 The optional review service rechecks the file, calls the selected text adapter
-with a bounded structured request and saves a local advisory note for this
-revision, use and policy. The policy engine never reads the note. Federal work
+with a bounded structured request and saves the assessment locally.
+The engine checks the exact quote against the current file snapshot and
+applies the versioned unconditional grant rules at each authorization.
+The report is bound to the revision, file hash, metadata, use and policy.
+Its expiry is fixed by the reviewed metadata retrieval time. Federal work
 eligibility uses the independent source validator and per-image U.S. scope
 confirmation. The edit and export guards recheck the source as before.

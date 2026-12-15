@@ -44,7 +44,7 @@ def main(argv=None) -> int:
             counts[decision.status] += 1
             records.append({"asset": asdict(asset), "evidence": asdict(evidence), "decision": asdict(decision)})
         data.update(records=records, counts=counts, preferences=asdict(preferences),
-                    policy_version="0.2.0" if policy.validated() else None)
+                    policy_version="0.3.0" if policy.validated() else None)
         if results.assets:
             data["message"] = "Policy classification based on source metadata; not ownership or trademark clearance."
     print(json.dumps(data, indent=2, ensure_ascii=True))

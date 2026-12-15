@@ -1,4 +1,4 @@
-# License policy v0.2.0 — draft implementation policy
+# License policy v0.3.0 — draft implementation policy
 
 Policy is deliberately conservative; it is not legal advice or a copyright ownership guarantee. User-approved expansion requires a new version, source citations and tests. Use the official legal code as authority. Do not infer a license from a filename, thumbnail, site-wide footer or LLM. Versioned JSON is the machine-readable draft; this document explains its scope. Fail closed if inconsistent.
 
@@ -28,9 +28,21 @@ agency's chain of title or inspect what appears in the pixels. Users must
 confirm the U.S. scope and any required approvals per file snapshot. Preserve
 agency credit and identify edits. Brand review and rechecks still apply.
 
-The optional AI license note analyzes public page text only. Its rating is
-separate from visual risk screening and has no role in authorization. The model
-cannot fetch links, change consent or promote a blocked file.
+The optional text assessment is separate from visual risk screening.
+A favorable report must affirm use, modification, packaging, commercial use,
+no mandatory credit and no additional conditions. The engine independently
+matches its exact excerpt to a standalone Commons license section with
+consistent metadata. Supported forms include [CC0](https://creativecommons.org/publicdomain/zero/1.0/),
+[PD-self](https://commons.wikimedia.org/wiki/Template:PD-self) with own-work evidence,
+[Copyrighted free use](https://commons.wikimedia.org/wiki/Template:Copyrighted_free_use)
+and a limited set of explicit English grants such as
+"You may use, modify, and redistribute this image for commercial purposes without attribution."
+
+This path can resolve missing or unverified public-domain evidence only.
+It cannot override a known restriction, conflicting identity or required credit.
+Reuse ends 15 minutes from the assessed metadata retrieval, or earlier on a
+file, revision, snapshot, use or policy mismatch. Rechecking the source
+does not extend an existing assessment. Export retains the grant and source.
 
 ## Notices and distribution
 

@@ -21,7 +21,7 @@ def test_version_and_milestone_are_separate():
 
 def test_source_policy_independent_of_working_directory(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    assert DEFAULT_POLICY == resource_root() / "policy" / "license_rules.v0.2.0.json"
+    assert DEFAULT_POLICY == resource_root() / "policy" / "license_rules.v0.3.0.json"
     assert Policy.load().validated() is not None
 
 
@@ -29,7 +29,7 @@ def test_frozen_resource_location_and_fail_closed(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
     assert resource_root() == tmp_path
-    missing = resource_root() / "policy" / "license_rules.v0.2.0.json"
+    missing = resource_root() / "policy" / "license_rules.v0.3.0.json"
     assert Policy.load(missing).validated() is None
     missing.parent.mkdir()
     missing.write_bytes(DEFAULT_POLICY.read_bytes())

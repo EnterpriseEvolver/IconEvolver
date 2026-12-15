@@ -174,3 +174,7 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E103 - 2026-12-15 Eastern. Explained review status for ISS March 2009.jpg. Acceptance remains available for attribution-only or ShareAlike conditions. No runtime change.
 
 - E104 - 2026-12-15 Eastern. M6 feature/license-review preview dist/rights104/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Draft policy 0.2.0 adds limited US federal evidence checks and per-image confirmation. Visible disabled reasons and saved advisory AI notes. 451 tests and 16 packaged checks passed. NASA metadata live, AI mocked. Retain prior builds for older policy-bound exports. Next validate other agency examples and display scaling.
+
+- E105 - 2026-12-15 Eastern. M6 feature/license-review preview dist/space105/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Smaller preview and taller license tabs. 451 tests and 16 packaged checks passed. Next verify other display scaling settings.
+
+- E106 - 2026-12-15 Eastern. M6 feature/license-review preview dist/grant106/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Draft policy 0.3.0 enables editing and export with a supported, independently matched AI-cited unconditional Commons grant until metadata expires. 467 offline tests passed with mocked AI. Keep older builds for earlier exports. Next check additional real-world license phrasing.
