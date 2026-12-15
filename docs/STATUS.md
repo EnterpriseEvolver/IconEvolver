@@ -1,6 +1,6 @@
 # Current development state
 
-Updated: 2026-12-14 Eastern | Baseline v0.1.0 | Codex
+Updated: 2026-12-15 Eastern | Baseline v0.1.0 | Codex
 
 - E066 - M7 handoff. Get-FileHash confirmed the latest dist/preview executable matches its manifest. No blockers. Run in place with _internal.
 
@@ -153,3 +153,8 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E092 - M6 private asset import preview on master. Run dist/internal92/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe in place. Import image opens an offline PNG/JPEG editor with an internal permission record and PNG/ICO export. SVG requires prior conversion to PNG. No AI or publication for internal files. See E092 for files and commands, 420 tests and 16 packaged checks passed. Next validate on a clean Windows machine with representative approved assets.
 
 - E093 - M6 image import moved to feature/internal-image-import from 9ad948b for local merge into master. All 420 tests passed on the branch. See E093 for commands. No runtime changes since E092. Next validate the E092 build on a clean Windows machine.
+ - E094 - 2026-12-15 Eastern. Latest M6 executable in dist/internal92 verified against FILES.sha256.json. Keep _internal alongside it. Next clean-machine check remains pending.
+
+- E095 - 2026-12-15 Eastern. M6 preview at dist/library95/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Import image now sits immediately left of Create from scratch. Expanded local adjustments, opt-in private drafts in My images and separately confirmed paid AI edits. See E095 for files and commands. 424 offline tests, focused dialog rerun and 16 packaged checks passed. Live private AI upload untested. Next verify on a clean Windows account with synthetic art.
+
+- E096 - 2026-12-15 Eastern. M6 My images changes on feature/my-image-library for local merge into master. All 14 image library and import tests passed. No runtime changes since E095. Next verify draft persistence on a clean Windows account.
