@@ -4,7 +4,7 @@ from dataclasses import replace
 import os
 import threading
 import time
-from unittest.mock import MagicMock
+from unittest.mock import ANY, MagicMock
 
 import pytest
 
@@ -123,10 +123,10 @@ def test_empty_failure_clear_previous_rows(app):
 
 
 def test_validation_background_work_and_late_events(app):
-    app.limit.set("99")
+    app.limit.set("101")
     app.search()
     app.service.search.assert_not_called()
-    assert "1 to 20" in app.status.get()
+    assert "50 or 100" in app.status.get()
     app.limit.set("1")
     main_thread = threading.get_ident()
     seen = []
@@ -215,7 +215,7 @@ def test_ai_interpretation_is_reviewed_before_search_and_preserves_preferences(a
     app.service.search.assert_not_called()
     app.search()
     finish(app, lambda: not app.busy)
-    app.service.search.assert_called_once_with("red panda", 10, None, app.service.search.call_args.args[3], editing_preferences=app.session.preferences, all_licenses=True)
+    app.service.search.assert_called_once_with("red panda", 20, None, ANY, editing_preferences=app.session.preferences, all_licenses=True, on_results=ANY)
 
 
 def test_ai_failure_and_late_result_do_not_replace_description(app):
@@ -333,9 +333,9 @@ def test_model_dropdowns_allow_custom_ids_and_keep_image_choice_out_of_intent(ap
 def test_editing_scope_and_bounded_limit(app):
     assert app.source.get() == "All sources"
     assert app.limit_box.instate(["readonly"])
-    assert tuple(map(int, app.limit_box["values"])) == tuple(range(1, 21))
+    assert tuple(map(int, app.limit_box["values"])) == (10, 20, 50, 100)
     app.limit_box.insert(0, "99")
-    assert app.limit.get() == "10"
+    assert app.limit.get() == "20"
     app.source.set("All sources")
     app.search()
     finish(app, lambda: not app.busy)
@@ -379,7 +379,7 @@ def test_interpret_reuses_existing_google_key_without_setup(app, monkeypatch):
     assert app.query.get() == "photo printing press"
     assert mock.call_args.args[:3] == (text, app.default_intent, "synthetic-google-key")
     app.service.search.assert_called_once()
-    assert app.service.search.call_args.args[:3] == ("photo printing press", 10, None)
+    assert app.service.search.call_args.args[:3] == ("photo printing press", 20, None)
     app.restore_button.invoke()
     assert app.query.get() == text
     mock.assert_called_once()

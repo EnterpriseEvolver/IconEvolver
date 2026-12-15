@@ -118,6 +118,13 @@ def test_resume(source, monkeypatch):
         a, b = app.import_image_button, app.create_button
         assert a.winfo_rootx() < b.winfo_rootx() and a.winfo_rooty() == b.winfo_rooty()
         assert a["style"] == b["style"] == "Accent.TButton"
+        root.geometry("1080x760")
+        root.update_idletasks()
+        community, library_button = app.community_button, app.library_button
+        assert community.winfo_rooty() == library_button.winfo_rooty()
+        assert library_button.winfo_rootx() == community.winfo_rootx() + community.winfo_width() + 8
+        assert library_button.winfo_width() == library_button.winfo_reqwidth()
+        assert library_button["style"] == community["style"]
         w = ui.InternalWindow(app, source)
         finish(app, lambda: not w.busy)
         w.adjustments["contrast"].set(140)

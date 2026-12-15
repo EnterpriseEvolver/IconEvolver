@@ -115,7 +115,7 @@ To narrow the next search, choose **No attribution required** for CC0 only.
 also includes CC BY-SA 4.0. These last two choices accept the indicated obligations
 for all matching images. All other verification checks still apply.
 See the [M6 illustrated Windows guide](docs/screenshots/m6-advisor/IconPress-M6-guide.pdf) including [BYOK (Bring Your Own Key) setup](docs/screenshots/m6-advisor/byok-setup.png).
-The 1-20 limit is a maximum. Use **Openverse Commons** or **All sources**
+The selected limit applies to the first group of results. Use **Openverse Commons** or **All sources**
 for broader research and **All images found** to see reasons for exclusions.
 **All sources** is the default. It searches Commons directly first and then
 checks the full Openverse index. Results are interleaved and deduplicated before the shared limit.
@@ -251,8 +251,17 @@ $env:PYTHONPATH = 'src'
 Use the environment setup below if `.venv` does not exist. The UI uses standard
 Tk/ttk plus the already pinned Pillow dependency; no additional package is needed.
 Search explicitly makes free Openverse/Commons metadata requests. It does not
-contact a model. The default source is Commons, the limit is 10 (maximum 20),
-and the default view shows policy-eligible records.
+contact a model. The default **All sources** search checks Commons direct and
+Openverse. Choose 10, 20 (default), 50 or 100 results. Rows appear as their
+source checks finish. **Load 20 more** and **Load 50 more** continue the same
+search without clearing your selection or per-image acceptance. Changing the
+query, source, limit or license filter requires a new search.
+
+Totals count evaluated rows. When available, a single Openverse search also
+shows the catalog count before filtering. Filters, duplicates and source limits
+can reduce how many new rows appear. Each click checks a bounded number of
+pages. Keep loading while a source offers more results. Conflicting license
+claims still require review.
 
 1. Enter a keyword and select **Find & modify**. Source checks run in a worker;
    preferences and the window remain responsive.

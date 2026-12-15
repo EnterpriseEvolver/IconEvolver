@@ -34,3 +34,5 @@ class SearchResults:
     duplicates_removed: int
     retrieved_at_utc: str
     filename_only: bool = False
+    continuation: int | str | None = None
+    catalog_total: int | None = None

@@ -54,7 +54,7 @@ class CommonsSearch:
     def __init__(self, transport=fetch):
         self.transport = transport
 
-    def search(self, query, licenses):
+    def search(self, query, licenses, *, offset=0):
         if (not isinstance(query, str) or not 1 <= len(query.strip()) <= 200
                 or any(ord(c) < 32 for c in query)):
             raise ValueError("Enter a search of 1 to 200 characters without control characters.")
@@ -68,7 +68,14 @@ class CommonsSearch:
         }
         try:
             params["gsrlimit"] = 20
-            for filename_only in (False, True):
+            prefix = query.strip().strip('"').strip()
+            if type(offset) is int and offset > 0:
+                params.update(gsroffset=offset, **{"continue": "gsroffset||"})
+            elif isinstance(offset, str) and offset:
+                params = {k: v for k, v in params.items() if not k.startswith("gsr")}
+                params.update(generator="allimages", gailimit=20, gaiprefix=prefix[0].upper() + prefix[1:],
+                              gaicontinue=offset, **{"continue": "gaicontinue||"})
+            for filename_only in ((True,) if isinstance(offset, str) else (False, True)):
                 raw = self.transport("https://commons.wikimedia.org/w/api.php?" + urlencode(params))
                 if len(raw) > MAX_METADATA:
                     raise ValueError
@@ -77,9 +84,8 @@ class CommonsSearch:
                     raise ValueError
                 error = data.get("error")
                 code = error.get("code") if isinstance(error, dict) else None
-                if code == "cirrussearch-too-busy-error" and not filename_only:
+                if code == "cirrussearch-too-busy-error" and not filename_only and not offset:
                     # Commons also maintains a filename index independent of full-text search.
-                    prefix = query.strip().strip('"').strip()
                     if len(prefix) >= 2:
                         params = {k: v for k, v in params.items() if not k.startswith("gsr")}
                         params.update(generator="allimages", gailimit=20,
@@ -110,7 +116,13 @@ class CommonsSearch:
                     continue
                 if asset:
                     assets.append(asset)
-            return SearchResults(query.strip(), tuple(assets), len(pages), 0, utcnow().isoformat(), filename_only=filename_only)
+            cursor = data.get("continue", {}).get("gaicontinue" if filename_only else "gsroffset")
+            if filename_only:
+                valid = isinstance(cursor, str) and 0 < len(cursor) <= 512 and cursor != offset
+            else:
+                valid = type(cursor) is int and offset < cursor <= 2**31 - 1
+            return SearchResults(query.strip(), tuple(assets), len(pages), 0, utcnow().isoformat(),
+                                 filename_only=filename_only, continuation=cursor if valid else None)
         except NetworkError as exc:
             raise DiscoveryError(f"Commons search failed. {exc}") from None
         except (KeyError, ValueError, AttributeError, TypeError, RecursionError):
