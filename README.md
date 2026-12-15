@@ -15,7 +15,7 @@ IconPress combines Openverse discovery, exact-file Commons corroboration and det
 
 Choose a file or enter a description to start.
 
-- **Import image...** opens a separate offline editor for private or internal artwork.
+- **Import image...** opens a separate local-first editor for private or internal artwork.
 
 - **Find & modify** searches existing images and checks their licenses. Pressing Enter also starts this search. Select an eligible result to edit it.
 - **Create from scratch** opens a text-only prompt for review. No search or source image is needed. Only the paid Generate button sends it to the image provider.
@@ -29,20 +29,36 @@ Choose a file or enter a description to start.
 2. Enter the owner or organization. Optionally include an approval ticket or
    asset reference. These values are saved in plain text, so omit secrets.
    Confirm that you have permission for the intended edits and internal use.
-3. Fit the whole image with transparent padding or crop it to a square, rounded
-   square or circle. Rotate or select grayscale. Click **Apply changes** and
-   compare the previews. Each edit starts from the imported snapshot.
-4. Choose **Save internal copy...** and a parent folder. Use a private location
+3. Set zoom, horizontal and vertical crop position, brightness, contrast, shape,
+   rotation and grayscale. Choose **Apply changes** to review the edited icon.
+   **Reset** restores the initial controls.
+4. Optional **AI edit...** lets you select Google or OpenAI and describe a change.
+   Approval is separate for each paid request. Only approve if external processing
+   is permitted. The provider receives the applied 1024 px icon without embedded
+   metadata and your prompt. Review provider terms. The result opens in its own
+   editor. Apply changes to export or save it as a separate draft.
+5. Choose **Save internal copy...** and a parent folder. Use a private location
    outside synced folders if your company requires it. The new folder contains
    a 1024 px PNG, multi-size Windows ICO, INTERNAL_USE.txt, provenance.json and
    SHA256SUMS.json. It omits the source path, original file and embedded metadata.
 
 The version 1 permission record documents the user's statement and source hash.
 It does not verify ownership or create a license. Keep existing permissions and
-required notices. This workflow is for private or internal use only. It has no
-AI requests, catalog approval, itch.io publishing or paid calls. Brand identity
-remains review-only. The online catalog rules are unchanged. To edit again,
-import the original file and confirm your permission for the new session.
+required notices. Private imports and their AI edits cannot be published through IconPress.
+Brand identity remains review-only. The online catalog rules are unchanged.
+
+### Resume a private edit
+
+Choose **Save draft** before closing or exporting. **My images** lists only
+explicitly saved private drafts. Double-click one, confirm permission again and
+choose **Apply changes**. **Update draft** replaces the saved settings.
+Removing a draft leaves originals and exports intact.
+
+Drafts are unencrypted in `%LOCALAPPDATA%/IconPress/images.db`. They contain
+the source snapshot (including original metadata for local imports), name,
+thumbnail, owner, reference and settings. AI drafts use the generated PNG as
+their source and keep the latest provider/model record. Prompts and reusable
+upload consent are not stored. No upload is required to resume editing.
 
 ## Find a subject and choose its style
 

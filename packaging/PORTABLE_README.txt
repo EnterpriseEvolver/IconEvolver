@@ -17,7 +17,12 @@ the builder's trusted copy before launching. Follow your computer's policy.
 Import image... edits a local PNG or JPEG (up to 10 MB and 16 megapixels).
 Confirm private or internal editing rights and save a new folder with a PNG,
 ICO and self-reported permission record. No public license is issued.
-This editor does not upload the file. Convert SVG to PNG before importing.
+Convert SVG to PNG before importing. Apply changes previews your local edit.
+Optional AI edit sends the preview and prompt only after separate approval
+for each paid request. Check your organization's rules and provider terms.
+Save draft keeps an unencrypted copy including metadata and settings in
+%LOCALAPPDATA%/IconPress/images.db. Resume from My images and confirm rights
+again. AI results open separately and can be saved as new drafts.
 
 Find & modify searches online for free. Try Commons direct with red panda.
 Only eligible results can be saved or edited. Check source rights and notices.

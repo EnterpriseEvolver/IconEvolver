@@ -679,3 +679,17 @@ Built build/m6-env/Scripts/python.exe build/internal92.py --preview (tools/build
 ## E093 - 2026-12-14 Eastern - Image import feature branch
 
 User requested a feature branch and local merge into master. Checked git status and diff, then ran git switch -c feature/internal-image-import from 9ad948b with the E092 implementation, tests, packaging, screenshot and documentation, preserving the adjacent E091 notes. ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test93 passed 420. Local merge strategy is git merge --no-ff with a feature commit and a separate merge commit. No remote publication requested.
+## E094 - 2026-12-15 Eastern - Executable link
+Get-ChildItem identified dist/internal92/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe as the latest local build. Get-FileHash matched its manifest and Test-Path confirmed _internal. No rebuild or launch.
+
+## E095 - 2026-12-15 Eastern - Private drafts and optional AI editing
+
+Updated clients/windows/app.py and internal_window.py, services/internal_image.py and editing.py, new client/service image_library.py modules, tests/test_image_library.py, README.md and packaging/PORTABLE_README.txt. Matched teal import and create actions. Added zoom, focus, brightness, contrast and explicit per-account SQLite saves, resume, update and removal. Local drafts retain unencrypted original bytes including metadata. Permissions must be reconfirmed on reopen. Optional AI sends the applied PNG and prompt only after separate confirmation. Results open separately with provider metadata and no community publishing. No paid or live provider calls.
+
+Ran build/check95.py with PYTHONPATH=src and synthetic artwork in isolated storage. Inspected build/head95.png, editor95.png and library95.png at 1080x760. ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test95a passed 424. Repeated with build/test95b tests/test_image_library.py after extending the modal decline and accept test, all four passed. git diff --check clean apart from line-ending warning.
+
+Built build/m6-env/Scripts/python.exe build/library95.py --preview using a copy of tools/build_portable.py with a distinct preview path. Packaged EXE --self-test build/smoke95.json passed 16 checks. Python hashlib matched all 1384 packaged files and 64 source hashes. ZIP SHA256 18ca54d729e26cca75448b6e48030ab84f8279433172dbae6b1bca5bfc84edd2. Unsigned local working tree build. Next check private draft persistence on a clean Windows account. Live provider checks require separately approved synthetic input and spend.
+
+## E096 - 2026-12-15 Eastern - My image library branch
+
+Reviewed git status and git diff from 78b9cc8. Created feature/my-image-library with git switch -c, carrying the E095 files and existing E094 notes. Ran ICONPRESS_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --tb=short --basetemp=build/test96a tests/test_image_library.py tests/test_internal_image.py on the branch. All 14 passed. Local integration uses git merge --no-ff feature/my-image-library on master with a tree comparison. No push requested.

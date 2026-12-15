@@ -150,9 +150,8 @@ class AdvisorApp:
         top = ttk.Frame(root, padding=(20, 8))
         top.pack(fill="x")
         ttk.Label(top, text=DISPLAY_NAME, font=("Segoe UI", 23, "bold")).pack(side="left")
-        self.import_image_button = ttk.Button(top, text="Import image...", style="Accent.TButton",
-                                              command=self.import_image)
-        self.import_image_button.pack(side="left", padx=14)
+        self.library_button = ttk.Button(top, text="My images", command=self.open_library)
+        self.library_button.pack(side="left", padx=14)
         self.saved_button = ttk.Button(top, text="Re-export saved edit...", command=self.choose_saved)
         self.saved_button.pack(side="right", padx=8)
         self.policy_label = ttk.Label(top, text="Policy 0.1.0 · Draft")
@@ -166,8 +165,8 @@ class AdvisorApp:
 
         paths = ttk.Frame(root, padding=(20, 0, 20, 10))
         paths.pack(fill="x")
-        for column in (0, 1):
-            paths.columnconfigure(column, weight=1, uniform="path")
+        paths.columnconfigure(0, weight=1)
+        paths.columnconfigure(1, weight=1)
         search = ttk.Frame(paths)
         search.grid(row=0, column=0, sticky="ew", padx=(0, 12))
         self.search_button = ttk.Button(search, text="Find & modify", style="Accent.TButton", command=self.search)
@@ -180,13 +179,16 @@ class AdvisorApp:
             row=1, column=0, sticky="w", pady=(4, 0))
         create = ttk.Frame(paths)
         create.grid(row=0, column=1, sticky="ew")
+        self.import_image_button = ttk.Button(create, text="Import image...", style="Accent.TButton",
+                                              command=self.import_image)
+        self.import_image_button.pack(side="left", padx=(0, 8))
         self.create_button = ttk.Button(create, text="Create from scratch...", style="Accent.TButton",
                                         command=self.open_creator)
         self.create_button.pack(side="left")
         self.community_button = ttk.Button(create, text="Search  Community Creations  (itch.io)",
                                            style="Accent.TButton", command=self.open_community)
         self.community_button.pack(side="left", padx=8)
-        ttk.Label(paths, text="Review your prompt first. AI generation is paid and uses only text.").grid(
+        ttk.Label(paths, text="Import to edit locally for free. Creating from scratch uses paid AI.").grid(
             row=1, column=1, sticky="w", pady=(4, 0))
         ai = ttk.Frame(root, padding=(20, 0, 20, 8))
         ai.pack(fill="x")
@@ -399,7 +401,7 @@ class AdvisorApp:
 
     def _busy_controls(self, busy):
         self.restore_button.configure(state="disabled" if busy or self.editing_active or not self.original_description else "normal")
-        for button in (self.import_image_button, self.import_button, self.browser_button, self.retry_button, self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box, self.create_button):
+        for button in (self.library_button, self.import_image_button, self.import_button, self.browser_button, self.retry_button, self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box, self.create_button):
             button.configure(state="disabled" if busy or self.editing_active else "normal")
 
     def update_intent_label(self):
@@ -906,6 +908,12 @@ class AdvisorApp:
 
     def mark_query_edited(self, *_):
         self.query_edited = True
+
+    def open_library(self):
+        if self.busy or self.editing_active:
+            return
+        from iconpress.clients.windows.image_library import LibraryWindow
+        return LibraryWindow(self)
 
     def import_image(self):
         from iconpress.clients.windows.internal_window import choose_image

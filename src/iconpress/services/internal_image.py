@@ -1,15 +1,18 @@
-"""Local-only, user-authorized edits. No catalog decision or provider handle."""
+"""Private edits with separate per-request AI consent. No catalog decision or provider handle."""
 
 from dataclasses import asdict, dataclass
 from io import BytesIO
+import json
 from pathlib import Path
 import unicodedata
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageEnhance, ImageOps
 
-from iconpress.domain.editing import LOCAL_PRESETS
+from iconpress.domain.editing import ImageEditConfig, ImageResult, LOCAL_PRESETS
+from iconpress.domain.intent import bounded_text
 from iconpress.domain.verification import utcnow
 from iconpress.policy.engine import Policy
+from iconpress.services import image_library
 from iconpress.services.export import ICO_SIZES, digest, json_bytes, write_new_bundle
 from iconpress.services.raster import MAX_IMAGE_BYTES, RasterError, decode_image, shaped_png
 
@@ -28,11 +31,63 @@ class Options:
     style: str = STYLES[0]
     rotation: int = 0
     grayscale: bool = False
+    zoom: int = 100
+    horizontal: int = 50
+    vertical: int = 50
+    brightness: int = 100
+    contrast: int = 100
 
     def __post_init__(self):
         if (self.style not in STYLES or type(self.rotation) is not int
                 or self.rotation not in (0, 90, 180, 270) or type(self.grayscale) is not bool):
             raise InternalError("Choose a supported style and rotation.")
+        for value, low, high in ((self.zoom, 100, 300), (self.horizontal, 0, 100),
+                                 (self.vertical, 0, 100), (self.brightness, 0, 200),
+                                 (self.contrast, 0, 200)):
+            if type(value) is not int or not low <= value <= high:
+                raise InternalError("Invalid adjustment. Reset the image controls.")
+
+
+@dataclass(frozen=True)
+class AIRecord:
+    provider: str
+    requested_model: str
+    reported_model: str | None
+    input_sha256: str
+    upload_sha256: str
+    output_sha256: str
+    approved_utc: str
+
+    def __post_init__(self):
+        ImageEditConfig(self.provider, self.requested_model)
+        if self.provider == "local":
+            raise ValueError
+        if self.reported_model is not None:
+            bounded_text(self.reported_model, 200)
+        for value in (self.input_sha256, self.upload_sha256, self.output_sha256):
+            if len(value) != 64 or len(bytes.fromhex(value)) != 32:
+                raise ValueError
+        bounded_text(self.approved_utc, 48)
+
+
+def _frame(image, options):
+    # Crop in source coordinates to avoid allocating a large intermediate image.
+    width, height = image.size
+    edge = max(image.size) if options.style == STYLES[0] else min(image.size)
+    scale = 1024 * options.zoom / (100 * edge)
+    w, h = min(width, 1024 / scale), min(height, 1024 / scale)
+    left = (width - w) * options.horizontal / 100
+    top = (height - h) * options.vertical / 100
+    size = (max(1, round(w * scale)), max(1, round(h * scale)))
+    fitted = image.resize(size, Image.Resampling.LANCZOS,
+                          box=(left, top, min(width, left + w), min(height, top + h)))
+    if options.brightness != 100:
+        fitted = ImageEnhance.Brightness(fitted).enhance(options.brightness / 100)
+    if options.contrast != 100:
+        fitted = ImageEnhance.Contrast(fitted).enhance(options.contrast / 100)
+    canvas = Image.new("RGBA", (1024, 1024))
+    canvas.paste(fitted, ((1024 - fitted.width) // 2, (1024 - fitted.height) // 2))
+    return canvas
 
 
 def _label(value, required=False):
@@ -57,15 +112,32 @@ class InternalEditor:
         self._preferences = preferences
         self._policy_digest = self._policy().digest
         self._edit = None
-        path = Path(path)
-        mime = FORMATS.get(path.suffix.lower())
+        draft = path if isinstance(path, image_library.Draft) else None
+        self.draft_key = draft.key if draft else None
+        self.name = draft.name if draft else Path(path).name
+        self.settings = ("", "", Options())
+        self.ai = None
+        mime = FORMATS.get(Path(self.name).suffix.lower())
         if not mime:
             raise InternalError("Choose a PNG or JPEG. For SVG, export a PNG in your design app first.")
         try:
-            if not path.is_file():
-                raise InternalError("Select a regular PNG or JPEG file.")
-            with path.open("rb") as stream:
-                data = stream.read(MAX_IMAGE_BYTES + 1)
+            if draft:
+                data = draft.source
+                try:
+                    saved = json.loads(draft.settings)
+                    if saved.get("ai"):
+                        self.ai = AIRecord(**saved["ai"])
+                        if self.ai.output_sha256 != digest(data):
+                            raise ValueError
+                    self.settings = (_label(saved["owner"]), _label(saved["reference"]), Options(**saved["options"]))
+                except (TypeError, KeyError, ValueError, RecursionError):
+                    raise InternalError("Invalid draft settings. Import the original again.") from None
+            else:
+                path = Path(path)
+                if not path.is_file():
+                    raise InternalError("Select a regular PNG or JPEG file.")
+                with path.open("rb") as stream:
+                    data = stream.read(MAX_IMAGE_BYTES + 1)
             with decode_image(data, mime) as image:
                 ImageOps.exif_transpose(image, in_place=True)
                 self.size = image.size
@@ -76,6 +148,17 @@ class InternalEditor:
         self._data = data
         self._mime = mime
         self._source_hash = digest(data)
+
+    def save_draft(self, owner, reference, options):
+        self._check()
+        settings = json.dumps({"owner": _label(owner), "reference": _label(reference),
+                               "options": asdict(options), "ai": asdict(self.ai) if self.ai else None})
+        with decode_image(self.preview) as image:
+            image.thumbnail((88, 60), Image.Resampling.LANCZOS)
+            thumb = _png(image)
+        draft = image_library.Draft(self.name, self._data, settings, self.draft_key)
+        self.draft_key = image_library.save(draft, thumb)
+        return self.draft_key
 
     def _policy(self):
         policy = self._policy_loader()
@@ -97,14 +180,7 @@ class InternalEditor:
         owner, reference = _label(owner, required=True), _label(reference)
         with decode_image(self._data, self._mime) as image:
             ImageOps.exif_transpose(image, in_place=True)
-            if options.style == STYLES[0]:
-                scale = 1024 / max(image.size)
-                size = tuple(max(1, round(length * scale)) for length in image.size)
-                fitted = image.resize(size, Image.Resampling.LANCZOS)
-                canvas = Image.new("RGBA", (1024, 1024))
-                canvas.paste(fitted, ((1024 - fitted.width) // 2, (1024 - fitted.height) // 2))
-            else:
-                canvas = ImageOps.fit(image, (1024, 1024), method=Image.Resampling.LANCZOS)
+            canvas = _frame(image, options)
         if options.rotation:
             canvas = canvas.rotate(-options.rotation)
         if options.grayscale:
@@ -114,6 +190,53 @@ class InternalEditor:
         png = shaped_png(canvas, "Square crop" if options.style == STYLES[0] else options.style)
         self._edit = (owner, reference, options, png, utcnow().isoformat())
         return png
+
+    def edit_with_ai(self, service, prompt, config, *, upload_confirmed, context_valid):
+        edit = self._edit
+        if not edit or upload_confirmed is not True or not context_valid():
+            raise InternalError("Apply changes and approve this upload first.")
+        self._check()
+        owner, reference, _, png, _ = edit
+        approved = utcnow().isoformat()
+        try:
+            config = ImageEditConfig(config.provider, config.model)
+            prompt = bounded_text(prompt, 1000)
+            if config.provider == "local":
+                raise ValueError
+            key = service.credentials.get(config.provider)
+            if not key:
+                raise InternalError("Add your provider key in AI settings before using AI edit.")
+            if key in prompt or key in config.model:
+                raise InternalError("Remove the API key from the prompt or model.")
+            # Composite the displayed icon to clear hidden RGB under transparent pixels.
+            with decode_image(png, "image/png") as image:
+                upload = _png(Image.alpha_composite(Image.new("RGBA", image.size), image))
+            adapter = service.provider_editor(config, key)
+            from iconpress.orchestration.editing import invoke_image_editor
+            self._check()
+            if self._edit is not edit or not context_valid():
+                raise InternalError("Editing context changed. Upload cancelled.")
+            result = invoke_image_editor(adapter, upload, prompt)
+            if (not isinstance(result, ImageResult) or result.provider != config.provider
+                    or result.requested_model != config.model or result.mime_type not in FORMATS.values()
+                    or (result.reported_model is not None and key in bounded_text(result.reported_model, 200))):
+                raise ValueError
+            with decode_image(result.data, result.mime_type) as image:
+                ImageOps.exif_transpose(image, in_place=True)
+                output = _png(_frame(image, Options()))
+            record = AIRecord(config.provider, config.model, result.reported_model,
+                              self._source_hash, digest(upload), digest(output), approved)
+            self._check()
+            if self._edit is not edit or not context_valid():
+                raise InternalError("Editing context changed. Result discarded.")
+            settings = json.dumps({"owner": owner, "reference": reference,
+                                   "options": asdict(Options()), "ai": asdict(record)})
+            return InternalEditor(image_library.Draft("AI - " + Path(self.name).stem[:220] + ".png",
+                                  output, settings), self._preferences, self._policy_loader)
+        except InternalError:
+            raise
+        except Exception:
+            raise InternalError("AI edit failed. Check the prompt, key, billing, model access and connection.") from None
 
     def export(self, destination, *, context_valid=lambda: True):
         edit = self._edit
@@ -135,12 +258,18 @@ class InternalEditor:
             f"Owner or organization: {owner}", f"Permission reference: {reference or 'None supplied'}",
             f"Confirmed at edit (UTC): {timestamp}", f"Source SHA-256: {self._source_hash}",
             f"Style: {options.style}. Clockwise rotation: {options.rotation}. Grayscale: {options.grayscale}.",
+            f"Zoom {options.zoom}%, focus {options.horizontal}% / {options.vertical}%, "
+            f"brightness {options.brightness}%, contrast {options.contrast}%.",
             "Use icon.png or icon.ico internally. Retain any existing agreements and required notices.",
-            "No AI processing or third-party rights review was performed.", "",
+            (f"AI edit via {self.ai.provider}. Requested {self.ai.requested_model}. "
+             f"Reported {self.ai.reported_model or 'not reported'}. Review provider terms."
+             if self.ai else "No AI processing in this editor session."),
+            "No third-party rights review was performed.", "",
         ))
         files = {"icon.png": png, "icon.ico": ico.getvalue(), "INTERNAL_USE.txt": notice.encode("utf-8")}
         files["provenance.json"] = json_bytes({
-            "schema_version": 1, "origin": "internal_upload", "provider": "local",
+            "schema_version": 1, "origin": "internal_upload", "provider": self.ai.provider if self.ai else "local",
+            "ai_edit": asdict(self.ai) if self.ai else None,
             "permission_record_version": 1, "permission_statement": STATEMENT, "scope": SCOPE,
             "owner": owner, "permission_reference": reference, "source_sha256": self._source_hash,
             "source_type": self._mime, "source_size": self.size, "modifications": asdict(options),

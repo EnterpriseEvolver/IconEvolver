@@ -33,6 +33,17 @@ class EditingService:
         self._edits = OrderedDict()
         self._lock = threading.Lock()
 
+    def provider_editor(self, config, key):
+        if self.editor_factory is not None:
+            return self.editor_factory(config, key)
+        if config.provider == "openai":
+            from iconpress.providers.openai_image import OpenAIImageEditor
+            return OpenAIImageEditor(config, key)
+        if config.provider == "google":
+            from iconpress.providers.google_image import GoogleImageEditor
+            return GoogleImageEditor(config, key)
+        raise EditingError("Choose a supported image provider.")
+
     def generate(self, record, preferences, prompt, config, *, context_valid=lambda: True):
         if record is None:
             raise EditingError("Select a verified image to edit.")
@@ -71,14 +82,8 @@ class EditingService:
                 original, evidence, decision = guard.prepare(record.asset, record.evidence, preferences, context_valid=context_valid)
             if local:
                 from iconpress.services.raster import local_icon
-            elif self.editor_factory is not None:
-                editor = self.editor_factory(config, key)
-            elif config.provider == "openai":
-                from iconpress.providers.openai_image import OpenAIImageEditor
-                editor = OpenAIImageEditor(config, key)
             else:
-                from iconpress.providers.google_image import GoogleImageEditor
-                editor = GoogleImageEditor(config, key)
+                editor = self.provider_editor(config, key)
             current_policy = self.policy_loader()
             if (not context_valid() or current_policy.digest != policy.digest
                     or (record is not None and evaluate(record.asset, evidence, preferences, current_policy).status != "eligible")):
