@@ -1,4 +1,4 @@
-"""Validate v0.3.0 rules and fail closed on uncorroborated claims."""
+"""Validate v0.4.0 rules and fail closed on uncorroborated claims."""
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -7,17 +7,17 @@ import json
 from pathlib import Path
 
 from iconpress.domain.assets import Asset
-from iconpress.domain.licenses import license_uri
+from iconpress.domain.licenses import BY_CLAIMS, license_uri
 from iconpress.domain.verification import Decision, Evidence, Preferences, fingerprint, utcnow
 from iconpress.resources import resource_root
 from iconpress.policy.federal import AGENCIES, verified_agency
-from iconpress.policy.license_text import CC0, MARK, TTL, confirmed_grant
+from iconpress.policy.license_text import CC0, MARK, TEMPLATE_LINKS, TTL, confirmed_grant
 
-DEFAULT_POLICY = resource_root() / "policy" / "license_rules.v0.3.0.json"
+DEFAULT_POLICY = resource_root() / "policy" / "license_rules.v0.4.0.json"
 
 # Supported schema semantics. Widening these requires a reviewed policy version.
 EXPECTED = {
-    "schema_version": 1, "policy_version": "0.3.0", "status": "draft",
+    "schema_version": 1, "policy_version": "0.4.0", "status": "draft",
     "text_grant": {"ttl_minutes": 15, "requires_exact_quote": True, "requires_no_credit": True},
     "us_federal": {"agencies": list(AGENCIES), "jurisdiction": "US", "requires_scope_confirmation": True},
     "default_decision": "review", "approved_source_providers": ["wikimedia_commons"],
@@ -27,8 +27,8 @@ EXPECTED = {
 }
 RULES = (
     ("CC0-1.0", "https://creativecommons.org/publicdomain/zero/1.0/", False, False),
-    ("CC-BY-4.0", "https://creativecommons.org/licenses/by/4.0/", True, False),
-    ("CC-BY-SA-4.0", "https://creativecommons.org/licenses/by-sa/4.0/", True, True),
+    *((f"CC-{code.upper()}-{version}", uri, True, code == "by-sa")
+      for uri, (code, version) in BY_CLAIMS.items()),
 )
 REASON_MESSAGES = {
     "ELIGIBLE": "Source metadata and current preferences satisfy policy; ownership and trademark rights are not guaranteed.",
@@ -175,8 +175,12 @@ def evaluate(asset: Asset, evidence: Evidence | None, preferences: Preferences, 
                 blocked.append("SHARE_ALIKE_DECLINED")
     if preferences.intended_use == "brand":
         reasons.append("BRAND_REVIEW")
-    if (not blocked and reasons and set(reasons) <= {"LICENSE_MISSING", "PUBLIC_DOMAIN_UNVERIFIED"}
+    # A template URL can only be resolved by a matching, independently verified file grant.
+    template_only = blocked == ["LICENSE_UNSUPPORTED"] and asset.declared_license_uri in TEMPLATE_LINKS
+    if ((not blocked or template_only) and reasons
+            and set(reasons) <= {"LICENSE_MISSING", "PUBLIC_DOMAIN_UNVERIFIED"}
             and confirmed_grant(asset, evidence, preferences, policy, now)):
+        blocked.clear()
         reasons.clear()
         obligations.append("VERIFIED_TEXT_GRANT")
     status = "blocked" if blocked else "review" if reasons else "eligible"

@@ -182,3 +182,7 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E107 - 2026-12-15 Eastern. M6 feature/license-review. Test license by URL in dist/url107/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Commons file lookup, CC terms and pasted public terms. See E107 for files and commands. 494 offline tests and 16 packaged checks passed. No live AI call. Next validate provider behavior with explicit opt-in.
 
 - E108 - 2026-12-15 Eastern. M6 license retry in dist/verify108/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Verify license recovered the pictured CC0 red panda from a simulated outage using live Commons. 496 tests and 16 frozen checks passed. See E108 for app, engine, tests and commands. No blocker. Next check more real Commons grants. AI mocked only.
+
+- E109 - 2026-12-15 Eastern. M6 diagnosis only. Commons page 161549367 reproduced blocked CC BY 2.0 even with attribution accepted. See E109. No runtime change. Next consider versioned BY 2.0 support and distinguish unsupported labels from conflicting evidence.
+
+- E110 - 2026-12-15 Eastern. M6 policy 0.4.0 in dist/rights110/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. BY/BY-SA 1.0 through 4.0 including 2.5, free terms acceptance, expanded no-credit validation and exact export terms. E110 lists files and commands. 522 tests and 16 frozen checks passed. Starship page 161549367 eligible after accepting credit. Keep earlier builds for policy-bound exports. Next check additional real no-credit grants. No paid calls.

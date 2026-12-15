@@ -111,8 +111,9 @@ preview excluded results. If acceptance is the only remaining step, review
 this choice. It resets on a new search or a change of preferences.
 
 To narrow the next search, choose **No attribution required** for CC0 only.
-**Attribution acceptable** adds CC BY 4.0. **Attribution and ShareAlike acceptable**
-also includes CC BY-SA 4.0. These last two choices accept the indicated obligations
+**Attribution acceptable** adds CC BY. **Attribution and ShareAlike acceptable**
+also includes CC BY-SA. Both families support the unported or international
+licenses for 1.0, 2.0, 2.5, 3.0 and 4.0. These last two choices accept the indicated obligations
 for all matching images. All other verification checks still apply.
 See the [M6 illustrated Windows guide](docs/screenshots/m6-advisor/IconPress-M6-guide.pdf) including [BYOK (Bring Your Own Key) setup](docs/screenshots/m6-advisor/byok-setup.png).
 The selected limit applies to the first group of results. Use **Openverse Commons** or **All sources**
@@ -156,12 +157,18 @@ first. You can start without running a search.
 Standalone assessments are temporary and cannot authorize an image. Each new
 AI request asks for confirmation and may incur a charge.
 
-**Test license with AI** can unlock **Edit & export** for a Commons image
+When a Commons lookup fails, **Verify license** retries the source for free.
+For **Attribution required**, choose **Accept attribution for this image**.
+**AI review** also offers free acceptance when only credit or ShareAlike
+remains. The export includes the exact license version and supplied title,
+credits, source, notices and a description of changes.
+
+**AI review** can unlock **Edit & export** for a Commons image
 whose rights were unclear. Choose a text model in **AI settings**. After you
 confirm a potentially paid request, IconPress rechecks the file and sends
 public page text, metadata and intended use. It sends no image or private draft.
 
-**Validated** means the model cited a supported grant that IconPress matched
+**Policy eligible** with **No credit** means the model cited a supported grant that IconPress matched
 to the file. The grant must allow use, editing, redistribution in a package
 and commercial use without required credit or other conditions. **Favorable**
 alone leaves unresolved issues in place. Open **Decision & obligations** for
@@ -172,7 +179,7 @@ The local JSON record under `%LOCALAPPDATA%/IconPress/LicenseReviews` expires
 use, software license setting or policy invalidates the match. Reopening the
 image does not renew validation or start a paid call. Very long pages and
 unmatched sources are not sent.
-This preview uses policy 0.3.0. Keep the previous build for re-exporting bundles
+This preview uses policy 0.4.0. Keep the previous build for re-exporting bundles
 bound to the earlier policy.
 
 Before using Google, open **AI settings** or choose Google in the editor.

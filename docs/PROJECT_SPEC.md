@@ -26,7 +26,7 @@ Status: proposed implementation of agreed product direction. Deadline: Dec 13, 2
 
 One main window: intent/preferences -> search -> results (eligible by default, toggle all) -> evidence detail -> edit/export. Show a status summary and actionable reasons instead of standalone dashboard. Distinguish private use from distribution but apply the conservative MVP rules to all; do not infer that personal use overrides ND or other restrictions. A brand logo is review-required and cannot proceed in MVP; explain nonexclusive rights and separate trademark review. A software license selector informs explanation, not a definitive EULA/DRM compatibility calculation. No legal guarantee.
 
-Initial release supports CC0, BY 4.0, BY-SA 4.0 with exact versions and corroboration. Public domain support is conditional on a source-specific rights-basis validator; otherwise review. Other licenses deferred. Source/asset eligibility and output risk are distinct. Optional AI risk screen is advisory; flags can block or require review, never promote a failed asset. If not run, show 'not screened'.
+Policy 0.4.0 supports CC0 1.0 and the generic, unported or international BY and BY-SA versions 1.0, 2.0, 2.5, 3.0 and 4.0 with exact corroboration. Accepting the required notices and applicable ShareAlike terms can unlock a verified file without an AI call. See [license policy](LICENSE_POLICY.md) for the supported file-specific no-credit grants. Public domain support is conditional on a source-specific rights-basis validator; otherwise review. Other licenses deferred. Source/asset eligibility and output risk are distinct. Optional AI risk screen is advisory; flags can block or require review, never promote a failed asset. If not run, show 'not screened'.
 
 ## Out of scope
 

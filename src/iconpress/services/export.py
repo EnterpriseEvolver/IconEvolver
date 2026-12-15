@@ -12,6 +12,7 @@ import tempfile
 from PIL import Image, ImageFilter, ImageOps
 
 from iconpress.domain.editing import GeneratedImage
+from iconpress.domain.licenses import BY_CLAIMS
 from iconpress.services.advisor import display
 from iconpress.policy.federal import STATUTE, verified_agency
 from iconpress.policy.license_text import CC0, confirmed_grant
@@ -147,15 +148,15 @@ def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=No
                  "third-party rights, likenesses and commercial product approvals before use.\n")
         if agency == "NASA":
             terms += "https://www.nasa.gov/nasa-brand-center/images-and-media/\n"
-    elif license_uri.endswith("/by-sa/4.0/"):
-        terms = ("Original artwork: Creative Commons Attribution-ShareAlike 4.0 International.\n"
-                 "Adapted artwork is offered under the same CC BY-SA 4.0 terms to the extent applicable rights exist.\n"
-                 "Retain attribution, license link, supplied notices/disclaimers and indication of changes.\n"
-                 "Share adaptations under these terms; do not impose additional restrictions or effective technological measures.\n")
-    elif license_uri.endswith("/by/4.0/"):
-        terms = ("Original artwork: Creative Commons Attribution 4.0 International.\n"
-                 "Retain attribution, license link, supplied notices/disclaimers and indication of changes.\n"
-                 "Do not impose additional restrictions or effective technological measures that restrict licensed rights.\n")
+    elif license_uri in BY_CLAIMS:
+        code, version = BY_CLAIMS[license_uri]
+        edition = {"4.0": "International", "3.0": "Unported"}.get(version, "Generic")
+        name = "Attribution-ShareAlike" if code == "by-sa" else "Attribution"
+        terms = f"Original artwork: Creative Commons {name} {version} {edition}.\n"
+        if code == "by-sa":
+            terms += f"Adapted artwork is offered under the same CC BY-SA {version} terms to the extent applicable rights exist.\n"
+        terms += ("Retain the title, attribution, license link, supplied notices/disclaimers and indication of changes.\n"
+                  "Do not imply endorsement or impose additional restrictions or effective technological measures.\n")
     elif license_uri == "https://creativecommons.org/publicdomain/zero/1.0/":
         terms = ("Source artwork: CC0 1.0 Universal dedication.\n"
                  "Attribution is retained as provenance even though CC0 imposes no copyright credit obligation.\n")

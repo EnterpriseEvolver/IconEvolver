@@ -67,7 +67,7 @@ def main():
                "--name", RELEASE_NAME, "--paths", str(ROOT / "src"), "--paths", str(ROOT / "tools"),
                "--distpath", str(bundle if args.onefile else dist), "--workpath", str(work / "pyinstaller"),
                "--specpath", str(work), "--version-file", str(version_file),
-               "--add-data", f"{ROOT / 'policy' / 'license_rules.v0.3.0.json'}:policy",
+               "--add-data", f"{ROOT / 'policy' / 'license_rules.v0.4.0.json'}:policy",
                "--hidden-import", "keyring.backends.Windows",
                "--collect-submodules", "tiktoken_ext",
                "--collect-data", "langchain_core",
@@ -104,7 +104,7 @@ def main():
             "source_tree_dirty": bool(git("status", "--porcelain")),
             "python": sys.version.split()[0], "platform": "windows-x64", "signed": False,
             "dependencies": {d.metadata["Name"]: d.version for d in metadata.distributions() if d.metadata["Name"]},
-            "policy_sha256": sha256((ROOT / "policy" / "license_rules.v0.3.0.json").read_bytes()).hexdigest(),
+            "policy_sha256": sha256((ROOT / "policy" / "license_rules.v0.4.0.json").read_bytes()).hexdigest(),
             "source_files_sha256": {str(p.relative_to(ROOT)).replace("\\", "/"): sha256(p.read_bytes()).hexdigest()
                                     for folder in ("src", "packaging") for p in (ROOT / folder).rglob("*")
                                     if p.is_file() and "__pycache__" not in p.parts}}

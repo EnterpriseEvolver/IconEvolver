@@ -38,8 +38,8 @@ IMAGE_TERMS = {
 TERMS_HINTS = {
     None: "Browse all licenses. Accept credit or ShareAlike for individual images. Only eligible images can be saved or edited.",
     (False, False): "CC0 only. No credit required. IconPress keeps the source with your export.",
-    (True, False): "Accept attribution for all CC BY 4.0 matches. Keep credits, notices, links and edit notes. Includes CC0.",
-    (True, True): "Accept credit, notices, links and edit notes for all BY and BY-SA 4.0 matches. Share BY-SA edits under the same license. Includes CC0.",
+    (True, False): "Accept attribution for CC BY 4.0 and supported earlier versions. Keep credits, notices, links and edit notes. Includes CC0.",
+    (True, True): "Accept credit, notices, links and edit notes for all supported BY and BY-SA matches. Share BY-SA edits under the same license. Includes CC0.",
 }
 FILTERS = {
     "eligible": ("Available to use", "#13734b"),
@@ -156,7 +156,7 @@ class AdvisorApp:
         self.saved_button.pack(side="right", padx=8)
         self.license_url_button = ttk.Button(top, text="Test license by URL...", command=self.test_url)
         self.license_url_button.pack(side="right", padx=8)
-        self.policy_label = ttk.Label(top, text="Policy 0.3.0 · Draft")
+        self.policy_label = ttk.Label(top, text="Policy 0.4.0 · Draft")
         self.policy_label.pack(side="right")
         description = ttk.Frame(root, padding=(20, 0, 20, 8))
         description.pack(fill="x")
@@ -457,6 +457,22 @@ class AdvisorApp:
         if not path:
             self.footer_error("Select an exact Commons file with current page evidence.", "AI license test")
             return
+        decision = self.session.rows()[index][2]
+        if self.session.can_accept(decision) and "CREDIT_CREATOR" in decision.obligations:
+            terms = "Credit the creators, retain the title, notices and license link, and indicate changes."
+            if "SHARE_ALIKE_ASSET_SAME_LICENSE" in decision.obligations:
+                terms += " Share adapted artwork under the same license."
+            choice = messagebox.askyesnocancel(
+                "Verified license", f"{display(record.asset.title, 100)}\n{record.evidence.license_uri}\n\n"
+                f"{terms}\n\nYes: Accept these terms for this image without an AI call.\n"
+                "No: Continue to optional AI review.\nCancel: Leave this image unchanged.",
+                default="cancel", parent=self.root)
+            if (choice is None or self.selected() != index or self.session.results.records[index] is not record
+                    or self.session.preferences_for(index) is not prefs):
+                return
+            if choice:
+                self.toggle_acceptance()
+                return
         note = license_review.read_report(path)
         if note and not messagebox.askyesno("Saved AI license assessment",
                 note.description() + "\n\nRun another potentially paid check?",
@@ -847,7 +863,12 @@ class AdvisorApp:
                     else:
                         message = "Editing remains disabled. " + decision.explanations[0]
                         if note.rating == "Favorable":
-                            message += " A favorable AI rating cannot override restrictions or replace an exact, unconditional file license."
+                            if not all(note.permissions.values()):
+                                message += " See the unconfirmed permissions below."
+                            elif set(decision.reason_codes) <= {"PUBLIC_DOMAIN_UNVERIFIED", "LICENSE_MISSING"}:
+                                message += " The excerpt did not match a supported unconditional grant on this file."
+                            else:
+                                message += " The AI assessment cannot override the policy reasons in Decision & obligations."
                     self.status.set(message)
                     messagebox.showinfo("AI license assessment",
                                         display(record.asset.title, 100) + "\n\n" + message
@@ -1029,7 +1050,7 @@ class AdvisorApp:
     def render(self, keep_selection=True, keep_preview_message=False):
         selected = self.selected() if keep_selection else None
         policy = self.service.policy_loader().validated()
-        self.policy_label.configure(text="Policy 0.3.0 · Draft" if policy else "Policy invalid · approval disabled")
+        self.policy_label.configure(text="Policy 0.4.0 · Draft" if policy else "Policy invalid · approval disabled")
         records = self.session.rows()
         self._schedule_validation_expiry(records)
         self._last_decisions = tuple((d.status, d.reason_codes, d.policy_sha256) for _, _, d in records)
@@ -1062,6 +1083,8 @@ class AdvisorApp:
             label = "Refreshing..." if index in self.refresh_queue and self.session.expired_only(record, decision) else LABELS[decision.status]
             if decision.reason_codes == ("FEDERAL_SCOPE",):
                 label = "Confirm U.S. use"
+            elif self.session.can_accept(decision):
+                label = "Accept credit + ShareAlike" if "SHARE_ALIKE_DECLINED" in decision.reason_codes else "Attribution required"
             kwargs = {"image": self.thumbnails[index]} if index in self.thumbnails else {}
             license_text = ("US federal" if record.evidence and record.evidence.license_uri == STATUTE
                             else display(f"{a.license_code or '?'} {a.license_version or ''}", 35))
@@ -1233,7 +1256,7 @@ class AdvisorApp:
             if "CREDIT_CREATOR" in decision.obligations:
                 guidance.append("Credit the creator, retain notices, link the source and license, and mark edits.")
             if "SHARE_ALIKE_ASSET_SAME_LICENSE" in decision.obligations:
-                guidance.append("Share modified artwork under the same CC BY-SA 4.0 license.")
+                guidance.append(f"Share modified artwork under the same CC BY-SA {asset.license_version} license.")
             explanation = [display(asset.title), LABELS[decision.status].upper(), *guidance, "", *decision.explanations, "", "Reason codes", *decision.reason_codes, "", "Obligations", *decision.obligations, "", f"Creator: {display(evidence.creator if evidence else asset.creator)}", f"Declared license: {display(asset.declared_license_uri)}", f"Corroborated license: {display(evidence.license_uri if evidence else None)}", "", "Software license is context only; artwork retains its own terms.", "Visual AI screening: not run"]
             if index in self.refresh_queue and self.session.expired_only(record, decision):
                 explanation = [display(asset.title), "Refreshing license verification...",

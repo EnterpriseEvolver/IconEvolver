@@ -141,6 +141,8 @@ def test_export_refuses_changed_context_or_overwrite(editing, case, tmp_path):
 
 @pytest.mark.parametrize("code,version,uri,phrase", [
     ("cc0", "1.0", "https://creativecommons.org/publicdomain/zero/1.0/", "CC0 1.0"),
+    ("by", "2.0", "https://creativecommons.org/licenses/by/2.0/", "Attribution 2.0 Generic"),
+    ("by-sa", "3.0", "https://creativecommons.org/licenses/by-sa/3.0/", "same CC BY-SA 3.0"),
     ("by", "4.0", "https://creativecommons.org/licenses/by/4.0/", "Attribution 4.0"),
     ("by-sa", "4.0", "https://creativecommons.org/licenses/by-sa/4.0/", "same CC BY-SA 4.0"),
 ])

@@ -15,6 +15,13 @@ from iconpress.policy.federal import MARK
 
 TTL = timedelta(minutes=15)
 CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
+# These links identify a template, never a grant by themselves.
+TEMPLATE_LINKS = {
+    "https://commons.wikimedia.org/wiki/Template:Copyrighted_free_use": "Free use",
+    "https://commons.wikimedia.org/wiki/Template:PD-self": "PD-self",
+    "https://commons.wikimedia.org/wiki/Template:Cc-zero": "CC0",
+    "https://commons.wikimedia.org/wiki/Template:CC-zero": "CC0",
+}
 RATINGS = ("Favorable", "Unclear", "Concern")
 CHECKS = ("use", "modify", "package", "commercial", "no_credit", "unconditional")
 
@@ -91,13 +98,18 @@ def explicit_release(text):
     active = (r"(?:i, the copyright holder, (?:allow|permit) anyone to |"
               r"(?:anyone|you) (?:may|can|are free to) )(?:freely )?"
               r"(?:copy, )?use, (?:edit|modify|adapt),? and (?:redistribute|distribute|package) "
-              r"(?:this|the) (?:image|file|work)")
-    passive = (r"(?:this|the) (?:image|file|work) may be (?:freely )?used, (?:edited|modified|adapted),? "
+              r"(?:this|the) (?:image|file|work|photo|photograph)")
+    passive = (r"(?:this|the) (?:image|file|work|photo|photograph) may be (?:freely )?used, (?:edited|modified|adapted),? "
                r"and (?:redistributed|distributed|packaged)")
     purpose = (r"(?:for any purpose,? )?(?:including |even )?(?:for )?commercial (?:use|purposes)"
                r"|for any purpose")
-    credit = r"without (?:credit|attribution)(?: or permission)?"
-    separate = r"[.] (?:no (?:credit|attribution) (?:is )?required|(?:credit|attribution) is not required)"
+    credit = r"without (?:requiring )?(?:credit|attribution)(?: or permission)?"
+    separate = r"[.] (?:no (?:credit|attribution) (?:is )?(?:required|necessary)|(?:credit|attribution) is not required)"
+    if re.fullmatch(r"(?:you|anyone) (?:may|can) (?:freely )?(?:re)?use, (?:modify|adapt|edit),? and "
+                    r"(?:re)?distribute this (?:image|file|work|photo|photograph) "
+                    r"for any purpose,? including commercial (?:use|purposes)[.] "
+                    r"(?:no attribution (?:is )?required|credit is optional|attribution is optional)[.]?", text.casefold()):
+        return True
     return bool(re.fullmatch(rf"(?:{active}|{passive}),? (?:(?:{purpose})(?:,? {credit}|{separate})|"
                              rf"{credit},? (?:{purpose}))[.]?", text.casefold()))
 
@@ -116,13 +128,15 @@ def grant_from_page(page):
                 or any(field(k) for k in ("Attribution", "Restrictions", "CopyrightNotice", "Permission"))
                 or re.search(r"(?i)<!--|<nowiki|<pre\b|<syntaxhighlight|<includeonly|<noinclude|"
                              r"\b(?:noncommercial|no derivatives|"
-                             r"third.party|trademark|all rights reserved|copyvio|disputed|share.alike)\b|"
+                             r"third.party|trademark|all rights reserved|copyvio|disputed|share.alike|non-commercial|editorial only|no commercial use)\b|"
                              r"\{\{\s*(?:delete|permission|OTRS|GFDL|cc.by|PD.USGov|restricted)", content)):
             return None
         parts = re.split(r"(?im)^==[ \t]*(?:\{\{int:license-header\}\}|licensing|license)[ \t]*==[ \t]*$", content)
         if len(parts) != 2 or re.search(r"(?i)\{\{\s*(?:pd[-_]|cc[-_0]|self\b|copyrighted)", parts[0]):
             return None
-        if re.search(r"(?i)\b(?:credit|attribution) required\b|\|permission\s*=\s*[^\s|}]", parts[0]):
+        if re.search(r"(?i)\b(?:credit|attribution) (?:is )?(?:required|mandatory)\b|"
+                     r"\bmust (?:give credit|credit|attribute)|personal use only|no modifications|"
+                     r"\|permission\s*=\s*[^\s|}]", parts[0]):
             return None
         section = re.sub(r"(?im)^\[\[Category:[^\]\n]+\]\]\s*$", "", parts[1]).strip()
         if not section or len(section) > 1000:
@@ -135,12 +149,16 @@ def grant_from_page(page):
             return None
         if re.fullmatch(r"\{\{\s*(?:self\s*\|\s*)?(?:cc-zero|cc0)\s*\}\}", template):
             if (label in {"cc0", "cc0 1.0"} and code in {"cc0", "cc-zero"}
-                    and field("Copyrighted") == "false" and terms in {"cc0", "cc0 1.0", "creative commons cc0 waiver"}):
+                    and field("Copyrighted") == "false" and terms in {
+                        "cc0", "cc0 1.0", "creative commons cc0 waiver",
+                        "creative commons zero, public domain dedication"}):
                 return "CC0", grant
-        if (template == "{{pd-self}}" and label == terms == "public domain" and code == "pd"
+        if (re.fullmatch(r"\{\{\s*(?:self\s*\|\s*)?pd-self\s*\}\}", template) and label == terms == "public domain" and code == "pd"
                 and field("Copyrighted") == "false" and re.search(r"(?i)\{\{own\}\}", parts[0])):
             return "PD-self", grant
-        if template == "{{copyrighted free use}}" and label == "copyrighted free use" and code == "copyrighted free use":
+        free = re.fullmatch(r"\{\{\s*copyrighted free use(?:\s*\|\s*([\w .'-]{1,100}))?\s*\}\}", template)
+        if (free and (not free[1] or free[1].strip() == field("Artist"))
+                and label == "copyrighted free use" and code == "copyrighted free use"):
             if terms in {"copyrighted free use", "free use"}:
                 return "Free use", grant
         if (label in {"", "free use", "copyrighted free use"} and code in {"", "free use", "copyrighted free use"}
@@ -170,9 +188,12 @@ def confirmed_grant(asset, evidence, preferences, policy, now):
             return None
         uri = {"CC0": CC0, "PD-self": MARK}.get(match[0])
         code = {"CC0": "cc0", "PD-self": "pdm"}.get(match[0])
-        if (asset.license_code not in (None, code) or evidence.license_uri not in (None, uri)
-                or (asset.declared_license_uri and (not uri or license_uri(asset.declared_license_uri) != uri))):
+        if asset.license_code not in (None, code) or evidence.license_uri not in (None, uri):
             return None
+        source_url = page["imageinfo"][0]["extmetadata"].get("LicenseUrl", {}).get("value")
+        for url in (asset.declared_license_uri, source_url):
+            if url and TEMPLATE_LINKS.get(url) != match[0] and (not uri or license_uri(url) != uri):
+                return None
         return match[0], report
     except (KeyError, TypeError, IndexError, ValueError, RecursionError):
         return None

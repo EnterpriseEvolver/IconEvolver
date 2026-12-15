@@ -69,7 +69,7 @@ def test_exact_source_and_policy(sample):
     assert evidence.creator == "Synthetic Creator"
     decision = evaluate(asset, evidence, preferences, Policy.load())
     assert decision.status == "eligible" and decision.reason_codes == ("ELIGIBLE",)
-    assert decision.policy_version == "0.3.0" and decision.screening_status == "not screened"
+    assert decision.policy_version == "0.4.0" and decision.screening_status == "not screened"
     assert "CREDIT_CREATOR" in decision.obligations
 
 
@@ -115,7 +115,7 @@ def test_share_alike_declined(sample):
     assert decision.status == "blocked" and "SHARE_ALIKE_DECLINED" in decision.reason_codes
 
 
-@pytest.mark.parametrize("uri", ["https://creativecommons.org/licenses/by/3.0/", "https://creativecommons.org/licenses/by-nc/4.0/", "https://creativecommons.org/licenses/by-nd/4.0/", "https://example.invalid/license", "https://creativecommons.org/licenses/by-sa/2.0/"])
+@pytest.mark.parametrize("uri", ["https://creativecommons.org/licenses/by/3.0/us/", "https://creativecommons.org/licenses/by-nc/4.0/", "https://creativecommons.org/licenses/by-nd/4.0/", "https://example.invalid/license", "https://creativecommons.org/licenses/by-sa/2.1/"])
 def test_unsupported_never_pass(sample, uri):
     record, _, _ = sample
     record["license_url"] = uri
@@ -330,7 +330,7 @@ def test_cli_policy_counts_and_preferences(sample, capsys):
         assert main(["synthetic", "--live", "--verify", "--accept-credit", "--source", "wikimedia"]) == 0
         output = json.loads(capsys.readouterr().out)
         assert output["counts"] == {"eligible": 1, "review": 0, "blocked": 0}
-        assert output["policy_version"] == "0.3.0"
+        assert output["policy_version"] == "0.4.0"
         assert output["records"][0]["evidence"]["page_id"] == 1234
         assert main(["synthetic", "--live", "--verify"]) == 0
         assert json.loads(capsys.readouterr().out)["counts"]["blocked"] == 1
@@ -422,3 +422,23 @@ def test_direct_broad_search_keeps_unsupported_license_for_inspection(sample):
     assert "hastemplate" not in transport.call_args.args[0]
     assert (asset.license_code, asset.license_version) == ("by-nc", "3.0")
     assert not client.search("panda", ("cc0", "by")).assets
+
+
+def test_consistent_restricted_license_is_not_a_conflict(sample):
+    data, payload, _ = sample
+    uri = "https://creativecommons.org/licenses/by-nd/2.0/"
+    data.update(license_url=uri, license="by-nd", license_version="2.0")
+    meta = payload["query"]["pages"][0]["imageinfo"][0]["extmetadata"]
+    meta.update(LicenseUrl={"value": uri}, LicenseShortName={"value": "CC BY-ND 2.0"},
+                License={"value": "cc-by-nd-2.0"}, UsageTerms={"value": "Attribution-NoDerivs 2.0"})
+    asset, _, ev, prefs = ready(sample)
+    decision = evaluate(asset, ev, prefs, Policy.load())
+    assert decision.status == "blocked"
+    assert "LICENSE_UNSUPPORTED" in decision.reason_codes and "LICENSE_CONFLICT" not in decision.reason_codes
+
+
+@pytest.mark.parametrize("terms", ["Attribution 2.5", "CC BY-NC 4.0", "Attribution-ShareAlike 4.0"])
+def test_contradictory_usage_terms_require_review(sample, terms):
+    sample[1]["query"]["pages"][0]["imageinfo"][0]["extmetadata"]["UsageTerms"]["value"] = terms
+    asset, _, ev, prefs = ready(sample)
+    assert "LICENSE_CONFLICT" in evaluate(asset, ev, prefs, Policy.load()).reason_codes

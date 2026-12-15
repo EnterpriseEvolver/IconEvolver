@@ -8,13 +8,15 @@ from iconpress.discovery.network import MAX_MEDIA, MAX_METADATA, NetworkError, c
 from iconpress.discovery.normalize import license_uri, normalize, source_identity
 from iconpress.discovery.openverse import DiscoveryError
 from iconpress.domain.assets import SearchResults
+from iconpress.domain.licenses import BY_CLAIMS, BY_VERSIONS
 from iconpress.domain.verification import utcnow
 
-TEMPLATES = {"cc0": "cc-zero", "by": "cc-by-4.0", "by-sa": "cc-by-sa-4.0"}
+TEMPLATES = {"cc0": "cc-zero", **{
+    code: "|".join(f"cc-{code}-{version}" for version in BY_VERSIONS) for code in ("by", "by-sa")
+}}
 CLAIMS = {
     "https://creativecommons.org/publicdomain/zero/1.0/": ("cc0", "1.0"),
-    "https://creativecommons.org/licenses/by/4.0/": ("by", "4.0"),
-    "https://creativecommons.org/licenses/by-sa/4.0/": ("by-sa", "4.0"),
+    **BY_CLAIMS,
 }
 
 

@@ -203,12 +203,17 @@ def free_file(sample, grant=GRANT):
     meta.pop("LicenseUrl")
     meta.update(AttributionRequired={"value": "false"}, License={"value": "free use"},
                 LicenseShortName={"value": "Free use"}, UsageTerms={"value": "Free use"})
+    if grant == "{{Copyrighted free use|Example Author}}":
+        data["creator"] = "Example Author"
+        meta.update(Artist={"value": "Example Author"}, License={"value": "Copyrighted free use"}, LicenseShortName={"value": "Copyrighted free use"},
+                    UsageTerms={"value": "Copyrighted free use"})
     if grant == "{{PD-self}}":
         meta.update(License={"value": "pd"}, Copyrighted={"value": "false"},
                     LicenseShortName={"value": "Public domain"}, UsageTerms={"value": "Public domain"})
     if grant == "{{self|cc-zero}}":
         meta.update(License={"value": "cc-zero"}, Copyrighted={"value": "false"},
-                    LicenseShortName={"value": "CC0"}, UsageTerms={"value": "CC0"})
+                    LicenseShortName={"value": "CC0"},
+                    UsageTerms={"value": "Creative Commons Zero, Public Domain Dedication"})
     asset = normalize(data)
     source = verifier(payload)
     record = AdvisorRecord(asset, source.verify(asset))
@@ -218,7 +223,8 @@ def free_file(sample, grant=GRANT):
     return record, source, intent, stub
 
 
-@pytest.mark.parametrize("grant", [GRANT, "{{PD-self}}", "{{self|cc-zero}}",
+@pytest.mark.parametrize("grant", [GRANT, "{{Copyrighted free use|Example Author}}",
+                                   "Anyone can reuse, modify and redistribute this photo for any purpose, including commercial use. Credit is optional.", "{{PD-self}}", "{{self|cc-zero}}",
                                    "This work may be used, modified and distributed for any purpose. No credit is required.",
                                    "You are free to use, edit and package this file for commercial use without credit."])
 def test_free_grant_roundtrip(sample, tmp_path, monkeypatch, grant):
@@ -272,18 +278,30 @@ def test_incomplete_grants_never_authorize(sample, tmp_path, monkeypatch, failur
 
 
 @pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
-def test_ui_text_grant(sample, tmp_path, monkeypatch, tk_root):
+@pytest.mark.parametrize("initial", ["review", "blocked"])
+def test_ui_text_grant(sample, tmp_path, monkeypatch, tk_root, initial):
     import tkinter as tk
     from iconpress.clients.windows.app import AdvisorApp
     from test_advisor_ui import finish
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    row, source, intent, stub = free_file(sample)
+    if initial == "blocked":
+        _, _, intent, stub = free_file(sample, "{{Copyrighted free use|Example Author}}")
+        data, payload, _ = sample
+        url = "https://commons.wikimedia.org/wiki/Template:Copyrighted_free_use"
+        data["license_url"] = url
+        payload["query"]["pages"][0]["imageinfo"][0]["extmetadata"]["LicenseUrl"] = {"value": url}
+        asset, source = normalize(data), verifier(payload)
+        row = AdvisorRecord(asset, source.verify(asset))
+    else:
+        row, source, intent, stub = free_file(sample)
     service = AdvisorService(verifier=source)
     service.viewing_preview = MagicMock(return_value=sample[2])
     app = AdvisorApp(tk.Toplevel(tk_root), service, intent)
     try:
         app.session.results = AdvisorResults("test", (row,), 1, 0, utcnow().isoformat())
+        app.filter.set(initial)
         app.render()
+        assert app.session.rows()[0][2].status == initial
         assert app.edit_button.instate(["disabled"])
         monkeypatch.setattr("tkinter.messagebox.askyesno", MagicMock(return_value=True))
         monkeypatch.setattr("tkinter.messagebox.showinfo", MagicMock())
@@ -293,5 +311,89 @@ def test_ui_text_grant(sample, tmp_path, monkeypatch, tk_root):
         assert "Policy eligible" in app.tree.item("0", "values") and app.validation_timer
         assert "No credit" in app.edit_hint.get()
         stub.assert_called_once()
+    finally:
+        app.close()
+
+
+@pytest.mark.parametrize("code", ["by", "by-sa"])
+@pytest.mark.parametrize("version", ["1.0", "2.0", "2.5", "3.0", "4.0"])
+def test_exact_commons_terms(sample, code, version):
+    data, payload, _ = sample
+    uri = f"https://creativecommons.org/licenses/{code}/{version}/"
+    data.update(license=code, license_version=version, license_url=uri)
+    page = payload["query"]["pages"][0]
+    meta = page["imageinfo"][0]["extmetadata"]
+    meta.update(License={"value": f"cc-{code}-{version}"}, LicenseUrl={"value": uri.rstrip("/")},
+                LicenseShortName={"value": f"CC {code.upper()} {version}"}, AttributionRequired={"value": "true"},
+                UsageTerms={"value": f"Creative Commons Attribution{'-ShareAlike' if code == 'by-sa' else ''} {version}"})
+    asset = normalize(data)
+    row = AdvisorRecord(asset, verifier(payload).verify(asset))
+    assert not row.evidence.reasons
+    session = AdvisorSession()
+    session.results = AdvisorResults("test", (row,), 1, 0, utcnow().isoformat())
+    assert session.can_accept(session.rows()[0][2])
+    assert session.accept_terms(0)
+    assert session.rows()[0][2].status == "eligible"
+    assert session.preferences_for(0).accepts_share_alike == (code == "by-sa")
+    meta["License"]["value"] = "cc-by-9.0"
+    assert "LICENSE_CONFLICT" in verifier(payload).verify(asset).reasons
+
+
+@pytest.mark.parametrize("failure", ["", "required", "unknown_url", "wrong_template", "restricted", "mixed"])
+def test_ai_resolves_only_exact_blocked_free_template(sample, tmp_path, monkeypatch, failure):
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    grant = "{{Copyrighted free use|Example Author}}"
+    _, _, intent, stub = free_file(sample, grant)
+    data, payload, _ = sample
+    url = "https://commons.wikimedia.org/wiki/Template:Copyrighted_free_use"
+    page = payload["query"]["pages"][0]
+    meta = page["imageinfo"][0]["extmetadata"]
+    if failure == "required":
+        meta["AttributionRequired"]["value"] = "true"
+    elif failure == "restricted":
+        meta["Restrictions"]["value"] = "No commercial use"
+    elif failure == "unknown_url":
+        url = "https://example.invalid/license"
+    elif failure == "wrong_template":
+        url = "https://commons.wikimedia.org/wiki/Template:PD-self"
+    elif failure == "mixed":
+        page["revisions"][0]["slots"]["main"]["content"] += "\n{{cc-by-2.0}}"
+    data["license_url"] = url
+    meta["LicenseUrl"] = {"value": url}
+    asset, source = normalize(data), verifier(payload)
+    row = AdvisorRecord(asset, source.verify(asset))
+    prefs = Preferences("commercial")
+    assert evaluate(asset, row.evidence, prefs, Policy.load()).status == "blocked"
+    review.review(AdvisorService(verifier=source), intent, row, prefs, ReasoningConfig("google", "test-model"),
+                  confirmed=True, context_valid=lambda: True)
+    decision = evaluate(asset, row.evidence, prefs, Policy.load())
+    assert (decision.status == "eligible") == (not failure)
+    stub.assert_called_once()
+
+
+@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
+def test_ai_review_offers_free_attribution_acceptance(sample, tk_root, monkeypatch):
+    import tkinter as tk
+    from iconpress.clients.windows.app import AdvisorApp
+    data, payload, png = sample
+    data.update(license_version="2.0", license_url="https://creativecommons.org/licenses/by/2.0/")
+    meta = payload["query"]["pages"][0]["imageinfo"][0]["extmetadata"]
+    meta.update(LicenseUrl={"value": data["license_url"]}, LicenseShortName={"value": "CC BY 2.0"},
+                License={"value": "cc-by-2.0"}, UsageTerms={"value": "Creative Commons Attribution 2.0"})
+    asset, source = normalize(data), verifier(payload)
+    row = AdvisorRecord(asset, source.verify(asset))
+    intent, stub = model_service()
+    app = AdvisorApp(tk.Toplevel(tk_root), AdvisorService(verifier=source, media_fetch=MagicMock(return_value=png)), intent)
+    try:
+        app.session.results = AdvisorResults("test", (row,), 1, 0, utcnow().isoformat())
+        app.render()
+        assert "Attribution required" in app.tree.item("0", "values")
+        monkeypatch.setattr("tkinter.messagebox.askyesnocancel", MagicMock(side_effect=[None, True]))
+        app.review_license.invoke()
+        assert app.edit_button.instate(["disabled"])
+        app.review_license.invoke()
+        assert "Policy eligible" in app.tree.item("0", "values")
+        assert app.edit_button.instate(["!disabled"])
+        stub.assert_not_called()
     finally:
         app.close()

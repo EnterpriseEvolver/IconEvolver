@@ -78,6 +78,12 @@ Use pytest and injected mock transport/adapters; fixtures synthetic and explicit
 ## Text-only license review
 
 The verified Commons revision supplies inert wikitext and rights metadata.
+For a corroborated BY or BY-SA file, the advisor offers local acceptance of
+the required obligations before any model call. Search and export share the
+same exact version mapping with the policy engine. An unresolved Commons
+template link can qualify only when a supported grant matches the actual
+file section, metadata and exact excerpt. Unknown URLs remain unsupported.
+
 The optional review service rechecks the file, calls the selected text adapter
 with a bounded structured request and saves the assessment locally.
 The engine checks the exact quote against the current file snapshot and

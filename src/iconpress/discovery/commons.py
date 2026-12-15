@@ -10,8 +10,9 @@ from urllib.parse import urlencode, urlsplit
 from iconpress.discovery.network import MAX_METADATA, NetworkError, canonical_media_url, fetch
 from iconpress.discovery.normalize import license_uri, source_identity
 from iconpress.domain.assets import Asset
+from iconpress.domain.licenses import BY_CLAIMS
 from iconpress.policy.federal import STATUTE, agency_for
-from iconpress.policy.license_text import grant_from_page
+from iconpress.policy.license_text import TEMPLATE_LINKS, grant_from_page
 from iconpress.domain.verification import Evidence, fingerprint, utcnow
 
 
@@ -143,7 +144,7 @@ class CommonsVerifier:
             fields["creator"] = plain(value("Artist")) or None
             if agency_for(page, fields["creator"]):
                 fields["license_uri"] = STATUTE
-            elif not raw_license:
+            elif not raw_license or raw_license in TEMPLATE_LINKS:
                 reasons.append("LICENSE_MISSING")
             elif not fields["license_uri"]:
                 reasons.append("LICENSE_CONFLICT")
@@ -155,20 +156,33 @@ class CommonsVerifier:
             if not value("LicenseShortName") or not value("UsageTerms"):
                 reasons.append("LICENSE_MISSING")
             known_labels = {
-                "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
-                "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
+                **{f"CC {code.upper()} {version}": uri for uri, (code, version) in BY_CLAIMS.items()},
                 "CC0": "https://creativecommons.org/publicdomain/zero/1.0/",
                 "CC0 1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
                 "Public domain": "https://creativecommons.org/publicdomain/mark/1.0/",
             }
+            # Identify restricted CC families too. A consistent ND/NC claim is unsupported, not contradictory.
             label = value("LicenseShortName")
+            uri = fields["license_uri"]
+            if uri and uri.startswith("https://creativecommons.org/licenses/"):
+                family, version = uri.rstrip("/").split("/")[-2:]
+                known_labels[f"CC {family.upper()} {version}"] = uri
+                if value("License") and value("License") != f"cc-{family}-{version}":
+                    reasons.append("LICENSE_CONFLICT")
+                terms = value("UsageTerms")
+                if uri in BY_CLAIMS and terms:
+                    versions = re.findall(r"\b[1-9]\.\d+\b", terms)
+                    if (any(v != version for v in versions)
+                            or re.search(r"non[ -]?commercial|no[ -]?deriv|all rights reserved|\b(?:NC|ND)\b", terms, re.I)
+                            or (family == "by" and re.search(r"share[ -]?alike|\bSA\b", terms, re.I))):
+                        reasons.append("LICENSE_CONFLICT")
+            if uri == "https://creativecommons.org/publicdomain/zero/1.0/" and value("AttributionRequired").lower() == "true":
+                reasons.append("LICENSE_CONFLICT")
             if fields["license_uri"] != STATUTE and label and (label not in known_labels or known_labels[label] != fields["license_uri"]):
                 # An absent URL is a gap, not a contradiction, for an exact file-level grant.
-                if raw_license or not grant_from_page(page):
+                if (raw_license and raw_license not in TEMPLATE_LINKS) or not grant_from_page(page):
                     reasons.append("LICENSE_CONFLICT")
             license_templates = {
-                "https://creativecommons.org/licenses/by/4.0/": {"cc-by-4.0"},
-                "https://creativecommons.org/licenses/by-sa/4.0/": {"cc-by-sa-4.0"},
                 "https://creativecommons.org/publicdomain/zero/1.0/": {"cc0", "cc-zero"},
             }
             if (value("License") and fields["license_uri"] in license_templates

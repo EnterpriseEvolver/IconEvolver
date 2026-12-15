@@ -1,4 +1,4 @@
-# License policy v0.3.0 — draft implementation policy
+# License policy v0.4.0 — draft implementation policy
 
 Policy is deliberately conservative; it is not legal advice or a copyright ownership guarantee. User-approved expansion requires a new version, source citations and tests. Use the official legal code as authority. Do not infer a license from a filename, thumbnail, site-wide footer or LLM. Versioned JSON is the machine-readable draft; this document explains its scope. Fail closed if inconsistent.
 
@@ -10,6 +10,23 @@ Policy is deliberately conservative; it is not legal advice or a copyright owner
 4. For BY, require acceptance of attribution and notice obligations. For BY-SA, additionally require acceptance of share-alike for adapted asset. CC0 requires no copyright credit, but always preserve provenance. All supported CC licenses allow commercial adaptations subject to conditions. Private-use mode does not relax this conservative MVP policy.
 5. Brand/trademark use: review required for all. Other indicated restrictions, possible third-party rights or conflicting attribution evidence: review. Never promote a source based on AI screening. If AI screen is not implemented or not run, report that explicitly; if optional screen flags a concern, block or review. No override in MVP.
 6. Only eligible assets may be downloaded for editing from approved media endpoints, and only verified bytes sent to the image provider. Verify source identity/revision and hash bytes; repeat policy check on export/edit. Keep result and policy version bound to evidence and intent.
+
+## Supported attribution licenses
+
+The exact international, generic or unported version governs the file.
+Jurisdiction-specific ports, NC, ND and mixed claims do not qualify.
+A matching restricted license is unsupported. Conflicting metadata requires review.
+The user can accept verified credit and ShareAlike terms without a model call.
+The exporter keeps the supplied title, creators, source, notices, changes and
+exact license link and uses the same version for ShareAlike adaptations.
+
+| Version | Attribution | Attribution-ShareAlike |
+| --- | --- | --- |
+| 1.0 | [BY 1.0](https://creativecommons.org/licenses/by/1.0/legalcode.en) | [BY-SA 1.0](https://creativecommons.org/licenses/by-sa/1.0/legalcode.en) |
+| 2.0 | [BY 2.0](https://creativecommons.org/licenses/by/2.0/legalcode.en) | [BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/legalcode.en) |
+| 2.5 | [BY 2.5](https://creativecommons.org/licenses/by/2.5/legalcode.en) | [BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/legalcode.en) |
+| 3.0 | [BY 3.0](https://creativecommons.org/licenses/by/3.0/legalcode.en) | [BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/legalcode.en) |
+| 4.0 | [BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) | [BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en) |
 
 ## U.S. federal works and optional license notes
 
@@ -38,7 +55,12 @@ consistent metadata. Supported forms include [CC0](https://creativecommons.org/p
 and a limited set of explicit English grants such as
 "You may use, modify, and redistribute this image for commercial purposes without attribution."
 
-This path can resolve missing or unverified public-domain evidence only.
+This path can resolve missing evidence, unverified public-domain claims or an
+otherwise unsupported exact Commons template link for CC-zero, PD-self or
+Copyrighted free use. A template link alone never qualifies. The file section,
+metadata, any template URL, AI quote and all six permissions must agree.
+Named free-use templates must match the supplied artist. Optional credit is
+allowed when the complete grant explicitly covers unrestricted reuse.
 It cannot override a known restriction, conflicting identity or required credit.
 Reuse ends 15 minutes from the assessed metadata retrieval, or earlier on a
 file, revision, snapshot, use or policy mismatch. Rechecking the source
@@ -46,7 +68,7 @@ does not extend an existing assessment. Export retains the grant and source.
 
 ## Notices and distribution
 
-CC BY 4.0: preserve supplied creator/attribution, source, license link, applicable notices/disclaimer and indication of modifications/previous modifications to the extent required. CC BY-SA 4.0: same plus adapted artwork licensed under same or compatible license; MVP uses same license where applicable, never promises a copyright grant for noncopyrightable AI elements. Do not add terms or effective technological measures that restrict licensed rights. CC0: no mandatory copyright attribution, retain factual provenance. Public domain: retain source basis when supported. Software code and separately licensed artwork may generally coexist; EULA, DRM, combined-work and trademark concerns may require review. App license selector is contextual only, not legal clearance. Do not automatically license all artwork under the software license.
+CC BY requires preserving the supplied title, creator/attribution, source, license link, applicable notices/disclaimer and indication of modifications/previous modifications to the extent required. CC BY-SA adds the same license for adapted artwork to the extent applicable rights exist. Do not add terms or effective technological measures that restrict licensed rights. CC0: no mandatory copyright attribution, retain factual provenance. Public domain: retain source basis when supported. Software code and separately licensed artwork may generally coexist; EULA, DRM, combined-work and trademark concerns may require review. App license selector is contextual only, not legal clearance. Do not automatically license all artwork under the software license.
 
 ## Required reason codes
 

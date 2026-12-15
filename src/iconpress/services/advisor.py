@@ -12,6 +12,7 @@ from iconpress.discovery.commons_search import CommonsSearch
 from iconpress.discovery.openverse import DiscoveryError, OpenverseClient, browser_response, parse_results, search_url
 from iconpress.domain.assets import Asset, SearchResults
 from iconpress.domain.intent import SearchIntent
+from iconpress.domain.licenses import BY_VERSIONS
 from iconpress.domain.verification import Evidence, Preferences, utcnow
 from iconpress.policy.engine import Policy, evaluate
 from iconpress.services.search_plan import variants, title_score, graphic_score
@@ -178,11 +179,11 @@ class AdvisorService:
 
     @staticmethod
     def _versions(editing_preferences):
-        versions = {"cc0": "1.0"}
+        versions = {"cc0": ("1.0",)}
         if editing_preferences and editing_preferences.accepts_credit:
-            versions["by"] = "4.0"
+            versions["by"] = BY_VERSIONS
             if editing_preferences.accepts_share_alike:
-                versions["by-sa"] = "4.0"
+                versions["by-sa"] = BY_VERSIONS
         return versions
 
     def import_browser_results(self, recovery: BrowserRecovery, text: str, progress=None):
@@ -227,7 +228,7 @@ class AdvisorService:
         versions = self._versions(editing_preferences)
         if editing_preferences:
             def matches(asset):
-                return (asset.license_code in versions and asset.license_version == versions[asset.license_code]
+                return (asset.license_code in versions and asset.license_version in versions[asset.license_code]
                         and asset.width and asset.height and asset.width * asset.height <= 16_000_000)
 
             if all_licenses:
