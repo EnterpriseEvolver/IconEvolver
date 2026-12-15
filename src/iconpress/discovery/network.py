@@ -134,7 +134,17 @@ def _read(parsed, media, maximum):
             raise NetworkError(f"Source HTTP {response.status}; retry later.")
         content_type = response.getheader("Content-Type", "").split(";", 1)[0].strip().lower()
         if content_type not in ({"image/png", "image/jpeg"} if media else {"application/json"}):
-            raise NetworkError("Source returned an unsupported content type.")
+            # Do not echo arbitrary response headers, parameters or page contents.
+            known = {"text/html", "text/plain", "application/xml", "application/json",
+                     "application/octet-stream", "image/webp", "image/gif", "image/svg+xml",
+                     "image/jpeg", "image/png"}
+            actual = content_type if content_type in known else ("unknown type" if content_type else "no Content-Type")
+            expected = "image/png or image/jpeg" if media else "application/json"
+            name = "Openverse" if parsed.hostname == "api.openverse.org" else "Wikimedia"
+            reason = f"{name} HTTP 200 returned {actual}. Expected {expected}."
+            if content_type == "text/html" and not media:
+                reason += " Received a web page instead of search data."
+            raise NetworkError(reason)
         if response.getheader("Content-Encoding", "identity") != "identity":
             raise NetworkError("Compressed HTTP responses are not accepted.")
         size = response.getheader("Content-Length")

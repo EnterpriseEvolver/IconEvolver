@@ -27,7 +27,10 @@ def fetch(url: str, timeout: float) -> bytes:
             or parsed.path != "/v1/images/" or parsed.fragment):
         raise DiscoveryError("Only the approved Openverse search endpoint is allowed.")
     try:
-        return bounded_fetch(url)
+        # The browsable API can return HTML even for Accept: application/json.
+        # Keep the original URL for the human-readable browser recovery flow.
+        separator = "&" if parsed.query else "?"
+        return bounded_fetch(url + separator + "format=json")
     except NetworkError as exc:
         raise DiscoveryError(str(exc)) from None
 

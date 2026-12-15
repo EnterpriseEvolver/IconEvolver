@@ -201,8 +201,15 @@ verification. ZIPs stay outside Git; Maven is not used.
 ### Connecting to Openverse
 
 Normal searches need internet access but **no registration or bearer token**.
-IconPress supplies its descriptive `User-Agent` and `Accept: application/json`;
-users do not configure headers. This matches Openverse's documented anonymous
+IconPress supplies its descriptive `User-Agent` and `Accept: application/json`.
+App searches also specify `format=json` because Openverse can return its
+HTML Image List page with HTTP 200 even when the client asks for JSON.
+The browser recovery link still opens the human-readable page.
+
+Click **Error details** in the footer to inspect the failed operation and
+copy the diagnostic. For an unexpected format, the details include the
+expected type and a recognized response type. Response bodies, cookies
+and query URLs are excluded. No header configuration is needed. This matches Openverse's documented anonymous
 access: [authentication and limits](https://api.openverse.org/v1/#tag/auth).
 Headers identify the client and desired format; they cannot guarantee access
 through a service outage or security challenge.

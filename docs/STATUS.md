@@ -158,3 +158,5 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E095 - 2026-12-15 Eastern. M6 preview at dist/library95/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Import image now sits immediately left of Create from scratch. Expanded local adjustments, opt-in private drafts in My images and separately confirmed paid AI edits. See E095 for files and commands. 424 offline tests, focused dialog rerun and 16 packaged checks passed. Live private AI upload untested. Next verify on a clean Windows account with synthetic art.
 
 - E096 - 2026-12-15 Eastern. M6 My images changes on feature/my-image-library for local merge into master. All 14 image library and import tests passed. No runtime changes since E095. Next verify draft persistence on a clean Windows account.
+
+- E097 - 2026-12-15 Eastern. M6 preview dist/details97/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Footer error details and explicit Openverse JSON requests. Live All sources succeeded after reproducing HTTP 200 HTML. 429 offline tests and 16 packaged checks passed. See E097 for files and commands. Next monitor independent HTTP 403 and 429 failures.

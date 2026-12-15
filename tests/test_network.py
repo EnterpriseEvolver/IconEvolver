@@ -174,3 +174,17 @@ def test_commons_busy_uses_filename_index_once():
     assert "gsrlimit=20" in transport.call_args_list[0].args[0]
     second = transport.call_args_list[1].args[0]
     assert "gaiprefix=Red+panda" in second and "generator=allimages" in second and "gsr" not in second
+
+
+@pytest.mark.parametrize("content,shown", [("text/html; private=secret", "text/html"),
+                                           ("secret/value", "unknown type"), ("", "no Content-Type")])
+def test_openverse_unexpected_format(content, shown):
+    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch(
+            "iconpress.discovery.network.PinnedHTTPS") as conn:
+        reply = response(200, {"Content-Type": content}, b"secret")
+        conn.return_value.getresponse.return_value = reply
+        with pytest.raises(NetworkError) as err:
+            fetch("https://api.openverse.org/v1/images/?q=secret&format=json")
+        assert f"Openverse HTTP 200 returned {shown}. Expected application/json" in str(err.value)
+        assert "secret" not in str(err.value)
+        reply.read1.assert_not_called()

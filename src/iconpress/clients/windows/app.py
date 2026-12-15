@@ -262,7 +262,14 @@ class AdvisorApp:
         feedback = ttk.Frame(root)
         feedback.pack(side="bottom", fill="x", padx=20)
         self.retry_direct = ttk.Button(feedback, text="Search Commons direct", command=self.search_commons)
-        ttk.Label(feedback, textvariable=self.status, wraplength=840, padding=(0, 5)).pack(side="left", fill="x", expand=True)
+        self.error_details = ""
+        self.error_link = ttk.Label(feedback, text="Error details", cursor="hand2", takefocus=True,
+                                    foreground="#075c91", font=("Segoe UI", 10, "underline"), padding=(8, 5))
+        for event in ("<Button-1>", "<Return>", "<space>"):
+            self.error_link.bind(event, self.show_error_details)
+        self.status.trace_add("write", self._clear_error)
+        self.status_label = ttk.Label(feedback, textvariable=self.status, wraplength=740, padding=(0, 5))
+        self.status_label.pack(side="left", fill="x", expand=True)
         split = ttk.Panedwindow(root, orient="horizontal")
         split.pack(fill="both", expand=True, padx=20, pady=(0, 10))
         left, right = ttk.Frame(split), ttk.Frame(split)
@@ -350,7 +357,7 @@ class AdvisorApp:
         elif self.session.accept_terms(index):
             self.status.set("Terms accepted for this image until you search again or change preferences.")
         else:
-            self.status.set("Review the current decision before continuing.")
+            self.footer_error("Review the current decision before continuing.", "License review")
         self.render()
 
     def save_original(self):
@@ -423,14 +430,14 @@ class AdvisorApp:
             return
         config = self.reasoning_config or self.default_intent
         if config is None:
-            self.status.set("Choose a valid text provider and model in AI settings.")
+            self.footer_error("Choose a valid text provider and model in AI settings.", "AI settings")
             self.open_ai_settings()
             return
         description = self.query.get()
         review = self.review_keywords.get()
         scope = (self.source.get(), self.limit.get())
         if not 1 <= len(description.strip()) <= 2000:
-            self.status.set("Enter a description of 1-2000 characters for AI interpretation.")
+            self.footer_error("Enter a description of 1-2000 characters for AI interpretation.", "AI search")
             return
         self.generation += 1
         token = self.generation
@@ -449,6 +456,58 @@ class AdvisorApp:
                 message = str(exc) if isinstance(exc, IntentError) else "AI interpretation failed; use keyword search or review AI settings."
                 self.events.put((token, "intent_error", message))
         self.executor.submit(work)
+
+    def _clear_error(self, *_):
+        self.error_details = ""
+        self.error_link.pack_forget()
+
+    def footer_error(self, message, operation, *, detail=None, recovery=False):
+        self.status.set(message)
+        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        parts = [f"{DISPLAY_NAME}   /   {timestamp}", operation, display(detail or message, 4000)]
+        self.error_recovery = bool(recovery and self.recovery_url)
+        if self.error_recovery:
+            parts.append("Openverse image search   /   api.openverse.org/v1/images/   /   format=json")
+            parts.append("Try Commons direct or open the browser results. Once the image list loads, "
+                         "press Ctrl+A then Ctrl+C and choose Import from clipboard in IconPress.")
+        self.error_details = "\n\n".join(parts)
+        self.error_link.pack(side="right", before=self.status_label)
+
+    def show_error_details(self, event=None):
+        if not self.error_details:
+            return
+        from tkinter.scrolledtext import ScrolledText
+        dialog = tk.Toplevel(self.root)
+        dialog.title("IconPress - Error details")
+        dialog.transient(self.root)
+        dialog.grab_set()
+        dialog.bind("<Escape>", lambda _: dialog.destroy())
+        panel = ttk.Frame(dialog, padding=16)
+        panel.pack(fill="both", expand=True)
+        ttk.Label(panel, text="Error details", font=("Segoe UI", 16, "bold")).pack(anchor="w")
+        text = ScrolledText(panel, width=72, height=14, wrap="word", font=("Segoe UI", 10), padx=8, pady=8)
+        text.pack(fill="both", expand=True, pady=10)
+        text.insert("1.0", self.error_details)
+        text.configure(state="disabled")
+
+        def copy():
+            dialog.clipboard_clear()
+            dialog.clipboard_append(text.get("1.0", "end-1c"))
+            copy_button.configure(text="Copied")
+
+        copy_button = ttk.Button(panel, text="Copy details", command=copy)
+        copy_button.pack(side="left")
+        if self.error_recovery:
+            def recover(action):
+                dialog.destroy()
+                action()
+
+            ttk.Button(panel, text="Open in browser", command=lambda: recover(self.open_openverse)).pack(
+                side="left", padx=8)
+            ttk.Button(panel, text="Search Commons direct", command=lambda: recover(self.search_commons)).pack(
+                side="left")
+        ttk.Button(panel, text="Close", command=dialog.destroy).pack(side="right")
+        return dialog
 
     def search_commons(self):
         if not self.busy and not self.editing_active:
@@ -483,12 +542,12 @@ class AdvisorApp:
         if not recovery or self.busy or self.editing_active:
             return
         if self.search_scope != self._scope():
-            self.status.set("Search settings changed. Restore them or run a new search before importing.")
+            self.footer_error("Search settings changed. Restore them or run a new search before importing.", "Clipboard import")
             return
         try:
             text = self.root.clipboard_get()
         except tk.TclError:
-            self.status.set("Copy the Openverse results page first (Ctrl+A, Ctrl+C).")
+            self.footer_error("Copy the Openverse results page first (Ctrl+A, Ctrl+C).", "Clipboard import")
             return
         token = self.generation
         self.busy = True
@@ -520,7 +579,7 @@ class AdvisorApp:
             self.status.set("After the challenge, click inside the Image List page. Press Ctrl+A and Ctrl+C, "
                             "then click Import from clipboard. The full page or raw JSON works.")
         else:
-            self.status.set("Could not open your default browser. Check your browser settings or use Commons direct.")
+            self.footer_error("Could not open your default browser. Check your browser settings or use Commons direct.", "Browser")
 
     def search(self):
         if self.busy or self.editing_active:
@@ -530,7 +589,7 @@ class AdvisorApp:
             if not 1 <= limit <= 20 or not 1 <= len(self.query.get().strip()) <= 200:
                 raise ValueError
         except ValueError:
-            self.status.set("Enter a search of 1–200 characters and a limit from 1 to 20.")
+            self.footer_error("Enter a search of 1–200 characters and a limit from 1 to 20.", "Search")
             return
         self._reset_search()
         token = self.generation
@@ -591,19 +650,19 @@ class AdvisorApp:
                     self.status.set("Export complete: " + str(payload))
                     show_saved(self.root, payload, original_only=kind == "original_saved")
                 else:
-                    self.status.set(payload)
+                    self.footer_error(payload, "File export")
             elif kind in {"intent", "intent_error", "intent_key"}:
                 self.busy = False
                 self._busy_controls(False)
                 self.render()
                 if kind in {"intent_error", "intent_key"}:
-                    self.status.set(payload)
+                    self.footer_error(payload, "AI search")
                     if kind == "intent_key":
                         self.open_ai_settings()
                 else:
                     original, result, review, scope = payload
                     if self.query.get() != original:
-                        self.status.set("Description changed while AI ran. Result ignored; interpret again when ready.")
+                        self.footer_error("Description changed while AI ran. Result ignored; interpret again when ready.", "AI search")
                         continue
                     self.original_description = original
                     self.restore_button.configure(state="normal")
@@ -624,7 +683,7 @@ class AdvisorApp:
             elif kind == "import_error":
                 self.busy = False
                 self._busy_controls(False)
-                self.status.set(payload)
+                self.footer_error(payload, "Clipboard import")
                 self.render()
             elif kind in {"results", "error", "imported"}:
                 imported = kind == "imported"
@@ -654,7 +713,8 @@ class AdvisorApp:
                         self.status.set("Select an image to check its requirements. You can accept terms when that is the only step left.")
                 else:
                     message, self.browser_recovery = payload
-                    self.status.set("Search failed: " + display(message))
+                    self.footer_error("Search failed: " + display(message, 240), self.search_scope[1] + " search",
+                                      detail=message, recovery=True)
                     if self.search_scope[1] in ("Openverse Commons", "Openverse for editing"):
                         self.retry_direct.pack(side="right")
                 if self.recovery_url:
@@ -665,10 +725,13 @@ class AdvisorApp:
                                f"Evaluated {len(payload.records)} after applying filters and the limit.")
                     if payload.partial_error:
                         message += " " + display(payload.partial_error, 240)
-                    self.status.set(message)
+                        self.footer_error(message, "Clipboard import with partial results", detail=payload.partial_error)
+                    else:
+                        self.status.set(message)
                 elif kind == "results" and payload.partial_error:
                     prefix = "Showing partial results. " if payload.records else "Search incomplete. "
-                    self.status.set(prefix + display(payload.partial_error, 240))
+                    self.footer_error(prefix + display(payload.partial_error, 240),
+                                      self.search_scope[1] + " search", detail=payload.partial_error, recovery=True)
                 elif kind == "results" and payload.previews and self.session.counts()["eligible"]:
                     self.status.set("Select a source and click Edit & export to apply the style, or Create from scratch to use text only.")
                 self.render()
@@ -927,13 +990,13 @@ class AdvisorApp:
         if self.busy or self.editing_active:
             return
         if self.session.preferences.intended_use == "brand":
-            self.status.set("Brand use requires separate review.")
+            self.footer_error("Brand use requires separate review.", "Create from scratch")
             return
         if self.editor_window and not self.editor_window.closed:
             if self.editor_window.record is None and self.editor_window.valid():
                 self.editor_window.window.lift()
                 return self.editor_window
-            self.status.set("Save any edit you want to keep and close the editor first.")
+            self.footer_error("Save any edit you want to keep and close the editor first.", "Create from scratch")
             self.editor_window.window.lift()
             return
         from iconpress.clients.windows.edit_window import EditWindow
@@ -946,14 +1009,14 @@ class AdvisorApp:
             return
         _, record, decision = self.session.rows()[index]
         if decision.status != "eligible":
-            self.status.set("Editing requires current policy eligibility; review the selected image's reasons.")
+            self.footer_error("Editing requires current policy eligibility; review the selected image's reasons.", "Image editing")
             return
         if self.editor_window and not self.editor_window.closed:
             if self.editor_window.record is record and self.editor_window.valid():
                 self.editor_window.window.lift()
                 return self.editor_window
             if self.editor_window.record is None and self.editor_window.result:
-                self.status.set("Save or close the generated image before editing another image.")
+                self.footer_error("Save or close the generated image before editing another image.", "Image editing")
                 self.editor_window.window.lift()
                 return
             self.editor_window.close()
@@ -1005,7 +1068,7 @@ class AdvisorApp:
                 editor.invalidate(error)
             if self.selected() == index and self.filter.get() == "eligible":
                 self.filter.set("all")
-            self.status.set(error)
+            self.footer_error(error, "Source verification")
         else:
             rows = list(results.records)
             rows[index] = updated

@@ -19,7 +19,7 @@ def choose_image(app):
     if app.busy or app.editing_active:
         return
     if app.session.preferences.intended_use == "brand":
-        app.status.set("Brand identity requires separate review. Editing is disabled.")
+        app.footer_error("Brand identity requires separate review. Editing is disabled.", "Image import")
         return
     path = filedialog.askopenfilename(
         parent=app.root, title="Import an image for private or internal use",

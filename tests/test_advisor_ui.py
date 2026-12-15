@@ -641,6 +641,11 @@ def test_openverse_browser_and_retry(app, record, monkeypatch, scope):
     app.search()
     finish(app, lambda: not app.busy)
     assert app.recovery.winfo_manager() and "403" in app.status.get()
+    assert app.error_link.winfo_manager() and "403" in app.error_details
+    assert "format=json" in app.error_details and "blue#test" not in app.error_details
+    dialog = app.show_error_details()
+    assert dialog.winfo_exists()
+    dialog.destroy()
     assert bool(app.tree.get_children()) == (scope == "All sources")
     browser.assert_not_called()
     assert "Ctrl+A then Ctrl+C" in app.copy_hint["text"]
@@ -657,6 +662,7 @@ def test_openverse_browser_and_retry(app, record, monkeypatch, scope):
     finish(app, lambda: not app.busy)
     assert not app.recovery.winfo_manager() and not app.recovery_url
     assert transport.call_count == 2
+    assert not app.error_link.winfo_manager() and not app.error_details
 
 
 @pytest.mark.parametrize("scope", ["All sources", "Openverse for editing"])
@@ -685,6 +691,7 @@ def test_browser_clipboard_import_preserves_results_until_success(app, record, m
     finish(app, lambda: not app.busy)
     assert app.session.results is before and "private" not in app.status.get()
     assert "JSON" in app.status.get() and app.recovery.winfo_manager()
+    assert "JSON" in app.error_details and "private unrelated text" not in app.error_details
     clipboard.return_value = ('{"results":[{"id":"12345678-1234-4234-8234-123456789abc",'
                               '"title":"Browser hit","source":"wikimedia","provider":"wikimedia",'
                               '"url":"https://upload.wikimedia.org/wikipedia/commons/a/ab/Test.png",'
@@ -697,3 +704,15 @@ def test_browser_clipboard_import_preserves_results_until_success(app, record, m
     assert not app.session.counts()["eligible"] and "Imported 1 from the clipboard" in app.status.get()
     assert direct.search.call_count == (1 if scope == "All sources" else 0)
     discovery.search.assert_called_once()
+
+
+def test_footer_keeps_full_error_and_clears_on_success(app):
+    from iconpress.services.advisor import AdvisorError
+    app.service.search.side_effect = AdvisorError("Failure " * 50 + "end of message")
+    app.search()
+    finish(app, lambda: not app.busy)
+    assert "end of message" in app.error_details and "end of message" not in app.status.get()
+    app.service.search.side_effect = None
+    app.search()
+    finish(app, lambda: not app.busy)
+    assert not app.error_details and not app.error_link.winfo_manager()

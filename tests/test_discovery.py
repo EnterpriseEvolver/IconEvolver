@@ -164,3 +164,12 @@ def test_broad_search_omits_license_parameter_and_preserves_other_versions(recor
     results = service.search("test", 1, editing_preferences=Preferences(), all_licenses=True)
     assert "license=" not in transport.call_args.args[0]
     assert results.records[0].asset.license_version == "2.0"
+
+
+def test_anonymous_app_requests_json_without_changing_browser_link():
+    from iconpress.discovery.openverse import search_url
+    with patch("iconpress.discovery.openverse.bounded_fetch", return_value=b'{"results":[]}') as transport:
+        OpenverseClient().search("red & blue", 20, source="wikimedia", licenses=("cc0",))
+        browser = search_url("red & blue", 20, "wikimedia", ("cc0",))
+        assert "format=" not in browser
+        transport.assert_called_once_with(browser + "&format=json")
