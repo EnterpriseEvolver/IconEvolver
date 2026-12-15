@@ -35,7 +35,7 @@ def fetch(url: str, timeout: float) -> bytes:
         raise DiscoveryError(str(exc)) from None
 
 
-def search_url(query, limit, source, licenses):
+def search_url(query, limit, source, licenses, page=1):
     """Build the same validated public request for discovery and manual retry."""
     if not isinstance(query, str) or not 1 <= len(query.strip()) <= 200:
         raise ValueError("Search must contain 1 to 200 characters.")
@@ -43,10 +43,12 @@ def search_url(query, limit, source, licenses):
         raise ValueError("Search cannot contain control characters.")
     if type(limit) is not int or not 1 <= limit <= 20:
         raise ValueError("Result limit must be between 1 and 20.")
+    if type(page) is not int or page < 1:
+        raise ValueError("Invalid page.")
     if source not in {None, "wikimedia"}:
         raise ValueError("The optional source filter must be wikimedia.")
     query = query.strip()
-    params = {"q": query, "page_size": limit, "page": 1}
+    params = {"q": query, "page_size": limit, "page": page}
     if source:
         params["source"] = source
     if licenses:
@@ -61,14 +63,14 @@ class OpenverseClient:
     def __init__(self, transport=fetch):
         self.transport = transport
 
-    def search(self, query: str, limit: int = 20, *, source: str | None = None, licenses=()) -> SearchResults:
-        url = search_url(query, limit, source, licenses)
+    def search(self, query: str, limit: int = 20, *, source: str | None = None, licenses=(), page=1) -> SearchResults:
+        url = search_url(query, limit, source, licenses, page)
         query = query.strip()
         try:
             raw = self.transport(url, 15.0)
         except (TimeoutError, socket.timeout):
             raise DiscoveryError("Openverse timed out; retry the search.") from None
-        return parse_results(raw, query, limit)
+        return parse_results(raw, query, limit, page=page)
 
 
 def browser_response(text: str, expected_url: str) -> bytes:
@@ -99,7 +101,7 @@ def browser_response(text: str, expected_url: str) -> bytes:
     return text[start:].encode("utf-8")
 
 
-def parse_results(raw: bytes, query: str, limit: int, *, browser=False) -> SearchResults:
+def parse_results(raw: bytes, query: str, limit: int, *, browser=False, page=1) -> SearchResults:
     """Apply identical response bounds and normalization to API and browser data."""
     if len(raw) > MAX_BYTES:
         raise DiscoveryError("Openverse response exceeded the size limit.")
@@ -152,5 +154,12 @@ def parse_results(raw: bytes, query: str, limit: int, *, browser=False) -> Searc
         assets.append(asset)
         if identity is not None:
             seen[identity] = asset
+    pages = payload.get("page_count")
+    total = payload.get("result_count")
+    if payload.get("page", page) != page:
+        raise DiscoveryError("Openverse returned a different page. Retry the search.")
+    more = page < pages if type(pages) is int and pages >= 0 else len(records) == limit
     return SearchResults(query, tuple(assets), len(records), duplicates,
-                         datetime.now(timezone.utc).isoformat())
+                         datetime.now(timezone.utc).isoformat(),
+                         continuation=page + 1 if records and more else None,
+                         catalog_total=total if type(total) is int and 0 <= total <= 10**9 else None)

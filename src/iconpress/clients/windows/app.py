@@ -111,7 +111,7 @@ class AdvisorApp:
         self.query = tk.StringVar(value="red panda")
         self.query_edited = False
         self.query.trace_add("write", self.mark_query_edited)
-        self.limit = tk.StringVar(value="10")
+        self.limit = tk.StringVar(value="20")
         self.source = tk.StringVar(value="All sources")
         self.use = tk.StringVar(value="Commercial / public software")
         self.software = tk.StringVar(value="Unspecified")
@@ -150,8 +150,6 @@ class AdvisorApp:
         top = ttk.Frame(root, padding=(20, 8))
         top.pack(fill="x")
         ttk.Label(top, text=DISPLAY_NAME, font=("Segoe UI", 23, "bold")).pack(side="left")
-        self.library_button = ttk.Button(top, text="My images", command=self.open_library)
-        self.library_button.pack(side="left", padx=14)
         self.saved_button = ttk.Button(top, text="Re-export saved edit...", command=self.choose_saved)
         self.saved_button.pack(side="right", padx=8)
         self.policy_label = ttk.Label(top, text="Policy 0.1.0 · Draft")
@@ -173,8 +171,8 @@ class AdvisorApp:
         self.search_button.pack(side="left", padx=(0, 8))
         ttk.Combobox(search, textvariable=self.source, values=("All sources", "Openverse for editing", "Commons direct", "Openverse Commons"), state="readonly", width=21).pack(side="left", padx=5)
         ttk.Label(search, text="Limit").pack(side="left", padx=(10, 3))
-        self.limit_box = ttk.Combobox(search, values=tuple(range(1, 21)), state="readonly", textvariable=self.limit, width=4)
-        self.limit_box.pack(side="left", padx=(0, 10))
+        self.limit_box = ttk.Combobox(search, values=(10, 20, 50, 100), state="readonly", textvariable=self.limit, width=4)
+        self.limit_box.pack(side="left")
         ttk.Label(paths, text="Search & verify licenses for free, then choose an image to edit.").grid(
             row=1, column=0, sticky="w", pady=(4, 0))
         create = ttk.Frame(paths)
@@ -185,9 +183,12 @@ class AdvisorApp:
         self.create_button = ttk.Button(create, text="Create from scratch...", style="Accent.TButton",
                                         command=self.open_creator)
         self.create_button.pack(side="left")
-        self.community_button = ttk.Button(create, text="Search  Community Creations  (itch.io)",
+        self.community_button = ttk.Button(create, text="Search Community Creations (itch.io)",
                                            style="Accent.TButton", command=self.open_community)
         self.community_button.pack(side="left", padx=8)
+        self.library_button = ttk.Button(create, text="My images", style="Accent.TButton", width=-1,
+                                         command=self.open_library)
+        self.library_button.pack(side="left")
         ttk.Label(paths, text="Import to edit locally for free. Creating from scratch uses paid AI.").grid(
             row=1, column=1, sticky="w", pady=(4, 0))
         ai = ttk.Frame(root, padding=(20, 0, 20, 8))
@@ -258,7 +259,14 @@ class AdvisorApp:
         self.filter_button.bind("<Enter>", self._schedule_filter_tip)
         for event in ("<Leave>", "<ButtonPress>", "<KeyPress>", "<Destroy>"):
             self.filter_button.bind(event, self._hide_filter_tip, add="+")
-        ttk.Label(tools, textvariable=self.result_message, wraplength=565).pack(side="left")
+        self.more = ttk.Frame(tools)
+        self.more_buttons = []
+        for count in (20, 50):
+            button = ttk.Button(self.more, text=f"Load {count} more", command=lambda n=count: self.load_more(n))
+            button.pack(side="left", padx=(6, 0))
+            self.more_buttons.append(button)
+        self.result_label = ttk.Label(tools, textvariable=self.result_message, wraplength=400)
+        self.result_label.pack(side="left")
         feedback = ttk.Frame(root)
         feedback.pack(side="bottom", fill="x", padx=20)
         self.retry_direct = ttk.Button(feedback, text="Search Commons direct", command=self.search_commons)
@@ -408,7 +416,7 @@ class AdvisorApp:
 
     def _busy_controls(self, busy):
         self.restore_button.configure(state="disabled" if busy or self.editing_active or not self.original_description else "normal")
-        for button in (self.library_button, self.import_image_button, self.import_button, self.browser_button, self.retry_button, self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box, self.create_button):
+        for button in (*self.more_buttons, self.library_button, self.import_image_button, self.import_button, self.browser_button, self.retry_button, self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box, self.create_button):
             button.configure(state="disabled" if busy or self.editing_active else "normal")
 
     def update_intent_label(self):
@@ -515,6 +523,7 @@ class AdvisorApp:
             self.search()
 
     def _reset_search(self):
+        self.more.pack_forget()
         self.retry_direct.pack_forget()
         self.generation += 1
         if self.editor_window and not self.editor_window.closed and self.editor_window.record is not None:
@@ -586,10 +595,10 @@ class AdvisorApp:
             return
         try:
             limit = int(self.limit.get())
-            if not 1 <= limit <= 20 or not 1 <= len(self.query.get().strip()) <= 200:
+            if not 1 <= limit <= 100 or not 1 <= len(self.query.get().strip()) <= 200:
                 raise ValueError
         except ValueError:
-            self.footer_error("Enter a search of 1–200 characters and a limit from 1 to 20.", "Search")
+            self.footer_error("Enter a search of 1–200 characters and a limit of 10, 20, 50 or 100.", "Search")
             return
         self._reset_search()
         token = self.generation
@@ -621,7 +630,8 @@ class AdvisorApp:
                     if self.closed:
                         raise RuntimeError("Window closed")
                     self.events.put((token, "progress", message))
-                found = self.service.search(query, limit, source, progress, editing_preferences=target, **options)
+                found = self.service.search(query, limit, source, progress, editing_preferences=target,
+                                            on_results=lambda r: self.events.put((token, "batch", r)), **options)
                 self.events.put((token, "results", found))
             except Exception as exc:
                 # No remote response body or traceback is surfaced in the UI.
@@ -632,7 +642,38 @@ class AdvisorApp:
                 self.events.put((token, "error", (message, recovery)))
         self.executor.submit(work)
 
+    def load_more(self, count):
+        results = self.session.results
+        if self.busy or self.editing_active or not results or not results.pages:
+            return
+        if self.refresh_active is not None:
+            self.footer_error("Wait for the current license check, then load more.", "Load more")
+            return
+        if self._scope() != self.search_scope:
+            self.footer_error("Search settings changed. Restore them or run a new search.", "Load more")
+            return
+        self.busy = True
+        self._busy_controls(True)
+        token = self.generation
+        self.status.set(f"Loading up to {count} more images...")
+
+        def progress(message):
+            if self.closed:
+                raise RuntimeError("Window closed")
+            self.events.put((token, "progress", message))
+
+        def work():
+            try:
+                found = self.service.load_more(results, count, progress,
+                                               lambda r: self.events.put((token, "batch", r)))
+                self.events.put((token, "results", found))
+            except Exception:
+                self.events.put((token, "more_error", results))
+
+        self.executor.submit(work)
+
     def _poll(self):
+        redraw = False
         while not self.events.empty():
             token, kind, payload = self.events.get_nowait()
             if kind == "refreshed":
@@ -640,7 +681,24 @@ class AdvisorApp:
                 continue
             if token != self.generation:
                 continue
-            if kind == "progress":
+            if kind == "batch":
+                self.session.results = payload
+                redraw = True
+            elif kind == "more_error":
+                # Revert to the last completed page and discard any previews from unfinished rows.
+                for cache in (self.photos, self.viewing_photos, self.thumbnails, self.preview_errors,
+                              self.refresh_queue, self.refresh_errors):
+                    for index in list(cache):
+                        if index >= len(payload.records):
+                            del cache[index]
+                self.generation += 1
+                self.preview_busy = False
+                self.session.results = payload
+                self.busy = False
+                self._busy_controls(False)
+                self.footer_error("Could not finish loading images. Previous results retained. Retry Load more.", "Load more")
+                self.render()
+            elif kind == "progress":
                 self.status.set(payload)
             elif kind in {"saved", "original_saved", "saved_error"}:
                 self.busy = False
@@ -755,6 +813,8 @@ class AdvisorApp:
                 self._refresh_decisions()
                 self.inspect()
         if not self.closed:
+            if redraw and self.busy:
+                self.render()
             self.root.after(80, self._poll)
 
     def _update_filters(self, counts):
@@ -813,6 +873,9 @@ class AdvisorApp:
             counts[status] += 1
             if self.filter.get() in ("all", "eligible" if pending else status):
                 rows.append((index, record, decision))
+        if self.session.results and self.session.results.display_order:
+            positions = {index: rank for rank, index in enumerate(self.session.results.display_order)}
+            rows.sort(key=lambda row: positions.get(row[0], row[0]))
         if self.filter.get() == "all":
             rows.sort(key=lambda row: row[2].status != "eligible" and row[0] not in self.refresh_queue)
         total = len(records)
@@ -827,24 +890,36 @@ class AdvisorApp:
             label = "Refreshing..." if index in self.refresh_queue and self.session.expired_only(record, decision) else LABELS[decision.status]
             kwargs = {"image": self.thumbnails[index]} if index in self.thumbnails else {}
             self.tree.insert("", "end", iid=str(index), text="—", values=(display(a.title, 120), display(a.source, 30), display(f"{a.license_code or '?'} {a.license_version or ''}", 35), label), tags=(decision.status,), **kwargs)
+        results = self.session.results
+        if not self.busy:
+            if results and results.pages:
+                self.more.pack(side="right", before=self.result_label)
+                for button in self.more_buttons:
+                    button.configure(state="disabled" if self.editing_active else "normal")
+            else:
+                self.more.pack_forget()
         if counts["refreshing"]:
             message = "Refreshing license verification... You can keep browsing."
         elif self.busy:
-            message = "Searching and checking source evidence…"
+            message = f"Checking sources... {total} evaluated so far."
         elif self.session.results is None:
             message = "No results loaded."
         elif total == 0:
-            message = "No results found. Try fewer keywords or another source."
+            message = ("No matches on these pages. Load more to continue." if results.pages else
+                       "No results found. Try fewer keywords or another source.")
         elif not rows:
             message = "No matches here. Choose All images found for reasons or search again with different preferences."
         else:
-            message = f"Showing {len(rows)} of {total} evaluated records (not the remote catalog)."
+            message = f"Showing {len(rows)} of {total} evaluated."
+            if results.catalog_total is not None and results.catalog_total >= total:
+                message += f" {results.catalog_total} catalog matches before filtering."
         self.result_message.set(message)
         ids = {str(index) for index, _, _ in rows}
         if selected is not None and str(selected) in ids:
             self.tree.selection_set(str(selected))
             self.tree.yview_moveto(scroll)
-            self.tree.see(str(selected))
+            if not self.busy:
+                self.tree.see(str(selected))
         elif rows:
             self.tree.selection_set(str(rows[0][0]))
         self.inspect(keep_message=keep_preview_message)
@@ -853,7 +928,7 @@ class AdvisorApp:
         index = self.selected()
         self.preview.configure(image="")
         self.preview_photo = None
-        if self.preview_timer is not None:
+        if self.preview_timer is not None and getattr(self, "_preview_index", None) != index:
             self.root.after_cancel(self.preview_timer)
             self.preview_timer = None
         self.accept_button.pack_forget()
@@ -895,7 +970,8 @@ class AdvisorApp:
                 self.preview_message.set(self.preview_errors[index])
             elif not keep_message:
                 self.preview_message.set("Loading preview..." if eligible else "Loading preview for viewing only...")
-                if not self.preview_busy:
+                if not self.preview_busy and self.preview_timer is None:
+                    self._preview_index = index
                     self.preview_timer = self.root.after(350, self._auto_preview)
             self.preview_button.configure(text="Load verified preview" if eligible else "Load preview (view only)",
                                           state="disabled" if self.preview_busy else "normal")
@@ -1026,7 +1102,7 @@ class AdvisorApp:
 
     def _start_refresh(self):
         """One metadata request at a time, selected row first. Never restart a search."""
-        if not self.refresh_queue or self.closed:
+        if not self.refresh_queue or self.closed or self.busy:
             return
         editor = self.editor_window
         if editor and not editor.closed and editor.record is not None and not editor.busy:

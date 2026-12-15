@@ -160,3 +160,7 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E096 - 2026-12-15 Eastern. M6 My images changes on feature/my-image-library for local merge into master. All 14 image library and import tests passed. No runtime changes since E095. Next verify draft persistence on a clean Windows account.
 
 - E097 - 2026-12-15 Eastern. M6 preview dist/details97/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Footer error details and explicit Openverse JSON requests. Live All sources succeeded after reproducing HTTP 200 HTML. 429 offline tests and 16 packaged checks passed. See E097 for files and commands. Next monitor independent HTTP 403 and 429 failures.
+
+- E098 - 2026-12-15 Eastern. M6 feature/search-pagination from m6_redo_stabilization. Windows preview dist/pages98/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Progressive results, 20 default up to 100, Load 20 or 50 more. 433 offline tests and 16 packaged checks passed. See E098 for live pagination and limitations. Next review longer browsing sessions with mixed sources.
+
+- E099 - 2026-12-15 Eastern. M6 preview dist/row99/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe places My images immediately right of Search Community Creations. Verified 1080x760 layout, library tests and 16 packaged checks. See E099. Next review at higher Windows display scaling.
