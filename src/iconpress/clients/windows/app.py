@@ -154,6 +154,8 @@ class AdvisorApp:
         ttk.Label(top, text=DISPLAY_NAME, font=("Segoe UI", 23, "bold")).pack(side="left")
         self.saved_button = ttk.Button(top, text="Re-export saved edit...", command=self.choose_saved)
         self.saved_button.pack(side="right", padx=8)
+        self.license_url_button = ttk.Button(top, text="Test license by URL...", command=self.test_url)
+        self.license_url_button.pack(side="right", padx=8)
         self.policy_label = ttk.Label(top, text="Policy 0.3.0 · Draft")
         self.policy_label.pack(side="right")
         description = ttk.Frame(root, padding=(20, 0, 20, 8))
@@ -397,6 +399,22 @@ class AdvisorApp:
             self.footer_error("Review the current decision before continuing.", "License review")
         self.render()
 
+    def test_url(self):
+        if not self.busy and not self.editing_active:
+            from iconpress.clients.windows.license_url import LicenseDialog
+            self.license_dialog = LicenseDialog(self)
+
+    def open_license_file(self, results):
+        self._reset_search()
+        self.recovery.pack_forget()
+        self.browser_recovery = None
+        self.session.results = results
+        self.query.set(results.query)
+        self.search_scope = self._scope()
+        self.filter.set("all")
+        self.status.set("Commons file verified. Review its terms under Decision & obligations.")
+        self.test_license()
+
     def test_license(self):
         index = self.selected()
         if index is None or self.busy or self.editing_active:
@@ -491,7 +509,7 @@ class AdvisorApp:
 
     def _busy_controls(self, busy):
         self.restore_button.configure(state="disabled" if busy or self.editing_active or not self.original_description else "normal")
-        for button in (*self.more_buttons, self.library_button, self.import_image_button, self.import_button, self.browser_button, self.retry_button, self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box, self.create_button):
+        for button in (*self.more_buttons, self.license_url_button, self.library_button, self.import_image_button, self.import_button, self.browser_button, self.retry_button, self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box, self.create_button):
             button.configure(state="disabled" if busy or self.editing_active else "normal")
 
     def update_intent_label(self):

@@ -53,3 +53,8 @@ text, metadata and use are sent after confirmation. A verified unconditional gra
 editing until the file metadata expires (15 minutes from retrieval).
 A favorable summary alone cannot override conflicting terms.
 Older exports may require their original policy build.
+
+Test license by URL accepts Commons PNG/JPEG file pages and official
+Creative Commons 4.0 or CC0 1.0 links. For other sites, paste public terms
+with the URL blank. Only a verified Commons file can gain editing access.
+Standalone text assessments are temporary. AI requests require confirmation.

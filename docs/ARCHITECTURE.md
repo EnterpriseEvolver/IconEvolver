@@ -86,3 +86,17 @@ The report is bound to the revision, file hash, metadata, use and policy.
 Its expiry is fixed by the reviewed metadata retrieval time. Federal work
 eligibility uses the independent source validator and per-image U.S. scope
 confirmation. The edit and export guards recheck the source as before.
+
+## License URL entry
+
+The Windows dialog uses the license_url service to resolve an HTTPS reference
+before transport. Commons titles and numeric IDs become parameters to a fixed
+API query. The exact returned identity must match before ordinary verification.
+Creative Commons links resolve to one of seven fixed English legalcode.txt
+resources. The transport pins public DNS results, validates TLS, refuses
+redirects, bounds response sizes and rejects unexpected content types.
+See the [OWASP SSRF prevention guidance](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html).
+
+Standalone terms (including manually pasted public terms) use a separate
+prompt with no browsing tools. They never create an asset report or change
+eligibility. An excerpt must match the supplied text for a favorable recommendation.

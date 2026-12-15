@@ -45,12 +45,12 @@ def report_path(record, preferences, policy):
     return cache_path(record.evidence, preferences, policy)
 
 
-def _ask(factory, config, key, text, snapshot_time, binding):
+def _ask(factory, config, key, text, snapshot_time, binding, *, system=SYSTEM):
     from langchain_core.prompts import ChatPromptTemplate
     from langsmith import tracing_context
     with tracing_context(enabled=False):
         model = factory(config, key).with_structured_output(SCHEMA, method="function_calling", include_raw=True)
-        chain = ChatPromptTemplate.from_messages([("system", SYSTEM), ("human", "{evidence}")]) | model
+        chain = ChatPromptTemplate.from_messages([("system", system), ("human", "{evidence}")]) | model
         output = chain.invoke({"evidence": text}, config={"callbacks": [], "max_concurrency": 1})
     fields = output["parsed"]
     if output.get("parsing_error") or set(fields) != set(SCHEMA["required"]):

@@ -47,14 +47,14 @@ class Report:
     def expires(self):
         return datetime.fromisoformat(self.snapshot_time) + TTL
 
-    def description(self):
+    def description(self, *, show_expiry=True):
         rights = ("Use", "Edit", "Package", "Commercial", "No credit", "No other conditions")
         details = "   ".join(f"{label}: {'yes' if self.permissions[key] else 'unconfirmed'}"
                              for label, key in zip(rights, CHECKS))
+        expiry = f"\nExpires {self.expires.astimezone():%Y-%m-%d %H:%M:%S %Z}" if show_expiry else ""
         return (f"AI assessment · {self.rating}\n{details}\n\n{self.basis}\n\n{self.conditions}\n"
                 f"Source excerpt: {self.quote or 'none'}\n\n"
-                f"{self.provider} · requested {self.requested} · reported {self.reported}\n"
-                f"Expires {self.expires.astimezone():%Y-%m-%d %H:%M:%S %Z}")
+                f"{self.provider} · requested {self.requested} · reported {self.reported}{expiry}")
 
 
 def cache_path(ev, preferences, policy):

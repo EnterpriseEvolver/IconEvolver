@@ -137,6 +137,25 @@ if your use is within the United States and you have the necessary permissions.
 Other government files and unsupported claims remain subject to review.
 See [policy and references](docs/LICENSE_POLICY.md).
 
+### Test license by URL
+
+Select **Test license by URL...** at the top of the main window. Set your intended use
+first. You can start without running a search.
+
+- Paste a Wikimedia Commons PNG or JPEG file page, such as
+  [ISS March 2009](https://commons.wikimedia.org/wiki/File:ISS_March_2009.jpg),
+  or its HTTPS `w/index.php?curid=6343649` link. A successful file lookup
+  replaces search results and opens the normal file-specific check.
+- For an official [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+  or [Creative Commons 4.0](https://creativecommons.org/licenses/by/4.0/) link,
+  IconPress retrieves the English legal text. Read the AI recommendation,
+  required conditions and excerpt in the scrollable assessment.
+- For other sites, leave the URL blank and paste the complete public license
+  text. Remove sensitive information first. IconPress does not visit other sites.
+
+Standalone assessments are temporary and cannot authorize an image. Each new
+AI request asks for confirmation and may incur a charge.
+
 **Test license with AI** can unlock **Edit & export** for a Commons image
 whose rights were unclear. Choose a text model in **AI settings**. After you
 confirm a potentially paid request, IconPress rechecks the file and sends

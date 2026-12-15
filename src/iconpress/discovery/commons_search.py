@@ -54,6 +54,30 @@ class CommonsSearch:
     def __init__(self, transport=fetch):
         self.transport = transport
 
+    def file_by_id(self, identity):
+        """Look up one title or page ID, without search, redirects or link traversal."""
+        by_id = identity.startswith("commons:pageid:")
+        value = identity.removeprefix("commons:pageid:" if by_id else "commons:")
+        params = {"action": "query", "format": "json", "formatversion": 2, "maxlag": 5,
+                  "pageids" if by_id else "titles": value, "prop": "imageinfo", "iilimit": 1,
+                  "iiprop": "timestamp|url|size|mime|extmetadata",
+                  "iiextmetadatafilter": "LicenseUrl|Artist", "iiextmetadatalanguage": "en"}
+        raw = self.transport("https://commons.wikimedia.org/w/api.php?" + urlencode(params))
+        if len(raw) > MAX_METADATA:
+            raise ValueError
+        data = json.loads(raw, object_pairs_hook=unique_pairs)
+        query = data["query"]
+        if "error" in data or "warnings" in data or "redirects" in query or "interwiki" in query:
+            raise ValueError
+        page, = query["pages"]
+        actual = str(page["pageid"]) if by_id else page["title"].replace("_", " ")
+        if actual != value:
+            raise ValueError
+        asset = _candidate(page, ())
+        if not asset:
+            raise ValueError
+        return asset
+
     def search(self, query, licenses, *, offset=0):
         if (not isinstance(query, str) or not 1 <= len(query.strip()) <= 200
                 or any(ord(c) < 32 for c in query)):

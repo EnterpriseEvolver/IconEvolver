@@ -178,3 +178,5 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E105 - 2026-12-15 Eastern. M6 feature/license-review preview dist/space105/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Smaller preview and taller license tabs. 451 tests and 16 packaged checks passed. Next verify other display scaling settings.
 
 - E106 - 2026-12-15 Eastern. M6 feature/license-review preview dist/grant106/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Draft policy 0.3.0 enables editing and export with a supported, independently matched AI-cited unconditional Commons grant until metadata expires. 467 offline tests passed with mocked AI. Keep older builds for earlier exports. Next check additional real-world license phrasing.
+
+- E107 - 2026-12-15 Eastern. M6 feature/license-review. Test license by URL in dist/url107/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Commons file lookup, CC terms and pasted public terms. See E107 for files and commands. 494 offline tests and 16 packaged checks passed. No live AI call. Next validate provider behavior with explicit opt-in.

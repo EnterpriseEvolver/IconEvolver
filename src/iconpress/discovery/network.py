@@ -99,7 +99,15 @@ def fetch_thumbnail(media_url, discovery_id):
     return _read(parsed, True, MAX_METADATA)
 
 
-def _read(parsed, media, maximum):
+def fetch_cc_terms(uri):
+    """Only published CC 4.0 and CC0 legal texts, never a user-supplied request target."""
+    if not re.fullmatch(r"https://creativecommons\.org/(?:publicdomain/zero/1\.0|"
+                        r"licenses/(?:by|by-sa|by-nc|by-nd|by-nc-sa|by-nc-nd)/4\.0)/", uri):
+        raise NetworkError("Use an official Creative Commons 4.0 or CC0 1.0 link.")
+    return _read(urlsplit(uri + "legalcode.txt"), False, 48000, plain=True)
+
+
+def _read(parsed, media, maximum, *, plain=False):
     connection = None
     try:
         deadline = time.monotonic() + 15
@@ -110,7 +118,7 @@ def _read(parsed, media, maximum):
         connection = PinnedHTTPS(parsed.hostname, address, remaining)
         # Openverse negotiates the thumbnail endpoint before serving the raster.
         # Keep the response type check strict even when the endpoint requires */*.
-        accept = "image/png,image/jpeg" if media else "application/json"
+        accept = "text/plain" if plain else "image/png,image/jpeg" if media else "application/json"
         if media and parsed.hostname == "api.openverse.org":
             accept = "*/*"
         connection.request("GET", parsed.path + ("?" + parsed.query if parsed.query else ""), headers={
@@ -133,7 +141,9 @@ def _read(parsed, media, maximum):
         if response.status != 200:
             raise NetworkError(f"Source HTTP {response.status}; retry later.")
         content_type = response.getheader("Content-Type", "").split(";", 1)[0].strip().lower()
-        if content_type not in ({"image/png", "image/jpeg"} if media else {"application/json"}):
+        if plain and content_type != "text/plain":
+            raise NetworkError("Creative Commons did not return plain license text.")
+        if not plain and content_type not in ({"image/png", "image/jpeg"} if media else {"application/json"}):
             # Do not echo arbitrary response headers, parameters or page contents.
             known = {"text/html", "text/plain", "application/xml", "application/json",
                      "application/octet-stream", "image/webp", "image/gif", "image/svg+xml",
