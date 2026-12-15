@@ -1,4 +1,4 @@
-"""Validate v0.1.0 rules and fail closed on uncorroborated claims."""
+"""Validate v0.2.0 rules and fail closed on uncorroborated claims."""
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -10,12 +10,14 @@ from iconpress.domain.assets import Asset
 from iconpress.domain.licenses import license_uri
 from iconpress.domain.verification import Decision, Evidence, Preferences, fingerprint, utcnow
 from iconpress.resources import resource_root
+from iconpress.policy.federal import AGENCIES, verified_agency
 
-DEFAULT_POLICY = resource_root() / "policy" / "license_rules.v0.1.0.json"
+DEFAULT_POLICY = resource_root() / "policy" / "license_rules.v0.2.0.json"
 
 # Supported schema semantics. Widening these requires a reviewed policy version.
 EXPECTED = {
-    "schema_version": 1, "policy_version": "0.1.0", "status": "draft",
+    "schema_version": 1, "policy_version": "0.2.0", "status": "draft",
+    "us_federal": {"agencies": list(AGENCIES), "jurisdiction": "US", "requires_scope_confirmation": True},
     "default_decision": "review", "approved_source_providers": ["wikimedia_commons"],
     "require_source_identity_match": True, "require_license_corroboration": True,
     "allow_review_override": False, "brand_use_decision": "review",
@@ -35,7 +37,8 @@ REASON_MESSAGES = {
     "LICENSE_MISSING": "Required license or attribution evidence is missing.",
     "LICENSE_CONFLICT": "License or attribution claims conflict or are ambiguous; review the original source.",
     "LICENSE_UNSUPPORTED": "This exact license/version is outside the configured policy scope.",
-    "PUBLIC_DOMAIN_UNVERIFIED": "Public Domain Mark requires a source-specific rights-basis validator, which is not implemented.",
+    "PUBLIC_DOMAIN_UNVERIFIED": "Public domain basis could not be verified for this file.",
+    "FEDERAL_SCOPE": "Confirm U.S. use and agency restrictions for this federal work.",
     "ATTRIBUTION_DECLINED": "This asset requires acceptance of attribution and notice obligations.",
     "SHARE_ALIKE_DECLINED": "This adapted artwork requires acceptance of the same share-alike asset license.",
     "THIRD_PARTY_RESTRICTION": "Source restrictions, attribution conflicts or media constraints require review.",
@@ -101,15 +104,21 @@ def evaluate(asset: Asset, evidence: Evidence | None, preferences: Preferences, 
     if not asset.canonical_source_id or not asset.canonical_source_id.startswith("commons:") or asset.provider not in {"wikimedia", "wikimedia_commons"} or asset.source not in {"wikimedia", "wikimedia_commons"}:
         blocked.append("SOURCE_UNAPPROVED")
     declared = license_uri(asset.declared_license_uri)
-    if not asset.declared_license_uri:
+    agency = verified_agency(asset, evidence)
+    if agency:
+        obligations.extend(("US_FEDERAL_WORK", "CREDIT_" + agency, "NO_ENDORSEMENT", "CHECK_AGENCY_RESTRICTIONS"))
+        if preferences.federal_snapshot != evidence.snapshot_sha256:
+            blocked.append("FEDERAL_SCOPE")
+    elif not asset.declared_license_uri:
         reasons.append("LICENSE_MISSING")
     elif declared is None:
         blocked.append("LICENSE_UNSUPPORTED")
     supported = {rule[1]: rule for rule in RULES}
-    if declared and declared.endswith("/publicdomain/mark/1.0/"):
-        reasons.append("PUBLIC_DOMAIN_UNVERIFIED")
-    elif declared and declared not in supported:
-        blocked.append("LICENSE_UNSUPPORTED")
+    if declared and not agency:
+        if declared.endswith("/publicdomain/mark/1.0/"):
+            reasons.append("PUBLIC_DOMAIN_UNVERIFIED")
+        elif declared not in supported:
+            blocked.append("LICENSE_UNSUPPORTED")
     if "LICENSE_CONFLICT" in asset.warnings:
         reasons.append("LICENSE_CONFLICT")
     # Recompute code/version agreement instead of trusting mutable UI-normalized fields.
@@ -137,7 +146,7 @@ def evaluate(asset: Asset, evidence: Evidence | None, preferences: Preferences, 
             reasons.append("IDENTITY_MISMATCH")
         if not evidence.license_uri:
             reasons.append("LICENSE_MISSING")
-        elif evidence.license_uri != declared:
+        elif not agency and evidence.license_uri != declared:
             reasons.append("LICENSE_CONFLICT")
         if evidence.restrictions:
             reasons.append("THIRD_PARTY_RESTRICTION")

@@ -401,6 +401,8 @@ class AdvisorSession:
 
     @staticmethod
     def can_accept(decision):
+        if decision.reason_codes == ("FEDERAL_SCOPE",):
+            return True
         return decision.status == "blocked" and bool(decision.reason_codes) and set(decision.reason_codes) <= {
             "ATTRIBUTION_DECLINED", "SHARE_ALIKE_DECLINED"}
 
@@ -408,8 +410,11 @@ class AdvisorSession:
         _, record, decision = self.rows()[index]
         if not self.can_accept(decision):
             return False
-        preferences = replace(self.preferences, accepts_credit=True,
-                              accepts_share_alike="SHARE_ALIKE_ASSET_SAME_LICENSE" in decision.obligations)
+        if decision.reason_codes == ("FEDERAL_SCOPE",):
+            preferences = replace(self.preferences, federal_snapshot=record.evidence.snapshot_sha256)
+        else:
+            preferences = replace(self.preferences, accepts_credit=True,
+                                  accepts_share_alike="SHARE_ALIKE_ASSET_SAME_LICENSE" in decision.obligations)
         if evaluate(record.asset, record.evidence, preferences, self.policy_loader()).status != "eligible":
             return False
         self.accepted[index] = (record.asset, self.preferences, preferences)

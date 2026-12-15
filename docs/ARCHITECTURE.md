@@ -6,7 +6,7 @@
 
 ![IconPress Windows application, external services and local storage boundaries](diagrams/IconPress-M6-architecture.png)
 
-**BYOK (Bring Your Own Key)** applies to optional AI search, image editing and generation. Supply a provider API key for the session, use an environment variable or opt into Windows Credential Manager. Ordinary search, local styles and exports need no AI key. See the [annotated setup screen](screenshots/m6-advisor/byok-setup.png).
+**BYOK (Bring Your Own Key)** applies to optional AI search, license notes, image editing and generation. Supply a provider API key for the session, use an environment variable or opt into Windows Credential Manager. Ordinary search, local styles and exports need no AI key. See the [annotated setup screen](screenshots/m6-advisor/byok-setup.png).
 
 The diagram describes the 0.4.0-M6 desktop build. Solid arrows indicate data flow. Dashed lines mark the network and local storage trust boundaries. The purple path takes a description directly to generation. It supplies no source image or Commons license. The numbered boxes are logical responsibilities within the same Windows process. IconPress operates without an application server.
 
@@ -74,3 +74,12 @@ Bound initial search (e.g. 10–20 records), per-request timeout, total concurre
 ## Testing and dependency policy
 
 Use pytest and injected mock transport/adapters; fixtures synthetic and explicitly labeled. Run offline tests by default, separately gate paid/live calls using opt-in. Test model switching at interface boundaries and verify capability on live services separately. Candidate stack Python 3.12, Tk/CustomTkinter, Pydantic, requests/httpx, Pillow, keyring, LangChain, pytest, PyInstaller. Resolve and pin compatible versions, review licenses and known vulnerabilities, document build commands. Avoid pandas/Matplotlib unless needed for a real feature.
+
+## Text-only license review
+
+The verified Commons revision supplies inert wikitext and rights metadata.
+The optional review service rechecks the file, calls the selected text adapter
+with a bounded structured request and saves a local advisory note for this
+revision, use and policy. The policy engine never reads the note. Federal work
+eligibility uses the independent source validator and per-image U.S. scope
+confirmation. The edit and export guards recheck the source as before.

@@ -1,4 +1,4 @@
-# License policy v0.1.0 — draft implementation policy
+# License policy v0.2.0 — draft implementation policy
 
 Policy is deliberately conservative; it is not legal advice or a copyright ownership guarantee. User-approved expansion requires a new version, source citations and tests. Use the official legal code as authority. Do not infer a license from a filename, thumbnail, site-wide footer or LLM. Versioned JSON is the machine-readable draft; this document explains its scope. Fail closed if inconsistent.
 
@@ -6,10 +6,31 @@ Policy is deliberately conservative; it is not legal advice or a copyright owner
 
 1. Validate policy and normalize exact allowlisted license URI (including explicitly recognized canonical variants). Do not coerce earlier versions or unknown dual licenses into a supported version.
 2. Confirm source is an approved repository (Commons initially) and exact file ID/revision plus media URL. Compare discovery declaration to original file-level evidence, not just domain. If mismatch, missing, ambiguous, stale or source unapproved: review or block; no transformation. License metadata corroboration is not ownership verification. Capture relevant source metadata and timestamps.
-3. Block known unsupported licenses (NC, ND, other unsupported versions/types). Missing or conflicting evidence is review-required. Verified public domain requires source-specific documented rights basis and jurisdiction; until validator exists, review. Public Domain Mark alone is insufficient.
+3. Block known unsupported licenses (NC, ND, other unsupported versions/types). Missing or conflicting evidence is review-required. Verified public domain requires source-specific documented rights basis and jurisdiction; use the federal validator below or require review. Public Domain Mark alone is insufficient.
 4. For BY, require acceptance of attribution and notice obligations. For BY-SA, additionally require acceptance of share-alike for adapted asset. CC0 requires no copyright credit, but always preserve provenance. All supported CC licenses allow commercial adaptations subject to conditions. Private-use mode does not relax this conservative MVP policy.
 5. Brand/trademark use: review required for all. Other indicated restrictions, possible third-party rights or conflicting attribution evidence: review. Never promote a source based on AI screening. If AI screen is not implemented or not run, report that explicitly; if optional screen flags a concern, block or review. No override in MVP.
 6. Only eligible assets may be downloaded for editing from approved media endpoints, and only verified bytes sent to the image provider. Verify source identity/revision and hash bytes; repeat policy check on export/edit. Keep result and policy version bound to evidence and intent.
+
+## U.S. federal works and optional license notes
+
+The U.S. federal work exception under [17 USC 105](https://www.law.cornell.edu/uscode/text/17/105)
+depends on official duties under [17 USC 101](https://www.law.cornell.edu/uscode/text/17/101).
+Government hosting or funding alone is insufficient. Read the
+[NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/)
+for limits involving endorsement, third parties, insignia, likenesses and product uses.
+
+IconPress checks the exact Commons revision, file identity, a single recognized
+federal declaration in the licensing section, an allowlisted agency author,
+an agency HTTPS source matching the credit field, and consistent public-domain
+metadata without indicated restrictions. NASA, NOAA and USGS are the initial
+allowlist. This corroborates Commons assertions. It cannot authenticate the
+agency's chain of title or inspect what appears in the pixels. Users must
+confirm the U.S. scope and any required approvals per file snapshot. Preserve
+agency credit and identify edits. Brand review and rechecks still apply.
+
+The optional AI license note analyzes public page text only. Its rating is
+separate from visual risk screening and has no role in authorization. The model
+cannot fetch links, change consent or promote a blocked file.
 
 ## Notices and distribution
 
@@ -17,7 +38,7 @@ CC BY 4.0: preserve supplied creator/attribution, source, license link, applicab
 
 ## Required reason codes
 
-`SOURCE_UNAPPROVED`, `SOURCE_UNAVAILABLE`, `IDENTITY_MISMATCH`, `LICENSE_MISSING`, `LICENSE_CONFLICT`, `LICENSE_UNSUPPORTED`, `PUBLIC_DOMAIN_UNVERIFIED`, `ATTRIBUTION_DECLINED`, `SHARE_ALIKE_DECLINED`, `THIRD_PARTY_RESTRICTION`, `BRAND_REVIEW`, `EVIDENCE_STALE`, `RISK_FLAGGED`, `POLICY_INVALID`, `ELIGIBLE`. Store multiple reasons where useful. UI labels: policy eligible / review required / blocked; avoid 'legally safe'.
+`FEDERAL_SCOPE`, `SOURCE_UNAPPROVED`, `SOURCE_UNAVAILABLE`, `IDENTITY_MISMATCH`, `LICENSE_MISSING`, `LICENSE_CONFLICT`, `LICENSE_UNSUPPORTED`, `PUBLIC_DOMAIN_UNVERIFIED`, `ATTRIBUTION_DECLINED`, `SHARE_ALIKE_DECLINED`, `THIRD_PARTY_RESTRICTION`, `BRAND_REVIEW`, `EVIDENCE_STALE`, `RISK_FLAGGED`, `POLICY_INVALID`, `ELIGIBLE`. Store multiple reasons where useful. UI labels: policy eligible / review required / blocked; avoid 'legally safe'.
 
 ## Provenance record fields
 

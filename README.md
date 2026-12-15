@@ -127,6 +127,30 @@ means eligible under the current policy and intended use. It does not establish 
 or trademark rights. **Needs further verification** and **Excluded by license policy**
 let you inspect the reasons. Switching views does not repeat the search or enable editing.
 
+### When Edit is disabled
+
+Read the reason below **Edit & export**. Use **Source** for the original page.
+For verified U.S. federal work from NASA, NOAA or USGS, open the agency review
+button. Check the source, intended use, credit, identifiable people, protected
+marks, endorsement and any product approvals before confirming. Only confirm
+if your use is within the United States and you have the necessary permissions.
+Other government files and unsupported claims remain subject to review.
+See [policy and references](docs/LICENSE_POLICY.md).
+
+**Test license with AI** offers a separate, optional paid text assessment.
+Configure a text model in **AI settings**. After confirmation IconPress rechecks
+the exact Commons revision and sends its public file description, rights
+metadata and intended use. No image or private draft is uploaded. A saved
+**Favorable**, **Concern** or **Unclear** note appears on the button and in
+**Decision & obligations**. Click the saved rating to read it again for free.
+Another test requires confirmation. An AI opinion cannot grant editing rights.
+
+Notes are plain JSON under %LOCALAPPDATA%/IconPress/LicenseReviews. A changed
+revision, file hash, metadata snapshot, use, software license setting or policy
+selects a different note. Very long pages and unmatched sources are not sent.
+This preview uses policy 0.2.0. Keep the previous build for re-exporting bundles
+bound to the earlier policy.
+
 Before using Google, open **AI settings** or choose Google in the editor.
 [Spend & cap](https://aistudio.google.com/spend) opens AI Studio to check monthly
 spending for the project associated with your key.
@@ -273,10 +297,10 @@ claims still require review.
    **All images found** exposes excluded records and explanations.
 3. Select a row to inspect reason codes, obligations, attribution, exact licenses,
    source identity/revision, timestamps, hashes and the captured metadata snapshot.
-   **View image online** in the right-hand pane opens its Commons or Openverse
+   **Source** in the right-hand pane opens its Commons or Openverse
    page in your browser for any license status, including blocked/review results.
    Choose **All images found** to see excluded images.
-4. For a policy-eligible record, **Load verified preview** refreshes source metadata,
+4. For a policy-eligible record, **Verified preview** refreshes source metadata,
    downloads only the approved original PNG/JPEG under the existing byte/pixel limits,
    verifies its source hash and decodes it safely. The preview and row thumbnail are
    reduced locally. Index thumbnail URLs are never fetched. Failed previews stay explicit.
@@ -285,7 +309,7 @@ Select **All images found** to include blocked and review-required rows.
 Selecting any row automatically requests a small view-only thumbnail from a fixed Commons or
 Openverse endpoint. Only single-frame PNG/JPEG thumbnails up to 2 MB and 2 million
 pixels can be displayed. If original verification fails, the same view-only fallback
-is available. If the source cannot supply a thumbnail, try **View image online**.
+is available. If the source cannot supply a thumbnail, try **Source**.
 After 15 minutes the Windows advisor automatically refreshes records whose only issue is
 the age of the evidence. It checks the selected file first, then the others one at a time.
 **Refreshing license verification** keeps previews available while editing and saving
@@ -354,7 +378,7 @@ uv run --no-sync python -m iconpress 'red panda' --source wikimedia --limit 5 --
 
 Supported conditional licenses are CC0 1.0, CC BY 4.0 and CC BY-SA 4.0. Public Domain Mark requires review; unsupported licenses/versions are blocked. Missing/ambiguous licenses, creator conflicts, restrictions, source errors and mismatched or replaced files cannot authorize editing. Commons title links and exact numeric `curid` links are supported. Metadata snapshots retain relevant attribution and licensing fields with SHA-256, page ID, description revision, upload timestamp and file SHA-1. HTML metadata stays inert text. A snapshot corroborates source assertions, not ownership.
 
-Policy comes from `policy/license_rules.v0.1.0.json`. Missing, malformed, duplicate-key or unsupported policy disables approval. The schema validator accepts only the documented v0.1.0 semantics; policy expansion requires a reviewed new version. Evidence expires after 15 minutes; changing preferences re-evaluates retained evidence without refetching. AI screening is explicitly **not screened**.
+Policy comes from `policy/license_rules.v0.2.0.json`. Missing, malformed, duplicate-key or unsupported policy disables approval. The schema validator accepts only the documented v0.2.0 semantics; policy expansion requires a reviewed new version. Evidence expires after 15 minutes; changing preferences re-evaluates retained evidence without refetching. AI screening is explicitly **not screened**.
 
 `GuardedEditor` ignores caller approval flags: it evaluates policy, refreshes exact source evidence, downloads only eligible original PNG/JPEG bytes, verifies their source SHA-1, type, dimensions, single-frame format and decode integrity, then refreshes source evidence and checks policy again before invoking an injected editor. It returns source SHA-256 alongside the result and decision. M5's connected editing service builds on this boundary and rechecks policy/source identity during export.
 
@@ -374,7 +398,7 @@ Official implementation references: [Commons imageinfo](https://www.mediawiki.or
 - `docs/DESIGN_BASELINE_v0.1.0.md`: dated design record, immutable after publication.
 - `docs/PROJECT_SPEC.md`: functional requirements and testable acceptance criteria.
 - `docs/ARCHITECTURE.md`: contracts, data flow and runtime provider portability.
-- `docs/LICENSE_POLICY.md` and `policy/license_rules.v0.1.0.json`: conservative draft policy and machine-readable rules.
+- `docs/LICENSE_POLICY.md` and `policy/license_rules.v0.2.0.json`: conservative draft policy and machine-readable rules.
 - `docs/MILESTONES.md`, `docs/STATUS.md`: execution plan and actual handoff state.
 - `docs/AGENT_GUIDE.md`: shared agent instructions; `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` are thin entrypoints.
 - `docs/VIBE_CODING_LOG.md`, `docs/SUBMISSION.md`: coursework evidence and submission checklist.

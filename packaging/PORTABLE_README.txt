@@ -45,3 +45,9 @@ https://commons.wikimedia.org/w/index.php?curid=53194723
 https://creativecommons.org/publicdomain/zero/1.0/
 Google added sunglasses and a leather jacket. IconPress exported the ICO.
 This artwork carries no claim of trademark clearance or exclusivity.
+
+Check the reason under Edit & export. For supported U.S. federal work,
+review agency restrictions and confirm the scope for the selected image.
+Test license with AI is optional and may cost money. Only public file page
+text, metadata and use are sent after confirmation. Local notes cannot
+grant editing rights. Older exports may require their original policy build.

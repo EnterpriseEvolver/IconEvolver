@@ -1,0 +1,179 @@
+"""Synthetic federal file revisions and mocked language model only."""
+from dataclasses import replace
+import os
+from unittest.mock import MagicMock
+
+import pytest
+
+from iconpress.discovery.normalize import normalize
+from iconpress.domain.intent import ReasoningConfig
+from iconpress.domain.verification import Preferences, utcnow
+from iconpress.policy.engine import Policy, evaluate
+from iconpress.policy.federal import STATUTE
+from iconpress.services.advisor import AdvisorRecord, AdvisorResults, AdvisorService, AdvisorSession
+from iconpress.services.editing import EditingService
+from iconpress.services.intent import IntentService
+from iconpress.services import license_review as review
+from test_policy import sample, verifier
+
+
+def federal(sample, agency="NASA", template="PD-USGov-NASA", extra=""):
+    data, payload, image = sample
+    data.update(license=None, license_url=None, license_version=None, creator=agency)
+    page = payload["query"]["pages"][0]
+    source = "https://www." + agency.lower() + ".gov/gallery/test"
+    text = ("{{Information\n|Source=[" + source + " source]\n|Author=" + agency +
+            "\n}}\n== {{int:license-header}} ==\n{{" + template + "}}\n" + extra)
+    page["revisions"][0]["slots"] = {"main": {"content": text}}
+    meta = {"Artist": agency, "LicenseShortName": "Public domain", "License": "pd",
+            "Copyrighted": "False", "AttributionRequired": "false", "UsageTerms": "Public domain",
+            "Credit": source}
+    page["imageinfo"][0]["extmetadata"] = {k: {"value": v} for k, v in meta.items()}
+    source = verifier(payload)
+    asset = normalize(data)
+    return AdvisorRecord(asset, source.verify(asset)), source, image
+
+
+@pytest.mark.parametrize("agency,template", [("NASA", "PD-USGov-NASA"), ("USGS", "PD-USGov-Interior-USGS"),
+                                             ("NOAA", "PD-USGov-DOC-NOAA")])
+def test_federal_confirmation_and_export(sample, tmp_path, agency, template):
+    record, source, image = federal(sample, agency, template)
+    session = AdvisorSession()
+    session.results = AdvisorResults("test", (record,), 1, 0, utcnow().isoformat())
+    assert record.evidence.license_uri == STATUTE
+    assert session.rows()[0][2].reason_codes == ("FEDERAL_SCOPE",)
+    assert session.accept_terms(0)
+    prefs = session.preferences_for(0)
+    assert session.rows()[0][2].status == "eligible"
+    assert evaluate(record.asset, record.evidence, replace(prefs, intended_use="brand"), Policy.load()).status == "review"
+    assert evaluate(record.asset, record.evidence, replace(prefs, federal_snapshot="old"), Policy.load()).status != "eligible"
+    folder = EditingService(source, MagicMock(return_value=image)).export_original(record, prefs, tmp_path / "out")
+    assert STATUTE in (folder / "provenance.json").read_text()
+    assert any(f"attributed to {agency}" in p.read_text() for p in folder.glob("*.txt"))
+
+
+@pytest.mark.parametrize("extra", ["{{CC-BY-SA-4.0}}", "Third-party material", "{{PD-USGov}}",
+                                   "NASA logo", "<nowiki>", "Copyrighted photo", "JPL"])
+def test_conflicting_page_stays_locked(sample, extra):
+    record, _, _ = federal(sample, extra=extra)
+    assert record.evidence.license_uri != STATUTE
+    assert evaluate(record.asset, record.evidence, Preferences(), Policy.load()).status != "eligible"
+
+
+def model_service():
+    from langchain_core.runnables import RunnableLambda
+    supplied = MagicMock(return_value={
+        "parsed": {"rating": "Favorable", "basis": "Federal attribution", "conditions": "Check usage."},
+        "raw": MagicMock(response_metadata={"model_name": "reported-test"}), "parsing_error": None})
+    factory = MagicMock()
+    factory.return_value.with_structured_output.return_value = RunnableLambda(lambda value: supplied(value))
+    keys = MagicMock()
+    keys.get.return_value = "synthetic-secret"
+    return IntentService(keys, factory), supplied
+
+
+def test_advisory_only_and_revision_binding(sample, monkeypatch, tmp_path):
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    record, source, _ = federal(sample, extra="Third-party material")
+    service = AdvisorService(verifier=source, media_fetch=MagicMock())
+    prefs = Preferences()
+    intent, supplied = model_service()
+    config = ReasoningConfig("google", "test-model")
+    def run(confirmed=True):
+        return review.review(service, intent, record, prefs, config, confirmed=confirmed, context_valid=lambda: True)
+    with pytest.raises(review.ReviewError):
+        run(False)
+    supplied.assert_not_called()
+    report = run()
+    assert report.rating == "Favorable" and report.reported == "reported-test"
+    assert "PD-USGov-NASA" in supplied.call_args.args[0].to_string()
+    service.media_fetch.assert_not_called()
+    assert evaluate(record.asset, record.evidence, prefs, Policy.load()).status != "eligible"
+    path = review.report_path(record, prefs, Policy.load())
+    assert review.read_report(path) == report
+    changed = replace(record, evidence=replace(record.evidence, revision=999))
+    assert review.read_report(review.report_path(changed, prefs, Policy.load())) is None
+    assert review.read_report(review.report_path(record, Preferences("commercial"), Policy.load())) is None
+    supplied.return_value["parsed"]["basis"] = "synthetic-secret"
+    with pytest.raises(review.ReviewError):
+        run()
+    assert review.read_report(path) == report
+    service.verifier = MagicMock()
+    service.verifier.verify.return_value = changed.evidence
+    with pytest.raises(review.ReviewError, match="changed"):
+        run()
+    assert supplied.call_count == 2
+
+
+@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
+def test_license_actions(sample, tmp_path, monkeypatch):
+    import tkinter as tk
+    from iconpress.clients.windows.app import AdvisorApp
+    from test_advisor_ui import finish
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    row, source, image = federal(sample)
+    intent, supplied = model_service()
+    service = AdvisorService(verifier=source)
+    service.viewing_preview = MagicMock(return_value=image)
+    app = AdvisorApp(tk.Tk(), service, intent)
+    try:
+        app.session.results = AdvisorResults("test", (row,), 1, 0, utcnow().isoformat())
+        app.render()
+        app.root.update()
+        assert "NASA" in app.edit_hint.get() and app.edit_button.instate(["disabled"])
+        monkeypatch.setattr("tkinter.messagebox.askyesno", MagicMock(side_effect=[False, True, False, True]))
+        monkeypatch.setattr("tkinter.messagebox.showinfo", MagicMock())
+        app.review_license.invoke()
+        supplied.assert_not_called()
+        app.review_license.invoke()
+        finish(app, lambda: not app.busy)
+        assert "Favorable" in app.review_license["text"]
+        assert app.edit_button.instate(["disabled"])
+        app.accept_button.invoke()
+        assert app.edit_button.instate(["disabled"])
+        app.accept_button.invoke()
+        assert app.edit_button.instate(["!disabled"])
+        app.accept_button.invoke()
+        assert app.edit_button.instate(["disabled"])
+    finally:
+        app.close()
+
+
+@pytest.mark.parametrize("change", ["fake-host", "permission", "copyright", "wrong-agency", "no-credit"])
+def test_federal_requires_matching_source_and_credit(sample, change):
+    federal(sample)
+    data, payload, _ = sample
+    page = payload["query"]["pages"][0]
+    meta = page["imageinfo"][0]["extmetadata"]
+    main = page["revisions"][0]["slots"]["main"]
+    if change == "fake-host":
+        main["content"] = main["content"].replace("nasa.gov", "nasa.gov.invalid")
+        meta["Credit"]["value"] = meta["Credit"]["value"].replace("nasa.gov", "nasa.gov.invalid")
+    elif change == "permission":
+        meta["Permission"] = {"value": "permission needed"}
+    elif change == "copyright":
+        meta["Copyrighted"]["value"] = "true"
+    elif change == "wrong-agency":
+        main["content"] = main["content"].replace("PD-USGov-NASA", "PD-USGov-DOC-NOAA")
+    else:
+        del meta["Credit"]
+    asset = normalize(data)
+    ev = verifier(payload).verify(asset)
+    assert ev.license_uri != STATUTE
+    result = evaluate(asset, ev, Preferences(), Policy.load())
+    assert result.status != "eligible" and not AdvisorSession.can_accept(result)
+
+
+def test_ai_rejects_malformed_result_and_cancellation(sample, monkeypatch, tmp_path):
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    record, source, _ = federal(sample)
+    service = AdvisorService(verifier=source)
+    prefs = Preferences()
+    intent, model = model_service()
+    config = ReasoningConfig("google", "test-model")
+    for valid in (False, True):
+        model.return_value["parsed"]["approved"] = True
+        with pytest.raises(review.ReviewError):
+            review.review(service, intent, record, prefs, config, confirmed=True, context_valid=lambda: valid)
+        assert review.read_report(review.report_path(record, prefs, Policy.load())) is None
+    model.assert_called_once()

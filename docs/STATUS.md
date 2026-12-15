@@ -170,3 +170,7 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E101 - 2026-12-15 Eastern. m6_redo_stabilization matches master at 379bac0. Only feature/search-pagination needs integration.
 
 - E102 - 2026-12-15 Eastern. Pagination and library placement merged to master and pushed as c94c0fc. Follow-up includes branch notes from 8f0fa60. Next review prolonged searches.
+
+- E103 - 2026-12-15 Eastern. Explained review status for ISS March 2009.jpg. Acceptance remains available for attribution-only or ShareAlike conditions. No runtime change.
+
+- E104 - 2026-12-15 Eastern. M6 feature/license-review preview dist/rights104/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Draft policy 0.2.0 adds limited US federal evidence checks and per-image confirmation. Visible disabled reasons and saved advisory AI notes. 451 tests and 16 packaged checks passed. NASA metadata live, AI mocked. Retain prior builds for older policy-bound exports. Next validate other agency examples and display scaling.

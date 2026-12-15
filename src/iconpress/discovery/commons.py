@@ -10,6 +10,7 @@ from urllib.parse import urlencode, urlsplit
 from iconpress.discovery.network import MAX_METADATA, NetworkError, canonical_media_url, fetch
 from iconpress.discovery.normalize import license_uri, source_identity
 from iconpress.domain.assets import Asset
+from iconpress.policy.federal import STATUTE, agency_for
 from iconpress.domain.verification import Evidence, fingerprint, utcnow
 
 
@@ -68,7 +69,7 @@ class CommonsVerifier:
             "prop": "imageinfo|revisions", "iilimit": 1,
             ("pageids" if by_id else "titles"): source_id.rsplit(":", 1)[-1] if by_id else title,
             "iiprop": "timestamp|url|size|sha1|mime|extmetadata",
-            "rvprop": "ids|timestamp", "rvlimit": 1,
+            "rvprop": "ids|timestamp|content", "rvslots": "main", "rvlimit": 1,
             "iiextmetadatalanguage": "en", "maxlag": 5,
             "iiextmetadatafilter": "Artist|Attribution|License|LicenseShortName|LicenseUrl|UsageTerms|Restrictions|Permission|CopyrightNotice|AttributionRequired|Credit|Copyrighted",
         })
@@ -138,11 +139,13 @@ class CommonsVerifier:
                 return content.strip()
             raw_license = value("LicenseUrl")
             fields["license_uri"] = license_uri(raw_license)
-            if not raw_license:
+            fields["creator"] = plain(value("Artist")) or None
+            if agency_for(page, fields["creator"]):
+                fields["license_uri"] = STATUTE
+            elif not raw_license:
                 reasons.append("LICENSE_MISSING")
             elif not fields["license_uri"]:
                 reasons.append("LICENSE_CONFLICT")
-            fields["creator"] = plain(value("Artist")) or None
             fields["attribution"] = plain(value("Attribution")) or fields["creator"]
             restrictions = [plain(value(key)) for key in ("Restrictions", "Permission", "CopyrightNotice") if value(key)]
             fields["restrictions"] = tuple(restrictions)
@@ -158,7 +161,7 @@ class CommonsVerifier:
                 "Public domain": "https://creativecommons.org/publicdomain/mark/1.0/",
             }
             label = value("LicenseShortName")
-            if label and (label not in known_labels or known_labels[label] != fields["license_uri"]):
+            if fields["license_uri"] != STATUTE and label and (label not in known_labels or known_labels[label] != fields["license_uri"]):
                 reasons.append("LICENSE_CONFLICT")
             license_templates = {
                 "https://creativecommons.org/licenses/by/4.0/": {"cc-by-4.0"},

@@ -13,6 +13,7 @@ from PIL import Image, ImageFilter, ImageOps
 
 from iconpress.domain.editing import GeneratedImage
 from iconpress.services.advisor import display
+from iconpress.policy.federal import STATUTE, verified_agency
 from iconpress.services.raster import decode_image
 
 ICO_SIZES = tuple((size, size) for size in (16, 24, 32, 48, 64, 128, 256))
@@ -121,7 +122,14 @@ def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=No
         "Source-supplied notices (untrusted, inert text):", *supplied_notices(evidence.snapshot), "",
         "Software licensing is separate from this artwork. This record is not ownership or trademark clearance.",
     ])
-    if license_uri.endswith("/by-sa/4.0/"):
+    if license_uri == STATUTE and verified_agency(asset, evidence):
+        agency = verified_agency(asset, evidence)
+        terms = (f"US federal work attributed to {agency}. U.S. public domain basis under 17 USC 105.\n"
+                 "U.S. scope only. Retain source credit. Do not imply endorsement. Check agency identifiers, "
+                 "third-party rights, likenesses and commercial product approvals before use.\n")
+        if agency == "NASA":
+            terms += "https://www.nasa.gov/nasa-brand-center/images-and-media/\n"
+    elif license_uri.endswith("/by-sa/4.0/"):
         terms = ("Original artwork: Creative Commons Attribution-ShareAlike 4.0 International.\n"
                  "Adapted artwork is offered under the same CC BY-SA 4.0 terms to the extent applicable rights exist.\n"
                  "Retain attribution, license link, supplied notices/disclaimers and indication of changes.\n"
@@ -135,7 +143,7 @@ def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=No
                  "Attribution is retained as provenance even though CC0 imposes no copyright credit obligation.\n")
     else:
         raise ValueError("Unsupported artwork license for export.")
-    terms += (f"License/dedication and legal terms: {license_uri}\n"
+    terms += (f"Source rights and legal terms: {license_uri}\n"
               "No ownership, exclusivity, trademark or third-party-rights guarantee.\n"
               "No claim of copyright in AI-only elements that lack applicable copyright protection.\n"
               "These artwork terms do not relicense the application/software code.\n")

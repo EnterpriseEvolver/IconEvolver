@@ -20,8 +20,11 @@ class Preferences:
     software_license_label: str = "unspecified"
     accepts_credit: bool = False
     accepts_share_alike: bool = False
+    federal_snapshot: str = ""
 
     def __post_init__(self):
+        if not isinstance(self.federal_snapshot, str) or len(self.federal_snapshot) > 64:
+            raise ValueError("Invalid federal use confirmation.")
         if self.intended_use not in {"private", "noncommercial", "commercial", "brand"}:
             raise ValueError("Unknown intended use.")
         if type(self.accepts_credit) is not bool or type(self.accepts_share_alike) is not bool:
