@@ -12,5 +12,6 @@ Complete in order; each stage has a testable outcome. Times are deliberately not
 | M5 (P1) | Gated image editing and export | AI-02, EXP-01/02; only eligible bytes reach editor; live edit if access available; notices and hashes |
 | M6 (P1) | Windows packaging | PKG-01; one-folder first, single exe if reliable; clean Windows smoke test if available |
 | M7 (P0) | Course submission | DOC-01; Google Doc, screenshots, <=5 min live demo, GitHub link; actual limitations stated |
+| M8 (future) | Adobe Workfront and Microsoft Purview integration | Demonstrate posting found, modified, and generated images from IconPress to the company's Adobe Workfront instance with each image's license information. Verify that updates flow in both directions between Workfront and Microsoft Purview. |
 
 At each milestone: inspect diff; run offline tests; update status and log; capture one useful screenshot; user commits. If M5/M6 block, keep working data application runnable via Python and document limitations; do not fake generated images. M7 is mandatory regardless of other progress. Optional screening and public release follow the deadline.
