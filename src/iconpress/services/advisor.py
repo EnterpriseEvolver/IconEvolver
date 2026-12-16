@@ -10,7 +10,7 @@ from iconpress.discovery.commons import CommonsVerifier
 from iconpress.discovery.network import MAX_METADATA, NetworkError, fetch, fetch_thumbnail
 from iconpress.discovery.commons_search import CommonsSearch
 from iconpress.discovery.openverse import DiscoveryError, OpenverseClient, browser_response, parse_results, search_url
-from iconpress.domain.assets import Asset, SearchResults
+from iconpress.domain.assets import Asset, LocalFilterPage, SearchResults
 from iconpress.domain.intent import SearchIntent
 from iconpress.domain.licenses import BY_VERSIONS
 from iconpress.domain.verification import Evidence, Preferences, utcnow
@@ -21,7 +21,7 @@ from iconpress.services.guard import AuthorizationError, validate_raster
 
 @dataclass(frozen=True)
 class SearchPages:
-    feeds: tuple[tuple[str | None, str, int | str], ...]
+    feeds: tuple[tuple[str | None, str, int | str | LocalFilterPage], ...]
     page_size: int
     preferences: Preferences | None
     plan: SearchIntent | None
@@ -287,6 +287,9 @@ class AdvisorService:
                 break
             batches, feeds, error = self._next_round(state, progress)
             rounds -= 1
+            if any(batch.filename_only for batch in batches) and "filename prefixes" not in current.partial_error:
+                current = replace(current, partial_error=(current.partial_error +
+                                  " Commons full-text search was busy. Used filename prefixes for busy queries.").strip())
             state = replace(state, feeds=feeds)
             if error:
                 current = replace(current, partial_error=(current.partial_error + " " + error).strip())

@@ -1,4 +1,4 @@
-"""Validate v0.4.0 rules and fail closed on uncorroborated claims."""
+"""Validate v0.4.1 rules and fail closed on uncorroborated claims."""
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -13,11 +13,11 @@ from iconpress.resources import resource_root
 from iconpress.policy.federal import AGENCIES, verified_agency
 from iconpress.policy.license_text import CC0, MARK, TEMPLATE_LINKS, TTL, confirmed_grant
 
-DEFAULT_POLICY = resource_root() / "policy" / "license_rules.v0.4.0.json"
+DEFAULT_POLICY = resource_root() / "policy" / "license_rules.v0.4.1.json"
 
 # Supported schema semantics. Widening these requires a reviewed policy version.
 EXPECTED = {
-    "schema_version": 1, "policy_version": "0.4.0", "status": "draft",
+    "schema_version": 1, "policy_version": "0.4.1", "status": "draft",
     "text_grant": {"ttl_minutes": 15, "requires_exact_quote": True, "requires_no_credit": True},
     "us_federal": {"agencies": list(AGENCIES), "jurisdiction": "US", "requires_scope_confirmation": True},
     "default_decision": "review", "approved_source_providers": ["wikimedia_commons"],

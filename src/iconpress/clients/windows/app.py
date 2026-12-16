@@ -156,7 +156,7 @@ class AdvisorApp:
         self.saved_button.pack(side="right", padx=8)
         self.license_url_button = ttk.Button(top, text="Test license by URL...", command=self.test_url)
         self.license_url_button.pack(side="right", padx=8)
-        self.policy_label = ttk.Label(top, text="Policy 0.4.0 · Draft")
+        self.policy_label = ttk.Label(top, text="Policy 0.4.1 · Draft")
         self.policy_label.pack(side="right")
         description = ttk.Frame(root, padding=(20, 0, 20, 8))
         description.pack(fill="x")
@@ -381,26 +381,47 @@ class AdvisorApp:
                 self.editor_window.invalidate("Acceptance changed. Reopen the editor to re-evaluate.")
             self.status.set("Acceptance removed for this image.")
         elif self.session.rows()[index][2].reason_codes == ("FEDERAL_SCOPE",):
-            record = self.session.results.records[index]
-            agency = verified_agency(record.asset, record.evidence)
-            if not agency or not messagebox.askyesno("Confirm U.S. use",
-                    f"{agency} federal work · {display(record.asset.title, 100)}\n\n"
-                    "The public domain basis applies in the United States. Credit the agency and identify edits. "
-                    "Check third-party material, identifiable people, logos and agency restrictions. "
-                    "Do not imply endorsement. Commercial products may require separate approval.\n\n"
-                    "I have reviewed those limits, have any required permissions and will use this file "
-                    "within the U.S. scope. Continue?", parent=self.root, default="no"):
-                return
-            if (self.selected() != index or self.session.results.records[index] is not record
-                    or not self.session.accept_terms(index)):
-                self.footer_error("Source or use changed. Review the image again.", "Federal use")
-                return
-            self.status.set("U.S. scope confirmed for this image and current use.")
+            self.confirm_federal(index)
+            return
         elif self.session.accept_terms(index):
             self.status.set("Terms accepted for this image until you search again or change preferences.")
         else:
             self.footer_error("Review the current decision before continuing.", "License review")
         self.render_decision(index)
+
+    def confirm_federal(self, index, *, offer_ai=False):
+        """Return True only for a deliberate request to continue to optional AI review."""
+        record = self.session.results.records[index]
+        prefs = self.session.preferences_for(index)
+        agency = verified_agency(record.asset, record.evidence)
+        if not agency:
+            return False
+        message = (
+            f"{agency} federal work \u00b7 {display(record.asset.title, 100)}\n\n"
+            "Commons identifies this file as public domain in the United States. "
+            "IconPress retains the agency credit and notes changes. Check for third-party material, "
+            "identifiable people, logos and agency restrictions. Do not imply endorsement.\n\n"
+            "Confirm you have reviewed these limits, have any required permissions and will use "
+            "this file within the U.S. scope. No AI call is needed."
+        )
+        if offer_ai:
+            choice = messagebox.askyesnocancel("Confirm U.S. use", message +
+                "\n\nYes: Confirm and enable editing for free.\nNo: Continue to optional AI review."
+                "\nCancel: Leave the image unchanged.", parent=self.root, default="cancel")
+        else:
+            choice = messagebox.askyesno("Confirm U.S. use", message, parent=self.root, default="no")
+        if (choice is None or self.selected() != index or not self.session.results
+                or self.session.results.records[index] is not record or self.session.preferences_for(index) is not prefs):
+            return False
+        if not choice:
+            return offer_ai
+        if (self.session.rows()[index][2].reason_codes != ("FEDERAL_SCOPE",)
+                or not self.session.accept_terms(index)):
+            self.footer_error("Source or use changed. Review the image again.", "Federal use")
+            return False
+        self.status.set("U.S. scope confirmed for this image and current use.")
+        self.render_decision(index)
+        return False
 
     def render_decision(self, index):
         decision = self.session.rows()[index][2]
@@ -458,6 +479,8 @@ class AdvisorApp:
             self.footer_error("Select an exact Commons file with current page evidence.", "AI license test")
             return
         decision = self.session.rows()[index][2]
+        if decision.reason_codes == ("FEDERAL_SCOPE",) and not self.confirm_federal(index, offer_ai=True):
+            return
         if self.session.can_accept(decision) and "CREDIT_CREATOR" in decision.obligations:
             terms = "Credit the creators, retain the title, notices and license link, and indicate changes."
             if "SHARE_ALIKE_ASSET_SAME_LICENSE" in decision.obligations:
@@ -1050,7 +1073,7 @@ class AdvisorApp:
     def render(self, keep_selection=True, keep_preview_message=False):
         selected = self.selected() if keep_selection else None
         policy = self.service.policy_loader().validated()
-        self.policy_label.configure(text="Policy 0.4.0 · Draft" if policy else "Policy invalid · approval disabled")
+        self.policy_label.configure(text="Policy 0.4.1 · Draft" if policy else "Policy invalid · approval disabled")
         records = self.session.rows()
         self._schedule_validation_expiry(records)
         self._last_decisions = tuple((d.status, d.reason_codes, d.policy_sha256) for _, _, d in records)

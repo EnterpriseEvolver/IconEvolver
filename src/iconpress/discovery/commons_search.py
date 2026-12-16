@@ -7,7 +7,7 @@ from iconpress.discovery.commons import plain, unique_pairs
 from iconpress.discovery.network import MAX_MEDIA, MAX_METADATA, NetworkError, canonical_media_url, fetch
 from iconpress.discovery.normalize import license_uri, normalize, source_identity
 from iconpress.discovery.openverse import DiscoveryError
-from iconpress.domain.assets import SearchResults
+from iconpress.domain.assets import LocalFilterPage, SearchResults
 from iconpress.domain.licenses import BY_CLAIMS, BY_VERSIONS
 from iconpress.domain.verification import utcnow
 
@@ -84,7 +84,10 @@ class CommonsSearch:
         if (not isinstance(query, str) or not 1 <= len(query.strip()) <= 200
                 or any(ord(c) < 32 for c in query)):
             raise ValueError("Enter a search of 1 to 200 characters without control characters.")
-        templates = "|".join(TEMPLATES[code] for code in licenses)
+        local_filter = isinstance(offset, LocalFilterPage)
+        if local_filter:
+            offset = offset.offset
+        templates = "" if local_filter else "|".join(TEMPLATES[code] for code in licenses)
         params = {
             "action": "query", "format": "json", "formatversion": 2, "maxlag": 5,
             "generator": "search", "gsrnamespace": 6,
@@ -101,7 +104,9 @@ class CommonsSearch:
                 params = {k: v for k, v in params.items() if not k.startswith("gsr")}
                 params.update(generator="allimages", gailimit=20, gaiprefix=prefix[0].upper() + prefix[1:],
                               gaicontinue=offset, **{"continue": "gaicontinue||"})
-            for filename_only in ((True,) if isinstance(offset, str) else (False, True)):
+            # At most one retry without the template filter, then the filename index.
+            for _ in range(3):
+                filename_only = params["generator"] == "allimages"
                 raw = self.transport("https://commons.wikimedia.org/w/api.php?" + urlencode(params))
                 if len(raw) > MAX_METADATA:
                     raise ValueError
@@ -110,10 +115,20 @@ class CommonsSearch:
                     raise ValueError
                 error = data.get("error")
                 code = error.get("code") if isinstance(error, dict) else None
-                if code == "cirrussearch-too-busy-error" and not filename_only and not offset:
+                if code == "cirrussearch-too-busy-error" and not filename_only:
+                    if templates and not local_filter:
+                        # A different query needs its own cursor. The advisor deduplicates
+                        # earlier hits when this happens during Load more.
+                        local_filter = True
+                        offset = 0
+                        params.pop("gsroffset", None)
+                        params.pop("continue", None)
+                        params["gsrsearch"] = f"{query.strip()} filetype:bitmap"
+                        continue
                     # Commons also maintains a filename index independent of full-text search.
                     if len(prefix) >= 2:
                         params = {k: v for k, v in params.items() if not k.startswith("gsr")}
+                        params.pop("continue", None)
                         params.update(generator="allimages", gailimit=20,
                                       gaiprefix=prefix[0].upper() + prefix[1:])
                         continue
@@ -147,6 +162,8 @@ class CommonsSearch:
                 valid = isinstance(cursor, str) and 0 < len(cursor) <= 512 and cursor != offset
             else:
                 valid = type(cursor) is int and offset < cursor <= 2**31 - 1
+            if valid and local_filter and not filename_only:
+                cursor = LocalFilterPage(cursor)
             return SearchResults(query.strip(), tuple(assets), len(pages), 0, utcnow().isoformat(),
                                  filename_only=filename_only, continuation=cursor if valid else None)
         except NetworkError as exc:

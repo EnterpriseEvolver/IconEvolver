@@ -186,3 +186,7 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E109 - 2026-12-15 Eastern. M6 diagnosis only. Commons page 161549367 reproduced blocked CC BY 2.0 even with attribution accepted. See E109. No runtime change. Next consider versioned BY 2.0 support and distinguish unsupported labels from conflicting evidence.
 
 - E110 - 2026-12-15 Eastern. M6 policy 0.4.0 in dist/rights110/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. BY/BY-SA 1.0 through 4.0 including 2.5, free terms acceptance, expanded no-credit validation and exact export terms. E110 lists files and commands. 522 tests and 16 frozen checks passed. Starship page 161549367 eligible after accepting credit. Keep earlier builds for policy-bound exports. Next check additional real no-credit grants. No paid calls.
+
+- E111 - 2026-12-15 Eastern. M6 policy 0.4.1. FAA federal scope and busy Commons paging fixed in dist/federal111/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Exact FAA revision confirmed in Tk. Live filtered Starship search recovered 20 unique results after page two failed. 527 tests and 16 frozen checks passed. See E111 for commands and files. Next assess other agency declarations individually. No paid calls.
+
+- E112 - M6 screenshot diagnosis. Opened verified federal111 (policy 0.4.1) alongside rights110. Exact three-phrase search reproduced 11 evaluated, 3 duplicates. FAA file eligible after scoped confirmation. No runtime changes. Next distinguish generic provider failures without exposing credentials.

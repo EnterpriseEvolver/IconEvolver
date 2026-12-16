@@ -120,6 +120,10 @@ The selected limit applies to the first group of results. Use **Openverse Common
 for broader research and **All images found** to see reasons for exclusions.
 **All sources** is the default. It searches Commons directly first and then
 checks the full Openverse index. Results are interleaved and deduplicated before the shared limit.
+If a template-filtered Commons search is busy, IconPress tries full-text
+search with the same license filter applied locally before using filename
+prefixes. The limit is a maximum. Duplicates, unsupported formats, search
+service availability and your filters can reduce the number shown.
 If one service fails, you can still use results from the other. Community
 creations on itch.io have their own search and are separate from editable sources.
 
@@ -131,8 +135,10 @@ let you inspect the reasons. Switching views does not repeat the search or enabl
 ### When Edit is disabled
 
 Read the reason below **Edit & export**. Use **Source** for the original page.
-For verified U.S. federal work from NASA, NOAA or USGS, open the agency review
-button. Check the source, intended use, credit, identifiable people, protected
+For verified U.S. federal work from NASA, NOAA, USGS or the FAA, open the
+agency review button or choose **AI review**. Both offer free confirmation
+of U.S. use. Confirming enables editing when all other checks pass. The
+optional paid assessment cannot confirm your intended territory for you. Check the source, intended use, credit, identifiable people, protected
 marks, endorsement and any product approvals before confirming. Only confirm
 if your use is within the United States and you have the necessary permissions.
 Other government files and unsupported claims remain subject to review.
@@ -179,7 +185,7 @@ The local JSON record under `%LOCALAPPDATA%/IconPress/LicenseReviews` expires
 use, software license setting or policy invalidates the match. Reopening the
 image does not renew validation or start a paid call. Very long pages and
 unmatched sources are not sent.
-This preview uses policy 0.4.0. Keep the previous build for re-exporting bundles
+This preview uses policy 0.4.1. Keep the previous build for re-exporting bundles
 bound to the earlier policy.
 
 Before using Google, open **AI settings** or choose Google in the editor.

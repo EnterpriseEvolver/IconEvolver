@@ -38,7 +38,8 @@ def federal(sample, agency="NASA", template="PD-USGov-NASA", extra=""):
 
 
 @pytest.mark.parametrize("agency,template", [("NASA", "PD-USGov-NASA"), ("USGS", "PD-USGov-Interior-USGS"),
-                                             ("NOAA", "PD-USGov-DOC-NOAA")])
+                                             ("NOAA", "PD-USGov-DOC-NOAA"), ("FAA", "PD-USGov"),
+                                             ("FAA", "PD-USGov-FAA")])
 def test_federal_confirmation_and_export(sample, tmp_path, agency, template):
     record, source, image = federal(sample, agency, template)
     session = AdvisorSession()
@@ -132,6 +133,7 @@ def test_license_actions(sample, tmp_path, monkeypatch):
         assert app.preview.displayed.height() <= 120
         assert app.details["Decision & obligations"].winfo_height() >= 120
         assert app.accept_button.winfo_ismapped()
+        monkeypatch.setattr("tkinter.messagebox.askyesnocancel", MagicMock(return_value=False))
         monkeypatch.setattr("tkinter.messagebox.askyesno", MagicMock(side_effect=[False, True, False, True]))
         monkeypatch.setattr("tkinter.messagebox.showinfo", MagicMock())
         app.review_license.invoke()
@@ -395,5 +397,44 @@ def test_ai_review_offers_free_attribution_acceptance(sample, tk_root, monkeypat
         assert "Policy eligible" in app.tree.item("0", "values")
         assert app.edit_button.instate(["!disabled"])
         stub.assert_not_called()
+    finally:
+        app.close()
+
+
+@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
+def test_faa_review_offers_scoped_acceptance_without_model(sample, tk_root, monkeypatch):
+    import tkinter as tk
+    from iconpress.clients.windows.app import AdvisorApp
+    federal(sample, "FAA", "PD-USGov")
+    data, payload, png = sample
+    data["creator"] = "Federal Aviation Administration"
+    page = payload["query"]["pages"][0]
+    meta = page["imageinfo"][0]["extmetadata"]
+    meta["Artist"]["value"] = data["creator"]
+    url = "https://www.faa.gov/space/example.pdf"
+    meta["Credit"]["value"] = f'Page 31 of <a href="{url}">{url}</a>'
+    page["revisions"][0]["slots"]["main"]["content"] = (
+        "{{Information\n|source=Page 31 of report, available at " + url +
+        "\n|author=Federal Aviation Administration\n|permission=\n|other versions=\n}}\n"
+        "{{Location|1|2}}\n=={{int:license-header}}==\n{{PD-USGov}}\n\n[[Category:Illustrations]]")
+    asset, source = normalize(data), verifier(payload)
+    row = AdvisorRecord(asset, source.verify(asset))
+    intent, model = model_service()
+    app = AdvisorApp(tk.Toplevel(tk_root), AdvisorService(verifier=source, media_fetch=MagicMock(return_value=png)), intent)
+    try:
+        app.session.results = AdvisorResults("test", (row,), 1, 0, utcnow().isoformat())
+        app.render()
+        dialog = MagicMock(side_effect=[None, True])
+        monkeypatch.setattr("tkinter.messagebox.askyesnocancel", dialog)
+        assert "Confirm U.S. use" in app.tree.item("0", "values")
+        app.review_license.invoke()
+        assert app.edit_button.instate(["disabled"])
+        app.review_license.invoke()
+        assert "FAA" in dialog.call_args.args[1]
+        assert "Policy eligible" in app.tree.item("0", "values")
+        assert app.edit_button.instate(["!disabled"]) and app.original_button.instate(["!disabled"])
+        model.assert_not_called()
+        app.accept_button.invoke()
+        assert app.edit_button.instate(["disabled"])
     finally:
         app.close()

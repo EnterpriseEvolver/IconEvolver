@@ -12,6 +12,7 @@ AGENCIES = {
     "NASA": ("nasa.gov", "National Aeronautics and Space Administration", "PD-USGov-NASA"),
     "NOAA": ("noaa.gov", "National Oceanic and Atmospheric Administration", "PD-USGov-DOC-NOAA"),
     "USGS": ("usgs.gov", "United States Geological Survey", "PD-USGov-Interior-USGS"),
+    "FAA": ("faa.gov", "Federal Aviation Administration", "PD-USGov-FAA"),
 }
 
 

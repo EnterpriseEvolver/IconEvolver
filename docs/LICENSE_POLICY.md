@@ -1,4 +1,4 @@
-# License policy v0.4.0 — draft implementation policy
+# License policy v0.4.1 — draft implementation policy
 
 Policy is deliberately conservative; it is not legal advice or a copyright ownership guarantee. User-approved expansion requires a new version, source citations and tests. Use the official legal code as authority. Do not infer a license from a filename, thumbnail, site-wide footer or LLM. Versioned JSON is the machine-readable draft; this document explains its scope. Fail closed if inconsistent.
 
@@ -39,8 +39,11 @@ for limits involving endorsement, third parties, insignia, likenesses and produc
 IconPress checks the exact Commons revision, file identity, a single recognized
 federal declaration in the licensing section, an allowlisted agency author,
 an agency HTTPS source matching the credit field, and consistent public-domain
-metadata without indicated restrictions. NASA, NOAA and USGS are the initial
-allowlist. This corroborates Commons assertions. It cannot authenticate the
+metadata without indicated restrictions. Policy 0.4.1 includes NASA, NOAA, USGS and the FAA. The FAA check requires
+the FAA name or abbreviation, an HTTPS source on faa.gov or a subdomain
+also present in the credit field and either the generic PD-USGov or the
+[FAA-specific declaration](https://commons.wikimedia.org/wiki/Template:PD-USGov-FAA).
+This matches the cited link as metadata without asserting that the link still works. This corroborates Commons assertions. It cannot authenticate the
 agency's chain of title or inspect what appears in the pixels. Users must
 confirm the U.S. scope and any required approvals per file snapshot. Preserve
 agency credit and identify edits. Brand review and rechecks still apply.

@@ -69,7 +69,7 @@ def test_exact_source_and_policy(sample):
     assert evidence.creator == "Synthetic Creator"
     decision = evaluate(asset, evidence, preferences, Policy.load())
     assert decision.status == "eligible" and decision.reason_codes == ("ELIGIBLE",)
-    assert decision.policy_version == "0.4.0" and decision.screening_status == "not screened"
+    assert decision.policy_version == "0.4.1" and decision.screening_status == "not screened"
     assert "CREDIT_CREATOR" in decision.obligations
 
 
@@ -330,7 +330,7 @@ def test_cli_policy_counts_and_preferences(sample, capsys):
         assert main(["synthetic", "--live", "--verify", "--accept-credit", "--source", "wikimedia"]) == 0
         output = json.loads(capsys.readouterr().out)
         assert output["counts"] == {"eligible": 1, "review": 0, "blocked": 0}
-        assert output["policy_version"] == "0.4.0"
+        assert output["policy_version"] == "0.4.1"
         assert output["records"][0]["evidence"]["page_id"] == 1234
         assert main(["synthetic", "--live", "--verify"]) == 0
         assert json.loads(capsys.readouterr().out)["counts"]["blocked"] == 1
@@ -391,8 +391,8 @@ def test_direct_search_rechecks_file_without_openverse(sample, changed, overload
     if overloaded:
         query = page["title"][5:]
         del page["index"]
-        transport = MagicMock(side_effect=[b'{"error":{"code":"cirrussearch-too-busy-error"}}',
-                                           json.dumps(search).encode()])
+        busy = b'{"error":{"code":"cirrussearch-too-busy-error"}}'
+        transport = MagicMock(side_effect=[busy, busy, json.dumps(search).encode()])
     else:
         transport = MagicMock(return_value=json.dumps(search).encode())
     discovery = MagicMock()
@@ -442,3 +442,44 @@ def test_contradictory_usage_terms_require_review(sample, terms):
     sample[1]["query"]["pages"][0]["imageinfo"][0]["extmetadata"]["UsageTerms"]["value"] = terms
     asset, _, ev, prefs = ready(sample)
     assert "LICENSE_CONFLICT" in evaluate(asset, ev, prefs, Policy.load()).reason_codes
+
+
+def test_busy_template_search_preserves_full_text_paging_and_filters(sample):
+    from urllib.parse import parse_qs, urlsplit
+    from iconpress.discovery.commons_search import CommonsSearch
+    _, payload, _ = sample
+    page = payload["query"]["pages"][0]
+    page["index"] = 1
+    page["imageinfo"][0]["size"] = 100
+    first = dict(payload, **{"continue": {"gsroffset": 20}})
+    transport = MagicMock(side_effect=[b'{"error":{"code":"cirrussearch-too-busy-error"}}',
+                                       json.dumps(first).encode(), json.dumps(payload).encode()])
+    client = CommonsSearch(transport)
+    result = client.search("tower", ("cc0",))
+    assert not result.assets and result.continuation and not result.filename_only
+    assert not client.search("tower", ("cc0",), offset=result.continuation).assets
+    queries = [parse_qs(urlsplit(call.args[0]).query) for call in transport.call_args_list]
+    assert "hastemplate" in queries[0]["gsrsearch"][0]
+    assert queries[1]["gsrsearch"] == queries[2]["gsrsearch"] == ["tower filetype:bitmap"]
+    assert queries[2]["gsroffset"] == ["20"]
+
+
+def test_busy_second_page_restarts_query_without_duplicate_rows(sample):
+    from iconpress.discovery.commons_search import CommonsSearch
+    from iconpress.services.advisor import AdvisorService
+    page = sample[1]["query"]["pages"][0]
+    page["index"] = 1
+    page["imageinfo"][0]["size"] = 100
+    first = dict(sample[1], **{"continue": {"gsroffset": 20}})
+    other = deepcopy(page)
+    other.update(pageid=999, index=2, title="File:Other.png")
+    other["imageinfo"][0].update(url="https://upload.wikimedia.org/wikipedia/commons/a/ab/Other.png",
+                                 descriptionurl="https://commons.wikimedia.org/wiki/File:Other.png")
+    second = {"query": {"pages": [page, other]}}
+    transport = MagicMock(side_effect=[json.dumps(first).encode(), b'{"error":{"code":"cirrussearch-too-busy-error"}}',
+                                       json.dumps(second).encode()])
+    service = AdvisorService(verifier=MagicMock(), commons_search=CommonsSearch(transport))
+    result = service.search("tower", 2, "commons_direct", editing_preferences=Preferences(accepts_credit=True))
+    assert len(result.records) == 2 and result.duplicates_removed == 1
+    assert "gsroffset=20" in transport.call_args_list[1].args[0]
+    assert "gsroffset" not in transport.call_args.args[0] and "hastemplate" not in transport.call_args.args[0]

@@ -91,7 +91,14 @@ applies the versioned unconditional grant rules at each authorization.
 The report is bound to the revision, file hash, metadata, use and policy.
 Its expiry is fixed by the reviewed metadata retrieval time. Federal work
 eligibility uses the independent source validator and per-image U.S. scope
-confirmation. The edit and export guards recheck the source as before.
+confirmation. The advisor offers that confirmation directly from AI review
+before any provider request. The edit and export guards recheck the source as before.
+
+If a Commons template query returns a busy error, the adapter can restart
+full-text search with local filtering. LocalFilterPage keeps the next offset
+bound to that query. The advisor merges previous hits before counting new
+rows. Filename search remains the last fallback. Rate limits and maxlag
+still stop requests.
 
 ## License URL entry
 

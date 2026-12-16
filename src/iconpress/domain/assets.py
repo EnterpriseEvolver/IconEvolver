@@ -27,6 +27,12 @@ class Asset:
 
 
 @dataclass(frozen=True)
+class LocalFilterPage:
+    """Continue a Commons full-text query whose license filtering is local."""
+    offset: int
+
+
+@dataclass(frozen=True)
 class SearchResults:
     query: str
     assets: tuple[Asset, ...]
@@ -34,5 +40,5 @@ class SearchResults:
     duplicates_removed: int
     retrieved_at_utc: str
     filename_only: bool = False
-    continuation: int | str | None = None
+    continuation: int | str | LocalFilterPage | None = None
     catalog_total: int | None = None
