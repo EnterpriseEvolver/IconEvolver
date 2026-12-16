@@ -1,5 +1,7 @@
 # Current development state
 
+- E114 - Signing preparation. Preview 1 ZIP lacks Tcl/Tk. The local `federal111` candidate matches the checked-out build sources and passed all 16 frozen checks. Individual public-trust signing awaits Azure identity and billing setup. Use EnterpriseEvolver.ai for public branding and the verified personal identity where required by the certificate.
+
 Updated: 2026-12-15 Eastern | Baseline v0.1.0 | Codex
 
 - E066 - M7 handoff. Get-FileHash confirmed the latest dist/preview executable matches its manifest. No blockers. Run in place with _internal.
@@ -190,3 +192,5 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E111 - 2026-12-15 Eastern. M6 policy 0.4.1. FAA federal scope and busy Commons paging fixed in dist/federal111/IconPress-0.5.0-M6/IconPress-0.5.0-M6.exe. Exact FAA revision confirmed in Tk. Live filtered Starship search recovered 20 unique results after page two failed. 527 tests and 16 frozen checks passed. See E111 for commands and files. Next assess other agency declarations individually. No paid calls.
 
 - E112 - M6 screenshot diagnosis. Opened verified federal111 (policy 0.4.1) alongside rights110. Exact three-phrase search reproduced 11 evaluated, 3 duplicates. FAA file eligible after scoped confirmation. No runtime changes. Next distinguish generic provider failures without exposing credentials.
+
+- E113 - 2026-12-16 Eastern. Published the public GitHub pre-release [IconPress 0.5.0 Preview 1](https://github.com/EnterpriseEvolver/IconPress/releases/tag/v0.5.0-preview.1) from clean master commit `d29dcf2`. Built `dist/preview/IconPress-0.5.0-M6-windows-x64.zip` with the current source, verified the recorded ZIP SHA-256 `8b8df2dc9916615c487655109cb22bae805d9d7bcddcfdceabfd9b38a912c21d`, checked archive contents for sensitive-looking filenames and attached the ZIP plus checksum. The normal-source offline smoke test passed all 16 checks. The extracted frozen smoke test did not produce its report and was stopped after the 240-second verifier timeout, so the release notes disclose this early-preview limitation. No source changes, paid calls or signing were made. Next collect public tester feedback and investigate the frozen smoke-test hang.
