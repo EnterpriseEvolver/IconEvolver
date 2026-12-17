@@ -16,6 +16,7 @@ from iconpress.domain.editing import ImageEditConfig, ImageResult
 from iconpress.domain.verification import Preferences, fingerprint
 from iconpress.services import community_pack, image_library as library, itch
 from iconpress.services.editing import EditingError, EditingService
+from iconpress.services.export import TRADEMARK_DRAWING_LIMIT, digest, trademark_drawing_path
 from iconpress.services.internal_image import InternalEditor, InternalError, Options
 
 
@@ -163,6 +164,64 @@ def test_library_remix_rechecks_exact_commons_revision(editing, source):
     assert community_pack.read_pack(destination.read_bytes())["source"] == {
         "kind": "commons-remix", "page_id": evidence.page_id, "revision": evidence.revision,
         "media_sha1": evidence.media_sha1}
+
+
+def test_brand_export_reserves_existing_library_copies_and_keeps_notice_on_reexport(editing, source):
+    service, item, prefs, config, adapter, *_ = editing
+    other = service.generate(item, prefs, "Modify", config)
+    with pytest.raises(EditingError, match="CC0 1.0"):
+        service.check_brand_source(other.handle, prefs)
+    uri = itch.CC0_URL
+    asset = replace(item.asset, license_code="cc0", license_version="1.0", declared_license_uri=uri,
+                    normalized_license_uri=uri)
+    evidence = replace(item.evidence, asset_fingerprint=fingerprint(asset), license_uri=uri)
+    service.verifier.verify.return_value = evidence
+    result = service.generate(replace(item, asset=asset, evidence=evidence), prefs, "Modify", config)
+    assert "commercial adaptation" in service.check_brand_source(result.handle, prefs)
+    key = service.save_community_image(result.handle, prefs, "Synthetic artwork")
+    with pytest.raises(EditingError, match="new folder"):
+        service.export_brand(result.handle, prefs, source.parent, owner="Test Owner", mark="Test mark", add_tm=True)
+    assert not service.brand_reserved(result.handle)
+    folder = service.export_brand(result.handle, prefs, source.parent / "brand", owner="Test Owner", mark="Test mark", add_tm=True)
+    notice = (folder / "TRADEMARKS.txt").read_text(encoding="utf-8")
+    assert "Test mark™" in notice and "Test Owner" in notice
+    assert (folder / "edited.png").read_bytes() == adapter.edit.return_value.data
+    drawing_path = "FORUSPTO_TRADEMARK_FILING/test_mark_logo.trademark-submission.jpg"
+    assert trademark_drawing_path("IconPress") == "FORUSPTO_TRADEMARK_FILING/iconpress_logo.trademark-submission.jpg"
+    drawing = (folder / drawing_path).read_bytes()
+    with Image.open(BytesIO(drawing)) as filing:
+        assert filing.format == "JPEG" and filing.mode == "RGB" and filing.info["dpi"] == (300, 300)
+        assert all(250 <= side <= 944 for side in filing.size)
+        assert filing.getpixel((0, 0)) == (255, 255, 255)
+    assert len(drawing) <= TRADEMARK_DRAWING_LIMIT
+    with Image.open(folder / "icon.png") as icon:
+        assert icon.getpixel((880, 960)) == (23, 37, 47, 255)
+    hashes = json.loads((folder / "SHA256SUMS.json").read_text())
+    assert "TRADEMARKS.txt" in hashes and hashes[drawing_path] == digest(drawing)
+    assert service.brand_reserved(result.handle) and library.recent()[0][-1] == -1
+    with pytest.raises(EditingError, match="brand asset"):
+        service.export_community(result.handle, prefs, source.with_name("forbidden.zip"), consent=True)
+    reopened = EditingService(service.verifier, None)
+    with pytest.raises(library.LibraryError, match="brand asset"):
+        reopened.export_library_community(key, source.with_name("forbidden.zip"), consent=True)
+    another = reopened.export_saved(folder, prefs, source.parent / "reformatted")
+    assert (another / "TRADEMARKS.txt").read_text(encoding="utf-8") == notice
+    assert (another / drawing_path).read_bytes() == drawing
+    unmarked = service.export_brand(result.handle, prefs, source.parent / "unmarked", owner="Test Owner", mark="Test mark")
+    assert (unmarked / drawing_path).read_bytes() == drawing
+    assert not source.with_name("forbidden.zip").exists()
+
+
+def test_brand_generated_export_disables_legacy_itch_sharing(editing, source):
+    service, _, prefs, config, adapter, *_ = editing
+    adapter.create.return_value = adapter.edit.return_value
+    result = service.create(prefs, "Draw an icon", config)
+    assert "Text-only" in service.check_brand_source(result.handle, prefs)
+    folder = service.export_brand(result.handle, prefs, source.parent / "brand", owner="Test Owner", mark="Test mark")
+    assert "™" not in (folder / "TRADEMARKS.txt").read_text(encoding="utf-8")
+    with pytest.raises(EditingError, match="brand asset"):
+        service.share_creation(result.handle, prefs, "Test mark", "Test Owner", True,
+                               destination=source.with_name("forbidden.zip"))
 
 
 @pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")

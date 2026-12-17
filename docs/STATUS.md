@@ -1,5 +1,9 @@
 # Current development state
 
+- E143 - IconPress 0.5.6-M6 exports a separate USPTO JPG in `FORUSPTO_TRADEMARK_FILING` when saving a brand asset. The filename uses the brand name, such as `iconpress_logo.trademark-submission.jpg`. The RGB drawing uses a white background and excludes the app-added TM. All 562 offline tests and 16 packaged smoke checks passed. The Windows preview ZIP is unsigned.
+
+- E142 - IconPress 0.5.5-M6 adds Save as Brand Asset with owner and brand name, an exact-source CC0 terms check for source edits, an optional owner-confirmed TM mark, and a trademark notice. The local artwork reservation blocks Community and standalone itch.io sharing of the exact result, including saved copies. All 562 offline tests and 16 packaged smoke checks passed. The Windows preview ZIP is unsigned.
+
 - E141 - IconPress 0.5.4-M6 opens an editable prefilled Community draft after a ZIP export from the editor or My Images. Azure suggests the creator and project using the signed-in account and provides a link to the itch.io uploader. All 559 tests and 16 packaged smoke checks passed. The Azure change is live at generation 2 and Red Car Toy remains visible. The signed-in handoff was exercised with synthetic OAuth and itch.io data.
 
 - E140 - Published Red Car Toy under CC0 as IconPressUser. The portal accepted the ZIP, marked the listing visible and synced it to the public catalog. Azure and GitHub both reported generation 2. Verified the listing in Search Community in IconPress 0.5.3 and left it selected. Independent desktop and moderation acceptance checks remain pending.

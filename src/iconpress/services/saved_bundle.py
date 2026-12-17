@@ -6,13 +6,14 @@ import json
 from iconpress.discovery.commons import unique_pairs
 from iconpress.domain.assets import Asset
 from iconpress.domain.editing import EditedAsset, GeneratedImage, ImageResult
+from iconpress.domain.intent import bounded_text
 from iconpress.domain.verification import Decision, Evidence, Preferences, fingerprint
-from iconpress.services.export import digest
+from iconpress.services.export import TRADEMARK_DRAWING_LIMIT, digest, trademark_drawing_path
 from iconpress.services.guard import validate_raster
 from iconpress.services.raster import decode_image, MAX_IMAGE_BYTES
 
 
-def read_bundle(folder):
+def read_bundle(folder, *, include_brand=False):
     folder = Path(folder)
 
     def read(name, limit):
@@ -37,6 +38,21 @@ def read_bundle(folder):
     meta = json.loads(checked("provenance.json", 2_000_000), object_pairs_hook=unique_pairs)
     if meta["schema_version"] != 1 or meta["provider"] not in ("google", "openai", "local"):
         raise ValueError
+    brand = meta.get("brand_asset")
+    if brand is not None:
+        if (not isinstance(brand, dict) or set(brand) != {"owner", "mark", "tm"} or type(brand["tm"]) is not bool
+                or bounded_text(brand["owner"], 120) != brand["owner"]
+                or bounded_text(brand["mark"], 90) != brand["mark"]
+                or manifest["TRADEMARKS.txt"] != meta["files_sha256"]["TRADEMARKS.txt"]):
+            raise ValueError
+        checked("TRADEMARKS.txt", 4096)
+        drawing = trademark_drawing_path(brand["mark"])
+        if drawing in meta["files_sha256"] or drawing in manifest:
+            drawing_folder = (folder / drawing).parent
+            if (drawing_folder.resolve(strict=True) != folder.resolve(strict=True) / drawing_folder.name
+                    or manifest[drawing] != meta["files_sha256"][drawing]):
+                raise ValueError
+            checked(drawing, TRADEMARK_DRAWING_LIMIT)
     if meta.get("origin") == "text_to_image":
         if meta["provider"] not in ("google", "openai") or "asset" in meta or "source-evidence.json" in manifest:
             raise ValueError
@@ -50,8 +66,9 @@ def read_bundle(folder):
             pass
         result = ImageResult(data, mime, meta["provider"], meta["requested_model"],
                              meta["reported_model"], meta["provider_request_id"])
-        return GeneratedImage(Preferences(**meta["preferences"]), meta["policy_sha256"], result, digest(data),
-                              meta["edit_prompt"], meta["edited_at_utc"])
+        artifact = GeneratedImage(Preferences(**meta["preferences"]), meta["policy_sha256"], result, digest(data),
+                                  meta["edit_prompt"], meta["edited_at_utc"])
+        return (artifact, brand) if include_brand else artifact
     for name in ("policy.json", "ARTWORK_LICENSE.txt", "ATTRIBUTION.txt"):
         if manifest[name] != meta["files_sha256"][name]:
             raise ValueError
@@ -83,5 +100,6 @@ def read_bundle(folder):
         pass
     result = ImageResult(edited, mime, meta["provider"], meta["requested_model"],
                          meta["reported_model"], meta["provider_request_id"])
-    return EditedAsset(asset, evidence, preferences, decision, original, digest(original),
-                       result, digest(edited), meta["edit_prompt"], meta["edited_at_utc"])
+    artifact = EditedAsset(asset, evidence, preferences, decision, original, digest(original),
+                           result, digest(edited), meta["edit_prompt"], meta["edited_at_utc"])
+    return (artifact, brand) if include_brand else artifact

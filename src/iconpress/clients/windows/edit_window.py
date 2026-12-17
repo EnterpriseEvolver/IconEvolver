@@ -90,7 +90,9 @@ class EditWindow:
         self.export_button = ttk.Button(save, text="Save all...", style="Accent.TButton",
                                         command=self.quick_save, state="disabled")
         self.export_button.pack(side="left")
-        ttk.Label(save, text="Full-size image  +  Windows shortcut (.ico)  +  Teams background (.png)").pack(
+        self.brand_button = ttk.Button(save, text="Save as Brand Asset...", command=self.choose_brand_export, state="disabled")
+        self.brand_button.pack(side="left", padx=(6, 0))
+        ttk.Label(save, text="Image, Windows icon and Teams background").pack(
             side="left", padx=10)
         self.options_button = ttk.Button(save, text="Teams options...", command=self.choose_export, state="disabled")
         self.options_button.pack(side="right")
@@ -310,11 +312,18 @@ class EditWindow:
     def _save_state(self, state):
         self.export_button.configure(state=state)
         self.options_button.configure(state=state)
+        self.brand_button.configure(state=state)
+        reserved = False
+        if state == "normal" and self.result:
+            try:
+                reserved = self.service.brand_reserved(self.result.handle)
+            except LibraryError:
+                reserved = True
         if self.creating:
-            self.share_button.configure(state=state)
+            self.share_button.configure(state="disabled" if reserved else state)
         eligible = (state == "normal" and self.result and self.service.community_candidate(self.result.handle))
         self.library_button.configure(state="normal" if eligible else "disabled")
-        self.community_button.configure(state="normal" if eligible else "disabled")
+        self.community_button.configure(state="normal" if eligible and not reserved else "disabled")
 
     def share(self):
         if self.creating and self._current_result() and self.valid() and not self.busy:
@@ -379,6 +388,29 @@ class EditWindow:
             return
         return choose_formats(self.window, self.export_to, self.result.edited_png, generated=self.creating)
 
+    def choose_brand_export(self):
+        if self._current_result() and not self.busy and self.valid():
+            from iconpress.clients.windows.brand_window import BrandWindow
+            return BrandWindow(self)
+
+    def export_brand_to(self, destination, *, owner, mark, add_tm):
+        if not self._current_result() or self.busy or not self.valid():
+            return
+        handle = self.result.handle
+        self._set_busy(True)
+        self.message.set("Saving the brand asset and trademark notice...")
+
+        def work():
+            try:
+                path = self.service.export_brand(handle, self.preferences, destination, owner=owner, mark=mark,
+                                                 add_tm=add_tm, context_valid=self.valid)
+                self.events.put(("brand-exported", path))
+            except (EditingError, LibraryError) as exc:
+                self.events.put(("error", str(exc)))
+            except Exception:
+                self.events.put(("error", "Could not save the brand asset. Check the source and destination."))
+        self.parent.executor.submit(work)
+
     def export_to(self, destination, *, teams=None):
         if not self._current_result() or self.busy or not self.valid():
             return
@@ -427,6 +459,8 @@ class EditWindow:
                 self.message.set(community_saved_message(saved, self.community_portal, title))
             elif kind == "library-saved":
                 self.message.set("Saved to My Images. Select Copy to Community there when you’re ready to make a ZIP.")
+            elif kind == "brand-exported":
+                self.message.set(f"Brand asset saved to {value}. Community sharing is disabled for this artwork on this PC.")
             elif kind == "exported":
                 self.message.set("Export complete: " + str(value))
                 show_saved(self.window, value)

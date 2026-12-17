@@ -20,6 +20,7 @@ class LibraryWindow:
         self.offset = 0
         self.busy = False
         self.artwork = set()
+        self.brand_assets = set()
         win = self.window = tk.Toplevel(app.root)
         win.title("IconPress  /  My images")
         win.transient(app.root)
@@ -67,6 +68,7 @@ class LibraryWindow:
         self.tree.delete(*self.tree.get_children())
         self.photos = []
         self.artwork.clear()
+        self.brand_assets.clear()
         try:
             rows = library.recent(self.offset)
             if not rows and self.offset:
@@ -86,9 +88,11 @@ class LibraryWindow:
                     self.photos.append(photo)
             except (ValueError, OSError, TypeError, OverflowError, Image.DecompressionBombError):
                 photo, stamp = "", "Unavailable"
-            if community_artwork:
+            if community_artwork == -1:
+                self.brand_assets.add(str(key))
+            elif community_artwork:
                 self.artwork.add(str(key))
-            kind = "Community artwork" if community_artwork else "Private draft"
+            kind = "Brand asset" if community_artwork == -1 else "Community artwork" if community_artwork else "Private draft"
             self.tree.insert("", "end", iid=str(key), text=display(str(name), 120), image=photo, values=(kind, stamp))
         if rows:
             self.tree.selection_set(str(rows[0][0]))
@@ -98,8 +102,11 @@ class LibraryWindow:
     def update_selection(self):
         selection = self.tree.selection()
         artwork = selection and selection[0] in self.artwork
-        for button, enabled in ((self.resume_button, selection and not artwork),
-                                (self.copy_button, selection),
+        brand = selection and selection[0] in self.brand_assets
+        if brand and not self.busy:
+            self.message.set(library.BRAND_SHARING_BLOCKED)
+        for button, enabled in ((self.resume_button, selection and not artwork and not brand),
+                                (self.copy_button, selection and not brand),
                                 (self.remove_button, selection), (self.close_button, True),
                                 (self.previous, self.offset), (self.next, self.has_next)):
             button.state(["!disabled" if enabled and not self.busy else "disabled"])
@@ -109,6 +116,9 @@ class LibraryWindow:
         if self.busy or not selection:
             return
         item = selection[0]
+        if item in self.brand_assets:
+            self.message.set(library.BRAND_SHARING_BLOCKED)
+            return
         if item not in self.artwork:
             self.message.set("Private drafts lack Community provenance. Save a text-only creation or a verified Commons CC0 edit to My Images.")
             return
@@ -144,7 +154,7 @@ class LibraryWindow:
             self.window.destroy()
 
     def resume(self):
-        if self.busy or not self.tree.selection() or self.tree.selection()[0] in self.artwork:
+        if self.busy or not self.tree.selection() or self.tree.selection()[0] in (self.artwork | self.brand_assets):
             return
         if self.app.session.preferences.intended_use == "brand":
             self.message.set("Brand identity requires separate review. Editing is disabled.")

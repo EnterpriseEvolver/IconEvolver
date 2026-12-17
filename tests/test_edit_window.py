@@ -313,6 +313,36 @@ def test_export_options_select_teams(editor, tmp_path, monkeypatch):
     provider.edit.assert_called_once()
 
 
+def test_brand_dialog_checks_source_and_disables_sharing(editor, tmp_path, monkeypatch):
+    from iconpress.clients.windows import brand_window
+
+    window, provider = editor
+    app = window.parent
+    window.close()
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    provider.create.return_value = provider.edit.return_value
+    creator = app.open_creator()
+    creator.prompt.set("Synthetic logo")
+    creator.generate()
+    finish_edit(creator)
+    destination = tmp_path / "brand"
+    monkeypatch.setattr(brand_window, "choose_destination", lambda _: destination)
+    dialog = creator.choose_brand_export()
+    dialog.mark.set("Synthetic mark")
+    dialog.owner.set("Example owner")
+    assert dialog.save_button.instate(["disabled"]) and not dialog.add_tm.get()
+    dialog.check_button.invoke()
+    finish(app, lambda: dialog.checked)
+    assert "Text-only" in dialog.status.get()
+    dialog.add_tm.set(True)
+    dialog.save_button.invoke()
+    finish_edit(creator)
+    assert (destination / "TRADEMARKS.txt").exists(), creator.message.get()
+    assert creator.community_button.instate(["disabled"]) and creator.share_button.instate(["disabled"])
+    provider.create.assert_called_once()
+    creator.close()
+
+
 def test_save_original_without_edit(editor, tmp_path, monkeypatch):
     from iconpress.clients.windows import export_options
     window, provider = editor

@@ -1,6 +1,7 @@
 """Core-controlled editing and export. UI receives handles, never approval flags."""
 
 from collections import OrderedDict
+from contextlib import nullcontext
 from dataclasses import asdict
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -16,6 +17,7 @@ from iconpress.domain.editing import EditedAsset, GeneratedImage, EditPreview, I
 from iconpress.domain.intent import bounded_text
 from iconpress.domain.verification import fingerprint
 from iconpress.policy.engine import Policy, evaluate
+from iconpress.services import image_library
 from iconpress.services.export import bundle_files, write_new_bundle
 from iconpress.services.guard import AuthorizationError, GuardedEditor
 from iconpress.services.raster import RasterError, decode_image, preview_png
@@ -165,6 +167,8 @@ class EditingService:
             artifact = self._edits.get(handle)
         if not isinstance(artifact, GeneratedImage):
             raise EditingError("Only a current Create from scratch result can be shared.")
+        if image_library.is_brand(artifact.result_sha256):
+            raise EditingError(image_library.BRAND_SHARING_BLOCKED)
         self._authorize_export(artifact, preferences, context_valid)
         return artifact
 
@@ -191,7 +195,8 @@ class EditingService:
             listing = community.prepare(item.title, item.credit, url, community_keywords)
         if destination is not None:
             authorize()
-            itch.pack(destination, [item.row()])
+            with image_library.community_export(artifact.result_sha256):
+                itch.pack(destination, [item.row()])
             message = "Saved one CC0 image and credits locally. No upload."
         else:
             count = itch.publish(item, url, exe, authorize)
@@ -217,6 +222,51 @@ class EditingService:
         with self._lock:
             return self._community_artifact(self._edits.get(handle))
 
+    def brand_reserved(self, handle):
+        with self._lock:
+            artifact = self._edits.get(handle)
+        return artifact is not None and image_library.is_brand(artifact.result_sha256)
+
+    def _brand_check(self, handle, preferences, context_valid):
+        from iconpress.services.community_pack import source_receipt
+
+        with self._lock:
+            artifact = self._edits.get(handle)
+        if artifact is None:
+            raise EditingError("Generate or edit an image before saving a brand asset.")
+        try:
+            evidence, decision, policy = self._authorize_export(artifact, preferences, context_valid)
+            if evidence is not None:
+                source_receipt(artifact.asset, evidence, policy)
+        except (ValueError, AuthorizationError) as exc:
+            raise EditingError("Brand export requires a current, verified Wikimedia Commons CC0 1.0 source. "
+                               + str(exc)) from None
+        return artifact, evidence, decision, policy
+
+    def check_brand_source(self, handle, preferences, *, context_valid=lambda: True):
+        _, evidence, _, _ = self._brand_check(handle, preferences, context_valid)
+        if evidence is None:
+            return "Text-only creation. Review the output, provider terms and third-party rights before adopting the mark."
+        return f"Verified Wikimedia Commons CC0 1.0 (file revision {evidence.revision}). The source permits commercial adaptation."
+
+    def export_brand(self, handle, preferences, destination, *, owner, mark, add_tm=False, context_valid=lambda: True):
+        try:
+            brand = {"owner": bounded_text(owner, 120), "mark": bounded_text(mark, 90), "tm": add_tm is True}
+        except ValueError:
+            raise EditingError("Enter the brand name and owner.") from None
+        artifact, evidence, decision, policy = self._brand_check(handle, preferences, context_valid)
+        files = bundle_files(artifact, evidence, decision, policy, brand=brand)
+
+        def authorize():
+            if self._edits.get(handle) is not artifact or not context_valid() or self.policy_loader().digest != policy.digest:
+                raise EditingError("The editing context changed before saving the brand asset.")
+
+        try:
+            with self._lock, image_library.brand_export(artifact.result_sha256):
+                return write_new_bundle(destination, files, authorize=authorize)
+        except (OSError, ValueError):
+            raise EditingError("Choose a new folder in a writable location for the brand export.") from None
+
     @staticmethod
     def _community_artifact(artifact):
         from iconpress.services.itch import CC0_URL
@@ -227,7 +277,6 @@ class EditingService:
     def save_community_image(self, handle, preferences, name, *, context_valid=lambda: True):
         """Save a service-issued image locally with provenance and without a CC0 dedication."""
         from PIL import Image
-        from iconpress.services import image_library
         from iconpress.services.community_pack import source_receipt
 
         with self._lock:
@@ -259,7 +308,6 @@ class EditingService:
             raise EditingError(str(exc)) from None
 
     def export_library_community(self, key, destination, *, consent, context_valid=lambda: True):
-        from iconpress.services import image_library
         from iconpress.services.community_pack import make_pack, source_receipt
 
         if consent is not True or not context_valid():
@@ -285,7 +333,8 @@ class EditingService:
             data = make_pack(result, source)
             if not context_valid() or self.policy_loader().digest != policy.digest:
                 raise EditingError("The export context or policy changed before the ZIP was saved.")
-            return self._write_community_zip(destination, data)
+            with image_library.community_export(saved["sha256"]):
+                return self._write_community_zip(destination, data)
         except (KeyError, TypeError, ValueError, RasterError, RecursionError):
             raise EditingError("Could not verify saved Community artwork. Check the source and try again.") from None
 
@@ -296,6 +345,8 @@ class EditingService:
             artifact = self._edits.get(handle)
         if consent is not True or not self._community_artifact(artifact):
             raise EditingError("Community sharing requires a current text-only creation or Commons CC0 1.0 remix and CC0 consent.")
+        if image_library.is_brand(artifact.result_sha256):
+            raise EditingError(image_library.BRAND_SHARING_BLOCKED)
         try:
             latest, _, policy = self._authorize_export(artifact, preferences, context_valid)
             source = ({"kind": "text-only"} if latest is None else source_receipt(artifact.asset, latest, policy))
@@ -303,7 +354,8 @@ class EditingService:
             with self._lock:
                 if self._edits.get(handle) is not artifact or not context_valid():
                     raise EditingError("Editing context changed before the Community ZIP was saved.")
-                return self._write_community_zip(destination, data)
+                with image_library.community_export(artifact.result_sha256):
+                    return self._write_community_zip(destination, data)
         except (ValueError, AuthorizationError) as exc:
             raise EditingError(str(exc)) from None
 
@@ -339,7 +391,7 @@ class EditingService:
     def export_saved(self, folder, preferences, destination, *, teams=None, context_valid=lambda: True):
         from iconpress.services.saved_bundle import read_bundle
         try:
-            artifact = read_bundle(folder)
+            artifact, brand = read_bundle(folder, include_brand=True)
         except Exception:
             raise EditingError("Choose a complete, unchanged IconPress export folder with its original and edited images.") from None
         saved = artifact.preferences
@@ -349,14 +401,18 @@ class EditingService:
             raise EditingError("Match the use, software license and notice settings in the saved provenance.json first.")
         # Older builds recorded the default label with two different capitalizations.
         preferences = saved
-        return self._publish(artifact, preferences, destination, teams, context_valid, True)
+        return self._publish(artifact, preferences, destination, teams, context_valid, True, brand=brand)
 
-    def _publish(self, artifact, preferences, destination, teams, context_valid, imported):
+    def _publish(self, artifact, preferences, destination, teams, context_valid, imported, *, brand=None):
         try:
             evidence, decision, policy = self._authorize_export(artifact, preferences, context_valid)
-            files = bundle_files(artifact, evidence, decision, policy, teams=teams, imported=imported)
-            return write_new_bundle(destination, files,
-                authorize=lambda: self._authorize_export(artifact, preferences, context_valid))
+            if brand is not None and evidence is not None:
+                from iconpress.services.community_pack import source_receipt
+                source_receipt(artifact.asset, evidence, policy)
+            files = bundle_files(artifact, evidence, decision, policy, teams=teams, imported=imported, brand=brand)
+            with image_library.brand_export(artifact.result_sha256) if brand is not None else nullcontext():
+                return write_new_bundle(destination, files,
+                    authorize=lambda: self._authorize_export(artifact, preferences, context_valid))
         except EditingError:
             raise
         except Exception:

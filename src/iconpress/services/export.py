@@ -7,9 +7,11 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
+import unicodedata
 
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 from iconpress.domain.editing import GeneratedImage
 from iconpress.domain.licenses import BY_CLAIMS
@@ -22,6 +24,38 @@ from iconpress.services.raster import decode_image
 ICO_SIZES = tuple((size, size) for size in (16, 24, 32, 48, 64, 128, 256))
 TEAMS_SIZE = (1920, 1080)
 TEAMS_FILE = "teams-background.png"
+TRADEMARK_DRAWING_FOLDER = "FORUSPTO_TRADEMARK_FILING"
+TRADEMARK_DRAWING_LIMIT = 5_000_000
+TRADEMARK_DRAWING_SUFFIX = "_logo.trademark-submission.jpg"
+
+
+def trademark_drawing_path(mark):
+    ascii_name = unicodedata.normalize("NFKD", mark).encode("ascii", "ignore").decode()
+    stem = re.sub(r"[^a-z0-9]+", "_", ascii_name.lower()).strip("_")[:80].rstrip("_") or "brand"
+    return f"{TRADEMARK_DRAWING_FOLDER}/{stem}{TRADEMARK_DRAWING_SUFFIX}"
+
+
+def trademark_drawing(image):
+    """Make an RGB JPEG from the original result, before adding the app's TM badge."""
+    oriented = ImageOps.exif_transpose(image)
+    with Image.new("RGB", oriented.size, "white") as paper:
+        paper.paste(oriented, mask=oriented.getchannel("A"))
+        with Image.new("RGB", paper.size, "white") as background:
+            bounds = ImageChops.difference(paper, background).getbbox()
+        cropped = paper.crop(bounds or (0, 0, *paper.size))
+    longest = max(cropped.size)
+    fitted = cropped
+    if longest > 944:
+        scaled = tuple(max(1, round(side * 944 / longest)) for side in cropped.size)
+        fitted = cropped.resize(scaled, Image.Resampling.LANCZOS)
+    size = tuple(max(250, side) for side in fitted.size)
+    with Image.new("RGB", size, "white") as drawing:
+        drawing.paste(fitted, tuple((outer - inner) // 2 for outer, inner in zip(size, fitted.size)))
+        output = BytesIO()
+        drawing.save(output, format="JPEG", quality=95, subsampling=0, optimize=True, dpi=(300, 300))
+    if output.getbuffer().nbytes > TRADEMARK_DRAWING_LIMIT:
+        raise ValueError("The trademark drawing exceeds the 5 MB limit.")
+    return output.getvalue()
 
 
 def teams_background(image, layout, size=TEAMS_SIZE):
@@ -66,20 +100,42 @@ def supplied_notices(snapshot):
     return result
 
 
-def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=None, imported=False):
+def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=None, imported=False, brand=None):
     extras = {}
     changes = ["aspect-preserving resize and transparent padding", "ICO variants"]
     instructions = ""
+    brand_record = {}
+    if brand is not None:
+        brand_record["brand_asset"] = brand
+        mark = brand["mark"]
+        filing_path = trademark_drawing_path(mark)
+        owner = brand["owner"]
+        designation = (f"{mark}™ and its logo are claimed as trademarks by {owner}." if brand["tm"]
+                       else f"{mark} brand asset. Declared owner: {owner}.")
+        extras["TRADEMARKS.txt"] = (f"{designation}\n\n"
+            "This export grants no permission to use the logo to brand another product or imply affiliation or endorsement.\n"
+            "The source artwork retains its own terms where applicable. This notice records the owner's declaration.\n"
+            "Trademark clearance and registration are separate. Do not submit this brand asset to Community.\n").encode("utf-8")
+        instructions = ("Brand asset: keep TRADEMARKS.txt with the exported brand files.\n"
+                        f"Review {filing_path} as the separate USPTO logo drawing.\n")
     with decode_image(artifact.result.data, artifact.result.mime_type) as image:
+        if brand is not None:
+            extras[filing_path] = trademark_drawing(image)
+            changes.append("USPTO drawing exported as a separate RGB JPG")
         if teams is not None:
             output = BytesIO()
             teams_background(image, teams).save(output, format="PNG")
             extras[TEAMS_FILE] = output.getvalue()
             changes.append("Teams background 1920x1080, " + ("blurred fill" if teams == "fit" else "center crop"))
-            instructions = "Teams: Video effects > Add new. Select teams-background.png (1920 x 1080).\n"
+            instructions += "Teams: Video effects > Add new. Select teams-background.png (1920 x 1080).\n"
         fitted = ImageOps.contain(ImageOps.exif_transpose(image), (1024, 1024), Image.Resampling.LANCZOS)
         canvas = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
         canvas.paste(fitted, ((1024 - fitted.width) // 2, (1024 - fitted.height) // 2))
+        if brand is not None and brand["tm"]:
+            draw = ImageDraw.Draw(canvas)
+            draw.rounded_rectangle((872, 916, 1006, 1006), radius=18, fill="#17252f")
+            draw.text((939, 961), "TM", font=ImageFont.load_default(size=60), anchor="mm", fill="white")
+            changes.append("TM added to icon.png and icon.ico")
         png, ico = BytesIO(), BytesIO()
         canvas.save(png, format="PNG")
         canvas.save(ico, format="ICO", sizes=ICO_SIZES)
@@ -101,7 +157,8 @@ def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=No
             "provider_output_sha256": artifact.result_sha256, "edited_at_utc": artifact.edited_at_utc,
             "exported_at_utc": datetime.now(timezone.utc).isoformat(), "preferences": asdict(artifact.preferences),
             "policy_sha256": policy.digest, "screening_status": "not screened", "imported_bundle": imported,
-            "modifications": changes, "files_sha256": {name: digest(data) for name, data in files.items()}})
+            "modifications": changes, **brand_record,
+            "files_sha256": {name: digest(data) for name, data in files.items()}})
         files["SHA256SUMS.json"] = json_bytes({name: digest(data) for name, data in files.items()})
         return files
     source_name = "original.png" if artifact.evidence.media_type == "image/png" else "original.jpg"
@@ -197,6 +254,7 @@ def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=No
         "imported_bundle": imported,
         "screening_status": "not screened", "artwork_license_uri": license_uri,
         "license_text_validation": validation,
+        **brand_record,
         "files_sha256": {name: digest(data) for name, data in files.items()},
     }
     files["provenance.json"] = json_bytes(provenance)
@@ -219,10 +277,15 @@ def write_new_bundle(destination, files, authorize=lambda: None):
         payload = stage / "bundle"
         payload.mkdir()
         for name, data in files.items():
-            if (Path(name).name != name or name in {".", ".."} or any(c in name for c in ":/\\\0")
-                    or not isinstance(data, bytes)):
+            if not isinstance(data, bytes):
                 raise ValueError("Invalid export bundle entry.")
-            with (payload / name).open("xb") as output:
+            output_path = payload / name
+            if re.fullmatch(rf"{TRADEMARK_DRAWING_FOLDER}/[a-z0-9][a-z0-9_]{{0,79}}"
+                            + re.escape(TRADEMARK_DRAWING_SUFFIX), name):
+                output_path.parent.mkdir(exist_ok=True)
+            elif Path(name).name != name or name in {".", ".."} or any(c in name for c in ":/\\\0"):
+                raise ValueError("Invalid export bundle entry.")
+            with output_path.open("xb") as output:
                 output.write(data)
         authorize()  # Recheck policy/source/context immediately before publishing.
         if target.exists() or target.is_symlink():

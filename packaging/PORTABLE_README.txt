@@ -1,6 +1,6 @@
-IconPress 0.5.4 Community - M6 | Windows x64 | Unsigned private test build
+IconPress 0.5.6 Community - M6 | Windows x64 | Unsigned private test build
 
-Extract the entire ZIP to a new permanent folder. Run IconPress-0.5.4-M6.exe.
+Extract the entire ZIP to a new permanent folder. Run IconPress-0.5.6-M6.exe.
 No Python installation is required. Keep _internal next to the executable
 when present. The single-file edition unpacks its runtime at startup.
 Right-click the EXE and use Send to > Desktop (create shortcut).
@@ -43,6 +43,12 @@ Use AI settings for your own key. Saving in Windows Credential Manager is
 optional. A session key is cleared on exit. No keys are supplied.
 Share only intended outputs and required notices. Export folders can include
 your prompt, metadata and original image. Keep them private by default.
+Choose Save as Brand Asset after editing or generating. Review the source
+terms, enter the brand and owner, and choose whether to add TM. IconPress
+saves TRADEMARKS.txt and blocks Community export for the exact artwork on
+this Windows profile. Trademark clearance and registration are separate.
+The clean JPG uses your brand name, for example
+FORUSPTO_TRADEMARK_FILING/iconpress_logo.trademark-submission.jpg.
 
 
 The executable includes the red panda icon. Create a Windows shortcut to
