@@ -91,16 +91,20 @@ class Itch:
         except ProviderError as exc:
             raise ProviderError(f"Could not {action}. {exc}") from None
 
-    def archive(self, token, project, filename):
+    def publishable_projects(self, token):
         _, profile = self.get("/profile/games", token, action="read your itch.io projects")
         games = profile.get("games")
         if not isinstance(games, list):
             raise ProviderError("itch.io did not return the account's projects.")
-        game = next((row for row in games if isinstance(row, dict) and isinstance(row.get("url"), str)
-                     and row["url"].rstrip("/") == project), {})
-        game_id = game.get("id")
-        if not positive_id(game_id) or game.get("published") is not True or game.get("min_price") != 0:
+        return {row["url"].rstrip("/"): row for row in games
+                if isinstance(row, dict) and isinstance(row.get("url"), str)
+                and positive_id(row.get("id")) and row.get("published") is True and row.get("min_price") == 0}
+
+    def archive(self, token, project, filename):
+        game = self.publishable_projects(token).get(project)
+        if game is None:
             raise ValueError("Use a published, free itch.io project you can edit.")
+        game_id = game["id"]
         _, files = self.get(f"/games/{game_id}/uploads", token, action="read the itch.io project's uploads")
         uploads = files.get("uploads")
         if not isinstance(uploads, list):

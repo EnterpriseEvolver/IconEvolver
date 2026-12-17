@@ -8,9 +8,11 @@ import re
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from uuid import uuid4
+import webbrowser
 
 from PIL import Image, ImageTk
 
+from iconpress.services.community import FILENAME, community_draft_url
 from iconpress.services.community_pack import NOTICE
 from iconpress.services.export import teams_background, TEAMS_FILE
 
@@ -22,9 +24,22 @@ def choose_community_zip(parent, name="IconPress-Community"):
     if not accepted:
         return None
     slug = re.sub(r"[^a-zA-Z0-9]+", "-", name).strip("-")[:80] or "IconPress-Community"
-    return filedialog.asksaveasfilename(parent=parent, title="Save Community ZIP",
+    path = filedialog.asksaveasfilename(parent=parent, title="Save Community ZIP",
                                         initialfile=f"{slug}-{uuid4().hex[:8]}.zip", defaultextension=".zip",
                                         filetypes=[("ZIP archive", "*.zip")])
+    if path and not FILENAME.fullmatch(Path(path).name):
+        messagebox.showerror("Choose a Community ZIP filename",
+                             "Start the name with a letter or number. Use letters, numbers, spaces, dots, underscores or hyphens, followed by .zip.",
+                             parent=parent)
+        return None
+    return path
+
+
+def community_saved_message(path, origin, title=""):
+    message = f"Saved {path.name}. Upload it to a free public itch.io project, then post it in the Community portal."
+    if origin and webbrowser.open(community_draft_url(origin, path.name, title)):
+        return f"Saved {path.name}. The Community form is prefilled. Upload the ZIP to itch.io, then review and post."
+    return message
 
 
 def choose_destination(parent):

@@ -4,11 +4,10 @@ from datetime import datetime
 from io import BytesIO
 import tkinter as tk
 from tkinter import messagebox, ttk
-import webbrowser
 
 from PIL import Image, ImageTk
 
-from iconpress.clients.windows.export_options import choose_community_zip
+from iconpress.clients.windows.export_options import choose_community_zip, community_saved_message
 from iconpress.clients.windows.internal_window import InternalWindow
 from iconpress.services import image_library as library
 from iconpress.services.advisor import display
@@ -113,7 +112,8 @@ class LibraryWindow:
         if item not in self.artwork:
             self.message.set("Private drafts lack Community provenance. Save a text-only creation or a verified Commons CC0 edit to My Images.")
             return
-        path = choose_community_zip(self.window, self.tree.item(item, "text"))
+        title = self.tree.item(item, "text")
+        path = choose_community_zip(self.window, title)
         if not path:
             return
         self.busy = True
@@ -135,9 +135,8 @@ class LibraryWindow:
             except Exception:
                 self.message.set("Could not save the Community ZIP. Check your connection and destination.")
             else:
-                self.message.set(f"Saved {saved.name}. Upload it to your free public itch.io project, then enter its filename in the Community portal.")
-                if self.app.community_settings:
-                    webbrowser.open(self.app.community_settings.portal)
+                origin = self.app.community_settings.portal if self.app.community_settings else ""
+                self.message.set(community_saved_message(saved, origin, title))
         self.window.after(50, poll)
 
     def close(self):

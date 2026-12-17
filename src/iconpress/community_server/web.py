@@ -8,7 +8,7 @@ import json
 from secrets import compare_digest, token_urlsafe
 from threading import Lock
 import time
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlencode
 
 from iconpress.community_server.providers import ProviderError
 from iconpress.community_server.store import Forbidden
@@ -24,6 +24,9 @@ from iconpress.services.itch import ShareError
 COOKIE = "__Host-iconpress"
 ACCESS = ("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
 SESSION_TTL = 7 * 24 * 3600
+POST_FIELDS = (("Title", "title", 90), ("Public creator name", "creator", 60),
+               ("itch.io project URL", "project", 200), ("Uploaded ZIP filename", "filename", 124),
+               ("Keywords, separated by commas", "keywords", 500))
 
 
 class Sessions:
@@ -100,8 +103,27 @@ def form(action, csrf, content, label):
             f'<p><button type="submit">{label}</button></p></form>')
 
 
-def input_line(label, name, maxlength):
-    return (f'<p><label>{label} <input name="{name}" maxlength="{maxlength}" required></label></p>')
+def input_line(label, name, maxlength, value=""):
+    return (f'<p><label>{label} <input name="{name}" maxlength="{maxlength}" '
+            f'value="{escape(value)}" required></label></p>')
+
+
+def desktop_draft(raw):
+    query = fields(raw)
+    filename = query.get("filename", "")
+    if not FILENAME.fullmatch(filename):
+        return {}
+    draft = {"filename": filename}
+    for key, limit in (("title", 90), ("keywords", 500)):
+        try:
+            draft[key] = bounded_text(query.get(key, ""), limit, empty=True)
+        except ValueError:
+            pass
+    return draft
+
+
+def draft_suffix(draft):
+    return "?" + urlencode(draft) if draft else ""
 
 
 class Publisher:
@@ -140,7 +162,29 @@ class Publisher:
         self.store.add(actor, upload, json.loads(json.dumps(item)))
         return item["id"]
 
-    def home(self, actor=None, csrf="", message=""):
+    def prefill(self, actor, token, draft):
+        latest = next((json.loads(row["data"])["listing"] for row in self.store.account_listings(actor)
+                       if row["owner"] == actor), {})
+        creator = latest.get("creator", "")
+        if not creator:
+            try:
+                _, profile = self.itch.get("/profile", token)
+                creator = bounded_text(profile.get("user", {}).get("username"), 60)
+            except (ProviderError, ValueError, AttributeError):
+                creator = ""
+        try:
+            projects = self.itch.publishable_projects(token)
+        except ProviderError:
+            projects = {}
+        title = draft.get("title", "").casefold()
+        matches = [url for url, game in projects.items() if str(game.get("title", "")).casefold() == title]
+        project = matches[0] if len(matches) == 1 else latest.get("url", "")
+        if project not in projects:
+            project = next(iter(projects)) if len(projects) == 1 else ""
+        return {**draft, "creator": creator, "project": project}, projects.get(project, {}).get("id")
+
+    def home(self, actor=None, csrf="", message="", *, draft=None, upload_project=None):
+        draft = draft or {}
         banner = f'<p role="status">{escape(message)}</p>' if message else ""
         if self.identity_only:
             details = ('<p><a href="/login">Sign in with itch.io</a></p>' if actor is None else
@@ -150,16 +194,20 @@ class Publisher:
             listings = "".join(f'<li><a href="/license/{item["id"]}">{escape(item["listing"]["title"])}</a>'
                                f' by {escape(item["listing"]["creator"])}</li>'
                                for item in self.store.public_listings())
-            return page("IconPress Community", banner + '<p><a href="/login">Sign in with itch.io to post</a></p>'
+            login = escape("/login" + draft_suffix(draft))
+            return page("IconPress Community", banner + f'<p><a href="{login}">Sign in with itch.io to post</a></p>'
                         + (f"<ul>{listings}</ul>" if listings else "<p>No listings yet.</p>"))
         role = self.store.role(actor)
         sections = [banner, f"<p>Signed in as itch.io account {actor} ({role}).</p>",
                     form("logout", csrf, "", "Sign out"),
                     "<h2>Post artwork</h2><p>Save a Community ZIP in IconPress, then upload it to a free, public "
                     "itch.io project. Use a new filename for each artwork revision.</p>"]
-        inputs = "".join(input_line(*field) for field in (
-            ("Title", "title", 90), ("Public creator name", "creator", 60), ("itch.io project URL", "project", 200),
-            ("Uploaded ZIP filename", "filename", 124), ("Keywords, separated by commas", "keywords", 500)))
+        if draft.get("filename"):
+            upload = f"https://itch.io/game/edit/{upload_project}" if positive_id(upload_project) else "https://itch.io/dashboard"
+            sections.append(f'<p>Review these details. <a href="{upload}" target="_blank" rel="noopener noreferrer">'
+                            'Open itch.io to upload the ZIP</a>, then return here to post.</p>')
+        inputs = "".join(input_line(label, name, maximum, draft.get(name, ""))
+                         for label, name, maximum in POST_FIELDS)
         inputs += ('<p><label><input type="checkbox" name="consent" value="yes" required> I have the rights '
                    'to share this artwork and dedicate my rights under CC0 1.0 Universal.</label></p>')
         sections.append(form("post", csrf, inputs, "Post to Community"))
@@ -192,7 +240,8 @@ class Publisher:
         actor, token, csrf = session or (None, "", "")
         if method == "GET" and path == "/login":
             state, verifier, browser = (token_urlsafe(32) for _ in range(3))
-            self.login_flows.put(browser, (state, verifier), 600)
+            draft = desktop_draft(environ.get("QUERY_STRING", ""))
+            self.login_flows.put(browser, (state, verifier, draft), 600)
             return respond(start, "303 See Other", headers=(
                 ("Location", self.itch.authorize_url(state, verifier)), cookie(browser, 600)))
         if method == "GET" and path == "/oauth/callback":
@@ -204,12 +253,18 @@ class Publisher:
             self.sessions.get(key, pop=True)
             key = token_urlsafe(32)
             self.sessions.put(key, (actor, token, token_urlsafe(32)), SESSION_TTL)
-            return respond(start, "303 See Other", headers=(("Location", "/"), cookie(key, SESSION_TTL)))
+            return respond(start, "303 See Other", headers=(("Location", "/" + draft_suffix(pending[2])),
+                                                            cookie(key, SESSION_TTL)))
         if method == "GET":
             if path == "/catalog-generation":
                 return respond(start, "200 OK", str(self.store.generation()), content_type="application/json")
             if path == "/":
-                return respond(start, "200 OK", self.home(actor, csrf), form_page=bool(session))
+                draft = desktop_draft(environ.get("QUERY_STRING", ""))
+                project_id = None
+                if session and draft and not self.identity_only:
+                    draft, project_id = self.prefill(actor, token, draft)
+                return respond(start, "200 OK", self.home(actor, csrf, draft=draft, upload_project=project_id),
+                               form_page=bool(session))
             item_id = path.removeprefix("/license/")
             if path.startswith("/license/") and sha256_id(item_id):
                 item = self.store.get(item_id, "visible")
@@ -240,7 +295,12 @@ class Publisher:
             message = "Moderator assignment updated."
         else:
             if action == "post":
-                item = self.publish(actor, token, values)
+                try:
+                    self.publish(actor, token, values)
+                except (ValueError, ShareError, ProviderError) as exc:
+                    draft = {name: values.get(name, "")[:maximum] for _, name, maximum in POST_FIELDS}
+                    status = "502 Bad Gateway" if isinstance(exc, ProviderError) else "400 Bad Request"
+                    return respond(start, status, self.home(actor, csrf, str(exc), draft=draft), form_page=True)
             else:
                 item = values.get("id", "")
                 if not sha256_id(item):

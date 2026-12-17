@@ -236,11 +236,13 @@ def test_free_edit_export_without_keys_or_upload(editor, tmp_path, style):
     window.service.credentials.get.assert_not_called()
 
 
-def test_save_to_community_beside_library_saves_verified_remix(editor, tmp_path, monkeypatch):
+@pytest.mark.parametrize("configured", [False, True])
+def test_save_to_community_beside_library_saves_verified_remix(editor, tmp_path, monkeypatch, configured):
     from dataclasses import replace
+    from urllib.parse import parse_qs, urlsplit
     from iconpress.clients.windows import export_options
     from iconpress.domain.verification import fingerprint
-    from iconpress.services import community_pack, itch
+    from iconpress.services import community as shared, community_pack, itch
 
     window, provider = editor
     app = window.parent
@@ -250,7 +252,9 @@ def test_save_to_community_beside_library_saves_verified_remix(editor, tmp_path,
                     normalized_license_uri=uri)
     evidence = replace(item.evidence, asset_fingerprint=fingerprint(asset), license_uri=uri)
     window.close()
-    monkeypatch.setattr(app, "community_settings", None)
+    settings = shared.CommunitySettings("https://community.example.com",
+                                        "https://raw.githubusercontent.com/test/catalog/main/catalog.json") if configured else None
+    monkeypatch.setattr(app, "community_settings", settings)
     app.session.results = replace(app.session.results, records=(replace(item, asset=asset, evidence=evidence),))
     app.edit_service.verifier.verify.return_value = evidence
     window = app.open_editor()
@@ -269,7 +273,7 @@ def test_save_to_community_beside_library_saves_verified_remix(editor, tmp_path,
         consent = MagicMock(side_effect=[False, True])
         path = tmp_path / "community.zip"
         choose_path = MagicMock(return_value=str(path))
-        browser = MagicMock()
+        browser = MagicMock(return_value=True)
         monkeypatch.setattr(export_options.messagebox, "askyesno", consent)
         monkeypatch.setattr(export_options.filedialog, "asksaveasfilename", choose_path)
         monkeypatch.setattr("webbrowser.open", browser)
@@ -280,8 +284,14 @@ def test_save_to_community_beside_library_saves_verified_remix(editor, tmp_path,
         assert community_pack.read_pack(path.read_bytes())["source"] == {
             "kind": "commons-remix", "page_id": evidence.page_id, "revision": evidence.revision,
             "media_sha1": evidence.media_sha1}
-        assert "Upload it" in window.message.get()
-        browser.assert_not_called()
+        if configured:
+            url = urlsplit(browser.call_args.args[0])
+            assert url.netloc == "community.example.com"
+            assert parse_qs(url.query)["filename"] == [path.name]
+            assert "prefilled" in window.message.get()
+        else:
+            assert "Upload it" in window.message.get()
+            browser.assert_not_called()
         provider.edit.assert_not_called()
     finally:
         window.close()

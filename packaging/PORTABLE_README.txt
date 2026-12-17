@@ -1,6 +1,6 @@
-IconPress 0.5.3 Community - M6 | Windows x64 | Unsigned private test build
+IconPress 0.5.4 Community - M6 | Windows x64 | Unsigned private test build
 
-Extract the entire ZIP to a new permanent folder. Run IconPress-0.5.3-M6.exe.
+Extract the entire ZIP to a new permanent folder. Run IconPress-0.5.4-M6.exe.
 No Python installation is required. Keep _internal next to the executable
 when present. The single-file edition unpacks its runtime at startup.
 Right-click the EXE and use Send to > Desktop (create shortcut).
@@ -12,7 +12,8 @@ guide in the project repository describes the file format.
 From a text-only creation or verified Commons CC0 edit, use Save to Community
 to save a ZIP now. To save it later, use Save to My Images, then choose
 Copy to Community from My Images.
-Upload that ZIP to a free public itch.io project, then post it in the portal.
+With Community enabled, the portal opens with suggested listing details and
+an itch.io upload link. Review the project, upload the ZIP and post it.
 For standalone itch.io sharing, generate an image and open
 Share on itch.io > Project help. Complete itch.io verification in your browser.
 

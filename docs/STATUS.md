@@ -1,5 +1,7 @@
 # Current development state
 
+- E141 - IconPress 0.5.4-M6 opens an editable prefilled Community draft after a ZIP export from the editor or My Images. Azure suggests the creator and project using the signed-in account and provides a link to the itch.io uploader. All 559 tests and 16 packaged smoke checks passed. The Azure change is live at generation 2 and Red Car Toy remains visible. The signed-in handoff was exercised with synthetic OAuth and itch.io data.
+
 - E140 - Published Red Car Toy under CC0 as IconPressUser. The portal accepted the ZIP, marked the listing visible and synced it to the public catalog. Azure and GitHub both reported generation 2. Verified the listing in Search Community in IconPress 0.5.3 and left it selected. Independent desktop and moderation acceptance checks remain pending.
 
 - E139 - The reauthorized Red Car Toy submission reached the itch.io download and failed its CDN check. Verified that the public download uses itch.io's Cloudflare R2 host and that all ZIP bytes match the authorized local file. The publisher now allows that exact host and still drops the OAuth header on redirects. All 12 focused tests passed. Deployed the change to Azure. The resulting restart requires renewed itch.io authorization before retry and desktop verification.

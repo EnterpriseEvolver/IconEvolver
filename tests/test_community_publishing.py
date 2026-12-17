@@ -143,10 +143,18 @@ def test_post_other_install_and_moderator_remove(editing, tmp_path):
     assert response["status"] == 403
     response, _ = call(app, "/post", values=FORM | {"csrf": csrf}, cookie=author, origin="https://other.example.com")
     assert response["status"] == 403
-    response, _ = call(app, "/post", values=FORM | {"csrf": csrf, "consent": "no"}, cookie=author)
-    assert response["status"] == 400
+    response, retry_form = call(app, "/post", values=FORM | {"csrf": csrf, "consent": "no"}, cookie=author)
+    assert response["status"] == 400 and b'value="test.zip"' in retry_form
     response, _ = call(app, "/post", values=FORM | {"csrf": csrf}, cookie=author)
     assert response["status"] == 200
+    app.itch.publishable_projects = lambda token: {FORM["project"]: {"id": 10, "title": "Old project"},
+        "https://tester.itch.io/other": {"id": 11, "title": "Other project"}}
+    app.itch.get = lambda path, token: (200, {"user": {"username": "Different account"}})
+    draft = "/?filename=next.zip&title=New+artwork&keywords=artwork"
+    _, author_form = call(app, draft, cookie=author)
+    assert b'value="Tester"' in author_form and b'/game/edit/10' in author_form
+    _, owner_form = call(app, draft, cookie=owner)
+    assert b'value="Different account"' in owner_form and b'/game/edit/10' not in owner_form
 
     def desktop_fetch(request, timeout):
         if request.full_url.startswith(RAW):
@@ -240,13 +248,20 @@ def test_oauth_uses_pkce_and_bound_one_time_state(tmp_path):
                 submitted = parse_qs(kwargs["data"].decode())
                 assert submitted["code"] == ["fake-code"] and len(submitted["code_verifier"][0]) >= 43
                 return 200, {"access_token": "synthetic-access-token"}
+            if url.endswith("/profile/games"):
+                return 200, {"games": [{"id": 15, "title": "Red & Blue", "url": FORM["project"],
+                                        "published": True, "min_price": 0}]}
             assert url.endswith("/profile")
             assert kwargs["headers"]["Authorization"] == "Bearer synthetic-access-token"
             return 200, {"user": {"id": 72, "username": "fake"}}
 
     provider = Itch("client", ORIGIN + "/oauth/callback", OAuthHttp())
     app = Publisher(CatalogStore(tmp_path / "state.db", 72), provider, GitHub(), ORIGIN)
-    launch, _ = call(app, "/login")
+    draft_url = community.community_draft_url(ORIGIN, "red-blue.zip", "Red & Blue.png")
+    suffix = "?" + urlsplit(draft_url).query
+    _, anonymous = call(app, "/" + suffix)
+    assert b'/login?filename=red-blue.zip&amp;title=Red+%26+Blue' in anonymous
+    launch, _ = call(app, "/login" + suffix)
     query = parse_qs(urlsplit(launch["headers"]["Location"]).query)
     assert query["code_challenge_method"] == ["S256"]
     assert set(query["scope"][0].split()) == {"profile:me", "profile:games", "game:view:uploads"}
@@ -255,9 +270,15 @@ def test_oauth_uses_pkce_and_bound_one_time_state(tmp_path):
     assert call(app, callback)[0]["status"] == 403
     signed_in, _ = call(app, callback, cookie=key)
     assert signed_in["status"] == 303
+    assert signed_in["headers"]["Location"] == "/?filename=red-blue.zip&title=Red+%26+Blue&keywords=red%2C+blue"
     session_cookie = signed_in["headers"]["Set-Cookie"]
     assert "Secure; HttpOnly; SameSite=Lax" in session_cookie and "fake-code" not in session_cookie
     assert b"account 72 (owner)" in call(app, "/", cookie=session_cookie.split(";")[0])[1]
+    _, form = call(app, signed_in["headers"]["Location"], cookie=session_cookie.split(";")[0])
+    assert b'value="Red &amp; Blue"' in form and b'value="fake"' in form and b'value="red-blue.zip"' in form
+    assert b'https://itch.io/game/edit/15' in form and FORM["project"].encode() in form
+    assert b'name="consent" value="yes" required' in form
+    assert app.store.public_listings() == []
     assert call(app, callback, cookie=key)[0]["status"] == 403
 
 

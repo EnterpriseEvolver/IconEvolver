@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from secrets import token_hex
 from tempfile import TemporaryDirectory
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from iconpress.domain.intent import bounded_text
@@ -62,6 +62,22 @@ class CommunitySettings:
 
 def _words(value):
     return set(re.findall(r"[^\W_]+", value.casefold()))
+
+
+def community_draft_url(origin, filename, title=""):
+    """Open a review form using only publishable labels and the ZIP basename."""
+    if not FILENAME.fullmatch(filename):
+        raise ValueError("Use an itch.io-compatible ZIP filename.")
+    if not title:
+        stem = re.sub(r"-[0-9a-f]{8}$", "", filename[:-4])
+        title = re.sub(r"[-_]+", " ", stem).strip().title()
+    title = re.sub(r"\.(?:jpe?g|png)$", "", title.strip(), flags=re.IGNORECASE)[:90].strip()
+    words = re.findall(r"[^\W_]+", title.casefold())
+    keywords = list(dict.fromkeys(word for word in words if 2 < len(word) <= 40 and word not in
+                                  {"the", "and", "for", "from", "image", "iconpress", "community", "generated"}))
+    return publishing_origin(origin) + "/?" + urlencode({
+        "title": title or "Community artwork", "filename": filename,
+        "keywords": ", ".join(keywords[:8] or ["artwork"])})
 
 
 @dataclass(frozen=True)

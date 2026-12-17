@@ -11,7 +11,9 @@ from tkinter.scrolledtext import ScrolledText
 
 from PIL import Image, ImageTk
 
-from iconpress.clients.windows.export_options import choose_community_zip, choose_destination, choose_formats, show_saved
+from iconpress.clients.windows.export_options import (
+    choose_community_zip, choose_destination, choose_formats, community_saved_message, show_saved,
+)
 from iconpress.clients.windows.provider_setup import GOOGLE_IMAGE_MODELS, OPENAI_IMAGE_MODELS, SETUP
 from iconpress.credentials.store import CredentialError
 from iconpress.domain.editing import ImageEditConfig, LOCAL_PRESETS
@@ -326,7 +328,8 @@ class EditWindow:
         if (not self._current_result() or not self.valid() or self.busy
                 or not self.service.community_candidate(self.result.handle)):
             return
-        path = choose_community_zip(self.window)
+        title = "" if self.creating else display(self.record.asset.title or "Commons edit", 90)
+        path = choose_community_zip(self.window, title or "IconPress-Community")
         if not path:
             return
         handle = self.result.handle
@@ -337,7 +340,7 @@ class EditWindow:
             try:
                 saved = self.service.export_community(handle, self.preferences, path, consent=True,
                                                       context_valid=self.valid)
-                self.events.put(("community-exported", saved))
+                self.events.put(("community-exported", (saved, title)))
             except Exception as exc:
                 message = str(exc) if isinstance(exc, EditingError) else "Could not save the Community ZIP."
                 self.events.put(("error", message))
@@ -420,9 +423,8 @@ class EditWindow:
                 self.message.set("Image generated. Review the output and provider terms before sharing." if self.creating else "Image edit completed. Review both images; export rechecks the source and current eligibility.")
                 self._save_state("normal")
             elif kind == "community-exported":
-                self.message.set(f"Saved {value.name}. Upload it to a free public itch.io project, then post its filename in the Community portal.")
-                if self.community_portal:
-                    webbrowser.open(self.community_portal)
+                saved, title = value
+                self.message.set(community_saved_message(saved, self.community_portal, title))
             elif kind == "library-saved":
                 self.message.set("Saved to My Images. Select Copy to Community there when you’re ready to make a ZIP.")
             elif kind == "exported":

@@ -171,6 +171,7 @@ def test_copy_to_community_from_library(editing, source, monkeypatch):
     from test_advisor_ui import finish
     from iconpress.clients.windows import edit_window, export_options
     from iconpress.clients.windows.app import AdvisorApp
+    from iconpress.services.community import CommunitySettings
 
     service, _, prefs, config, adapter, *_ = editing
     adapter.create.return_value = adapter.edit.return_value
@@ -180,8 +181,12 @@ def test_copy_to_community_from_library(editing, source, monkeypatch):
     monkeypatch.setattr(export_options.messagebox, "askyesno", consent)
     monkeypatch.setattr(export_options.filedialog, "asksaveasfilename", lambda **_: str(path))
     monkeypatch.setattr(edit_window.simpledialog, "askstring", lambda *_, **kw: "Community test")
+    opened = MagicMock(return_value=True)
+    monkeypatch.setattr(export_options.webbrowser, "open", opened)
     root = tk.Tk()
     app = AdvisorApp(root)
+    app.community_settings = CommunitySettings("https://community.example.com",
+                                               "https://raw.githubusercontent.com/test/catalog/main/catalog.json")
     app.edit_service = service
     try:
         editor = app.open_creator()
@@ -209,7 +214,8 @@ def test_copy_to_community_from_library(editing, source, monkeypatch):
         assert not path.exists()
         browser.copy_button.invoke()
         finish(app, lambda: not browser.busy)
-        assert path.exists() and "Upload it" in browser.message.get()
+        assert path.exists() and "prefilled" in browser.message.get()
+        opened.assert_called_once_with("https://community.example.com/?title=Community+test&filename=Community-test.zip&keywords=test")
         assert community_pack.read_pack(path.read_bytes())["source"] == {"kind": "text-only"}
     finally:
         app.close()
