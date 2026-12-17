@@ -44,20 +44,29 @@ def test_publisher_requires_independent_server_opt_in(tmp_path, monkeypatch, fla
     assert not database.exists()
 
 
-def test_publisher_honors_configured_https_origin_and_catalog_repository(tmp_path, monkeypatch):
+@pytest.mark.parametrize("systemd_credential", [False, True])
+def test_publisher_honors_configured_https_origin_and_catalog_repository(tmp_path, monkeypatch, systemd_credential):
     origin = "https://custom.example.com"
     database = tmp_path / "private.db"
     for name, value in {
         "SERVER_ENABLED": "1", "PORTAL": origin + "/", "REPO": "test/custom-catalog", "BRANCH": "main",
         "OWNER_ID": "31", "GITHUB_APP_ID": "32", "GITHUB_INSTALLATION_ID": "33", "DB": str(database),
-        "GITHUB_KEY_PATH": str(tmp_path / "app.pem"), "ITCH_CLIENT_ID": "synthetic-client",
+        "ITCH_CLIENT_ID": "synthetic-client",
     }.items():
         monkeypatch.setenv("ICONPRESS_COMMUNITY_" + name, value)
+    if systemd_credential:
+        monkeypatch.delenv("ICONPRESS_COMMUNITY_GITHUB_KEY_PATH", raising=False)
+        monkeypatch.setenv("CREDENTIALS_DIRECTORY", str(tmp_path))
+        expected_key = tmp_path / "github-app.pem"
+    else:
+        expected_key = tmp_path / "app.pem"
+        monkeypatch.setenv("ICONPRESS_COMMUNITY_GITHUB_KEY_PATH", str(expected_key))
     github = Mock()
     monkeypatch.setattr(server, "GitHubCatalog", github)
     publisher = server.create_app()
     assert publisher.origin == origin and publisher.itch.callback == origin + "/oauth/callback"
     assert database.exists() and publisher.store.role(31) == "owner"
+    assert github.call_args.args[2] == expected_key
     assert github.call_args.args[3:5] == ("test/custom-catalog", "main")
 
 

@@ -1,20 +1,24 @@
 """Core-controlled editing and export. UI receives handles, never approval flags."""
 
 from collections import OrderedDict
+from dataclasses import asdict
 from datetime import datetime, timezone
 from hashlib import sha256
+from io import BytesIO
+import json
 from pathlib import Path
 import threading
 from uuid import uuid4
 
 from iconpress.credentials.store import CredentialStore
+from iconpress.domain.assets import Asset
 from iconpress.domain.editing import EditedAsset, GeneratedImage, EditPreview, ImageEditConfig, ImageProviderError, ImageResult
 from iconpress.domain.intent import bounded_text
 from iconpress.domain.verification import fingerprint
 from iconpress.policy.engine import Policy, evaluate
 from iconpress.services.export import bundle_files, write_new_bundle
 from iconpress.services.guard import AuthorizationError, GuardedEditor
-from iconpress.services.raster import decode_image, preview_png
+from iconpress.services.raster import RasterError, decode_image, preview_png
 from iconpress.services.diagnostics import masked_diagnostic
 
 
@@ -218,7 +222,72 @@ class EditingService:
         from iconpress.services.itch import CC0_URL
 
         return isinstance(artifact, GeneratedImage) or (isinstance(artifact, EditedAsset)
-                                                        and artifact.evidence.license_uri == CC0_URL)
+            and artifact.evidence.provider == "wikimedia_commons" and artifact.evidence.license_uri == CC0_URL)
+
+    def save_community_image(self, handle, preferences, name, *, context_valid=lambda: True):
+        """Save a service-issued image locally with provenance and without a CC0 dedication."""
+        from PIL import Image
+        from iconpress.services import image_library
+        from iconpress.services.community_pack import source_receipt
+
+        with self._lock:
+            artifact = self._edits.get(handle)
+        if not self._community_artifact(artifact):
+            raise EditingError("Save a text-only creation or a verified Commons CC0 1.0 edit to My Images.")
+        try:
+            name = bounded_text(name, 120)
+            latest, _, policy = self._authorize_export(artifact, preferences, context_valid)
+            provenance = {"source": {"kind": "text-only"}, "policy": policy.digest,
+                          "sha256": artifact.result_sha256, "mime": artifact.result.mime_type}
+            if latest is not None:
+                provenance.update(source=source_receipt(artifact.asset, latest, policy),
+                                  asset=asdict(artifact.asset), snapshot=latest.snapshot_sha256)
+            metadata = json.dumps(provenance)
+            if len(metadata) > 8192:
+                raise EditingError("The source provenance is too large to store in My Images.")
+            data = artifact.result.data
+            with decode_image(data, artifact.result.mime_type) as image:
+                image.thumbnail((88, 60), Image.Resampling.LANCZOS)
+                image.info.clear()
+                thumb = BytesIO()
+                image.save(thumb, "PNG")
+            with self._lock:
+                if self._edits.get(handle) is not artifact or not context_valid():
+                    raise EditingError("Editing context changed before the image was saved.")
+                return image_library.save(image_library.Draft(name, data, "{}"), thumb.getvalue(), provenance=metadata)
+        except (ValueError, AuthorizationError, RasterError) as exc:
+            raise EditingError(str(exc)) from None
+
+    def export_library_community(self, key, destination, *, consent, context_valid=lambda: True):
+        from iconpress.services import image_library
+        from iconpress.services.community_pack import make_pack, source_receipt
+
+        if consent is not True or not context_valid():
+            raise EditingError("Community export requires CC0 consent and an active window.")
+        draft, metadata = image_library.load_community(key)
+        try:
+            saved = json.loads(metadata)
+            policy = self.policy_loader()
+            if not policy.validated() or saved["policy"] != policy.digest:
+                raise EditingError("The license policy changed. Save a newly verified result before exporting.")
+            if saved["sha256"] != sha256(draft.source).hexdigest():
+                raise EditingError("The saved image differs from its Community provenance.")
+            source = saved["source"]
+            if source != {"kind": "text-only"}:
+                asset = Asset(**saved["asset"])
+                latest = self.verifier.verify(asset)
+                if (source_receipt(asset, latest, policy) != source
+                        or latest.snapshot_sha256 != saved["snapshot"]):
+                    raise EditingError("The Commons source changed. Verify it again and save a new result.")
+            with decode_image(draft.source, saved["mime"]):
+                pass
+            result = ImageResult(draft.source, saved["mime"], "local", "Saved Community artwork")
+            data = make_pack(result, source)
+            if not context_valid() or self.policy_loader().digest != policy.digest:
+                raise EditingError("The export context or policy changed before the ZIP was saved.")
+            return self._write_community_zip(destination, data)
+        except (KeyError, TypeError, ValueError, RasterError, RecursionError):
+            raise EditingError("Could not verify saved Community artwork. Check the source and try again.") from None
 
     def export_community(self, handle, preferences, destination, *, consent, context_valid=lambda: True):
         from iconpress.services.community_pack import make_pack, source_receipt
@@ -234,16 +303,21 @@ class EditingService:
             with self._lock:
                 if self._edits.get(handle) is not artifact or not context_valid():
                     raise EditingError("Editing context changed before the Community ZIP was saved.")
-                path = Path(destination)
-                stream = path.open("xb")
-                try:
-                    with stream:
-                        stream.write(data)
-                except OSError:
-                    path.unlink(missing_ok=True)
-                    raise
+                return self._write_community_zip(destination, data)
         except (ValueError, AuthorizationError) as exc:
             raise EditingError(str(exc)) from None
+
+    @staticmethod
+    def _write_community_zip(destination, data):
+        path = Path(destination)
+        try:
+            stream = path.open("xb")
+            try:
+                with stream:
+                    stream.write(data)
+            except OSError:
+                path.unlink(missing_ok=True)
+                raise
         except OSError:
             raise EditingError("Choose a new ZIP filename in a writable folder.") from None
         return path

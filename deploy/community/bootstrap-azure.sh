@@ -16,6 +16,15 @@ apt-get update -qq
 apt-get install -yq --no-install-recommends nginx certbot openssl python3-venv libsqlite3-0 unattended-upgrades
 systemctl enable --now apt-daily.timer apt-daily-upgrade.timer
 
+python_runtime=python3
+if [[ -x /opt/iconpress-python/bin/python3 ]]; then
+    python_runtime=/opt/iconpress-python/bin/python3
+fi
+if ! "$python_runtime" -c 'import sys; raise SystemExit(sys.version_info < (3, 12))'; then
+    printf 'The locked publisher requires Python 3.12 or newer. Use Ubuntu 24.04 or provide a supported runtime.\n' >&2
+    exit 1
+fi
+
 if ! getent passwd "$account" >/dev/null; then
     useradd --system --user-group --home-dir /var/lib/iconpress-community --shell /usr/sbin/nologin "$account"
 fi
@@ -23,7 +32,7 @@ install -d -m 0755 "$runtime" "$runtime/src" "$runtime/policy" "$webroot"
 install -d -m 0700 "$config_dir"
 cp -a -- "$bundle/src/iconpress" "$runtime/src/"
 cp -a -- "$bundle/policy/." "$runtime/policy/"
-python3 -m venv "$runtime/.venv"
+"$python_runtime" -m venv "$runtime/.venv"
 "$runtime/.venv/bin/pip" install --require-hashes --only-binary=:all: -r "$bundle/requirements.txt"
 
 for unit in iconpress-community.service iconpress-community-sync.service iconpress-community-sync.timer; do

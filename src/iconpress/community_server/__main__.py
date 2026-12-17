@@ -37,7 +37,15 @@ def create_app():
     app_id, installation = setting("GITHUB_APP_ID"), setting("GITHUB_INSTALLATION_ID")
     if not app_id.isascii() or not app_id.isdigit() or not positive_id(int(installation)):
         raise ValueError("Invalid GitHub App configuration.")
-    db, key = Path(setting("DB")), Path(setting("GITHUB_KEY_PATH"))
+    db = Path(setting("DB"))
+    key_path = os.environ.get("ICONPRESS_COMMUNITY_GITHUB_KEY_PATH")
+    credential_directory = os.environ.get("CREDENTIALS_DIRECTORY")
+    if key_path:
+        key = Path(key_path)
+    elif credential_directory:
+        key = Path(credential_directory) / "github-app.pem"
+    else:
+        raise ValueError("Configure a GitHub App key path or a systemd credential.")
     if not db.is_absolute() or not key.is_absolute():
         raise ValueError("Configure absolute paths to private storage for the database and key.")
     github = GitHubCatalog(app_id, int(installation), key, repository, branch, http)

@@ -1,5 +1,6 @@
 """Synthetic local files and offline provider doubles only."""
 
+from dataclasses import replace
 from io import BytesIO
 import json
 import os
@@ -8,12 +9,14 @@ from unittest.mock import MagicMock
 from PIL import Image
 import pytest
 
-from iconpress.domain.editing import ImageEditConfig, ImageResult
-from iconpress.domain.verification import Preferences
-from iconpress.services import image_library as library
-from iconpress.services.editing import EditingService
-from iconpress.services.internal_image import InternalEditor, InternalError, Options
+from test_advisor import record
+from test_editing import editing
 from test_internal_image import artwork
+from iconpress.domain.editing import ImageEditConfig, ImageResult
+from iconpress.domain.verification import Preferences, fingerprint
+from iconpress.services import community_pack, image_library as library, itch
+from iconpress.services.editing import EditingError, EditingService
+from iconpress.services.internal_image import InternalEditor, InternalError, Options
 
 
 @pytest.fixture
@@ -103,6 +106,113 @@ def test_private_ai_and_draft(source):
     with pytest.raises(InternalError) as exc:
         request(True)
     assert "mock-key" not in str(exc.value)
+
+
+def test_community_library_exports_after_discard_and_requires_fresh_consent(editing, source):
+    service, _, prefs, config, adapter, *_ = editing
+    adapter.create.return_value = adapter.edit.return_value
+    private = InternalEditor(source, prefs).save_draft("Studio", "", Options())
+    result = service.create(prefs, "Private prompt stays out of the library", config)
+    key = service.save_community_image(result.handle, prefs, "Synthetic artwork")
+    service.clear()
+    draft, metadata = library.load_community(key)
+    assert draft.source == adapter.edit.return_value.data and "Private prompt" not in metadata
+    destination = source.with_name("test.zip")
+    reopened = EditingService(None, None)
+    with pytest.raises(library.LibraryError, match="Private drafts"):
+        reopened.export_library_community(private, destination, consent=True)
+    with pytest.raises(EditingError, match="CC0 consent"):
+        reopened.export_library_community(key, destination, consent=False)
+    assert not destination.exists()
+    reopened.export_library_community(key, destination, consent=True)
+    saved = destination.read_bytes()
+    assert community_pack.read_pack(saved)["source"] == {"kind": "text-only"}
+    with pytest.raises(EditingError, match="new ZIP filename"):
+        reopened.export_library_community(key, destination, consent=True)
+    assert destination.read_bytes() == saved
+    with library._database() as db:
+        db.execute("UPDATE drafts SET source=? WHERE id=?", (b"changed image", key))
+    with pytest.raises(library.LibraryError, match="damaged"):
+        reopened.export_library_community(key, source.with_name("tampered.zip"), consent=True)
+    library.remove(key)
+    with library._database() as db:
+        assert not db.execute("SELECT 1 FROM community_artwork").fetchall()
+    adapter.create.assert_called_once()
+
+
+def test_library_remix_rechecks_exact_commons_revision(editing, source):
+    service, item, prefs, config, *_ = editing
+    other = service.generate(item, prefs, "Modify", config)
+    with pytest.raises(EditingError, match="Commons CC0"):
+        service.save_community_image(other.handle, prefs, "Other terms")
+    uri = itch.CC0_URL
+    asset = replace(item.asset, license_code="cc0", license_version="1.0", declared_license_uri=uri,
+                    normalized_license_uri=uri)
+    evidence = replace(item.evidence, asset_fingerprint=fingerprint(asset), license_uri=uri)
+    service.verifier.verify.return_value = evidence
+    result = service.generate(replace(item, asset=asset, evidence=evidence), prefs, "Modify", config)
+    key = service.save_community_image(result.handle, prefs, "Commons artwork")
+    service.discard(result.handle)
+    destination = source.with_name("remix.zip")
+    service.verifier.verify.return_value = replace(evidence, revision=evidence.revision + 1)
+    with pytest.raises(EditingError, match="source changed"):
+        service.export_library_community(key, destination, consent=True)
+    assert not destination.exists()
+    service.verifier.verify.return_value = evidence
+    service.export_library_community(key, destination, consent=True)
+    assert community_pack.read_pack(destination.read_bytes())["source"] == {
+        "kind": "commons-remix", "page_id": evidence.page_id, "revision": evidence.revision,
+        "media_sha1": evidence.media_sha1}
+
+
+@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
+def test_copy_to_community_from_library(editing, source, monkeypatch):
+    import tkinter as tk
+    from test_advisor_ui import finish
+    from iconpress.clients.windows import edit_window, export_options
+    from iconpress.clients.windows.app import AdvisorApp
+
+    service, _, prefs, config, adapter, *_ = editing
+    adapter.create.return_value = adapter.edit.return_value
+    private = InternalEditor(source, prefs).save_draft("", "", Options())
+    path = source.with_name("Community-test.zip")
+    consent = MagicMock(side_effect=[False, True])
+    monkeypatch.setattr(export_options.messagebox, "askyesno", consent)
+    monkeypatch.setattr(export_options.filedialog, "asksaveasfilename", lambda **_: str(path))
+    monkeypatch.setattr(edit_window.simpledialog, "askstring", lambda *_, **kw: "Community test")
+    root = tk.Tk()
+    app = AdvisorApp(root)
+    app.edit_service = service
+    try:
+        editor = app.open_creator()
+        assert editor.library_button.instate(["disabled"])
+        editor.provider.set("Google")
+        editor.model.set(config.model)
+        editor.prompt.set("Synthetic image")
+        editor.generate()
+        finish(app, lambda: not editor.busy)
+        assert editor.library_button.instate(["!disabled"]), editor.message.get()
+        editor.library_button.invoke()
+        finish(app, lambda: not editor.busy)
+        assert "Saved to My Images" in editor.message.get()
+        editor.close()
+        key = next(row[0] for row in library.recent() if row[-1])
+        browser = app.open_library()
+        browser.tree.selection_set(str(private))
+        root.update()
+        browser.copy_button.invoke()
+        assert "Private drafts" in browser.message.get() and not consent.called
+        browser.tree.selection_set(str(key))
+        root.update()
+        assert browser.resume_button.instate(["disabled"])
+        browser.copy_button.invoke()
+        assert not path.exists()
+        browser.copy_button.invoke()
+        finish(app, lambda: not browser.busy)
+        assert path.exists() and "Upload it" in browser.message.get()
+        assert community_pack.read_pack(path.read_bytes())["source"] == {"kind": "text-only"}
+    finally:
+        app.close()
 
 
 @pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")

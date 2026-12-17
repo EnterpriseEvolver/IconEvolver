@@ -1,6 +1,6 @@
 [project]
 name = "iconpress"
-version = "0.5.0"
+version = "0.5.1"
 description = "License-aware image discovery for IconPress"
 requires-python = ">=3.12"
 dependencies = ["pillow==13.0.0"]

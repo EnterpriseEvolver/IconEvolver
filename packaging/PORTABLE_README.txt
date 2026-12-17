@@ -1,14 +1,17 @@
-IconPress 0.5.0 Community - M6 | Windows x64 | Unsigned private test build
+IconPress 0.5.1 Community - M6 | Windows x64 | Unsigned private test build
 
-Extract the entire ZIP to a new permanent folder. Run IconPress-0.5.0-M6.exe.
+Extract the entire ZIP to a new permanent folder. Run IconPress-0.5.1-M6.exe.
 No Python installation is required. Keep _internal next to the executable
 when present. The single-file edition unpacks its runtime at startup.
 Right-click the EXE and use Send to > Desktop (create shortcut).
 Keep earlier versions in separate folders. Do not overwrite your M3 demo.
 
-Community starts off. To enable it, use the desktop opt-in file and the
+Community browsing starts off. To enable it, use the desktop opt-in file and the
 public endpoints supplied by your Community operator. The Community setup
 guide in the project repository describes the file format.
+From a text-only creation or verified Commons CC0 edit, use Save to My Images.
+In My Images, select the artwork and choose Copy to Community to save a ZIP.
+Upload that ZIP to a free public itch.io project, then post it in the portal.
 For standalone itch.io sharing, generate an image and open
 Share on itch.io > Project help. Complete itch.io verification in your browser.
 

@@ -12,7 +12,6 @@ EnvironmentFile=/etc/iconpress-community/publisher.env
 Environment=PYTHONPATH=/opt/iconpress-community/src
 Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=ICONPRESS_COMMUNITY_DB=/var/lib/iconpress-community/catalog.sqlite3
-Environment=ICONPRESS_COMMUNITY_GITHUB_KEY_PATH=%d/github-app.pem
 LoadCredential=github-app.pem:/etc/iconpress-community/github-app.pem
 StateDirectory=iconpress-community
 StateDirectoryMode=0700

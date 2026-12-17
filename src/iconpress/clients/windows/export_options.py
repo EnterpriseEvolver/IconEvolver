@@ -4,13 +4,27 @@ from datetime import datetime, timezone
 from io import BytesIO
 import os
 from pathlib import Path
+import re
 import tkinter as tk
-from tkinter import filedialog, ttk
+from tkinter import filedialog, messagebox, ttk
 from uuid import uuid4
 
 from PIL import Image, ImageTk
 
+from iconpress.services.community_pack import NOTICE
 from iconpress.services.export import teams_background, TEAMS_FILE
+
+
+def choose_community_zip(parent, name="IconPress-Community"):
+    accepted = messagebox.askyesno("Release artwork under CC0 1.0", NOTICE + "\n\n"
+                                   "Do you have the rights to share this artwork, and do you accept CC0?",
+                                   parent=parent, default="no")
+    if not accepted:
+        return None
+    slug = re.sub(r"[^a-zA-Z0-9]+", "-", name).strip("-")[:80] or "IconPress-Community"
+    return filedialog.asksaveasfilename(parent=parent, title="Save Community ZIP",
+                                        initialfile=f"{slug}-{uuid4().hex[:8]}.zip", defaultextension=".zip",
+                                        filetypes=[("ZIP archive", "*.zip")])
 
 
 def choose_destination(parent):

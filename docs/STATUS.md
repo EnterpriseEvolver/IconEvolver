@@ -1,5 +1,17 @@
 # Current development state
 
+- E132 - IconPress 0.5.1-M6 adds Save to My Images for text-only creations and verified Commons CC0 edits, and Copy to Community to prepare a local ZIP from a saved image. Existing private drafts retain their private use. All 554 offline tests passed with Windows Tk enabled. The local unsigned Windows x64 ZIP passed archive verification, all 1,427 file hashes and all 16 extracted-app smoke checks. A live itch.io upload and public listing remain pending.
+
+- E131 - Verified the live normal-mode itch.io OAuth round trip and owner dashboard. The page recognized the configured owner and showed Post artwork, Listings and Grant moderator. No public listing or moderator grant was made. Live publish, second desktop refresh and moderation behavior still need an authorized acceptance test.
+
+- E130 - Normal Community mode is live on Azure. With approval, configured the verified itch.io account as owner and enabled posting and moderation. Managed Run Command succeeded, HTTPS showed the normal posting sign-in and catalog generation remained 1. Opened the normal itch.io consent screen for the owner's final sign-in. No listing was published.
+
+- E129 - Verified the intended itch.io account completed the live profile-only OAuth round trip and the publisher displayed its numeric ID. The server remains in setup mode with posting disabled. Owner configuration and normal-mode posting are pending.
+
+- E128 - Community publisher is running in profile-only mode at `https://enterpriseevolver-iconpress-community.eastus.cloudapp.azure.com`. Verified app registrations, deployed the GitHub key through Managed Run Command protected parameters, and fixed Linux credential discovery through systemd's `CREDENTIALS_DIRECTORY`. The repair exited 0, HTTPS returned 200 and catalog generation is 1. All 11 focused tests passed. The owner OAuth confirmation and public posting remain pending.
+
+- E127 - Azure approved pilot quota and the East US Basv2 limit is 2. Deployed `iconpress-community-vm` with Trusted Launch and a 32 GiB Standard SSD, reusing the reserved hostname and web-only NSG. Public TLS verified after the Python 3.12 bootstrap. The inactive publisher returns HTTP 502. Provider reauthentication is needed to read the existing itch.io and GitHub App identifiers before profile-only activation. The billing-account monthly budget is $35 with the existing alert settings. Base pilot estimate is about $12.91/month.
+
 - E126 - Added the [Community administrator guide](COMMUNITY_ADMIN_GUIDE.md) covering the Azure and itch.io pilot, cost checks, backups, credential rotation, moderation and the local file inventory. Verified key locations and Windows access lists without opening key contents. Documentation only. Deployment remains pending under E125.
 
 - E125 - Azure Community pilot is blocked on East US Basv2 quota. The original support API operation reached terminal Failed with `InvalidSupportPlan`. Azure portal created replacement quota case `2612170040000960`, status Open. Uploaded the manual review request for two vCPUs and both automatic failure IDs to that case. Live Basv2 limit remains zero. The reserved public IP and NSG are the only pilot resources. No VM or disk, publisher deployment, HTTPS verification, credential transfer or itch.io sign-in. Reserved IP estimate remains $3.65/month. Azure Cost Management throttled attempts to verify posted pilot-specific charges.

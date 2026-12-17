@@ -889,3 +889,41 @@ Azure Cost Management returned HTTP 429 on both pilot resource-group and filtere
 Added docs/COMMUNITY_ADMIN_GUIDE.md and linked it from docs/COMMUNITY_CATALOG.md. Cross-checked documented paths, routes, services and activation gates against deploy/community and the publisher implementation. Covered quota, cost, delivery and profile-only handoff, creator maintenance, moderator controls, catalog generation checks, SQLite backup and recovery, and GitHub App key rotation. Referenced Microsoft, itch.io, GitHub and SQLite documentation.
 
 Verified by filename and access-control metadata that the GitHub App PEM is in the Windows Azure CLI directory and that the Azure admin SSH pair is in the Git-ignored deployment build directory. Allowed identities on each private key were the Windows user, Administrators and SYSTEM. Also verified the portable Azure CLI, both local support notes, the isolated QA folder and that the main Windows Community opt-in file is absent. No key bytes read or copied. No app changes, deployment, account changes, new live tests, commit or push. The guide records the last confirmed quota case state from E125.
+
+## E127 - 2026-12-17 Eastern - Deploy approved Azure pilot infrastructure
+
+Read the forwarded Azure approval for case 2612170040000960. Verified East US Standard Basv2 quota is 2, the regional quota is 12, and Azure lists Standard_B2ats_v2 without a SKU restriction. Confirmed Microsoft retail rates of $0.0094/hour for the Linux VM, $2.40/month for the E4 Standard SSD, and $0.005/hour for the Standard IPv4 address, for about $12.91 at 730 hours before usage and taxes.
+
+Created a VNet, subnet, NIC and one Ubuntu VM in iconpress-community-pilot. Reused the reserved public IP and the existing NSG with public TCP 80/443 and no public SSH. Azure reported the VM running with Trusted Launch, Secure Boot and vTPM enabled, and Azure CLI confirmed the 32 GiB StandardSSD_LRS disk. The hostname was retained.
+
+The initial Managed Run Command install stopped when the Ubuntu 22.04 Python 3.10 wheel did not match the Python 3.12 project lock. Kept hash enforcement. Retried via Managed Run Command with Python 3.12.16 under /opt/iconpress-python, installed through the official uv 0.13.13 release verified against its published SHA-256. The retry exited zero. Public curl verified TLS and returned HTTP 502 while the publisher remained inactive. The certificate expires March 17, 2027 and the bootstrap enabled Certbot renewal. Added the explicit Python runtime check and persistent interpreter selection to the bootstrap. Bash and PowerShell syntax checks passed. Rebuilt the 79-file credential-free archive into build/community-deploy-next using the workspace uv cache. The ignored profile-only activation helper passes the key in the protected ARM parameter in memory. It has not been run.
+
+Located the $20 billing-account budget from the forwarded Azure alert. Updated its amount to $35 only through the Azure Cost Management API after confirming the exact existing budget. Preserved existing alert settings. A subsequent GET confirmed amount $35, period Monthly.
+
+itch.io and GitHub require reauthentication before showing the existing app settings. No key was transferred or printed, the publisher remains inactive, and owner sign-in has not started. No commit or push.
+
+## E128 - 2026-12-17 Eastern - Activate the Community publisher in profile-only mode
+
+After the user reauthenticated, verified the existing itch.io callback, GitHub App ID and its existing installation restricted to EnterpriseEvolver/IconPress-Community. Sent the private GitHub App key in memory as an Azure Managed Run Command protected parameter. Verified the VM copy and publisher configuration were root-owned and mode 0600. No key material was printed or written to a local activation payload.
+
+The first activation stopped at the sync unit with KeyError for ICONPRESS_COMMUNITY_GITHUB_KEY_PATH. Updated both systemd units to retain LoadCredential and let the publisher resolve github-app.pem through CREDENTIALS_DIRECTORY, keeping the existing explicit-path option for other deployment types. The 11 focused Community publisher tests passed, including the systemd-path case. Rebuilt the 79-file deployment bundle, applied the repair using Managed Run Command, and reused the root-protected key. The repair succeeded with exit 0, the publisher and sync timer started, and the public TLS landing page returned HTTP 200 in profile-only mode with posting disabled. The public catalog-generation endpoint returned 1. Owner confirmation and a live posting/moderation test remain pending. No commit or push.
+
+## E129 - 2026-12-17 Eastern - Verify the live itch.io profile round trip
+
+The user authorized the profile-only OAuth request on itch.io. Verified the browser returned to the public HTTPS publisher and displayed the same numeric account ID shown in the user's screenshot. The landing page still explicitly reported setup mode and posting disabled. No role, server configuration, catalog or posting change was made. No additional automated tests were run for this browser verification.
+
+## E130 - 2026-12-17 Eastern - Enable normal Community mode
+
+With the user's explicit approval, ran the existing activation script through Azure Managed Run Command with the verified numeric itch.io account as owner. Reused the root-protected GitHub App key already on the VM. Azure reported Succeeded with exit 0. Public HTTPS returned HTTP 200, the normal posting sign-in was visible, the setup banner was gone and the catalog-generation endpoint remained 1. Opened the itch.io authorization page and verified it requested profile:me, profile:games and game:view:uploads. Left consent to the user. No listing was submitted or published, and the live owner dashboard and moderator acceptance tests remain pending. No commit or push.
+
+## E131 - 2026-12-17 Eastern - Verify normal-mode Community owner access
+
+After the user confirmed the normal OAuth consent, inspected the live HTTPS page in the user's signed-in browser. It identified the configured itch.io account as owner and displayed Post artwork, Listings and the Grant moderator button. No listing was posted, no moderator was added, and deployment configuration was unchanged. The live publishing and moderation acceptance tests remain pending.
+
+## E132 - 2026-12-17 Eastern - Export a Community ZIP from My Images
+
+Added Save to My Images to the generated and eligible Commons CC0 edit workflows. The library keeps an image snapshot and its provenance locally, then Copy to Community requests fresh CC0 consent and reverifies Commons artwork before writing a new ZIP. Older private drafts explain why they lack Community provenance. The ZIP uses the existing publisher format. No provider call, itch.io upload, public listing, Azure change, signing, commit or push was performed for this update.
+
+With `ICONPRESS_TEST_TK=1`, `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp build/pytest-051-full --tb=short -x` passed 554 tests. The new synthetic tests cover both the editor and library UI, a reopened service, a changed Commons revision, private drafts, declined consent, a tampered image and preserving an existing ZIP.
+
+`build/m6-env/Scripts/python.exe tools/build_portable.py --preview` built `dist/preview/IconPress-0.5.1-M6-windows-x64.zip`. `tools/verify_portable.py --preview --report build/preview/IconPress-0.5.1-M6-smoke.json` verified ZIP integrity, 1,427 file hashes and all 16 smoke checks from the extracted build with Python absent from the child process PATH. Tcl/Tk 8.6.15 was loaded. Windows reported `NotSigned`. ZIP SHA-256 `b1b4d217aff819c3f5139e4cbd8fff5e5b6fda18f8d551a215a8599e2871c892`. The build was tested on the development Windows host. Live posting and clean-machine testing remain pending.
