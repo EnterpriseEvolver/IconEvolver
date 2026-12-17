@@ -1,5 +1,15 @@
 # Current development state
 
+- E117 - Published [IconPress 0.5.0 Preview 2](https://github.com/EnterpriseEvolver/IconPress/releases/tag/v0.5.0-preview.2) as a public GitHub pre-release with the signed Windows x64 ZIP, SHA-256 sidecar, and Windows installation guide PDF. GitHub asset digests matched the local files. Keep `dist/` ignored and distribute portable builds as release assets. Next collect tester feedback and validate on a clean Windows x64 machine.
+
+- E116 - Signed Windows Preview 2 is ready locally at `dist/signing-preview2/IconPress-0.5.0-preview.2-windows-x64-signed.zip`. Azure granted the approved signer role only on `iconpress-public`. SignTool verified the staged and extracted EXE under Authenticode policy with a Microsoft timestamp, zero warnings and zero errors. The ZIP checksum and all 1,384 extracted files matched, and the extracted app passed all 16 offline smoke checks on the development PC. Original candidate and Preview 1 checksums are unchanged. No publication.
+
+- E115 - Preview 2 signing preflight. All 1,384 staged files matched the manifest, including bundled Tcl/Tk. The unsigned EXE matches the preserved `federal111` original. Azure CLI signed in and confirmed `iconpress-public` is Active and Public Trust. The signed-in Entra identity returned no Certificate Profile Signer assignment at the profile scope, including inherited and group assignments. Await approval for a profile-scoped assignment before signing, timestamping, ZIP creation and extracted smoke tests. Preview 1 is unchanged.
+
+- Signing client confirmed installed. SignTool loaded the Azure client, but interactive authentication failed at the Windows DPAPI token-cache check. Prepared the portable Azure CLI and a CLI-based signing configuration. The staged EXE remains unsigned pending Azure CLI sign-in and signer access.
+
+- Signing handoff. The user reports creating the Azure certificate profile. The Microsoft signing tools installer verified successfully, then the silent install failed with Windows Installer error 1925. The interactive installer was launched for administrator approval. Verify the profile, signer access, and installed tools before signing the staged build.
+
 - E114 - Signing preparation. Preview 1 ZIP lacks Tcl/Tk. The local `federal111` candidate matches the checked-out build sources and passed all 16 frozen checks. Individual public-trust signing awaits Azure identity and billing setup. Use EnterpriseEvolver.ai for public branding and the verified personal identity where required by the certificate.
 
 Updated: 2026-12-15 Eastern | Baseline v0.1.0 | Codex
