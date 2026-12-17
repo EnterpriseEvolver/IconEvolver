@@ -1,0 +1,76 @@
+# IconPress Community administrator guide
+
+**Last reviewed December 17, 2026 Eastern.** This runbook covers the shared Community pilot. The [Community catalog setup](COMMUNITY_CATALOG.md) describes the app configuration and [standalone itch.io sharing](ITCH_SHARING.md) covers creator uploads and Butler.
+
+## Current state and where to manage it
+
+| Component | Where to look | Current state |
+| --- | --- | --- |
+| Azure subscription and quota | **Azure subscription 1 → Help + support → All support requests** | Case **2612170040000960** was last verified **Open**. East US Standard Basv2 Family was **0 of 0 vCPUs**. The portal case is the active route for the manual two-core review. |
+| Azure network | **Resource groups → iconpress-community-pilot** | East US. `iconpress-community-web` is the NSG. Its custom inbound allow rule covers TCP 80 and 443. `iconpress-community-address` is the reserved Standard public IP and is unattached. |
+| Publisher | `https://enterpriseevolver-iconpress-community.eastus.cloudapp.azure.com` | Hostname reserved. VM, disk, publisher and public HTTPS are pending. |
+| itch.io registration | [itch.io account settings](https://itch.io/user/settings) and [Creator Dashboard](https://itch.io/dashboard) | OAuth registration was confirmed with callback `https://enterpriseevolver-iconpress-community.eastus.cloudapp.azure.com/oauth/callback`. Owner sign-in remains untested. |
+| Public catalog | [EnterpriseEvolver/IconPress-Community](https://github.com/EnterpriseEvolver/IconPress-Community) | Empty generation 1 was verified. The dedicated private GitHub App installation has Contents read/write access to this repository. |
+
+The publisher handles sign-in, ZIP verification and moderation. itch.io hosts the artwork ZIPs. GitHub hosts the public listing snapshot. SQLite on the VM is the authoritative private state for roles, listings, audit history and pending catalog syncs.
+
+## Bring the pilot online when quota is granted
+
+1. **Confirm Azure can allocate it.** In **Quotas → Compute**, select Azure subscription 1 and East US. Verify at least two available **Standard Basv2 Family vCPUs** and sufficient total regional quota. A quota grant can still leave the exact VM size unavailable at deployment time. Keep any capacity follow-up in the existing case.
+2. **Check cost and network before creating.** Use Ubuntu on one regional `Standard_B2ats_v2` VM with Trusted Launch and a 32 GiB Standard SSD OS disk. Reuse the existing resource group, NSG and static IP. Confirm the NIC associates with the intended NSG and public IP, the hostname stays the same, and public inbound access is limited to TCP 80 and 443. Use Azure Run Command for administration. Leave public SSH disabled. Check the estimate against **$14/month in base hosting costs** before proceeding.
+3. **Build and install.** From the repository root, run the command below into a fresh staging directory. Use the generated `install-azure.sh` as script content through Azure Run Command. The bootstrap installs the locked runtime, configures Nginx and certificate renewal, and leaves the application disabled. Run Command access can execute code inside the VM, so limit it to trusted operators. [Azure Managed Run Command](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/run-command-managed)
+
+   ```powershell
+   python deploy/community/package_azure.py enterpriseevolver-iconpress-community.eastus.cloudapp.azure.com build/community-deploy-next
+   ```
+
+4. **Check HTTPS before signing in.** Test from outside the VM. Confirm HTTP redirects to HTTPS except for the ACME challenge path and the browser trusts the certificate for the exact hostname. An app-level response may be unavailable until activation. Check Nginx and the `certbot.timer` on the host.
+5. **Activate in profile-only mode.** Run `deploy/community/activate-azure.sh` with the host, catalog repository, itch.io client ID, GitHub App ID and installation ID. Leave `ICONPRESS_OWNER_ID` empty. Use Azure **Managed Run Command protected parameters** for `ICONPRESS_GITHUB_KEY_B64`. The script expects environment variables. Verify that the invocation passes the named Linux parameters to that environment. Disable shell tracing and keep the key out of command source, command-line arguments, debug output and build archives. Base64 is a transport encoding. [Azure protected parameters](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/run-command-managed#protected-parameters)
+6. **Verify the owner.** Open the HTTPS portal and have the intended owner sign into itch.io directly. On the profile-only page, confirm the numeric account ID displayed for that account. Rerun activation with the confirmed ID. The script can reuse the existing root-protected key on subsequent runs. Sign in again to authorize the normal Community scopes. Profile-only mode requests `profile:me`. Normal mode also requests `profile:games` and `game:view:uploads`. [itch.io OAuth](https://itch.io/docs/api/oauth)
+7. **Run live acceptance before inviting contributors.** Post one approved test ZIP from a free public itch.io project. Verify the download while signed out, check its SHA-256 against the listing, and refresh the catalog from a second Community-capable desktop install. Test a separate moderator hiding a listing and confirm that moderator loses access when revoked. The signed Preview 2 predates the shared catalog. Use a Community-capable build and the Windows opt-in settings in the [catalog guide](COMMUNITY_CATALOG.md#opt-in-on-windows).
+
+## Routine maintenance
+
+| When | In Azure, itch.io or GitHub |
+| --- | --- |
+| Weekly during the pilot | Open the HTTPS landing page. Check the VM, disk and IP spend in **Cost Management → Cost analysis**, filtered to the pilot resource group. Check disk space, publisher and sync status, and certificate expiry. |
+| Before a deployment | Back up SQLite, retain the prior known-good deployment bundle, review dependency changes and test the new bundle offline. Keep the DNS name and callback URI stable. Schedule a window because a publisher restart clears active sessions. |
+| After a deployment | Verify HTTPS, sign in and inspect `/catalog-generation`. Its generation should agree with [GitHub's public catalog](https://raw.githubusercontent.com/EnterpriseEvolver/IconPress-Community/main/catalog.json) after sync. Keep GitHub's `catalog.json` under publisher control. |
+| When a creator replaces a ZIP | Use a new filename for the revision and verify the public download and its digest again. The publisher checks the ZIP at posting time. itch.io project owners can change or remove uploads later. |
+| When handling a report | Hide or restore the listing in the portal with a reason. Contributors can withdraw their own posts. Use the owner account to grant or revoke moderators by numeric itch.io account ID. On successful refresh, hidden items disappear from desktop results. Remove the actual upload separately through itch.io if you control the project. GitHub history and previously downloaded copies may persist. |
+
+Use the itch.io dashboard to manage project visibility, pricing, files, AI disclosure and page text. Keep a Community ZIP free, visible and downloadable while signed out. Community submission is done in the browser portal after upload. Standalone Butler uploads update a creator's project channel and have a separate backup workflow. [itch.io project visibility](https://itch.io/docs/creators/access-control) · [Standalone sharing guide](ITCH_SHARING.md)
+
+### Host checks through Run Command
+
+```bash
+systemctl is-active nginx iconpress-community.service iconpress-community-sync.timer certbot.timer
+systemctl list-timers iconpress-community-sync.timer certbot.timer
+sudo nginx -t
+df -h /var/lib/iconpress-community
+```
+
+The sync service is a one-shot job, so it can be inactive between successful runs. If the site returns **502**, check the publisher and its loopback listener on `127.0.0.1:8081`. If sign-in fails, check exact callback spelling, the active OAuth client ID and HTTPS trust. If catalog generations differ, check the sync service and GitHub App installation, key and repository permissions. After correcting the cause, run `systemctl start iconpress-community-sync.service` and compare generations again. Review targeted service logs privately. Keep OAuth callback queries, authorization headers, cookies and secrets out of exported logs and support attachments.
+
+### Backups, recovery and key rotation
+
+- **Back up the database.** The live database will be `/var/lib/iconpress-community/catalog.sqlite3`. Use SQLite's online backup API, available through Python's `sqlite3.Connection.backup()`, and copy the backup into access-controlled storage off the VM. Verify that the backup opens and passes `PRAGMA integrity_check`. Back up before updates, moderator changes and recovery work. [SQLite online backup](https://sqlite.org/backup.html)
+- **Restore without reviving old listings.** Stop the publisher and sync timer before replacing the database. Restore with the service account ownership and original restrictive file permissions. Compare the database generation with GitHub before restarting sync. If GitHub is ahead, reconcile the catalog and moderation state before serving it. Keep an off-host copy of configuration and protected credentials separately from the SQLite backup.
+- **Rotate the GitHub App key.** Generate a replacement, load it via protected parameters, and verify the publisher can authenticate and sync. Then delete the old GitHub App key and handle old copies as sensitive. If a key is exposed, revoke it promptly. Maintain the installation scope on the dedicated catalog repository. On the VM the root-controlled copy is `/etc/iconpress-community/github-app.pem`. The services receive it through systemd credentials. [GitHub App key management](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/managing-private-keys-for-github-apps)
+- **Pause safely.** Deallocating the VM stops compute billing and takes the portal offline. Managed disks and the reserved IP can continue to accrue charges. Keep the IP while this callback is registered. Releasing it may lose the hostname or require re-registration. Azure budget alerts do not shut down resources. [VM billing states](https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing) · [Azure budgets](https://learn.microsoft.com/en-us/azure/cost-management/tutorial-acm-create-budgets)
+
+The pilot's earlier estimate was **$12.91/month** for the preferred VM, 32 GiB disk and IP at 730 hours. Recheck before provisioning. While quota is pending, the IP is the only identified billable pilot resource at an estimated **$3.65/month**. Azure Cost Management returned HTTP 429 during the pilot-specific cost check. These figures are estimates before variable usage and taxes and exclude the separate Azure support subscription.
+
+## What was saved on this PC
+
+| Location | What it contains and what to do with it |
+| --- | --- |
+| `C:\Users\jonat\.azure\iconpress-community-publisher.private-key.pem` | **Private GitHub App signing key** downloaded during setup. I verified the Windows access list allows your user, Administrators and SYSTEM. It is the key to provision on the VM through protected parameters once quota is granted. Keep the file outside the workspace and shared folders. |
+| `D:\git\IconPress\build\community-deploy\azure-admin` and `azure-admin.pub` | Local **private SSH key** and matching public key staged for the VM. I verified the private file's Windows access list is limited to your user, Administrators and SYSTEM. The containing build directory is Git-ignored. Use only the public half if Azure requires an SSH public key to create the VM. Administration is planned through Run Command. |
+| `C:\Users\jonat\.azure\` | The Microsoft Azure CLI's normal account profile, MSAL caches and command logs from prior sessions. Treat the cache as credential material. If you need to sign out on this PC, use Azure CLI `az logout` and expect later commands to require sign-in. |
+| `D:\git\IconPress\build\azure-cli-2.94.1-x64\` and `build\azure-cli-2.94.1-x64.zip` | Portable Microsoft Azure CLI and its downloaded archive. |
+| `D:\git\IconPress\build\community-deploy\` | Contains the credential-free deployment outputs `install-azure.sh`, `publisher.tar.gz` and `requirements.txt`, the prior quota request JSONs, a local catalog smoke-test SQLite database, and the SSH pair noted above. If you share a deployment artifact, use the specific generated bundle. The whole directory also contains private material. |
+| `D:\git\IconPress\build\community-qa\` | Isolated Windows QA launcher, synthetic ZIP and test profile. The regular `%LOCALAPPDATA%\IconPress\community.json` was absent when checked. Ordinary local creator collections, if used, live in `%LOCALAPPDATA%\IconPress\itch`. |
+| `C:\Users\jonat\.codex\visualizations\2026\12\11\01a26732-910c-7a52-92b7-8535b7b12c67\` | Local copy of `azure-quota-2612170040000960-manual-review.txt`, also uploaded to the private Azure case. The folder also holds `azure-support-2612160040001751-follow-up.txt` from the separate Windows signing case. Those notes contain case context and no identity-document images. |
+
+The publisher's database, service configuration, deployed key and HTTPS certificates will be created on Azure after provisioning. Browser sessions may persist in the signed-in profiles used for setup. This inventory covers items relevant to the Community pilot, its Azure tooling and the associated support work.

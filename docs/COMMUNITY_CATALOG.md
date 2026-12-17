@@ -1,5 +1,7 @@
 # Shared Community catalog
 
+See the [administrator guide](COMMUNITY_ADMIN_GUIDE.md) for pilot status, deployment, ongoing operations, recovery and the local file inventory.
+
 Community is off by default in IconPress. Opt in to browse from the desktop, or visit the public Community portal directly in a browser. To post, save a Community ZIP from a text-only creation or an exact, reverified Wikimedia Commons CC0 1.0 remix. Upload the ZIP as a free, visible file on a published itch.io project. Open the portal, sign in with itch.io, enter the project URL, ZIP filename and listing details, and confirm the CC0 dedication. The publisher reads the ZIP from itch.io, verifies the archive, and adds the listing automatically.
 
 The catalog contains the project link, public listing details, ZIP and artwork SHA-256 checksums, and the license and source fields shown on the public license page. For Commons remixes, the page includes the exact source page revision and original media hash. The ZIP contains a matching notice. Text-only origins and the contributor's right to dedicate the artwork are contributor declarations. The publisher verifies the Commons source claim and the bytes of the upload at posting time. A project editor can change or remove an itch.io upload later. Use a new filename to share a new revision and compare the downloaded ZIP's SHA-256 with the listing before reuse.
