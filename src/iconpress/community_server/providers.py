@@ -11,6 +11,11 @@ from iconpress.services.community import NoRedirect
 from iconpress.services.community_pack import MAX_CATALOG, MAX_PACK, positive_id
 
 
+# Exact host returned by itch.io for its hosted public downloads. Other R2
+# accounts can serve arbitrary files and must not match this exception.
+ITCH_R2_DOWNLOAD_HOST = "itchio-mirror.cb031a832f44726753d6267436f3b414.r2.cloudflarestorage.com"
+
+
 class ProviderError(Exception):
     pass
 
@@ -41,7 +46,7 @@ class Http:
     def json(self, url, *, allowed=(200,), **kwargs):
         status, _, raw = self.request(url, **kwargs)
         if status not in allowed:
-            raise ProviderError("Provider rejected the request. Check configuration and try again.")
+            raise ProviderError(f"Provider rejected the request (HTTP {status}).")
         try:
             value = json.loads(raw) if raw else {}
         except (ValueError, RecursionError) as exc:
@@ -80,11 +85,14 @@ class Itch:
             raise ProviderError("itch.io did not return a valid account ID.")
         return user["id"], token
 
-    def get(self, path, token):
-        return self.http.json(self.api + path, headers={"Authorization": "Bearer " + token})
+    def get(self, path, token, *, action="read the itch.io profile"):
+        try:
+            return self.http.json(self.api + path, headers={"Authorization": "Bearer " + token})
+        except ProviderError as exc:
+            raise ProviderError(f"Could not {action}. {exc}") from None
 
     def archive(self, token, project, filename):
-        _, profile = self.get("/profile/games", token)
+        _, profile = self.get("/profile/games", token, action="read your itch.io projects")
         games = profile.get("games")
         if not isinstance(games, list):
             raise ProviderError("itch.io did not return the account's projects.")
@@ -93,7 +101,7 @@ class Itch:
         game_id = game.get("id")
         if not positive_id(game_id) or game.get("published") is not True or game.get("min_price") != 0:
             raise ValueError("Use a published, free itch.io project you can edit.")
-        _, files = self.get(f"/games/{game_id}/uploads", token)
+        _, files = self.get(f"/games/{game_id}/uploads", token, action="read the itch.io project's uploads")
         uploads = files.get("uploads")
         if not isinstance(uploads, list):
             raise ProviderError("itch.io did not return the project's files.")
@@ -117,11 +125,14 @@ class Itch:
             url = headers.get("Location", "")
             parsed = urlsplit(url)
             host = parsed.hostname or ""
-            if parsed.scheme != "https" or parsed.netloc != host or not host.endswith(".itch.zone"):
+            approved = host.endswith(".itch.zone") or host == ITCH_R2_DOWNLOAD_HOST
+            if parsed.scheme != "https" or parsed.netloc != host or not approved:
                 raise ProviderError("itch.io returned a download host outside its approved CDN.")
             status, _, raw = self.http.request(url, limit=MAX_PACK)
-        if status != 200 or len(raw) != size:
-            raise ProviderError("Could not verify the itch.io download. Check visibility and retry.")
+        if status != 200:
+            raise ProviderError(f"itch.io returned HTTP {status} while fetching the ZIP. Check visibility and retry.")
+        if len(raw) != size:
+            raise ProviderError("The itch.io download size differs from its upload record. Check the file and retry.")
         return upload_id, raw
 
 

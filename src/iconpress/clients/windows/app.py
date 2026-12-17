@@ -1417,7 +1417,8 @@ class AdvisorApp:
                 return
             self.editor_window.close()
         from iconpress.clients.windows.edit_window import EditWindow
-        self.editor_window = EditWindow(self, record, self.session.preferences_for(index))
+        self.editor_window = EditWindow(self, record, self.session.preferences_for(index),
+                                        original_photo=self.photos.get(index))
         return self.editor_window
 
     def _start_refresh(self):

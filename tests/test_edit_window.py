@@ -49,6 +49,32 @@ def finish_edit(editor):
     editor.parent.root.update()
 
 
+@pytest.mark.parametrize("unavailable", [False, True])
+def test_open_editor_loads_original_before_any_edit(editor, unavailable):
+    window, provider = editor
+    app = window.parent
+    window.close()
+    app.photos.clear()
+    app.service.preview.reset_mock()
+    if unavailable:
+        app.service.preview.side_effect = OSError("synthetic media failure")
+    window = app.open_editor()
+    try:
+        left, right = window.image_labels
+        assert "loading the original" in left["text"]
+        if unavailable:
+            finish(app, lambda: "unavailable" in left["text"])
+        else:
+            finish(app, lambda: bool(left["image"]))
+        app.service.preview.assert_called_once_with(window.record, window.preferences)
+        assert not right["image"] and window.result is None
+        assert window.export_button.instate(["disabled"])
+        provider.edit.assert_not_called()
+        provider.create.assert_not_called()
+    finally:
+        window.close()
+
+
 def test_generate_compare_and_export_actual_widgets(editor, tmp_path):
     window, provider = editor
     assert str(window.export_button["state"]) == "disabled"
@@ -196,6 +222,7 @@ def test_free_edit_export_without_keys_or_upload(editor, tmp_path, style):
     finish_edit(window)
     assert window.result.provider == "local"
     assert len(window.photos) == 2
+    assert window.community_button.instate(["disabled"])
     dest = tmp_path / "free"
     window.export_to(dest)
     finish_edit(window)
@@ -207,6 +234,57 @@ def test_free_edit_export_without_keys_or_upload(editor, tmp_path, style):
     assert "AI-assisted" not in (dest / "ATTRIBUTION.txt").read_text()
     provider.edit.assert_not_called()
     window.service.credentials.get.assert_not_called()
+
+
+def test_save_to_community_beside_library_saves_verified_remix(editor, tmp_path, monkeypatch):
+    from dataclasses import replace
+    from iconpress.clients.windows import export_options
+    from iconpress.domain.verification import fingerprint
+    from iconpress.services import community_pack, itch
+
+    window, provider = editor
+    app = window.parent
+    item = window.record
+    uri = itch.CC0_URL
+    asset = replace(item.asset, license_code="cc0", license_version="1.0", declared_license_uri=uri,
+                    normalized_license_uri=uri)
+    evidence = replace(item.evidence, asset_fingerprint=fingerprint(asset), license_uri=uri)
+    window.close()
+    monkeypatch.setattr(app, "community_settings", None)
+    app.session.results = replace(app.session.results, records=(replace(item, asset=asset, evidence=evidence),))
+    app.edit_service.verifier.verify.return_value = evidence
+    window = app.open_editor()
+    try:
+        window.window.geometry("900x660")
+        app.root.update()
+        library, community = window.library_button, window.community_button
+        assert community["text"] == "Save to Community..."
+        assert community.winfo_y() == library.winfo_y()
+        assert community.winfo_x() >= library.winfo_x() + library.winfo_width()
+        assert community.winfo_width() == community.winfo_reqwidth()
+        assert community.instate(["disabled"])
+        window.generate_button.invoke()
+        finish_edit(window)
+        assert community.instate(["!disabled"]), window.message.get()
+        consent = MagicMock(side_effect=[False, True])
+        path = tmp_path / "community.zip"
+        choose_path = MagicMock(return_value=str(path))
+        browser = MagicMock()
+        monkeypatch.setattr(export_options.messagebox, "askyesno", consent)
+        monkeypatch.setattr(export_options.filedialog, "asksaveasfilename", choose_path)
+        monkeypatch.setattr("webbrowser.open", browser)
+        community.invoke()
+        choose_path.assert_not_called()
+        community.invoke()
+        finish_edit(window)
+        assert community_pack.read_pack(path.read_bytes())["source"] == {
+            "kind": "commons-remix", "page_id": evidence.page_id, "revision": evidence.revision,
+            "media_sha1": evidence.media_sha1}
+        assert "Upload it" in window.message.get()
+        browser.assert_not_called()
+        provider.edit.assert_not_called()
+    finally:
+        window.close()
 
 
 def test_export_options_select_teams(editor, tmp_path, monkeypatch):

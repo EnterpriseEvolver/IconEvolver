@@ -129,7 +129,7 @@ def test_opt_in(editing, tmp_path, monkeypatch):
 
 
 @pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Tk opt-in")
-def test_disabled_community_has_no_controls_or_requests(app, monkeypatch):
+def test_disabled_community_has_no_browsing_controls_or_requests(app, monkeypatch):
     browser, fetch = Mock(), Mock()
     monkeypatch.setattr("webbrowser.open", browser)
     monkeypatch.setattr(community, "load_shared", fetch)
@@ -137,8 +137,8 @@ def test_disabled_community_has_no_controls_or_requests(app, monkeypatch):
     assert app.open_community() is None
     window = app.open_creator()
     try:
-        assert not hasattr(window, "community_button")
-        assert window.share_community() is None
+        assert window.community_button.instate(["disabled"])
+        assert window.save_to_community() is None
         browser.assert_not_called()
         fetch.assert_not_called()
     finally:

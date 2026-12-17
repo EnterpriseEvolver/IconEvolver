@@ -58,10 +58,12 @@ def session_id(environ):
         return ""
 
 
-def respond(start, status, body="", headers=(), content_type="text/html; charset=utf-8"):
+def respond(start, status, body="", headers=(), content_type="text/html; charset=utf-8", *, form_page=False):
     raw = body.encode("utf-8")
+    # Browsers send Origin: null for HTML form POSTs from a no-referrer page.
+    referrer_policy = "same-origin" if form_page else "no-referrer"
     start(status, [("Content-Type", content_type), ("Content-Length", str(len(raw))),
-                   ("Cache-Control", "no-store"), ("Referrer-Policy", "no-referrer"),
+                   ("Cache-Control", "no-store"), ("Referrer-Policy", referrer_policy),
                    ("X-Content-Type-Options", "nosniff"), ACCESS, *headers])
     return [raw]
 
@@ -207,7 +209,7 @@ class Publisher:
             if path == "/catalog-generation":
                 return respond(start, "200 OK", str(self.store.generation()), content_type="application/json")
             if path == "/":
-                return respond(start, "200 OK", self.home(actor, csrf))
+                return respond(start, "200 OK", self.home(actor, csrf), form_page=bool(session))
             item_id = path.removeprefix("/license/")
             if path.startswith("/license/") and sha256_id(item_id):
                 item = self.store.get(item_id, "visible")
@@ -253,7 +255,7 @@ class Publisher:
                 self.store.manage(actor, item, action, reason)
             synced = self.store.try_sync(self.github)
             message = "Catalog updated." if synced else "Change saved. The catalog is waiting to sync with GitHub."
-        return respond(start, "200 OK", self.home(actor, csrf, message))
+        return respond(start, "200 OK", self.home(actor, csrf, message), form_page=True)
 
     def __call__(self, environ, start):
         try:
@@ -262,8 +264,8 @@ class Publisher:
             status, message = "400 Bad Request", str(exc)
         except Forbidden as exc:
             status, message = "403 Forbidden", str(exc)
-        except ProviderError:
-            status, message = "502 Bad Gateway", "Could not verify the provider response. Check your project and try again."
+        except ProviderError as exc:
+            status, message = "502 Bad Gateway", str(exc)
         session = self.sessions.get(session_id(environ))
         body = self.home(session[0], session[2], message) if session else self.home(message=message)
-        return respond(start, status, body)
+        return respond(start, status, body, form_page=bool(session))

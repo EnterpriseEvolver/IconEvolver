@@ -135,6 +135,12 @@ def test_post_other_install_and_moderator_remove(editing, tmp_path):
     author, csrf = login(app, 2)
     mod, mod_csrf = login(app, 3)
     owner, owner_csrf = login(app, 1)
+    home, _ = call(app, cookie=author)
+    assert home["headers"]["Referrer-Policy"] == "same-origin"
+    public_home, _ = call(app)
+    assert public_home["headers"]["Referrer-Policy"] == "no-referrer"
+    response, _ = call(app, "/post", values=FORM | {"csrf": csrf}, cookie=author, origin="null")
+    assert response["status"] == 403
     response, _ = call(app, "/post", values=FORM | {"csrf": csrf}, cookie=author, origin="https://other.example.com")
     assert response["status"] == 403
     response, _ = call(app, "/post", values=FORM | {"csrf": csrf, "consent": "no"}, cookie=author)
@@ -255,9 +261,11 @@ def test_oauth_uses_pkce_and_bound_one_time_state(tmp_path):
     assert call(app, callback, cookie=key)[0]["status"] == 403
 
 
-def test_itch_download_drops_oauth_header_and_blocks_other_hosts():
+@pytest.mark.parametrize("host", ["cdn.example.itch.zone",
+    "itchio-mirror.cb031a832f44726753d6267436f3b414.r2.cloudflarestorage.com"])
+def test_itch_download_drops_oauth_header_and_blocks_other_hosts(host):
     class DownloadHttp:
-        redirect = "https://cdn.example.itch.zone/object"
+        redirect = f"https://{host}/object"
 
         def json(self, url, headers):
             assert headers == {"Authorization": "Bearer user-token"}
@@ -272,15 +280,18 @@ def test_itch_download_drops_oauth_header_and_blocks_other_hosts():
             if url == "https://api.itch.io/uploads/20/download":
                 assert headers == {"Authorization": "Bearer user-token"}
                 return 302, {"Location": self.redirect}, b""
-            assert url == "https://cdn.example.itch.zone/object" and headers is None
+            assert url == f"https://{host}/object" and headers is None
             return 200, {}, b"zip"
 
     http = DownloadHttp()
     adapter = Itch("client", ORIGIN + "/oauth/callback", http)
     assert adapter.archive("user-token", FORM["project"], FORM["filename"]) == (20, b"zip")
-    http.redirect = "https://cdn.itch.zone.other.example/zip"
-    with pytest.raises(ProviderError, match="approved CDN"):
-        adapter.archive("user-token", FORM["project"], FORM["filename"])
+    for candidate in ("https://cdn.itch.zone.other.example/zip",
+                      "https://arbitrary-account.r2.cloudflarestorage.com/zip",
+                      f"http://{host}/zip", f"https://untrusted@{host}/zip"):
+        http.redirect = candidate
+        with pytest.raises(ProviderError, match="approved CDN"):
+            adapter.archive("user-token", FORM["project"], FORM["filename"])
 
 
 def test_github_app_only_updates_catalog_repository(tmp_path):

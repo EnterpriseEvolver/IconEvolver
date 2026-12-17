@@ -21,7 +21,7 @@ from iconpress.services.image_library import LibraryError
 
 
 class EditWindow:
-    def __init__(self, parent, record, preferences):
+    def __init__(self, parent, record, preferences, *, original_photo=None):
         self.parent, self.record, self.preferences = parent, record, preferences
         self.refreshing = False
         self.creating = record is None
@@ -97,12 +97,11 @@ class EditWindow:
                                            style="Accent.TButton", command=self.share)
             self.share_button.pack(side="right", padx=6)
         self.community_portal = parent.community_settings.portal if parent.community_settings else ""
-        if self.community_portal:
-            self.community_button = ttk.Button(save, text="Share to Community...", state="disabled",
-                                               command=self.share_community)
-            self.community_button.pack(side="right", padx=6)
         self.library_button = ttk.Button(actions, text="Save to My Images...", state="disabled", command=self.save_to_library)
         self.library_button.pack(side="left", padx=8)
+        self.community_button = ttk.Button(actions, text="Save to Community...", state="disabled",
+                                           command=self.save_to_community)
+        self.community_button.pack(side="left")
         comparison = ttk.Frame(frame)
         comparison.pack(fill="both", expand=True)
         self.image_labels = []
@@ -124,10 +123,28 @@ class EditWindow:
         self.provider.set("Google" if self.creating or (plan and plan.style) else "Local")
         if self.creating:
             self.image_labels[0].configure(text="Text only. No source image will be sent.")
-        elif parent.preview_photo:
-            self.image_labels[0].configure(image=parent.preview_photo, text="")
-            self.photos.append(parent.preview_photo)
+        elif original_photo is not None:
+            self.image_labels[0].configure(image=original_photo, text="")
+            self.photos.append(original_photo)
+        else:
+            self.image_labels[0].configure(text="Verifying and loading the original...")
+            self.parent.executor.submit(self._load_original, record)
         self._after_id = self.window.after(80, self._poll)
+
+    def _load_original(self, record):
+        if self.revoked.is_set():
+            return
+        try:
+            png = self.parent.service.preview(record, self.preferences)
+        except Exception:
+            png = None
+        self.events.put(("original-preview", png))
+
+    def _show_photo(self, label, png):
+        with Image.open(BytesIO(png)) as image:
+            photo = ImageTk.PhotoImage(image, master=self.window)
+        self.photos.append(photo)
+        label.configure(image=photo, text="")
 
     def _provider_changed(self, *_):
         google = self.provider.get() == "Google"
@@ -246,6 +263,11 @@ class EditWindow:
             self.message.set(reason)
             self.generate_button.configure(state="disabled")
             self._save_state("disabled")
+            if not self.creating:
+                original = self.image_labels[0]
+                if original["image"] and self.photos:
+                    self.photos.pop(0)
+                original.configure(image="", text="Reopen the editor to verify the original.")
 
     def generate(self):
         if self.busy or not self.valid():
@@ -290,8 +312,7 @@ class EditWindow:
             self.share_button.configure(state=state)
         eligible = (state == "normal" and self.result and self.service.community_candidate(self.result.handle))
         self.library_button.configure(state="normal" if eligible else "disabled")
-        if self.community_portal:
-            self.community_button.configure(state="normal" if eligible else "disabled")
+        self.community_button.configure(state="normal" if eligible else "disabled")
 
     def share(self):
         if self.creating and self._current_result() and self.valid() and not self.busy:
@@ -301,8 +322,9 @@ class EditWindow:
             except EditingError as exc:
                 self.message.set(str(exc))
 
-    def share_community(self):
-        if not self._current_result() or not self.valid() or self.busy or not self.community_portal:
+    def save_to_community(self):
+        if (not self._current_result() or not self.valid() or self.busy
+                or not self.service.community_candidate(self.result.handle)):
             return
         path = choose_community_zip(self.window)
         if not path:
@@ -374,6 +396,13 @@ class EditWindow:
             return
         while not self.events.empty():
             kind, value = self.events.get_nowait()
+            if kind == "original-preview":
+                if not self.revoked.is_set() and not self.photos:
+                    if value is None:
+                        self.image_labels[0].configure(text="Original preview unavailable. Reopen the editor to retry.")
+                    else:
+                        self._show_photo(self.image_labels[0], value)
+                continue
             self._set_busy(False)
             if not self.valid():
                 if kind == "generated":
@@ -385,18 +414,15 @@ class EditWindow:
                 self._completed_prompt, self._completed_model = self._pending_prompt, self._pending_model
                 self.photos.clear()
                 for label, data in zip(self.image_labels, (value.original_png, value.edited_png)):
-                    if not data:
-                        continue
-                    with Image.open(BytesIO(data)) as image:
-                        photo = ImageTk.PhotoImage(image, master=self.window)
-                    self.photos.append(photo)
-                    label.configure(image=photo, text="")
+                    if data:
+                        self._show_photo(label, data)
                 self.metadata.set(f"Local edit: {value.requested_model} (1024 x 1024)" if value.provider == "local" else f"Provider: {value.provider}. Requested model: {value.requested_model}. Reported model: {value.reported_model or 'not reported'}.")
                 self.message.set("Image generated. Review the output and provider terms before sharing." if self.creating else "Image edit completed. Review both images; export rechecks the source and current eligibility.")
                 self._save_state("normal")
             elif kind == "community-exported":
                 self.message.set(f"Saved {value.name}. Upload it to a free public itch.io project, then post its filename in the Community portal.")
-                webbrowser.open(self.community_portal)
+                if self.community_portal:
+                    webbrowser.open(self.community_portal)
             elif kind == "library-saved":
                 self.message.set("Saved to My Images. Select Copy to Community there when you’re ready to make a ZIP.")
             elif kind == "exported":

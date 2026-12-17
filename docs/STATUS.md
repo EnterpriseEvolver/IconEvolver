@@ -1,5 +1,21 @@
 # Current development state
 
+- E140 - Published Red Car Toy under CC0 as IconPressUser. The portal accepted the ZIP, marked the listing visible and synced it to the public catalog. Azure and GitHub both reported generation 2. Verified the listing in Search Community in IconPress 0.5.3 and left it selected. Independent desktop and moderation acceptance checks remain pending.
+
+- E139 - The reauthorized Red Car Toy submission reached the itch.io download and failed its CDN check. Verified that the public download uses itch.io's Cloudflare R2 host and that all ZIP bytes match the authorized local file. The publisher now allows that exact host and still drops the OAuth header on redirects. All 12 focused tests passed. Deployed the change to Azure. The resulting restart requires renewed itch.io authorization before retry and desktop verification.
+
+- E138 - Red Car Toy is public on itch.io as a free IconPressUser download. The Community form submitted normally, but the provider verification returned an error before creating a listing. Azure confirmed the exact Commons receipt. Deployed more specific credential-free provider errors after all 11 focused tests passed. The publisher restart requires renewed itch.io authorization before retrying. Desktop listing verification is pending.
+
+- E137 - Prepared a free Red Car Toy game-assets project in the signed-in itch.io browser after the owner authorized the upload and CC0 listing. Edge blocked the ZIP attachment through the ChatGPT extension, and the native file dialog could not be controlled. Left the unsaved project open. Pending manual file selection, project publication, Community posting and desktop verification.
+
+- E136 - Fixed the Community portal's same-origin form submission in source and on the live Azure proxy without restarting the publisher. The prior form used `Referrer-Policy: no-referrer`, causing Edge to omit the trusted origin value for form POSTs. All 11 focused publisher tests passed. The public portal returns `same-origin` for forms and the Azure and GitHub catalogs agree at generation 1 with zero listings. The two investigated itch.io ZIPs use the legacy export layout. A valid local Red Car Toy Community ZIP is ready for an authorized upload and publication. No listing was posted.
+
+- E135 - Restored Community browsing for the local Windows profile by creating the missing desktop opt-in file with the existing pilot endpoints. Verified the Search Community Creations (itch.io) button beside My Images in Tk and launched the responsive IconPress 0.5.3 Windows build. No listing was posted in this step.
+
+- E134 - IconPress 0.5.3-M6 places Save to Community beside Save to My Images in the editor. Eligible results can be exported directly to a local ZIP with CC0 consent, including when Community browsing is off. All 557 offline tests passed with Windows Tk enabled. The unsigned portable ZIP passed all 1,427 file hashes and 16 extracted-app smoke checks.
+
+- E133 - IconPress 0.5.2-M6 loads the verified original when Edit and export opens. It uses a cached verified preview or fetches it in the background before any edit is needed. All 556 offline tests passed with Windows Tk enabled. The local unsigned Windows x64 ZIP passed all 1,427 file hashes and 16 extracted-app smoke checks.
+
 - E132 - IconPress 0.5.1-M6 adds Save to My Images for text-only creations and verified Commons CC0 edits, and Copy to Community to prepare a local ZIP from a saved image. Existing private drafts retain their private use. All 554 offline tests passed with Windows Tk enabled. The local unsigned Windows x64 ZIP passed archive verification, all 1,427 file hashes and all 16 extracted-app smoke checks. A live itch.io upload and public listing remain pending.
 
 - E131 - Verified the live normal-mode itch.io OAuth round trip and owner dashboard. The page recognized the configured owner and showed Post artwork, Listings and Grant moderator. No public listing or moderator grant was made. Live publish, second desktop refresh and moderation behavior still need an authorized acceptance test.
