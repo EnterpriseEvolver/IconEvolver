@@ -248,6 +248,6 @@ References used for implementation:
 
 Both PyInstaller modes use `packaging/iconpress.ico` for the executable and bundle a copy for Tk windows. Create a normal Windows shortcut to the executable. Leave the shortcut icon at its default to inherit the embedded image. For a folder build, keep the executable alongside its bundled files.
 
-IconPress exported the seven sizes (16, 24, 32, 48, 64, 128 and 256 px) from the E049 Google edit of [Red Panda by Mathias Appel](https://commons.wikimedia.org/w/index.php?curid=53194723). See PORTABLE_README.txt for the source and changes. This use does not change the advisor's brand review rules.
+The IconPress brand export supplies all seven sizes (16, 24, 32, 48, 64, 128 and 256 px). The main window also uses the 32 px frame in its header. See PORTABLE_README.txt for the source photo and adaptations. [Red Panda by Mathias Appel](https://commons.wikimedia.org/w/index.php?curid=47140751)
 
 To test a revision while preserving the existing versioned distribution, use the same build environment and add `--preview` to both `tools/build_portable.py` and `tools/verify_portable.py`. Preview artifacts go under `dist/preview`, with the same overwrite protection as release builds.

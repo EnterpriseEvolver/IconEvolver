@@ -1,6 +1,6 @@
-IconPress 0.5.7 Community - M6 | Windows x64 | Unsigned private test build
+IconPress 0.5.8 Community - M6 | Windows x64 | Unsigned private test build
 
-Extract the entire ZIP to a new permanent folder. Run IconPress-0.5.7-M6.exe.
+Extract the entire ZIP to a new permanent folder. Run IconPress-0.5.8-M6.exe.
 No Python installation is required. Keep _internal next to the executable
 when present. The single-file edition unpacks its runtime at startup.
 Right-click the EXE and use Send to > Desktop (create shortcut).
@@ -51,14 +51,16 @@ The clean JPG uses your brand name, for example
 FORUSPTO_TRADEMARK_FILING/iconpress_logo.trademark-submission.jpg.
 
 
-The executable includes the red panda icon. Create a Windows shortcut to
-the executable to use it. Keep the entire folder together for folder builds.
+The executable includes the IconPress brand icon. Create a Windows shortcut
+to the executable and leave its icon set to the default. Keep the entire
+folder together for folder builds.
 
-Artwork credit: Red Panda (24986761703) by Mathias Appel, CC0 1.0.
-https://commons.wikimedia.org/w/index.php?curid=53194723
+Source artwork credit: Red Panda (25193861686).jpg by Mathias Appel, CC0 1.0.
+https://commons.wikimedia.org/w/index.php?curid=47140751
 https://creativecommons.org/publicdomain/zero/1.0/
-Google added sunglasses and a leather jacket. IconPress exported the ICO.
-This artwork carries no claim of trademark clearance or exclusivity.
+The IconPress brand artwork adapts that photo with sunglasses, a leather
+jacket, a party hat and a new background. IconPress exported the ICO with
+the TM badge. IconPress uses the adapted artwork as its brand identifier.
 
 Check the reason under Edit & export. For supported U.S. federal work,
 review agency restrictions and confirm the scope for the selected image.

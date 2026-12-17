@@ -156,6 +156,9 @@ class AdvisorApp:
         style.configure("Treeview.Heading", font=("Segoe UI", 10, "bold"), padding=7)
         top = ttk.Frame(root, padding=(20, 8))
         top.pack(fill="x")
+        if os.name == "nt":
+            brand_icon = next(image for image in self.window_icons if image.width() == 32)
+            ttk.Label(top, image=brand_icon).pack(side="left", padx=(0, 8))
         ttk.Label(top, text=DISPLAY_NAME, font=("Segoe UI", 23, "bold")).pack(side="left")
         self.policy_label = ttk.Label(top, text="Policy 0.4.1 · Draft")
         self.policy_label.pack(side="right")
