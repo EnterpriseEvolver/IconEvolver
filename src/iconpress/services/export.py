@@ -141,23 +141,27 @@ def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=No
         canvas.save(ico, format="ICO", sizes=ICO_SIZES)
         canvas.close()
         fitted.close()
+    previous_hash = artifact.previous_image_sha256
+    lineage = {"previous_image_sha256": previous_hash} if previous_hash else {}
     if isinstance(artifact, GeneratedImage):
         result = artifact.result
+        origin = "text_image_revision" if previous_hash else "text_to_image"
+        description = ("Edited from a saved image originally generated from text. No verified source license.\n"
+                       if previous_hash else "Generated from text. No source image or verified source license.\n")
         files = {**extras, "icon.png": png.getvalue(), "icon.ico": ico.getvalue(),
                  "generated.png" if result.mime_type == "image/png" else "generated.jpg": result.data,
                  "policy.json": policy.document.encode("utf-8"),
-                 "README.txt": ("Generated from text. No source image or verified source license.\n"
-                                "Check provider terms and review for third-party rights before distribution.\n"
+                 "README.txt": (description + "Check provider terms and review for third-party rights before distribution.\n"
                                 "Use icon.ico for a Windows shortcut. Only share the intended output image.\n"
                                 + instructions).encode("utf-8")}
         files["provenance.json"] = json_bytes({
-            "schema_version": 1, "origin": "text_to_image", "provider": result.provider,
+            "schema_version": 1, "origin": origin, "provider": result.provider,
             "requested_model": result.requested_model, "reported_model": result.reported_model,
             "provider_request_id": result.request_id, "edit_prompt": artifact.prompt,
             "provider_output_sha256": artifact.result_sha256, "edited_at_utc": artifact.edited_at_utc,
             "exported_at_utc": datetime.now(timezone.utc).isoformat(), "preferences": asdict(artifact.preferences),
             "policy_sha256": policy.digest, "screening_status": "not screened", "imported_bundle": imported,
-            "modifications": changes, **brand_record,
+            "modifications": changes, **brand_record, **lineage,
             "files_sha256": {name: digest(data) for name, data in files.items()}})
         files["SHA256SUMS.json"] = json_bytes({name: digest(data) for name, data in files.items()})
         return files
@@ -178,6 +182,8 @@ def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=No
                       "permissions": report.permissions}
     modification = (f"Local center crop, {artifact.result.requested_model}" if artifact.result.provider == "local"
                     else "AI-assisted image modification")
+    if previous_hash:
+        modification += " of a saved edit"
     if artifact.result.provider == "local" and artifact.result.requested_model == "Original":
         if artifact.result.data != artifact.original:
             raise ValueError("Original image does not match the verified source.")
@@ -255,6 +261,7 @@ def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=No
         "screening_status": "not screened", "artwork_license_uri": license_uri,
         "license_text_validation": validation,
         **brand_record,
+        **lineage,
         "files_sha256": {name: digest(data) for name, data in files.items()},
     }
     files["provenance.json"] = json_bytes(provenance)

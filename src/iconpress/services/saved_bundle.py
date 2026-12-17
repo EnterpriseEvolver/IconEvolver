@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import json
+import re
 
 from iconpress.discovery.commons import unique_pairs
 from iconpress.domain.assets import Asset
@@ -53,8 +54,14 @@ def read_bundle(folder, *, include_brand=False):
                     or manifest[drawing] != meta["files_sha256"][drawing]):
                 raise ValueError
             checked(drawing, TRADEMARK_DRAWING_LIMIT)
-    if meta.get("origin") == "text_to_image":
-        if meta["provider"] not in ("google", "openai") or "asset" in meta or "source-evidence.json" in manifest:
+    previous_hash = meta.get("previous_image_sha256")
+    if previous_hash is not None and (not isinstance(previous_hash, str) or not re.fullmatch("[a-f0-9]{64}", previous_hash)):
+        raise ValueError
+    origin = meta.get("origin")
+    if origin in ("text_to_image", "text_image_revision"):
+        if ((origin == "text_image_revision") != (previous_hash is not None)
+                or (origin == "text_to_image" and meta["provider"] == "local")
+                or "asset" in meta or "source-evidence.json" in manifest):
             raise ValueError
         checked("policy.json")
         png = "generated.png" in manifest
@@ -67,7 +74,7 @@ def read_bundle(folder, *, include_brand=False):
         result = ImageResult(data, mime, meta["provider"], meta["requested_model"],
                              meta["reported_model"], meta["provider_request_id"])
         artifact = GeneratedImage(Preferences(**meta["preferences"]), meta["policy_sha256"], result, digest(data),
-                                  meta["edit_prompt"], meta["edited_at_utc"])
+                                  meta["edit_prompt"], meta["edited_at_utc"], previous_hash)
         return (artifact, brand) if include_brand else artifact
     for name in ("policy.json", "ARTWORK_LICENSE.txt", "ATTRIBUTION.txt"):
         if manifest[name] != meta["files_sha256"][name]:
@@ -101,5 +108,5 @@ def read_bundle(folder, *, include_brand=False):
     result = ImageResult(edited, mime, meta["provider"], meta["requested_model"],
                          meta["reported_model"], meta["provider_request_id"])
     artifact = EditedAsset(asset, evidence, preferences, decision, original, digest(original),
-                           result, digest(edited), meta["edit_prompt"], meta["edited_at_utc"])
+                           result, digest(edited), meta["edit_prompt"], meta["edited_at_utc"], previous_hash)
     return (artifact, brand) if include_brand else artifact

@@ -55,6 +55,7 @@ class EditedAsset:
     result_sha256: str
     prompt: str
     edited_at_utc: str
+    previous_image_sha256: str | None = None
 
 
 @dataclass(frozen=True)
@@ -75,3 +76,4 @@ class GeneratedImage:
     result_sha256: str
     prompt: str
     edited_at_utc: str
+    previous_image_sha256: str | None = None

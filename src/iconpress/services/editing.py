@@ -59,19 +59,35 @@ class EditingService:
     def create(self, preferences, prompt, config, *, context_valid=lambda: True):
         return self._run(None, preferences, prompt, config, context_valid)
 
-    def _run(self, record, preferences, prompt, config, context_valid):
+    def revise(self, draft, preferences, prompt, config, *, context_valid=lambda: True):
+        current, metadata = image_library.load_for_edit(draft.key)
+        if metadata is None or current.source != draft.source:
+            raise EditingError("The saved image changed. Reopen My Images.")
+        policy = self.policy_loader()
+        asset, evidence, _, _ = self._library_source(current, metadata, policy)
+        return self._run(None, preferences, prompt, config, context_valid,
+                         saved=(current, asset, evidence, policy.digest))
+
+    def _run(self, record, preferences, prompt, config, context_valid, *, saved=None):
         local = False
+        key = None
         try:
             prompt = bounded_text(prompt, 1000)
             config = ImageEditConfig(config.provider, config.model)
             if not context_valid():
                 raise EditingError("Editing context changed; reopen the editor.")
             policy = self.policy_loader()
-            if record is None:
-                if config.provider == "local" or not policy.validated() or preferences.intended_use == "brand":
+            asset, evidence = (record.asset, record.evidence) if record is not None else (None, None)
+            if saved is not None:
+                draft, asset, evidence, saved_policy = saved
+                if policy.digest != saved_policy:
+                    raise EditingError("The license policy changed. Reopen My Images.")
+            if asset is None:
+                if ((config.provider == "local" and saved is None) or not policy.validated()
+                        or preferences.intended_use == "brand"):
                     raise EditingError("New images require a paid provider, valid policy and non-brand use.")
             else:
-                decision = evaluate(record.asset, record.evidence, preferences, policy)
+                decision = evaluate(asset, evidence, preferences, policy)
                 if decision.status != "eligible":
                     raise EditingError("Editing blocked: " + ", ".join(decision.reason_codes))
             local = config.provider == "local"
@@ -84,22 +100,23 @@ class EditingService:
             if key and (key in prompt or key in config.model):
                 raise EditingError("Remove the API key from the prompt/model and use only the masked key field.")
             original = None
-            if record is not None:
+            if asset is not None:
                 guard = GuardedEditor(self.verifier, None, self.policy_loader, self.media_fetch)
-                original, evidence, decision = guard.prepare(record.asset, record.evidence, preferences, context_valid=context_valid)
+                original, evidence, decision = guard.prepare(asset, evidence, preferences, context_valid=context_valid)
+            input_image = draft.source if saved is not None else original
             if local:
                 from iconpress.services.raster import local_icon
             else:
                 editor = self.provider_editor(config, key)
             current_policy = self.policy_loader()
             if (not context_valid() or current_policy.digest != policy.digest
-                    or (record is not None and evaluate(record.asset, evidence, preferences, current_policy).status != "eligible")):
+                    or (asset is not None and evaluate(asset, evidence, preferences, current_policy).status != "eligible")):
                 raise EditingError("Editing context changed before upload; no image was sent.")
             if local:
-                result = ImageResult(local_icon(original, config.model), "image/png", "local", config.model)
+                result = ImageResult(local_icon(input_image, config.model), "image/png", "local", config.model)
             else:
                 from iconpress.orchestration.editing import invoke_image_editor
-                result = invoke_image_editor(editor, original, prompt)
+                result = invoke_image_editor(editor, input_image, prompt)
             if (not isinstance(result, ImageResult) or result.provider != config.provider
                     or result.requested_model != config.model or result.mime_type not in {"image/png", "image/jpeg"}):
                 raise EditingError("Image provider returned an invalid result.")
@@ -108,20 +125,24 @@ class EditingService:
                     raise EditingError("Invalid provider metadata.")
             with decode_image(result.data, result.mime_type):
                 pass
-            latest = self.verifier.verify(record.asset) if record is not None else None
+            latest = self.verifier.verify(asset) if asset is not None else None
             if self.policy_loader().digest != policy.digest or not context_valid():
                 raise EditingError("Policy/preferences/context changed while editing; result is not available for export.")
             now = datetime.now(timezone.utc).isoformat()
-            if record is None:
-                artifact = GeneratedImage(preferences, policy.digest, result, sha256(result.data).hexdigest(), prompt, now)
+            previous_hash = sha256(input_image).hexdigest() if saved is not None else None
+            result_hash = sha256(result.data).hexdigest()
+            if asset is None:
+                artifact = GeneratedImage(preferences, policy.digest, result, result_hash, prompt, now, previous_hash)
             else:
-                GuardedEditor._check_source(record.asset, evidence, latest, preferences, policy)
-                artifact = EditedAsset(record.asset, evidence, preferences, decision, original,
-                    sha256(original).hexdigest(), result, sha256(result.data).hexdigest(), prompt, now)
-            preview = EditPreview(uuid4().hex, preview_png(original, evidence.media_type) if original else b"",
+                GuardedEditor._check_source(asset, evidence, latest, preferences, policy)
+                artifact = EditedAsset(asset, evidence, preferences, decision, original,
+                    sha256(original).hexdigest(), result, result_hash, prompt, now, previous_hash)
+            preview = EditPreview(uuid4().hex, preview_png(input_image) if input_image else b"",
                                   preview_png(result.data, result.mime_type), result.provider,
                                   result.requested_model, result.reported_model)
             with self._lock:
+                if previous_hash is not None:
+                    image_library.inherit_brand(previous_hash, result_hash)
                 self._edits[preview.handle] = artifact
                 while len(self._edits) > 4:
                     self._edits.popitem(last=False)
@@ -288,6 +309,8 @@ class EditingService:
             latest, _, policy = self._authorize_export(artifact, preferences, context_valid)
             provenance = {"source": {"kind": "text-only"}, "policy": policy.digest,
                           "sha256": artifact.result_sha256, "mime": artifact.result.mime_type}
+            if artifact.previous_image_sha256:
+                provenance["previous_image_sha256"] = artifact.previous_image_sha256
             if latest is not None:
                 provenance.update(source=source_receipt(artifact.asset, latest, policy),
                                   asset=asdict(artifact.asset), snapshot=latest.snapshot_sha256)
@@ -307,20 +330,19 @@ class EditingService:
         except (ValueError, AuthorizationError, RasterError) as exc:
             raise EditingError(str(exc)) from None
 
-    def export_library_community(self, key, destination, *, consent, context_valid=lambda: True):
-        from iconpress.services.community_pack import make_pack, source_receipt
+    def _library_source(self, draft, metadata, policy):
+        from iconpress.services.community_pack import source_receipt
 
-        if consent is not True or not context_valid():
-            raise EditingError("Community export requires CC0 consent and an active window.")
-        draft, metadata = image_library.load_community(key)
         try:
+            if not isinstance(metadata, str) or not 0 < len(metadata) <= 8192:
+                raise ValueError
             saved = json.loads(metadata)
-            policy = self.policy_loader()
             if not policy.validated() or saved["policy"] != policy.digest:
-                raise EditingError("The license policy changed. Save a newly verified result before exporting.")
+                raise EditingError("The license policy changed. Save a newly verified result.")
             if saved["sha256"] != sha256(draft.source).hexdigest():
                 raise EditingError("The saved image differs from its Community provenance.")
             source = saved["source"]
+            asset = latest = None
             if source != {"kind": "text-only"}:
                 asset = Asset(**saved["asset"])
                 latest = self.verifier.verify(asset)
@@ -329,11 +351,24 @@ class EditingService:
                     raise EditingError("The Commons source changed. Verify it again and save a new result.")
             with decode_image(draft.source, saved["mime"]):
                 pass
-            result = ImageResult(draft.source, saved["mime"], "local", "Saved Community artwork")
+            return asset, latest, source, saved["mime"]
+        except (KeyError, TypeError, ValueError, RasterError, RecursionError):
+            raise EditingError("Could not verify saved Community artwork. Check the source and try again.") from None
+
+    def export_library_community(self, key, destination, *, consent, context_valid=lambda: True):
+        from iconpress.services.community_pack import make_pack
+
+        if consent is not True or not context_valid():
+            raise EditingError("Community export requires CC0 consent and an active window.")
+        draft, metadata = image_library.load_community(key)
+        policy = self.policy_loader()
+        _, _, source, mime = self._library_source(draft, metadata, policy)
+        try:
+            result = ImageResult(draft.source, mime, "local", "Saved Community artwork")
             data = make_pack(result, source)
             if not context_valid() or self.policy_loader().digest != policy.digest:
                 raise EditingError("The export context or policy changed before the ZIP was saved.")
-            with image_library.community_export(saved["sha256"]):
+            with image_library.community_export(sha256(draft.source).hexdigest()):
                 return self._write_community_zip(destination, data)
         except (KeyError, TypeError, ValueError, RasterError, RecursionError):
             raise EditingError("Could not verify saved Community artwork. Check the source and try again.") from None

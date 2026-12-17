@@ -142,7 +142,7 @@ def test_community_library_exports_after_discard_and_requires_fresh_consent(edit
 
 
 def test_library_remix_rechecks_exact_commons_revision(editing, source):
-    service, item, prefs, config, *_ = editing
+    service, item, prefs, config, adapter, *_ = editing
     other = service.generate(item, prefs, "Modify", config)
     with pytest.raises(EditingError, match="Commons CC0"):
         service.save_community_image(other.handle, prefs, "Other terms")
@@ -153,17 +153,45 @@ def test_library_remix_rechecks_exact_commons_revision(editing, source):
     service.verifier.verify.return_value = evidence
     result = service.generate(replace(item, asset=asset, evidence=evidence), prefs, "Modify", config)
     key = service.save_community_image(result.handle, prefs, "Commons artwork")
+    draft, _ = library.load_for_edit(key)
     service.discard(result.handle)
     destination = source.with_name("remix.zip")
     service.verifier.verify.return_value = replace(evidence, revision=evidence.revision + 1)
     with pytest.raises(EditingError, match="source changed"):
         service.export_library_community(key, destination, consent=True)
     assert not destination.exists()
+    adapter.edit.reset_mock()
+    with pytest.raises(EditingError, match="source changed"):
+        service.revise(draft, prefs, "Revise it", config)
+    adapter.edit.assert_not_called()
     service.verifier.verify.return_value = evidence
-    service.export_library_community(key, destination, consent=True)
+    revision = service.revise(draft, prefs, "Revise it", config)
+    adapter.edit.assert_called_once_with(draft.source, "Revise it")
+    revised_key = service.save_community_image(revision.handle, prefs, "Revision")
+    service.export_library_community(revised_key, destination, consent=True)
     assert community_pack.read_pack(destination.read_bytes())["source"] == {
         "kind": "commons-remix", "page_id": evidence.page_id, "revision": evidence.revision,
         "media_sha1": evidence.media_sha1}
+
+
+def test_local_brand_revision_inherits_community_block_and_reexports(editing, source):
+    service, _, prefs, config, adapter, *_ = editing
+    adapter.create.return_value = adapter.edit.return_value
+    original = service.create(prefs, "Synthetic brand image", config)
+    key = service.save_community_image(original.handle, prefs, "Brand")
+    service.export_brand(original.handle, prefs, source.with_name("brand"), owner="Studio", mark="Brand")
+    draft, _ = library.load_for_edit(key)
+    revision = service.revise(draft, prefs, "Circle", ImageEditConfig("local", "Circle"))
+    adapter.edit.assert_not_called()
+    revision_key = service.save_community_image(revision.handle, prefs, "Brand revision")
+    assert revision_key != key and library.load_for_edit(key)[0] == draft
+    assert service.brand_reserved(revision.handle)
+    with pytest.raises(library.LibraryError, match="brand asset"):
+        service.export_library_community(revision_key, source.with_name("forbidden.zip"), consent=True)
+    folder = service.export(revision.handle, prefs, source.with_name("revision"))
+    rebuilt = service.export_saved(folder, prefs, source.with_name("reformatted"))
+    metadata = json.loads((rebuilt / "provenance.json").read_text())
+    assert metadata["origin"] == "text_image_revision" and metadata["previous_image_sha256"] == digest(draft.source)
 
 
 def test_brand_export_reserves_existing_library_copies_and_keeps_notice_on_reexport(editing, source):
@@ -276,6 +304,20 @@ def test_copy_to_community_from_library(editing, source, monkeypatch):
         assert path.exists() and "prefilled" in browser.message.get()
         opened.assert_called_once_with("https://community.example.com/?title=Community+test&filename=Community-test.zip&keywords=test")
         assert community_pack.read_pack(path.read_bytes())["source"] == {"kind": "text-only"}
+        assert browser.edit_button.instate(["!disabled"])
+        browser.edit_button.invoke()
+        editor = app.editor_window
+        assert editor.window.title() == "IconPress - Edit and export"
+        finish(app, lambda: bool(editor.image_labels[0]["image"]))
+        assert editor.provider.get() == "Local" and not editor.result
+        editor.generate_button.invoke()
+        finish(app, lambda: not editor.busy)
+        assert editor.image_labels[1]["image"], editor.message.get()
+        editor.library_button.invoke()
+        finish(app, lambda: not editor.busy)
+        assert "Revision saved" in editor.message.get()
+        assert len([row for row in library.recent() if row[-1]]) == 2
+        adapter.edit.assert_not_called()
     finally:
         app.close()
 

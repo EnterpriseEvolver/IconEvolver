@@ -1,5 +1,7 @@
 # Current development state
 
+- E144 - IconPress 0.5.7-M6 adds Edit in My Images. Finished library artwork opens in Edit and export with the saved image on the left. Saving a revision adds a new entry, and revisions of reserved brand artwork remain blocked from Community. Private drafts open in the private editor. All 563 offline tests and 16 extracted Windows smoke checks passed. The preview ZIP is unsigned.
+
 - E143 - IconPress 0.5.6-M6 exports a separate USPTO JPG in `FORUSPTO_TRADEMARK_FILING` when saving a brand asset. The filename uses the brand name, such as `iconpress_logo.trademark-submission.jpg`. The RGB drawing uses a white background and excludes the app-added TM. All 562 offline tests and 16 packaged smoke checks passed. The Windows preview ZIP is unsigned.
 
 - E142 - IconPress 0.5.5-M6 adds Save as Brand Asset with owner and brand name, an exact-source CC0 terms check for source edits, an optional owner-confirmed TM mark, and a trademark notice. The local artwork reservation blocks Community and standalone itch.io sharing of the exact result, including saved copies. All 562 offline tests and 16 packaged smoke checks passed. The Windows preview ZIP is unsigned.

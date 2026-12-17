@@ -1376,6 +1376,13 @@ class AdvisorApp:
         from iconpress.clients.windows.internal_window import choose_image
         return choose_image(self)
 
+    def open_library_editor(self, draft):
+        if self.busy or self.editing_active or (self.editor_window and not self.editor_window.closed):
+            return
+        from iconpress.clients.windows.edit_window import EditWindow
+        self.editor_window = EditWindow(self, None, self.session.preferences, draft=draft)
+        return self.editor_window
+
     def open_community(self):
         if self.community_settings is None:
             return
@@ -1389,7 +1396,7 @@ class AdvisorApp:
             self.footer_error("Brand use requires separate review.", "Create from scratch")
             return
         if self.editor_window and not self.editor_window.closed:
-            if self.editor_window.record is None and self.editor_window.valid():
+            if self.editor_window.creating and self.editor_window.valid():
                 self.editor_window.window.lift()
                 return self.editor_window
             self.footer_error("Save any edit you want to keep and close the editor first.", "Create from scratch")
@@ -1411,8 +1418,8 @@ class AdvisorApp:
             if self.editor_window.record is record and self.editor_window.valid():
                 self.editor_window.window.lift()
                 return self.editor_window
-            if self.editor_window.record is None and self.editor_window.result:
-                self.footer_error("Save or close the generated image before editing another image.", "Image editing")
+            if self.editor_window.draft is not None or (self.editor_window.creating and self.editor_window.result):
+                self.footer_error("Save any work you want to keep and close the open editor first.", "Image editing")
                 self.editor_window.window.lift()
                 return
             self.editor_window.close()

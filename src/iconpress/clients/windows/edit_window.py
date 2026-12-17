@@ -20,13 +20,15 @@ from iconpress.domain.editing import ImageEditConfig, LOCAL_PRESETS
 from iconpress.services.advisor import display
 from iconpress.services.editing import EditingError
 from iconpress.services.image_library import LibraryError
+from iconpress.services.raster import preview_png
 
 
 class EditWindow:
-    def __init__(self, parent, record, preferences, *, original_photo=None):
+    def __init__(self, parent, record, preferences, *, original_photo=None, draft=None):
         self.parent, self.record, self.preferences = parent, record, preferences
+        self.draft = draft
         self.refreshing = False
-        self.creating = record is None
+        self.creating = record is None and draft is None
         self.service = parent.edit_service
         self.window = tk.Toplevel(parent.root)
         self.window.title("IconPress - Create from scratch" if self.creating else "IconPress - Edit and export")
@@ -55,7 +57,8 @@ class EditWindow:
         self.metadata = tk.StringVar(value="No generated result.")
         frame = ttk.Frame(self.window, padding=16)
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text="Create from scratch" if self.creating else display(record.asset.title, 140), font=("Segoe UI", 15, "bold")).pack(anchor="w")
+        title = "Create from scratch" if self.creating else display(draft.name if draft else record.asset.title, 140)
+        ttk.Label(frame, text=title, font=("Segoe UI", 15, "bold")).pack(anchor="w")
         self.guide = tk.StringVar()
         ttk.Label(frame, textvariable=self.guide, wraplength=850).pack(fill="x", pady=8)
         model_row = ttk.Frame(frame)
@@ -70,7 +73,9 @@ class EditWindow:
         self.model_box.pack(side="left", fill="x", expand=True)
         self.prompt_panel = ttk.Frame(frame)
         self.prompt_panel.pack(fill="x")
-        ttk.Label(self.prompt_panel, text="Describe the new image" if self.creating else "Describe the change. Each edit starts from the verified original.").pack(anchor="w", pady=(10, 4))
+        source_label = "saved image" if draft else "verified original"
+        ttk.Label(self.prompt_panel, text="Describe the new image" if self.creating else
+                  f"Describe the change. Each edit starts from the {source_label}.").pack(anchor="w", pady=(10, 4))
         self.prompt_entry = ttk.Entry(self.prompt_panel, textvariable=self.prompt)
         self.prompt_entry.pack(fill="x")
         actions = self.actions = ttk.Frame(frame)
@@ -109,7 +114,8 @@ class EditWindow:
         comparison = ttk.Frame(frame)
         comparison.pack(fill="both", expand=True)
         self.image_labels = []
-        for column, title in enumerate(("Input", "Generated image") if self.creating else ("Verified original", "Edited result")):
+        for column, title in enumerate(("Input", "Generated image") if self.creating else
+                                       (source_label.capitalize(), "Edited result")):
             panel = ttk.LabelFrame(comparison, text=title, padding=8)
             panel.grid(row=0, column=column, sticky="nsew", padx=5)
             label = ttk.Label(panel, text="No image loaded", anchor="center")
@@ -124,14 +130,14 @@ class EditWindow:
         self.provider.trace_add("write", self._provider_changed)
         self.prompt.trace_add("write", self._inputs_changed)
         self.model.trace_add("write", self._inputs_changed)
-        self.provider.set("Google" if self.creating or (plan and plan.style) else "Local")
+        self.provider.set("Google" if self.creating or (not draft and plan and plan.style) else "Local")
         if self.creating:
             self.image_labels[0].configure(text="Text only. No source image will be sent.")
         elif original_photo is not None:
             self.image_labels[0].configure(image=original_photo, text="")
             self.photos.append(original_photo)
         else:
-            self.image_labels[0].configure(text="Verifying and loading the original...")
+            self.image_labels[0].configure(text="Loading saved image..." if draft else "Verifying and loading the original...")
             self.parent.executor.submit(self._load_original, record)
         self._after_id = self.window.after(80, self._poll)
 
@@ -139,7 +145,7 @@ class EditWindow:
         if self.revoked.is_set():
             return
         try:
-            png = self.parent.service.preview(record, self.preferences)
+            png = preview_png(self.draft.source) if self.draft else self.parent.service.preview(record, self.preferences)
         except Exception:
             png = None
         self.events.put(("original-preview", png))
@@ -166,7 +172,8 @@ class EditWindow:
             choices = GOOGLE_IMAGE_MODELS if google else OPENAI_IMAGE_MODELS
             self.prompt_panel.pack(fill="x", before=self.actions)
             self.guide.set(f"1. Set up or reuse your {self.provider.get()} key.   2. Describe the change.   "
-                           "3. The paid button sends the original and instructions to this provider. Check billing first.")
+                           f"3. The paid button sends the {'saved image' if self.draft else 'original'} "
+                           "and instructions to this provider. Check billing first.")
         if not self.result:
             self.image_labels[1].configure(text="Choose a style and click Apply style." if local else "Waiting for a paid edit.")
         self.model_label.configure(text="Style" if local else "Image model")
@@ -301,11 +308,13 @@ class EditWindow:
             try:
                 if self.creating:
                     result = self.service.create(self.preferences, prompt, config, context_valid=self.valid)
+                elif self.draft:
+                    result = self.service.revise(self.draft, self.preferences, prompt, config, context_valid=self.valid)
                 else:
                     result = self.service.generate(self.record, self.preferences, prompt, config, context_valid=self.valid)
                 self.events.put(("generated", result))
             except Exception as exc:
-                message = exc if isinstance(exc, EditingError) else "Image editing did not complete; no result was accepted."
+                message = exc if isinstance(exc, (EditingError, LibraryError)) else "Image editing did not complete; no result was accepted."
                 self.events.put(("error", message))
         self.parent.executor.submit(work)
 
@@ -337,7 +346,7 @@ class EditWindow:
         if (not self._current_result() or not self.valid() or self.busy
                 or not self.service.community_candidate(self.result.handle)):
             return
-        title = "" if self.creating else display(self.record.asset.title or "Commons edit", 90)
+        title = "" if self.creating else self.artwork_title(90)
         path = choose_community_zip(self.window, title or "IconPress-Community")
         if not path:
             return
@@ -359,7 +368,9 @@ class EditWindow:
     def save_to_library(self):
         if not self._current_result() or not self.valid() or self.busy:
             return
-        suggested = "Generated image" if self.creating else display(self.record.asset.title or "Commons edit", 100)
+        suggested = "Generated image" if self.creating else self.artwork_title(100)
+        if self.draft:
+            suggested += " (revision)"
         name = simpledialog.askstring("Save to My Images", "Name this image", initialvalue=suggested, parent=self.window)
         if not name or not name.strip():
             return
@@ -375,6 +386,9 @@ class EditWindow:
                 message = str(exc) if isinstance(exc, (EditingError, LibraryError)) else "Could not save to My Images."
                 self.events.put(("error", message))
         self.parent.executor.submit(work)
+
+    def artwork_title(self, length):
+        return display(self.draft.name if self.draft else self.record.asset.title or "Commons edit", length)
 
     def quick_save(self):
         if not self._current_result() or self.busy or not self.valid():
@@ -458,7 +472,8 @@ class EditWindow:
                 saved, title = value
                 self.message.set(community_saved_message(saved, self.community_portal, title))
             elif kind == "library-saved":
-                self.message.set("Saved to My Images. Select Copy to Community there when you’re ready to make a ZIP.")
+                self.message.set("Revision saved as a new entry in My Images." if self.draft else
+                                 "Saved to My Images. Select Copy to Community there when you’re ready to make a ZIP.")
             elif kind == "brand-exported":
                 self.message.set(f"Brand asset saved to {value}. Community sharing is disabled for this artwork on this PC.")
             elif kind == "exported":

@@ -29,7 +29,7 @@ class LibraryWindow:
         panel = ttk.Frame(win, padding=16)
         panel.pack(fill="both", expand=True)
         ttk.Label(panel, text="My images", font=("Segoe UI", 18, "bold")).pack(anchor="w")
-        ttk.Label(panel, text="Resume a private draft or make a Community ZIP from saved artwork.").pack(anchor="w")
+        ttk.Label(panel, text="Edit saved artwork, resume a private draft, or make a Community ZIP.").pack(anchor="w")
         frame = ttk.Frame(panel)
         frame.pack(fill="both", expand=True, pady=10)
         ttk.Style(win).configure("Draft.Treeview", rowheight=64)
@@ -45,19 +45,20 @@ class LibraryWindow:
         tree.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
         tree.pack(fill="both", expand=True)
-        tree.bind("<Double-1>", lambda e: self.resume() if tree.identify_row(e.y) else None)
-        tree.bind("<Return>", lambda e: self.resume())
+        tree.bind("<Double-1>", lambda e: self.edit() if tree.identify_row(e.y) else None)
+        tree.bind("<Return>", lambda e: self.edit())
         tree.bind("<<TreeviewSelect>>", lambda e: self.update_selection())
         self.message = tk.StringVar(win)
         ttk.Label(panel, textvariable=self.message, wraplength=610).pack(anchor="w", pady=(0, 8))
         row = ttk.Frame(panel)
         row.pack(fill="x")
         self.resume_button = ttk.Button(row, text="Resume editing", style="Accent.TButton", command=self.resume)
+        self.edit_button = ttk.Button(row, text="Edit", command=self.edit)
         self.copy_button = ttk.Button(row, text="Copy to Community...", command=self.copy_to_community)
         self.remove_button = ttk.Button(row, text="Remove...", command=self.remove)
         self.previous = ttk.Button(row, text="Previous", command=lambda: self.refresh(-library.PAGE_SIZE))
         self.next = ttk.Button(row, text="Next", command=lambda: self.refresh(library.PAGE_SIZE))
-        for button in (self.resume_button, self.copy_button, self.remove_button, self.previous, self.next):
+        for button in (self.edit_button, self.resume_button, self.copy_button, self.remove_button, self.previous, self.next):
             button.pack(side="left", padx=3)
         self.close_button = ttk.Button(row, text="Close", command=self.close)
         self.close_button.pack(side="right")
@@ -106,6 +107,7 @@ class LibraryWindow:
         if brand and not self.busy:
             self.message.set(library.BRAND_SHARING_BLOCKED)
         for button, enabled in ((self.resume_button, selection and not artwork and not brand),
+                                (self.edit_button, selection),
                                 (self.copy_button, selection and not brand),
                                 (self.remove_button, selection), (self.close_button, True),
                                 (self.previous, self.offset), (self.next, self.has_next)):
@@ -153,19 +155,32 @@ class LibraryWindow:
         if not self.busy:
             self.window.destroy()
 
-    def resume(self):
-        if self.busy or not self.tree.selection() or self.tree.selection()[0] in (self.artwork | self.brand_assets):
+    def edit(self):
+        selection = self.tree.selection()
+        if self.busy or not selection:
             return
         if self.app.session.preferences.intended_use == "brand":
             self.message.set("Brand identity requires separate review. Editing is disabled.")
             return
         try:
-            draft = library.load(int(self.tree.selection()[0]))
+            draft, provenance = library.load_for_edit(int(selection[0]))
         except library.LibraryError as exc:
             self.message.set(str(exc))
             return
+        if provenance is None:
+            self.window.destroy()
+            return InternalWindow(self.app, draft)
+        editor = self.app.open_library_editor(draft)
+        if editor is None:
+            self.message.set("Save any work you want to keep and close the open editor first.")
+            return
         self.window.destroy()
-        return InternalWindow(self.app, draft)
+        return editor
+
+    def resume(self):
+        if self.busy or not self.tree.selection() or self.tree.selection()[0] in (self.artwork | self.brand_assets):
+            return
+        return self.edit()
 
     def remove(self):
         if not self.busy and self.tree.selection() and messagebox.askyesno(

@@ -100,9 +100,19 @@ def load_community(key):
     return draft, provenance
 
 
+def load_for_edit(key):
+    return _load(key)
+
+
 def is_brand(image_hash):
     with _database() as db:
         return db.execute("SELECT 1 FROM brand_artwork WHERE sha256=?", (image_hash,)).fetchone() is not None
+
+
+def inherit_brand(previous_hash, result_hash):
+    with _database() as db:
+        db.execute("INSERT OR IGNORE INTO brand_artwork SELECT ? FROM brand_artwork WHERE sha256=?",
+                   (result_hash, previous_hash))
 
 
 @contextmanager
