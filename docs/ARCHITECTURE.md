@@ -113,3 +113,7 @@ See the [OWASP SSRF prevention guidance](https://cheatsheetseries.owasp.org/chea
 Standalone terms (including manually pasted public terms) use a separate
 prompt with no browsing tools. They never create an asset report or change
 eligibility. An excerpt must match the supplied text for a favorable recommendation.
+
+## Shared Community catalog
+
+Community requires an explicit per-user desktop opt-in and a separately enabled HTTPS publisher. The Windows editor exports a CC0 package with a fixed public provenance schema. The publisher authenticates contributors through itch.io OAuth, verifies hosted archives and rechecks Commons CC0 remix sources. SQLite holds listing ownership, moderator assignments, audit history and pending catalog generations. A repository-scoped GitHub App mirrors public listing metadata to a dedicated repository. Enabled Windows clients read that mirror anonymously and check freshness with the publisher. See the [Community catalog setup](COMMUNITY_CATALOG.md) and [Community threat model](COMMUNITY_THREAT_MODEL.md).

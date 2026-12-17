@@ -3,6 +3,7 @@
 from collections import OrderedDict
 from datetime import datetime, timezone
 from hashlib import sha256
+from pathlib import Path
 import threading
 from uuid import uuid4
 
@@ -207,6 +208,45 @@ class EditingService:
         if artifact is None:
             raise EditingError("No current service-issued image result. Generate an eligible edit first.")
         return self._publish(artifact, preferences, destination, teams, context_valid, False)
+
+    def community_candidate(self, handle):
+        with self._lock:
+            return self._community_artifact(self._edits.get(handle))
+
+    @staticmethod
+    def _community_artifact(artifact):
+        from iconpress.services.itch import CC0_URL
+
+        return isinstance(artifact, GeneratedImage) or (isinstance(artifact, EditedAsset)
+                                                        and artifact.evidence.license_uri == CC0_URL)
+
+    def export_community(self, handle, preferences, destination, *, consent, context_valid=lambda: True):
+        from iconpress.services.community_pack import make_pack, source_receipt
+
+        with self._lock:
+            artifact = self._edits.get(handle)
+        if consent is not True or not self._community_artifact(artifact):
+            raise EditingError("Community sharing requires a current text-only creation or Commons CC0 1.0 remix and CC0 consent.")
+        try:
+            latest, _, policy = self._authorize_export(artifact, preferences, context_valid)
+            source = ({"kind": "text-only"} if latest is None else source_receipt(artifact.asset, latest, policy))
+            data = make_pack(artifact.result, source)
+            with self._lock:
+                if self._edits.get(handle) is not artifact or not context_valid():
+                    raise EditingError("Editing context changed before the Community ZIP was saved.")
+                path = Path(destination)
+                stream = path.open("xb")
+                try:
+                    with stream:
+                        stream.write(data)
+                except OSError:
+                    path.unlink(missing_ok=True)
+                    raise
+        except (ValueError, AuthorizationError) as exc:
+            raise EditingError(str(exc)) from None
+        except OSError:
+            raise EditingError("Choose a new ZIP filename in a writable folder.") from None
+        return path
 
     def export_original(self, record, preferences, destination, *, teams="fit", context_valid=lambda: True):
         """Keep the verified source bytes intact and derive each format from them."""

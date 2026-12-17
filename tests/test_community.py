@@ -15,6 +15,54 @@ from test_editing import editing
 @pytest.fixture(autouse=True)
 def local(tmp_path, monkeypatch):
     monkeypatch.setattr(itch, "home", lambda: tmp_path)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+
+
+SETTINGS = {"enabled": True, "portal": "https://community.example.com",
+            "catalog": "https://raw.githubusercontent.com/test/catalog/main/catalog.json"}
+
+
+def write_settings(tmp_path, settings):
+    path = tmp_path / "IconPress" / "community.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(settings), encoding="utf-8")
+
+
+def test_missing_installer_choice_is_off_even_with_endpoint_environment(monkeypatch):
+    monkeypatch.setenv("ICONPRESS_COMMUNITY_PORTAL", SETTINGS["portal"])
+    monkeypatch.setenv("ICONPRESS_COMMUNITY_CATALOG", SETTINGS["catalog"])
+    assert community.CommunitySettings.for_desktop() is None
+
+
+@pytest.mark.parametrize("settings", [
+    SETTINGS | {"enabled": False}, SETTINGS | {"enabled": 1},
+    {"enabled": True, "portal": SETTINGS["portal"]},
+    SETTINGS | {"portal": "http://community.example.com"},
+    SETTINGS | {"portal": "https://community.example.com/login"},
+    SETTINGS | {"catalog": "https://rawXgithubusercontent.com/test/catalog/main/catalog.json"},
+    SETTINGS | {"catalog": "https://raw.githubusercontent.com/test/catalog/main/catalog.json?cache=1"},
+    SETTINGS | {"access_token": "synthetic"},
+])
+def test_invalid_or_declined_installer_choice_is_off(tmp_path, settings):
+    write_settings(tmp_path, settings)
+    assert community.CommunitySettings.for_desktop() is None
+
+
+def test_installer_can_enable_then_disable_community(tmp_path):
+    write_settings(tmp_path, SETTINGS | {"portal": SETTINGS["portal"] + "/"})
+    settings = community.CommunitySettings.for_desktop()
+    assert (settings.portal, settings.catalog) == (SETTINGS["portal"], SETTINGS["catalog"])
+    write_settings(tmp_path, {"enabled": False})
+    assert community.CommunitySettings.for_desktop() is None
+
+
+def test_partial_config_is_disabled_and_windows_utf8_file_is_supported(tmp_path):
+    write_settings(tmp_path, SETTINGS)
+    path = tmp_path / "IconPress" / "community.json"
+    path.write_text('{"enabled": true,', encoding="utf-8")
+    assert community.CommunitySettings.for_desktop() is None
+    path.write_text(json.dumps(SETTINGS), encoding="utf-8-sig")
+    assert community.CommunitySettings.for_desktop().portal == SETTINGS["portal"]
 
 
 def test_seed_search():
@@ -81,19 +129,63 @@ def test_opt_in(editing, tmp_path, monkeypatch):
 
 
 @pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Tk opt-in")
-def test_browser(app, monkeypatch):
+def test_disabled_community_has_no_controls_or_requests(app, monkeypatch):
+    browser, fetch = Mock(), Mock()
+    monkeypatch.setattr("webbrowser.open", browser)
+    monkeypatch.setattr(community, "load_shared", fetch)
+    assert not hasattr(app, "community_button")
+    assert app.open_community() is None
+    window = app.open_creator()
+    try:
+        assert not hasattr(window, "community_button")
+        assert window.share_community() is None
+        browser.assert_not_called()
+        fetch.assert_not_called()
+    finally:
+        window.close()
+
+
+@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Tk opt-in")
+def test_shared_refresh_removes_listing_and_disables_links(request, tmp_path, monkeypatch):
+    from iconpress.clients.windows import community_window
+
+    class InlineWorker:
+        def __init__(self, target, daemon):
+            self.target = target
+
+        def start(self):
+            self.target()
+
+    item = community.SharedListing.parse_shared({
+        "id": "a" * 64, "filename": "asset.zip", "zip_sha256": "b" * 64,
+        "listing": {"title": "Shared icon", "creator": "Ada", "url": "https://ada.itch.io/icons",
+                    "keywords": ["circle"], "license": "CC0-1.0"},
+        "provenance": {"version": 1, "license": itch.CC0_URL, "image_sha256": "c" * 64,
+                       "source": {"kind": "text-only"}},
+    })
+    write_settings(tmp_path, SETTINGS)
     browser = Mock()
     monkeypatch.setattr("webbrowser.open", browser)
-    app.query.set("dog playing poker")
+    monkeypatch.setattr(community_window, "Thread", InlineWorker)
+    fetch = Mock(side_effect=[(2, [(item, "Shared catalog")]), (3, [])])
+    monkeypatch.setattr(community, "load_shared", fetch)
+    app = request.getfixturevalue("app")
+    assert hasattr(app, "community_button")
+    fetch.assert_not_called()
     window = app.open_community()
     try:
-        assert window.selected()[0].title == "Against All Odds"
-        window.visit.invoke()
-        browser.assert_called_once_with("https://iconpressuser.itch.io/against-all-odds")
-        window.query.set("nonexistent")
+        window.window.after_cancel(window.poll_timer)
+        window.poll()
+        assert window.selected()[0].title == "Shared icon"
+        fetch.assert_called_once_with(SETTINGS["catalog"], SETTINGS["portal"])
+        window.license_button.invoke()
+        browser.assert_called_once_with("https://community.example.com/license/" + item.id)
+        window.refresh_button.invoke()
+        window.window.after_cancel(window.poll_timer)
+        window.poll()
+        assert window.selected()[0] is None
+        assert window.license_button.instate(["disabled"])
         assert window.visit.instate(["disabled"])
-        assert app.session.results is None
-        app.service.search.assert_not_called()
     finally:
         window.window.destroy()
 
@@ -103,7 +195,7 @@ def test_guided_setup(app, monkeypatch):
     from iconpress.clients.windows.itch_setup import SetupGuide
     browser = Mock(return_value=True)
     monkeypatch.setattr("webbrowser.open", browser)
-    parent = app.open_community().window
+    parent = tk.Toplevel(app.root)
     url = tk.StringVar(parent, "artist/original")
     guide = SetupGuide(parent, url)
     browser.assert_not_called()
@@ -129,12 +221,11 @@ def test_guided_setup(app, monkeypatch):
 
 @pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Tk opt-in")
 def test_guide_without_account_or_generation(app, monkeypatch):
+    from iconpress.clients.windows.itch_setup import SetupGuide
+
     browser = Mock(return_value=False)
     monkeypatch.setattr("webbrowser.open", browser)
-    window = app.open_community()
-    window.setup.invoke()
-    guide = window.window.grab_current()
-    assert guide.title() == "Set up itch.io sharing"
+    guide = SetupGuide(app.root)
+    assert guide.window.title() == "Set up itch.io sharing"
     browser.assert_not_called()
-    guide.destroy()
-    window.window.destroy()
+    guide.window.destroy()

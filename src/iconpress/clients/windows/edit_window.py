@@ -6,7 +6,7 @@ import queue
 import threading
 import webbrowser
 import tkinter as tk
-from tkinter import ttk
+from tkinter import filedialog, messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
 
 from PIL import Image, ImageTk
@@ -16,6 +16,7 @@ from iconpress.clients.windows.provider_setup import GOOGLE_IMAGE_MODELS, OPENAI
 from iconpress.credentials.store import CredentialError
 from iconpress.domain.editing import ImageEditConfig, LOCAL_PRESETS
 from iconpress.services.advisor import display
+from iconpress.services.community_pack import NOTICE
 from iconpress.services.editing import EditingError
 
 
@@ -95,6 +96,11 @@ class EditWindow:
             self.share_button = ttk.Button(save, text="Share on itch.io...", state="disabled",
                                            style="Accent.TButton", command=self.share)
             self.share_button.pack(side="right", padx=6)
+        self.community_portal = parent.community_settings.portal if parent.community_settings else ""
+        if self.community_portal:
+            self.community_button = ttk.Button(save, text="Share to Community...", state="disabled",
+                                               command=self.share_community)
+            self.community_button.pack(side="right", padx=6)
         comparison = ttk.Frame(frame)
         comparison.pack(fill="both", expand=True)
         self.image_labels = []
@@ -280,6 +286,9 @@ class EditWindow:
         self.options_button.configure(state=state)
         if self.creating:
             self.share_button.configure(state=state)
+        if self.community_portal:
+            eligible = (state == "normal" and self.result and self.service.community_candidate(self.result.handle))
+            self.community_button.configure(state="normal" if eligible else "disabled")
 
     def share(self):
         if self.creating and self._current_result() and self.valid() and not self.busy:
@@ -288,6 +297,34 @@ class EditWindow:
                 return ShareWindow(self)
             except EditingError as exc:
                 self.message.set(str(exc))
+
+    def share_community(self):
+        if not self._current_result() or not self.valid() or self.busy or not self.community_portal:
+            return
+        accepted = messagebox.askyesno("Release artwork under CC0 1.0", NOTICE + "\n\n"
+                                      "Do you have the rights to share this artwork, and do you accept CC0?",
+                                      parent=self.window)
+        if not accepted:
+            return
+        suggested = f"IconPress-Community-{self.result.handle[:8]}.zip"
+        path = filedialog.asksaveasfilename(parent=self.window, initialfile=suggested,
+                                            defaultextension=".zip", filetypes=[("ZIP archive", "*.zip")])
+        if not path:
+            return
+        handle = self.result.handle
+        self._set_busy(True)
+        self.message.set("Preparing the CC0 ZIP and checking source provenance...")
+
+        def work():
+            try:
+                saved = self.service.export_community(handle, self.preferences, path, consent=accepted,
+                                                      context_valid=self.valid)
+                self.events.put(("community-exported", saved))
+            except Exception as exc:
+                message = str(exc) if isinstance(exc, EditingError) else "Could not save the Community ZIP."
+                self.events.put(("error", message))
+
+        self.parent.executor.submit(work)
 
     def quick_save(self):
         if not self._current_result() or self.busy or not self.valid():
@@ -341,6 +378,9 @@ class EditWindow:
                 self.metadata.set(f"Local edit: {value.requested_model} (1024 x 1024)" if value.provider == "local" else f"Provider: {value.provider}. Requested model: {value.requested_model}. Reported model: {value.reported_model or 'not reported'}.")
                 self.message.set("Image generated. Review the output and provider terms before sharing." if self.creating else "Image edit completed. Review both images; export rechecks the source and current eligibility.")
                 self._save_state("normal")
+            elif kind == "community-exported":
+                self.message.set(f"Saved {value.name}. Upload it to a free public itch.io project, then post its filename in the Community portal.")
+                webbrowser.open(self.community_portal)
             elif kind == "exported":
                 self.message.set("Export complete: " + str(value))
                 show_saved(self.window, value)

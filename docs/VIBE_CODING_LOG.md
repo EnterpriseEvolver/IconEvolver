@@ -824,3 +824,62 @@ Rechecked the unsigned federal111 EXE and the local Preview 1 ZIP against their 
 Created `output/pdf/IconPress-Preview-2-Windows-Installation-Guide.pdf` with ReportLab, checked its page count, filename text and link targets with pypdf, then rendered with PDFium and inspected the one-page layout. The guide covers downloading, extracting, launching, checking the signature and reporting feedback. `Get-FileHash` reproduced the E116 ZIP digest and all recorded build-source hashes. `Get-AuthenticodeSignature` returned Valid with a timestamp certificate for the staged EXE. The extracted build's 16 offline checks are recorded in the prior E116 run on the development PC.
 
 Uploaded the existing signed ZIP, SHA-256 sidecar and new PDF to a GitHub draft targeting `d29dcf2999ff3e7ad1b27c7052e0a30bb10ec974`. Compared all three uploaded asset sizes and SHA-256 digests to the local files, then published `v0.5.0-preview.2` as a pre-release and verified the published state and links with `gh release view`. Used GitHub release assets for downloads and kept `dist/` ignored. No source branch push or changes to Preview 1.
+
+## E118 - Shared Community publishing and moderation
+
+Created `feature/community-catalog` from `master`. Added `services/community_pack.py` and Windows Community export and refresh controls. Implemented the private WSGI publisher in `src/iconpress/community_server` with itch.io OAuth and archive verification, SQLite roles and audit history, GitHub App catalog synchronization, and public license pages. The Community catalog records checksums and source provenance for CC0 uploads. Desktop refresh verifies the current generation with the publisher before displaying the GitHub snapshot.
+
+Offline tests used synthetic artwork and mocked provider responses. They covered a second client's refresh after publishing, exact CC0 remix checks, OAuth state and PKCE, contributor withdrawal, grant and revocation, moderator hide and restore, refusal of stale snapshots, archive download host allowlisting, and GitHub App write scope. The setup and live acceptance steps are in `docs/COMMUNITY_CATALOG.md`. No credentials, live provider writes, deployment, release, commit or push.
+
+Verification: ICONPRESS_TEST_TK=1 with .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp build/pytest-community-full --tb=short passed all 533 tests. The focused Community, itch.io and editing suite passed 79 tests with four Tk opt-in skips in the headless run. After adding the private audit assertion, all five publisher tests passed again. uv lock --check --offline and git diff --check passed. An initial attempt used the restricted default pytest temp directory and failed during setup. Repeating under the workspace build directory resolved it.
+
+## E119 - Explicit Community opt-in and first-pass threat model
+
+Kept the work on feature/community-catalog. Windows now loads the local user's Community JSON at startup and exposes sharing and discovery only for an explicit opt-in with valid HTTPS and GitHub endpoints. Standalone itch.io sharing saves and uploads packs without creating Community listings. The WSGI factory and sync command require separate server opt-in before opening SQLite or loading the GitHub key. Documented the future installer's unchecked option, the portable configuration and the Community trust boundaries and deployment risks.
+
+Ran ICONPRESS_TEST_TK=1 with .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp build/pytest-community-optin-full --tb=short. All 548 tests passed, including desktop opt-in, disabled controls and requests, moderator refresh, and publisher startup gating. The disabled sync command exited with status 1 and an activation message. uv lock --check --offline and git diff --check passed. No installer build, live deployment, commit or push.
+
+## E120 - Local Windows Community testing enabled
+
+The Windows user profile had no Community opt-in file and the workspace had no live Community endpoints. Created an ignored launcher under build/community-qa with a separate opt-in profile. The launcher uses the production catalog parser and freshness check against synthetic responses. It also supplies synthetic image generation and a local sample license page. App defaults and the Windows user profile were left as found.
+
+Ran build/community-qa/launch.py --check with the project Python and Windows Tk. The Tk window selected the synthetic catalog listing and matched its ZIP checksum. Then started the interactive test session. No hosted login, publication, moderation, installer or signing was attempted.
+
+## E121 - Align Test license by URL with the results table
+
+Moved the button in src/iconpress/clients/windows/app.py to the right of the result count. The results controls and table share the layout column that ends before the scrollbar, and pagination stays over the preview pane. The license URL dialog test checks alignment to the final column before and after moving the pane divider, then exercises the button.
+
+Ran the focused Windows Tk license URL, advisor and pagination suite with 68 tests passing. Then ran ICONPRESS_TEST_TK=1 with .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp build/pytest-license-button-full --tb=short. All 548 tests passed. Opened the updated advisor through the ignored Community test launcher with --advisor. No commit, push, packaging or signing.
+
+## E122 - Remove the Advisor divider stripe
+
+In src/iconpress/clients/windows/app.py, applied an Advisor-specific paned-window style that matches the window background. The pane divider stays draggable. Sampled pixels in the running Windows Advisor above and below the table header and confirmed the background matched in both locations before and after moving the divider.
+
+The first focused test run passed the pixel check, then hit a Tcl/Tk script loading error during Advisor fixture startup. A fresh process running the Advisor, license URL and pagination tests in that order passed all 68 tests. Opened the updated Community test launcher. No commit, push, packaging or signing.
+
+## E123 - Group image and saved-export imports
+
+In src/iconpress/clients/windows/app.py, consolidated Image file and Saved IconPress export under one Import menu, using the existing file picker and saved-export folder picker. Kept the busy-state guards and updated the user guides. The Tk test checks both picker routes and a saved-export callback from an empty results table.
+
+Ran ICONPRESS_TEST_TK=1 with .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp build/pytest-import-menu-full --tb=short -x. All 549 tests passed. Opened the updated local Community test window. No commit, push, packaging or signing.
+
+## E124 - Prepare the Azure Community publisher pilot
+
+Added `deploy/community` packaging, a locked Linux Gunicorn runtime, an Ubuntu bootstrap and hardened systemd units. The bootstrap configures renewable HTTPS through Nginx, bounds request size, limits login and posting requests, and leaves the publisher disabled until activation. The application listens on VM loopback TCP 8081 and keeps SQLite on the private VM disk. Azure administration uses Run Command and reserves public ingress for TCP 80 and 443. The desktop remains outbound-only and Community still defaults to off. First-time setup requests only the itch.io profile and blocks publishing and moderation until the owner account ID is configured.
+
+Created the dedicated public `EnterpriseEvolver/IconPress-Community` repository. With approval, registered its private publisher GitHub App, installed it only on that repository with Contents read/write and generated its key. Verified that the downloaded key is outside the workspace under the Windows profile and accessible only to the user, Windows administrators and SYSTEM. Used the App to write generation 1 and read the empty `catalog.json` back from GitHub. The IconPress source repository received no commit or push.
+
+Created East US resource group `iconpress-community-pilot`, its network security group and a Standard public IP. Reserved `enterpriseevolver-iconpress-community.eastus.cloudapp.azure.com`. Azure denied automatic two-core quota for `Standard_B2ats_v2` and `Standard_B2ts_v2` with `QuotaNotAvailableForResource`. The legacy `Standard_B1s` was unavailable to this subscription in East US and the other North American regions checked. No VM or disk was created. The unused IP estimate is $3.65/month. At 730 hours per month, VM, disk and IP together would be about $12.91/month for the preferred size or $13.64/month for the Intel size, before taxes and usage charges. Kept SQLite on local disk in the deployment design because Azure App Service's built-in shared storage does not support its locking requirements.
+
+Registered the IconPress Community itch.io OAuth app with approval and verified the reserved HTTPS callback. With approval, submitted a manual two-core Basv2 East US quota request through the Azure Support API. Azure returned HTTP 202 and the Azure activity log showed the support-ticket write was accepted. The case number had not appeared in the support dashboard or API during verification. The request does not change the support plan or consent to advanced diagnostics. Live verification still requires an available VM, valid HTTPS, itch.io owner sign-in and a live post, desktop refresh and moderator hide check.
+
+Ran `ICONPRESS_TEST_TK=1` with `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp build/pytest-community-azure-tk --tb=short -x`. All 550 offline tests passed. Rebuilt the credential-free 79-file Azure archive, passed Bash syntax checks on both deployment scripts and the generated installer, and ran `git diff --check`.
+## E125 - 2026-12-17 Eastern - Escalate East US pilot compute quota
+
+In Azure Help + Support All support requests, no prior pilot case was open. Azure CLI REST list agreed, and an exact GET for iconpress-community-eastus-vm-quota returned ResourceNotFound. Checked az monitor activity-log list at the prior ticket resource scope. Microsoft.Support/supportTickets/write was Accepted at 04:35:08 UTC on December 17 and reached Failed at 04:35:24 UTC with ResourceOperationFailure and nested InvalidSupportPlan. The Developer plan could not create the case through that API.
+
+Used the signed-in portal's Service and subscription limits (quotas) path on Azure subscription 1. Submitted one request through Compute-VM (cores-vCPUs) subscription limit increases, Resource Manager, East US, Basv2 Series, new total 2, regional deployment and immediate planned use of 2. Used existing email contact, declined advanced diagnostics and made no support-plan changes. Azure created case 2612170040000960 and displayed Open, independently confirmed by Azure CLI REST. The portal assigns the generic title “Quota request for Compute-VM (cores-vCPUs) subscription limit increases.” Uploaded a private note titled “Manual East US Basv2 quota review for two vCPUs” specifying one Standard_B2ats_v2 Linux VM and requesting manual review. It referenced the automated Basv2 3bebcd03-dc75-4feb-b53d-0ef3e1f3f3de and Bsv2 b3caae9a-15a5-4bb2-ae09-b9d1c81cba4a requests and their QuotaNotAvailableForResource outcome. Azure reported the attachment upload succeeded.
+
+Azure CLI vm list-usage confirmed East US regional vCPUs 0 used of 10 and Basv2 0 used of 0 after submission. Resource list returned only the existing NSG iconpress-community-web and Standard public IP iconpress-community-address. The IP is unattached and retains enterpriseevolver-iconpress-community.eastus.cloudapp.azure.com. The only custom inbound allow is TCP 80 and 443. No VM or disk was provisioned. No deployment, HTTPS verification, secret transfer or owner sign-in occurred. No application or deployment code changed. Existing test evidence remains E124.
+
+Azure Cost Management returned HTTP 429 on both pilot resource-group and filtered subscription actual-cost queries, so posted pilot charges could not be verified. Azure home displayed $29.00 for the subscription month to date, separate from the pilot-specific estimate. IP creation completed at 04:13:24 UTC on December 17. Based on the previously recorded $0.005/hour estimate, the sole billable pilot resource is approximately $3.65 per 730-hour month. Deployment remains gated on a live Basv2 limit of at least two.

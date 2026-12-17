@@ -122,6 +122,19 @@ def test_url_dialog(sample, tmp_path, monkeypatch, tk_root):
         dialog.run.invoke()
         finish(app, lambda: dialog.closed and not app.busy)
         assert "Policy eligible" in app.tree.item("0", "values")
+        split = app.tree.master.master
+        initial_sash = split.sashpos(0)
+        for sash in (initial_sash, initial_sash + 60):
+            split.sashpos(0, sash)
+            app.root.update_idletasks()
+            x, _, width, _ = app.tree.bbox("0", "status")
+            column_end = app.tree.winfo_rootx() + x + width
+            button = app.license_url_button
+            assert abs(button.winfo_rootx() + button.winfo_width() - column_end) <= 2
+            assert button.winfo_rootx() > app.result_label.winfo_rootx()
+            assert button.winfo_rooty() < app.tree.winfo_rooty()
+            assert abs((button.winfo_rooty() + button.winfo_height() / 2)
+                       - (app.result_label.winfo_rooty() + app.result_label.winfo_height() / 2)) <= 1
         assert app.edit_button.instate(["!disabled"])
         model.assert_called_once()
         app.license_url_button.invoke()

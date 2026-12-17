@@ -111,13 +111,17 @@ def test_resume(source, monkeypatch):
     from test_advisor_ui import finish
     from iconpress.clients.windows import internal_window as ui
     from iconpress.clients.windows.app import AdvisorApp
+    from iconpress.services.community import CommunitySettings
+    settings = CommunitySettings("https://community.example.com", "https://raw.githubusercontent.com/test/catalog/main/catalog.json")
+    monkeypatch.setattr(CommunitySettings, "for_desktop", lambda: settings)
     root = tk.Tk()
     app = AdvisorApp(root)
     try:
         root.update()
-        a, b = app.import_image_button, app.create_button
-        assert a.winfo_rootx() < b.winfo_rootx() and a.winfo_rooty() == b.winfo_rooty()
-        assert a["style"] == b["style"] == "Accent.TButton"
+        a, b = app.import_menu_button, app.create_button
+        assert a.winfo_rootx() < b.winfo_rootx()
+        assert abs((a.winfo_rooty() + a.winfo_height() / 2) - (b.winfo_rooty() + b.winfo_height() / 2)) <= 1
+        assert a["style"] == "Accent.TMenubutton" and b["style"] == "Accent.TButton"
         root.geometry("1080x760")
         root.update_idletasks()
         community, library_button = app.community_button, app.library_button

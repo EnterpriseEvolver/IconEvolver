@@ -136,7 +136,7 @@ new folder only after final authorization; existing destinations are refused.
   the whole edit with blurred edge fill. Crop fills the frame from the center.
   Transparent regions are composited on a dark neutral background. In Teams,
   choose Video effects > Add new and upload this PNG alone.
-- Re-export saved edit accepts a complete M5 export folder. The app checks
+- **Import… > Saved IconPress export…** accepts a complete M5 export folder. The app checks
   hashes, source and policy again and writes to a new folder. Use only your own
   trusted exports. Hashes detect accidental changes and do not authenticate the
   person who created a bundle. Imported provider history is marked in provenance.

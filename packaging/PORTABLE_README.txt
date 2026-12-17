@@ -6,15 +6,16 @@ when present. The single-file edition unpacks its runtime at startup.
 Right-click the EXE and use Send to > Desktop (create shortcut).
 Keep earlier versions in separate folders. Do not overwrite your M3 demo.
 
-Open Search Community Creations (itch.io) > Set up itch.io for the
-publishing guide. Browsing does not require an account or generation.
-Complete verification in your own browser. You can also start from
-Share on itch.io > Guided setup after generating a new image.
+Community starts off. To enable it, use the desktop opt-in file and the
+public endpoints supplied by your Community operator. The Community setup
+guide in the project repository describes the file format.
+For standalone itch.io sharing, generate an image and open
+Share on itch.io > Project help. Complete itch.io verification in your browser.
 
 Windows may warn about an unknown publisher. Verify the ZIP hash against
 the builder's trusted copy before launching. Follow your computer's policy.
 
-Import image... edits a local PNG or JPEG (up to 10 MB and 16 megapixels).
+Import > Image file edits a local PNG or JPEG (up to 10 MB and 16 megapixels).
 Confirm private or internal editing rights and save a new folder with a PNG,
 ICO and self-reported permission record. No public license is issued.
 Convert SVG to PNG before importing. Apply changes previews your local edit.
@@ -23,6 +24,8 @@ for each paid request. Check your organization's rules and provider terms.
 Save draft keeps an unencrypted copy including metadata and settings in
 %LOCALAPPDATA%/IconPress/images.db. Resume from My images and confirm rights
 again. AI results open separately and can be saved as new drafts.
+Import > Saved IconPress export reopens a complete export folder and
+rechecks the source before writing new formats with its license notices.
 
 Find & modify searches online for free. Try Commons direct with red panda.
 Only eligible results can be saved or edited. Check source rights and notices.

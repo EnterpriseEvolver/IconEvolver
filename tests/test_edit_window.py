@@ -335,7 +335,7 @@ def test_share_from_scratch(editor, tmp_path, monkeypatch):
     app.create_button.invoke()
     creator = app.editor_window
     creator.prompt.set("Synthetic poker dog")
-    assert creator.share_button["style"] == app.community_button["style"] == "Accent.TButton"
+    assert creator.share_button["style"] == "Accent.TButton"
     assert creator.share_button.instate(["disabled"])
     creator.generate()
     finish_edit(creator)
@@ -355,10 +355,7 @@ def test_share_from_scratch(editor, tmp_path, monkeypatch):
     upload.assert_not_called()
     assert dialog.include.get() and dialog.title.get() == "Poker Dog"
     assert dialog.send["text"] == "Save ZIP & open itch.io..."
-    assert "poker" in dialog.keywords.get()
-    dialog.keywords.set("my tags")
     dialog.title.set("Against all odds")
-    assert dialog.keywords.get() == "my tags"
     dialog.url.set("bob/pack")
     assert dialog.credit.get() == "bob"
     dialog.remember_project()
@@ -374,6 +371,7 @@ def test_share_from_scratch(editor, tmp_path, monkeypatch):
     finish(app, lambda: not dialog.busy)
     upload.assert_called_once()
     assert dialog.heading == "Upload accepted by itch.io"
+    assert not (tmp_path / "community").exists()
     assert not dialog.consent.get()
     dialog.close()
     again = creator.share()

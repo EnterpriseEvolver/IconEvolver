@@ -1,15 +1,63 @@
-"""Offline discovery only. A listing is never an advisor asset or license decision."""
+"""Community discovery. A listing is never an advisor asset or license decision."""
 from dataclasses import asdict, dataclass
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
+from secrets import token_hex
 from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from iconpress.domain.intent import bounded_text
 from iconpress.services import itch
+from iconpress.services.community_pack import MAX_CATALOG, MAX_LISTINGS, parse_receipt, positive_id, sha256_id
 
 CATALOG = Path(__file__).with_name("community.json")
+FILENAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_. -]{0,119}\.zip")
+CATALOG_URL = re.compile(r"https://raw\.githubusercontent\.com/[A-Za-z0-9_-]+/"
+                         r"[A-Za-z0-9_.-]+/[A-Za-z0-9_-]+/catalog\.json")
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def publishing_origin(value):
+    if not isinstance(value, str) or not re.fullmatch(r"https://[a-z0-9-]+(?:\.[a-z0-9-]+)+/?", value):
+        raise ValueError("Community portal requires an HTTPS origin.")
+    return value.rstrip("/")
+
+
+def catalog_url(value):
+    if (not isinstance(value, str) or not CATALOG_URL.fullmatch(value)
+            or urlsplit(value).path.split("/")[2] in {".", ".."}):
+        raise ValueError("Community requires a raw GitHub catalog URL.")
+    return value
+
+
+@dataclass(frozen=True)
+class CommunitySettings:
+    portal: str
+    catalog: str
+
+    def __post_init__(self):
+        object.__setattr__(self, "portal", publishing_origin(self.portal))
+        catalog_url(self.catalog)
+
+    @classmethod
+    def for_desktop(cls):
+        folder = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "IconPress"
+        try:
+            config = _read(folder / "community.json", 4096)
+            if isinstance(config, dict) and config.get("enabled") is True:
+                if set(config) == {"enabled", "portal", "catalog"}:
+                    return cls(config["portal"], config["catalog"])
+        except (OSError, ValueError, RecursionError):
+            pass
+        return None
 
 
 def _words(value):
@@ -46,6 +94,54 @@ class Listing:
             json.dump(asdict(self), stream, ensure_ascii=False, indent=2)
 
 
+@dataclass(frozen=True)
+class SharedListing(Listing):
+    id: str = ""
+    filename: str = ""
+    zip_sha256: str = ""
+    provenance: dict | None = None
+
+    @classmethod
+    def parse_shared(cls, data):
+        if (not isinstance(data, dict) or set(data) != {"id", "listing", "filename", "zip_sha256", "provenance"}
+                or not sha256_id(data["id"]) or not sha256_id(data["zip_sha256"])
+                or not isinstance(data["filename"], str) or not FILENAME.fullmatch(data["filename"])):
+            raise ValueError("Invalid shared listing.")
+        item = Listing.parse(data["listing"])
+        return cls(item.title, item.creator, item.url, item.keywords, item.license, data["id"], data["filename"],
+                   data["zip_sha256"], parse_receipt(data["provenance"]))
+
+
+def parse_shared_catalog(raw):
+    if len(raw) > MAX_CATALOG:
+        raise ValueError("Shared catalog size exceeded.")
+    data = json.loads(raw)
+    if (not isinstance(data, dict) or set(data) != {"schema", "generation", "listings"}
+            or type(data["schema"]) is not int or data["schema"] != 1
+            or not positive_id(data["generation"]) or not isinstance(data["listings"], list)
+            or len(data["listings"]) > MAX_LISTINGS):
+        raise ValueError("Invalid shared catalog.")
+    items = [SharedListing.parse_shared(row) for row in data["listings"]]
+    if len({item.id for item in items}) != len(items):
+        raise ValueError("Duplicate shared catalog listing.")
+    return data["generation"], [(item, "Shared catalog") for item in items]
+
+
+def load_shared(url, origin, *, opener=None):
+    """Fetch a fresh snapshot. Never reuse failed or older downloads as listings."""
+    request = Request(catalog_url(url) + "?refresh=" + token_hex(12),
+                      headers={"Cache-Control": "no-cache", "User-Agent": "IconPress"})
+    freshness = Request(publishing_origin(origin) + "/catalog-generation", headers={"Cache-Control": "no-cache"})
+    opener = opener or build_opener(NoRedirect()).open
+    with opener(request, timeout=8) as response:
+        generation, listings = parse_shared_catalog(response.read(MAX_CATALOG + 1))
+    with opener(freshness, timeout=8) as response:
+        current = json.loads(response.read(32))
+    if not positive_id(current) or current != generation:
+        raise ValueError("The public catalog is waiting for its latest update.")
+    return generation, listings
+
+
 def prepare(title, creator, url, keywords):
     try:
         return Listing.parse(dict(title=title, creator=creator, url=url, license="CC0-1.0",
@@ -69,7 +165,7 @@ def _read(path, limit):
         raw = stream.read(limit + 1)
     if len(raw) > limit:
         raise ValueError("Catalog size exceeded.")
-    return json.loads(raw.decode("utf-8"))
+    return json.loads(raw.decode("utf-8-sig"))
 
 
 def load():

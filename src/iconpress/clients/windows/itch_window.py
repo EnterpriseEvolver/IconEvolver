@@ -60,8 +60,6 @@ class ShareWindow:
         self.manual = tk.BooleanVar(win, False)
         self.consent = tk.BooleanVar(win)
         self.include = tk.BooleanVar(win, True)
-        self.last_tags = itch.keywords(self.title.get())
-        self.keywords = tk.StringVar(win, self.last_tags)
         self.status = tk.StringVar(win)
         self.controls = []
 
@@ -103,14 +101,11 @@ class ShareWindow:
         title_field = field("Image title", self.title)
         title_field.focus_set()
         title_field.select_range(0, "end")
-        self.title.trace_add("write", self.title_changed)
         self.picker = field("itch.io project", self.url, ("Remember", self.remember_project))
         self.project_row = self.picker.master
         self.url.trace_add("write", self.project_changed)
         self.picker.bind("<<ComboboxSelected>>", self.select_project)
         field("Public name / alias", self.credit)
-        self.tags = field("Search keywords", self.keywords)
-        note("Review suggested prompt words before sharing. Keywords help you search on this PC.")
         ttk.Separator(box).pack(fill="x", pady=5)
         self.upload_hint = tk.StringVar(win)
         ttk.Label(box, textvariable=self.upload_hint, wraplength=wrap, justify="left").pack(anchor="w", pady=4)
@@ -145,7 +140,7 @@ class ShareWindow:
         self.exe.trace_add("write", self.update_uploader)
         self.include.trace_add("write", self.update_uploader)
         self.update_uploader()
-        for value in (self.title, self.credit, self.keywords, self.include, self.exe, self.manual):
+        for value in (self.title, self.credit, self.include, self.exe, self.manual):
             value.trace_add("write", lambda *_: self.consent.set(False))
         ttk.Button(actions, text="Cancel", command=self.close).pack(side="left")
 
@@ -167,11 +162,6 @@ class ShareWindow:
         except (OSError, webbrowser.Error):
             pass
         self.status.set("Open https://itch.io/dashboard in your browser.")
-
-    def title_changed(self, *_):
-        if self.keywords.get() == self.last_tags:
-            self.last_tags = itch.keywords(self.title.get())
-            self.keywords.set(self.last_tags)
 
     def project_changed(self, *_):
         self.consent.set(False)
@@ -223,7 +213,7 @@ class ShareWindow:
 
     def update_uploader(self, *_):
         sharing = self.include.get()
-        for widget in (*self.project_row.winfo_children()[1:], self.tags, self.tool_button, self.manual_choice, self.setup):
+        for widget in (*self.project_row.winfo_children()[1:], self.tool_button, self.manual_choice, self.setup):
             widget.configure(state="normal" if sharing else "disabled")
         self.status.set("")
         ready = itch.valid_tool(self.exe.get())
@@ -233,7 +223,7 @@ class ShareWindow:
             self.manual_choice.pack_forget()
         if not sharing:
             action = "Save ZIP only..."
-            hint = "Local copy only. No website opens, nothing is uploaded and no Community entry is created."
+            hint = "Saves a ZIP on this PC."
         elif ready and not self.manual.get():
             action = "Upload collection to itch.io"
             hint = ("Butler will upload the whole collection to the selected project. "
@@ -274,10 +264,10 @@ class ShareWindow:
             return
         title, credit, url, exe = (v.get().strip() for v in (self.title, self.credit, self.url, self.exe))
         consent = self.consent.get()
-        keywords = self.keywords.get() if self.include.get() else None
-        if not self.include.get():
+        sharing = self.include.get()
+        if not sharing:
             url = ""
-        if self.include.get() and not url:
+        if sharing and not url:
             self.status.set("Choose a project or paste its public URL. Use Project help to create one.")
             return
         if not title or not credit:
@@ -286,7 +276,7 @@ class ShareWindow:
         if not consent:
             self.status.set("Review CC0 and tick the permission box to continue.")
             return
-        if not local or keywords is not None:
+        if sharing or not local:
             try:
                 url = itch.project_url(url)
             except itch.ShareError as exc:
@@ -308,7 +298,7 @@ class ShareWindow:
         def work():
             try:
                 message = editor.service.share_creation(self.handle, editor.preferences, title, credit, consent,
-                    url=url, exe=exe, destination=destination, context_valid=editor.valid, community_keywords=keywords)
+                    url=url, exe=exe, destination=destination, context_valid=editor.valid)
                 if url:
                     try:
                         itch.remember(credit, url, exe)
@@ -376,8 +366,6 @@ class ShareWindow:
                 line("Wait for processing. Verify that the new download appears on the project page.")
             line("Review the description, CC0 and AI disclosure. To share, select Public and Save. "
                  "Check the download from a signed-out browser. IconPress cannot verify visibility.")
-            if "Listed in Community" in message:
-                line("To propose this for the shared IconPress catalog, use Save listing for review in Community.")
         ttk.Label(panel, textvariable=self.status, wraplength=wrap, justify="left").pack(anchor="w", pady=8)
         buttons = ttk.Frame(panel)
         buttons.pack(fill="x")

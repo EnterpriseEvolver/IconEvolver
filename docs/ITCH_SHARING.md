@@ -10,11 +10,11 @@ Use **Create from scratch → Share on itch.io** after generating an image. Shar
 - **Upload collection to itch.io** uses Butler when available. An update to an already public project may be visible immediately. Select **Upload in browser** to use the manual route instead.
 - **Save ZIP only** makes a local copy without opening a browser or adding a listing.
 
-Review the download and project description, check the AI disclosure, then select Public and Save when ready. Check the download while signed out. IconPress cannot confirm public visibility. Community entries stay local until curated for distribution.
+Review the download and project description, check the AI disclosure, then select Public and Save when ready. Check the download while signed out to confirm public visibility.
 
-## Guided setup in 0.5.0 Community
+## Guided setup for standalone itch.io sharing
 
-Open **Search Community Creations (itch.io) > Set up itch.io** before generating an image, or **Share on itch.io > Project help** afterward. Choose any tab to skip completed steps. The guide opens links in your default browser only when you click. IconPress does not sign in, check account status or solve challenges.
+After generating an image, open **Share on itch.io > Project help**. Choose any tab to skip completed steps. The guide opens links in your default browser when you click. Complete sign-in and any account verification in your browser.
 
 1. [Register on itch.io](https://itch.io/register) and choose the option to distribute content, or sign in with an existing account.
 2. Verify the email before uploading. For repeated human checks, keep the same browser profile open and check that JavaScript and cookies work on itch.io. See [Cloudflare challenge help](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/challenge-pages/resolve-challenge/) or [itch.io support](https://itch.io/support).
@@ -24,7 +24,7 @@ Open **Search Community Creations (itch.io) > Set up itch.io** before generating
 ## Fill the form faster
 
 - Choose an existing **itch.io project** from the drop-down or paste its public URL. IconPress suggests the account handle for a blank public name. Edit it and click **Remember** to save the pair. Successful uploads and ZIP saves with a valid project also remember it. The picker stores up to 100 recent projects on this PC, including the last project from the older settings format. It does not sign into your account or fetch your online project list. Use **Project help > Open dashboard** to find a project you haven't saved.
-- The starter title uses up to six common visual words from the prompt, matched locally against a fixed vocabulary. If none match, it uses a short image fingerprint. Review the public title before sharing. The keywords follow the title until you edit them.
+- The starter title uses up to six common visual words from the prompt, matched locally against a fixed vocabulary. If none match, it uses a short image fingerprint. Review the public title before sharing.
 - **Save ZIP & open itch.io** works without Butler. Upload the resulting file through your itch.io dashboard. **Direct upload setup** explains how to get Butler and select the local file. IconPress checks the saved selection and the active version in the [itch desktop app](https://itch.io/docs/butler/installing). It does not bundle, download or run Butler during detection. Finding it does not verify sign-in. Click **Direct upload setup** to review or change the selected program before publishing.
 
 ## Set up once
@@ -57,7 +57,7 @@ Keep a backup of `%LOCALAPPDATA%\IconPress\itch`. It contains settings and a SQL
 
 If the upload times out or the app closes during a push, check the dashboard before retrying. A server update can succeed even if local confirmation failed. Check your login and project URL. A successful push does not confirm that processing is complete or the page is public.
 
-## Discover artwork in IconPress Community
+## Bundled catalog in older builds
 
 Choose **Search  Community Creations  (itch.io)** beside **Create from scratch**. If you typed a description, the window starts with those words. Choose **Show all** to browse. Try **dog playing poker**, **handstand** or **IconPressUser** to find *Against All Odds*. The search matches all words across title, creator and keywords, ignoring punctuation, word order and case. It runs locally without an API key. Select **Open on itch.io** to see the artwork, check current terms and download from the creator.
 
@@ -72,3 +72,5 @@ Once the project is public, select the local entry and choose **Save listing for
 ### Maintainer review
 
 Check the public project URL, credits, AI disclosure, downloadable item, creator consent and CC0 statement for that specific image. Review keywords for relevance and personal information. Add the reviewed JSON object to the array in [community.json](../src/iconpress/services/community.json) and run the Community tests before distributing a new build. Keep project, title and creator combinations unique. Remove stale or withdrawn links in subsequent builds. Older offline copies retain their bundled entries.
+
+The steps above describe the older bundled catalog. In builds with the [shared Community catalog](COMMUNITY_CATALOG.md), Community is off until the Windows user opts in. **Share to Community** uses the configured publisher. **Share on itch.io** saves a ZIP or uploads to the creator's own itch.io project.

@@ -1,0 +1,34 @@
+[Unit]
+Description=IconPress Community publisher
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+User=iconpress-community
+Group=iconpress-community
+WorkingDirectory=/opt/iconpress-community
+EnvironmentFile=/etc/iconpress-community/publisher.env
+Environment=PYTHONPATH=/opt/iconpress-community/src
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=ICONPRESS_COMMUNITY_DB=/var/lib/iconpress-community/catalog.sqlite3
+Environment=ICONPRESS_COMMUNITY_GITHUB_KEY_PATH=%d/github-app.pem
+LoadCredential=github-app.pem:/etc/iconpress-community/github-app.pem
+StateDirectory=iconpress-community
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/iconpress-community/.venv/bin/gunicorn --bind 127.0.0.1:8081 --workers 1 --threads 2 --timeout 90 --limit-request-line 4096 iconpress.community_server.__main__:create_app()
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

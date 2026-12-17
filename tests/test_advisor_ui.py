@@ -48,6 +48,43 @@ def finish(app, predicate):
     app.root.update()
 
 
+def test_import_menu_opens_the_corresponding_picker(app, tmp_path, monkeypatch):
+    from iconpress.clients.windows import app as advisor
+
+    export_folder = tmp_path / "prior-export"
+    output_folder = tmp_path / "reformatted"
+    image_picker = MagicMock(return_value="")
+    folder_picker = MagicMock(return_value=str(export_folder))
+    formats = MagicMock(side_effect=lambda parent, on_save: on_save(output_folder, "fit"))
+    reexport = MagicMock()
+    monkeypatch.setattr(advisor.filedialog, "askopenfilename", image_picker)
+    monkeypatch.setattr(advisor.filedialog, "askdirectory", folder_picker)
+    monkeypatch.setattr(advisor, "choose_formats", formats)
+    monkeypatch.setattr(app, "export_saved", reexport)
+
+    assert app.selected() is None
+    assert app.import_menu_button.instate(["!disabled"])
+    assert app.import_menu.entrycget(0, "label") == "Image file…"
+    app.import_menu.invoke(0)
+    image_picker.assert_called_once()
+    folder_picker.assert_not_called()
+
+    assert app.import_menu.entrycget(1, "label") == "Saved IconPress export…"
+    app.import_menu.invoke(1)
+    folder_picker.assert_called_once()
+    image_picker.assert_called_once()
+    formats.assert_called_once()
+    reexport.assert_called_once_with(str(export_folder), output_folder, "fit")
+
+    app.busy = True
+    app._busy_controls(True)
+    assert app.import_menu_button.instate(["disabled"])
+    app.import_menu.invoke(0)
+    app.import_menu.invoke(1)
+    image_picker.assert_called_once()
+    folder_picker.assert_called_once()
+
+
 def test_image_terms_and_optional_export_context(app):
     assert app.terms_box.current() == 0
     assert str(app.terms_box["state"]) == "readonly"

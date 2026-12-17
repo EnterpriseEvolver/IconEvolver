@@ -1,0 +1,325 @@
+"""Offline Community posting and moderation with synthetic artwork and providers."""
+from dataclasses import replace
+from contextlib import closing
+from hashlib import sha256
+from io import BytesIO
+from urllib.parse import parse_qs, urlencode, urlsplit
+from unittest.mock import Mock
+from zipfile import ZipFile
+
+import pytest
+
+from test_editing import editing
+from test_advisor import record
+from iconpress.community_server import __main__ as server
+from iconpress.community_server.providers import Itch, ProviderError
+from iconpress.community_server.store import CatalogStore
+from iconpress.community_server.web import Publisher
+from iconpress.domain.verification import fingerprint
+from iconpress.services import community, community_pack, itch
+from iconpress.services.editing import EditingError
+
+ORIGIN = "https://community.example.com"
+RAW = "https://raw.githubusercontent.com/test/community/main/catalog.json"
+FORM = dict(title="Synthetic icon", creator="Tester", project="https://tester.itch.io/icons",
+            filename="test.zip", keywords="circle, orange", consent="yes")
+
+
+@pytest.mark.parametrize("flag", [None, "0", "true"])
+def test_publisher_requires_independent_server_opt_in(tmp_path, monkeypatch, flag):
+    database = tmp_path / "private.db"
+    monkeypatch.setenv("ICONPRESS_COMMUNITY_DB", str(database))
+    monkeypatch.setenv("ICONPRESS_COMMUNITY_PORTAL", ORIGIN)
+    if flag is None:
+        monkeypatch.delenv("ICONPRESS_COMMUNITY_SERVER_ENABLED", raising=False)
+    else:
+        monkeypatch.setenv("ICONPRESS_COMMUNITY_SERVER_ENABLED", flag)
+    db, github = Mock(), Mock()
+    monkeypatch.setattr(server, "CatalogStore", db)
+    monkeypatch.setattr(server, "GitHubCatalog", github)
+    with pytest.raises(server.PublisherDisabled):
+        server.create_app()
+    db.assert_not_called()
+    github.assert_not_called()
+    assert not database.exists()
+
+
+def test_publisher_honors_configured_https_origin_and_catalog_repository(tmp_path, monkeypatch):
+    origin = "https://custom.example.com"
+    database = tmp_path / "private.db"
+    for name, value in {
+        "SERVER_ENABLED": "1", "PORTAL": origin + "/", "REPO": "test/custom-catalog", "BRANCH": "main",
+        "OWNER_ID": "31", "GITHUB_APP_ID": "32", "GITHUB_INSTALLATION_ID": "33", "DB": str(database),
+        "GITHUB_KEY_PATH": str(tmp_path / "app.pem"), "ITCH_CLIENT_ID": "synthetic-client",
+    }.items():
+        monkeypatch.setenv("ICONPRESS_COMMUNITY_" + name, value)
+    github = Mock()
+    monkeypatch.setattr(server, "GitHubCatalog", github)
+    publisher = server.create_app()
+    assert publisher.origin == origin and publisher.itch.callback == origin + "/oauth/callback"
+    assert database.exists() and publisher.store.role(31) == "owner"
+    assert github.call_args.args[3:5] == ("test/custom-catalog", "main")
+
+
+def test_identity_setup_uses_profile_only_and_guards_writes(tmp_path):
+    provider = Itch("client", ORIGIN + "/oauth/callback", Mock(), profile_only=True)
+    assert parse_qs(urlsplit(provider.authorize_url("state", "verifier")).query)["scope"] == ["profile:me"]
+    store = CatalogStore(tmp_path / "identity.db", None)
+    app = Publisher(store, provider, Mock(), ORIGIN, identity_only=True)
+    browser, csrf = login(app, 31)
+    meta, page = call(app, cookie=browser)
+    assert meta["status"] == 200 and b"itch.io account 31" in page and b"Post to Community" not in page
+    meta, _ = call(app, "/post", values=FORM | {"csrf": csrf}, cookie=browser)
+    assert meta["status"] == 403
+    provider.http.json.assert_not_called()
+    app.github.publish.assert_not_called()
+
+
+def call(app, path="/", *, values=None, cookie="", origin=ORIGIN):
+    request = urlsplit(path)
+    data = urlencode(values or {}).encode()
+    metadata = {}
+    env = {"REQUEST_METHOD": "POST" if values is not None else "GET", "PATH_INFO": request.path,
+           "QUERY_STRING": request.query, "HTTP_COOKIE": cookie, "HTTP_ORIGIN": origin,
+           "CONTENT_LENGTH": str(len(data)), "CONTENT_TYPE": "application/x-www-form-urlencoded",
+           "wsgi.input": BytesIO(data)}
+
+    def start(status, headers):
+        metadata.update(status=int(status.split()[0]), headers=dict(headers))
+
+    return metadata, b"".join(app(env, start))
+
+
+class GitHub:
+    raw = b""
+    broken = False
+
+    def publish(self, raw):
+        if self.broken:
+            raise ProviderError("synthetic failure")
+        self.raw = raw
+
+
+class ItchMock:
+    def __init__(self, raw):
+        self.raw = raw
+
+    def archive(self, token, project, filename):
+        assert token == "synthetic-access-token"
+        assert project == FORM["project"] and filename == FORM["filename"]
+        return 17, self.raw
+
+
+def login(app, account):
+    key, csrf = f"synthetic-session-{account}", f"synthetic-csrf-{account}"
+    app.sessions.put(key, (account, "synthetic-access-token", csrf), 60)
+    return f"__Host-iconpress={key}", csrf
+
+
+def test_post_other_install_and_moderator_remove(editing, tmp_path):
+    service, item, prefs, config, editor, *_ = editing
+    editor.create.return_value = editor.edit.return_value
+    result = service.create(prefs, "synthetic private prompt", config)
+    pack = service.export_community(result.handle, prefs, tmp_path / "test.zip", consent=True)
+    github = GitHub()
+    app = Publisher(CatalogStore(tmp_path / "state.db", 1), ItchMock(pack.read_bytes()), github, ORIGIN)
+    author, csrf = login(app, 2)
+    mod, mod_csrf = login(app, 3)
+    owner, owner_csrf = login(app, 1)
+    response, _ = call(app, "/post", values=FORM | {"csrf": csrf}, cookie=author, origin="https://other.example.com")
+    assert response["status"] == 403
+    response, _ = call(app, "/post", values=FORM | {"csrf": csrf, "consent": "no"}, cookie=author)
+    assert response["status"] == 400
+    response, _ = call(app, "/post", values=FORM | {"csrf": csrf}, cookie=author)
+    assert response["status"] == 200
+
+    def desktop_fetch(request, timeout):
+        if request.full_url.startswith(RAW):
+            return BytesIO(github.raw)
+        response, data = call(app, "/catalog-generation")
+        assert response["status"] == 200
+        return BytesIO(data)
+
+    first_snapshot, rows = community.load_shared(RAW, ORIGIN, opener=desktop_fetch)
+    listing, label = rows[0]
+    assert listing.zip_sha256 == sha256(pack.read_bytes()).hexdigest()
+    assert label == "Shared catalog" and listing.title == FORM["title"]
+    assert b"synthetic private prompt" not in github.raw and b"synthetic-access-token" not in github.raw
+    response, license_page = call(app, "/license/" + listing.id)
+    assert response["status"] == 200 and b"CC0 1.0 Universal" in license_page
+    assert listing.zip_sha256.encode() in license_page
+    values = {"id": listing.id, "reason": "Abuse report", "csrf": mod_csrf}
+    response, _ = call(app, "/hide", values=values, cookie=mod)
+    assert response["status"] == 403
+    response, _ = call(app, "/grant", values={"account": "3", "csrf": owner_csrf}, cookie=owner)
+    assert response["status"] == 200
+
+    github.broken = True
+    response, body = call(app, "/hide", values=values, cookie=mod)
+    assert response["status"] == 200 and b"waiting to sync" in body
+    assert call(app, "/license/" + listing.id)[0]["status"] == 404
+    with pytest.raises(ValueError, match="latest update"):
+        community.load_shared(RAW, ORIGIN, opener=desktop_fetch)
+    github.broken = False
+    reopened = CatalogStore(tmp_path / "state.db", 1)
+    assert reopened.try_sync(github)
+    with closing(reopened.connect()) as db:
+        audit = db.execute("SELECT actor, reason FROM audit WHERE action='hide' AND target=?", (listing.id,)).fetchone()
+        assert tuple(audit) == (3, "Abuse report")
+    generation, rows = community.load_shared(RAW, ORIGIN, opener=desktop_fetch)
+    assert generation > first_snapshot and rows == []
+    assert b"Abuse report" not in github.raw
+    assert call(app, "/post", values=FORM | {"csrf": csrf}, cookie=author)[0]["status"] == 400
+
+    assert call(app, "/restore", values=values, cookie=mod)[0]["status"] == 200
+    assert len(community.load_shared(RAW, ORIGIN, opener=desktop_fetch)[1]) == 1
+    assert call(app, "/revoke", values={"account": "3", "csrf": owner_csrf}, cookie=owner)[0]["status"] == 200
+    assert call(app, "/hide", values=values, cookie=mod)[0]["status"] == 403
+    assert call(app, "/withdraw", values={"csrf": csrf, "id": listing.id}, cookie=author)[0]["status"] == 200
+    assert call(app, "/restore", values=values | {"csrf": owner_csrf}, cookie=owner)[0]["status"] == 200
+    assert community.load_shared(RAW, ORIGIN, opener=desktop_fetch)[1] == []
+
+
+def test_exact_cc0_remix_and_other_eligible_license_rejected(editing, tmp_path):
+    service, item, prefs, config, *_ = editing
+    alternate = service.generate(item, prefs, "Modify", config)
+    path = tmp_path / "test.zip"
+    with pytest.raises(EditingError, match="Commons CC0"):
+        service.export_community(alternate.handle, prefs, path, consent=True)
+    uri = itch.CC0_URL
+    asset = replace(item.asset, license_code="cc0", license_version="1.0", declared_license_uri=uri,
+                    normalized_license_uri=uri)
+    evidence = replace(item.evidence, asset_fingerprint=fingerprint(asset), license_uri=uri)
+    item = replace(item, asset=asset, evidence=evidence)
+    service.verifier.verify.return_value = evidence
+    result = service.generate(item, prefs, "Modify", config)
+    with pytest.raises(EditingError, match="CC0 consent"):
+        service.export_community(result.handle, prefs, path, consent=False)
+    service.verifier.verify.return_value = replace(evidence, revision=evidence.revision + 1)
+    with pytest.raises(EditingError, match="Source changed"):
+        service.export_community(result.handle, prefs, path, consent=True)
+    service.verifier.verify.return_value = evidence
+    service.export_community(result.handle, prefs, path, consent=True)
+    receipt = community_pack.read_pack(path.read_bytes())
+    assert receipt["source"] == {"kind": "commons-remix", "page_id": evidence.page_id,
+                                 "revision": evidence.revision, "media_sha1": evidence.media_sha1}
+    seen = []
+    github = GitHub()
+    app = Publisher(CatalogStore(tmp_path / "state.db", 1), ItchMock(path.read_bytes()), github, ORIGIN,
+                    verify_source=seen.append)
+    author, csrf = login(app, 2)
+    assert call(app, "/post", values=FORM | {"csrf": csrf}, cookie=author)[0]["status"] == 200
+    assert seen == [receipt["source"]]
+    corrupted = BytesIO()
+    with ZipFile(path) as saved, ZipFile(corrupted, "w") as bad:
+        for filename in saved.namelist():
+            bad.writestr(filename, b"false claim" if filename == "LICENSE.txt" else saved.read(filename))
+    with pytest.raises(ValueError, match="differs"):
+        community_pack.read_pack(corrupted.getvalue())
+
+
+def test_oauth_uses_pkce_and_bound_one_time_state(tmp_path):
+    class OAuthHttp:
+        def json(self, url, **kwargs):
+            if url.endswith("/oauth/token"):
+                submitted = parse_qs(kwargs["data"].decode())
+                assert submitted["code"] == ["fake-code"] and len(submitted["code_verifier"][0]) >= 43
+                return 200, {"access_token": "synthetic-access-token"}
+            assert url.endswith("/profile")
+            assert kwargs["headers"]["Authorization"] == "Bearer synthetic-access-token"
+            return 200, {"user": {"id": 72, "username": "fake"}}
+
+    provider = Itch("client", ORIGIN + "/oauth/callback", OAuthHttp())
+    app = Publisher(CatalogStore(tmp_path / "state.db", 72), provider, GitHub(), ORIGIN)
+    launch, _ = call(app, "/login")
+    query = parse_qs(urlsplit(launch["headers"]["Location"]).query)
+    assert query["code_challenge_method"] == ["S256"]
+    assert set(query["scope"][0].split()) == {"profile:me", "profile:games", "game:view:uploads"}
+    key = launch["headers"]["Set-Cookie"].split(";")[0]
+    callback = "/oauth/callback?" + urlencode({"state": query["state"][0], "code": "fake-code"})
+    assert call(app, callback)[0]["status"] == 403
+    signed_in, _ = call(app, callback, cookie=key)
+    assert signed_in["status"] == 303
+    session_cookie = signed_in["headers"]["Set-Cookie"]
+    assert "Secure; HttpOnly; SameSite=Lax" in session_cookie and "fake-code" not in session_cookie
+    assert b"account 72 (owner)" in call(app, "/", cookie=session_cookie.split(";")[0])[1]
+    assert call(app, callback, cookie=key)[0]["status"] == 403
+
+
+def test_itch_download_drops_oauth_header_and_blocks_other_hosts():
+    class DownloadHttp:
+        redirect = "https://cdn.example.itch.zone/object"
+
+        def json(self, url, headers):
+            assert headers == {"Authorization": "Bearer user-token"}
+            if url.endswith("/profile/games"):
+                return 200, {"games": [{"url": FORM["project"], "published": True, "min_price": 0, "id": 10}]}
+            assert url.endswith("/games/10/uploads")
+            return 200, {"uploads": [{"id": 20, "filename": FORM["filename"], "game_id": 10,
+                                     "size": 3, "storage": "hosted", "type": "default"}]}
+
+        def request(self, url, *, headers=None, limit):
+            assert limit == community_pack.MAX_PACK
+            if url == "https://api.itch.io/uploads/20/download":
+                assert headers == {"Authorization": "Bearer user-token"}
+                return 302, {"Location": self.redirect}, b""
+            assert url == "https://cdn.example.itch.zone/object" and headers is None
+            return 200, {}, b"zip"
+
+    http = DownloadHttp()
+    adapter = Itch("client", ORIGIN + "/oauth/callback", http)
+    assert adapter.archive("user-token", FORM["project"], FORM["filename"]) == (20, b"zip")
+    http.redirect = "https://cdn.itch.zone.other.example/zip"
+    with pytest.raises(ProviderError, match="approved CDN"):
+        adapter.archive("user-token", FORM["project"], FORM["filename"])
+
+
+def test_github_app_only_updates_catalog_repository(tmp_path):
+    import base64
+    import json
+
+    pytest.importorskip("cryptography")
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import padding, rsa
+    from iconpress.community_server.providers import GitHubCatalog
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    pem = tmp_path / "mock-key.pem"
+    pem.write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                      serialization.NoEncryption()))
+    old = b'{"schema":1,"generation":1,"listings":[]}'
+    new = b'{"schema":1,"generation":2,"listings":[]}'
+
+    class GitHubHttp:
+        raw = old
+        writes = 0
+
+        def json(self, url, *, allowed, headers, method="GET", data=None):
+            auth = headers["Authorization"].removeprefix("Bearer ")
+            if url.endswith("/app/installations/10/access_tokens"):
+                assert method == "POST"
+                assert json.loads(data) == {"repositories": ["community"], "permissions": {"contents": "write"}}
+                header, payload, signature = auth.split(".")
+                key.public_key().verify(base64.urlsafe_b64decode(signature + "=="), f"{header}.{payload}".encode(),
+                                        padding.PKCS1v15(), hashes.SHA256())
+                return 201, {"token": "catalog-writer"}
+            assert auth == "catalog-writer"
+            path = "https://api.github.com/repos/test/community/contents/catalog.json"
+            if method == "GET":
+                assert url == path + "?ref=main"
+                return 200, {"content": base64.b64encode(self.raw).decode(), "type": "file", "sha": "current-blob"}
+            body = json.loads(data)
+            assert url == path and method == "PUT" and body["sha"] == "current-blob"
+            assert body["branch"] == "main"
+            self.raw = base64.b64decode(body["content"])
+            self.writes += 1
+            return 200, {}
+
+    http = GitHubHttp()
+    adapter = GitHubCatalog("100", 10, pem, "test/community", "main", http)
+    adapter.publish(new)
+    adapter.publish(new)
+    assert http.raw == new and http.writes == 1
+    with pytest.raises(ProviderError, match="newer generation"):
+        adapter.publish(old)
+    assert http.writes == 1

@@ -15,7 +15,7 @@ IconPress combines Openverse discovery, exact-file Commons corroboration and det
 
 Choose a file or enter a description to start.
 
-- **Import image...** opens a separate local-first editor for private or internal artwork.
+- **Import…** opens an image file for local editing or a saved IconPress export folder for re-export.
 
 - **Find & modify** searches existing images and checks their licenses. Pressing Enter also starts this search. Select an eligible result to edit it.
 - **Create from scratch** opens a text-only prompt for review. No search or source image is needed. Only the paid Generate button sends it to the image provider.
@@ -24,7 +24,7 @@ Choose a file or enter a description to start.
 
 [See the editor with synthetic artwork](docs/screenshots/internal-editor92.png)
 
-1. Choose **Import image...** and select a single-frame PNG, JPG or JPEG up to
+1. Choose **Import… > Image file…** and select a single-frame PNG, JPG or JPEG up to
    10 MB and 16 megapixels. For SVG, export a PNG from your design application first.
 2. Enter the owner or organization. Optionally include an approval ticket or
    asset reference. These values are saved in plain text, so omit secrets.
@@ -97,7 +97,7 @@ shortcut and choose **Properties > Shortcut > Change Icon > Browse**.
 The Teams background fits the whole image with blurred edges. Use **Teams options** in the editor for a center crop or to skip Teams. In Teams
 select **Video effects > Add new** and upload **teams-background.png**.
 Only upload the PNG. The full folder contains the original, prompt and notices.
-To reuse a prior result, choose **Re-export saved edit** and select the
+To reuse a prior result, choose **Import… > Saved IconPress export…** and select the
 complete export folder. Keep the original use and notice preferences.
 Formatting runs locally, with online source rechecks and no paid generation.
 

@@ -19,6 +19,7 @@ from PIL import Image, ImageTk
 from iconpress.domain.verification import Preferences
 from iconpress.domain.intent import ReasoningConfig
 from iconpress.services.advisor import AdvisorError, AdvisorService, AdvisorSession, display
+from iconpress.services.community import CommunitySettings
 from iconpress.services.search_plan import plan_search, variants
 from iconpress.services import license_review
 from iconpress.policy.federal import STATUTE, verified_agency
@@ -76,6 +77,7 @@ class AdvisorApp:
         self.session = AdvisorSession(self.service.policy_loader)
         self.intent_service = intent_service if intent_service is not None else IntentService()
         self.reasoning_config = None
+        self.community_settings = CommunitySettings.for_desktop()
         self.image_model = os.environ.get("ICONPRESS_IMAGE_MODEL", "")
         self.edit_service = edit_service if edit_service is not None else EditingService(
             self.service.verifier, self.service.media_fetch, self.intent_service.credentials, self.service.policy_loader)
@@ -147,15 +149,14 @@ class AdvisorApp:
         style.configure("TButton", padding=(12, 7), font=("Segoe UI", 10))
         style.configure("TRadiobutton", background="#eef3f7", font=("Segoe UI", 10))
         style.configure("Accent.TButton", foreground="white", background="#126d76")
+        style.configure("Accent.TMenubutton", foreground="white", arrowcolor="white", background="#126d76",
+                        padding=(12, 7))
+        style.configure("Advisor.TPanedwindow", background=root.cget("background"))
         style.configure("Treeview", font=("Segoe UI", 10), rowheight=64, background="white", fieldbackground="white")
         style.configure("Treeview.Heading", font=("Segoe UI", 10, "bold"), padding=7)
         top = ttk.Frame(root, padding=(20, 8))
         top.pack(fill="x")
         ttk.Label(top, text=DISPLAY_NAME, font=("Segoe UI", 23, "bold")).pack(side="left")
-        self.saved_button = ttk.Button(top, text="Re-export saved edit...", command=self.choose_saved)
-        self.saved_button.pack(side="right", padx=8)
-        self.license_url_button = ttk.Button(top, text="Test license by URL...", command=self.test_url)
-        self.license_url_button.pack(side="right", padx=8)
         self.policy_label = ttk.Label(top, text="Policy 0.4.1 · Draft")
         self.policy_label.pack(side="right")
         description = ttk.Frame(root, padding=(20, 0, 20, 8))
@@ -181,15 +182,19 @@ class AdvisorApp:
             row=1, column=0, sticky="w", pady=(4, 0))
         create = ttk.Frame(paths)
         create.grid(row=0, column=1, sticky="ew")
-        self.import_image_button = ttk.Button(create, text="Import image...", style="Accent.TButton",
-                                              command=self.import_image)
-        self.import_image_button.pack(side="left", padx=(0, 8))
+        self.import_menu_button = ttk.Menubutton(create, text="Import…", style="Accent.TMenubutton")
+        self.import_menu = tk.Menu(self.import_menu_button, tearoff=False)
+        self.import_menu.add_command(label="Image file…", command=self.import_image)
+        self.import_menu.add_command(label="Saved IconPress export…", command=self.choose_saved)
+        self.import_menu_button.configure(menu=self.import_menu)
+        self.import_menu_button.pack(side="left", padx=(0, 8))
         self.create_button = ttk.Button(create, text="Create from scratch...", style="Accent.TButton",
                                         command=self.open_creator)
         self.create_button.pack(side="left")
-        self.community_button = ttk.Button(create, text="Search Community Creations (itch.io)",
-                                           style="Accent.TButton", command=self.open_community)
-        self.community_button.pack(side="left", padx=8)
+        if self.community_settings:
+            self.community_button = ttk.Button(create, text="Search Community Creations (itch.io)",
+                                               style="Accent.TButton", command=self.open_community)
+            self.community_button.pack(side="left", padx=8)
         self.library_button = ttk.Button(create, text="My images", style="Accent.TButton", width=-1,
                                          command=self.open_library)
         self.library_button.pack(side="left")
@@ -244,8 +249,26 @@ class AdvisorApp:
         self.import_button.pack(side="left", padx=(0, 6))
         self.retry_button = ttk.Button(self.recovery, text="Retry search", command=self.search)
         self.retry_button.pack(side="right")
-        tools = ttk.Frame(root, padding=(20, 0, 20, 8))
-        tools.pack(fill="x")
+        feedback = ttk.Frame(root)
+        feedback.pack(side="bottom", fill="x", padx=20)
+        self.retry_direct = ttk.Button(feedback, text="Search Commons direct", command=self.search_commons)
+        self.error_details = ""
+        self.error_link = ttk.Label(feedback, text="Error details", cursor="hand2", takefocus=True,
+                                    foreground="#075c91", font=("Segoe UI", 10, "underline"), padding=(8, 5))
+        for event in ("<Button-1>", "<Return>", "<space>"):
+            self.error_link.bind(event, self.show_error_details)
+        self.status.trace_add("write", self._clear_error)
+        self.status_label = ttk.Label(feedback, textvariable=self.status, wraplength=740, padding=(0, 5))
+        self.status_label.pack(side="left", fill="x", expand=True)
+        split = ttk.Panedwindow(root, orient="horizontal", style="Advisor.TPanedwindow")
+        split.pack(fill="both", expand=True, padx=20, pady=(0, 10))
+        left, right_pane = ttk.Frame(split), ttk.Frame(split)
+        split.add(left, weight=3)
+        split.add(right_pane, weight=2)
+        left.columnconfigure(0, weight=1)
+        left.rowconfigure(1, weight=1)
+        tools = ttk.Frame(left, padding=(0, 0, 0, 8))
+        tools.grid(row=0, column=0, sticky="ew")
         ttk.Label(tools, text="Show").pack(side="left", padx=(0, 6))
         self.filter_button = ttk.Menubutton(tools, width=34)
         self.filter_menu = tk.Menu(self.filter_button, tearoff=False)
@@ -263,30 +286,23 @@ class AdvisorApp:
         self.filter_button.bind("<Enter>", self._schedule_filter_tip)
         for event in ("<Leave>", "<ButtonPress>", "<KeyPress>", "<Destroy>"):
             self.filter_button.bind(event, self._hide_filter_tip, add="+")
-        self.more = ttk.Frame(tools)
+        self.license_url_button = ttk.Button(tools, text="Test license by URL...", command=self.test_url)
+        self.license_url_button.pack(side="right")
+        self.result_label = ttk.Label(tools, textvariable=self.result_message, width=1)
+        self.result_label.pack(side="left", fill="x", expand=True, padx=(0, 8))
+        self.result_label.bind("<Configure>", lambda event: self.result_label.configure(wraplength=event.width))
+        pagination = ttk.Frame(right_pane, padding=(0, 0, 0, 8))
+        pagination.pack(fill="x")
+        pagination.pack_propagate(False)
+        tools.bind("<Configure>", lambda event: pagination.configure(height=event.height))
+        right = ttk.Frame(right_pane)
+        right.pack(fill="both", expand=True)
+        self.more = ttk.Frame(pagination)
         self.more_buttons = []
         for count in (20, 50):
             button = ttk.Button(self.more, text=f"Load {count} more", command=lambda n=count: self.load_more(n))
             button.pack(side="left", padx=(6, 0))
             self.more_buttons.append(button)
-        self.result_label = ttk.Label(tools, textvariable=self.result_message, wraplength=400)
-        self.result_label.pack(side="left")
-        feedback = ttk.Frame(root)
-        feedback.pack(side="bottom", fill="x", padx=20)
-        self.retry_direct = ttk.Button(feedback, text="Search Commons direct", command=self.search_commons)
-        self.error_details = ""
-        self.error_link = ttk.Label(feedback, text="Error details", cursor="hand2", takefocus=True,
-                                    foreground="#075c91", font=("Segoe UI", 10, "underline"), padding=(8, 5))
-        for event in ("<Button-1>", "<Return>", "<space>"):
-            self.error_link.bind(event, self.show_error_details)
-        self.status.trace_add("write", self._clear_error)
-        self.status_label = ttk.Label(feedback, textvariable=self.status, wraplength=740, padding=(0, 5))
-        self.status_label.pack(side="left", fill="x", expand=True)
-        split = ttk.Panedwindow(root, orient="horizontal")
-        split.pack(fill="both", expand=True, padx=20, pady=(0, 10))
-        left, right = ttk.Frame(split), ttk.Frame(split)
-        split.add(left, weight=3)
-        split.add(right, weight=2)
         self.tree = ttk.Treeview(left, columns=("title", "source", "license", "status"), selectmode="browse", height=6)
         self.tree.heading("#0", text="Preview")
         self.tree.column("#0", width=72, minwidth=65, stretch=False)
@@ -295,8 +311,8 @@ class AdvisorApp:
             self.tree.column(name, width=width, minwidth=70)
         scroll = ttk.Scrollbar(left, command=self.tree.yview)
         self.tree.configure(yscrollcommand=scroll.set)
-        scroll.pack(side="right", fill="y")
-        self.tree.pack(fill="both", expand=True)
+        scroll.grid(row=1, column=1, sticky="ns")
+        self.tree.grid(row=1, column=0, sticky="nsew")
         self.tree.tag_configure("eligible", foreground="#08635b")
         self.tree.tag_configure("review", foreground="#8a5600")
         self.tree.tag_configure("blocked", foreground="#a12639")
@@ -580,7 +596,9 @@ class AdvisorApp:
 
     def _busy_controls(self, busy):
         self.restore_button.configure(state="disabled" if busy or self.editing_active or not self.original_description else "normal")
-        for button in (*self.more_buttons, self.license_url_button, self.library_button, self.import_image_button, self.import_button, self.browser_button, self.retry_button, self.search_button, self.interpret_button, self.ai_settings_button, self.saved_button, self.review_box, self.create_button):
+        for button in (*self.more_buttons, self.license_url_button, self.library_button, self.import_menu_button,
+                       self.import_button, self.browser_button, self.retry_button, self.search_button,
+                       self.interpret_button, self.ai_settings_button, self.review_box, self.create_button):
             button.configure(state="disabled" if busy or self.editing_active else "normal")
 
     def update_intent_label(self):
@@ -1117,7 +1135,7 @@ class AdvisorApp:
         results = self.session.results
         if not self.busy:
             if results and results.pages:
-                self.more.pack(side="right", before=self.result_label)
+                self.more.pack(side="right")
                 for button in self.more_buttons:
                     button.configure(state="disabled" if self.editing_active else "normal")
             else:
@@ -1359,8 +1377,10 @@ class AdvisorApp:
         return choose_image(self)
 
     def open_community(self):
+        if self.community_settings is None:
+            return
         from iconpress.clients.windows.community_window import CommunityWindow
-        return CommunityWindow(self.root, self.query.get() if self.query_edited else "")
+        return CommunityWindow(self.root, self.community_settings, self.query.get() if self.query_edited else "")
 
     def open_creator(self):
         if self.busy or self.editing_active:
