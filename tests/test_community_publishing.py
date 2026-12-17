@@ -110,12 +110,12 @@ class GitHub:
 
 
 class ItchMock:
-    def __init__(self, raw):
-        self.raw = raw
+    def __init__(self, raw, filename=FORM["filename"]):
+        self.raw, self.filename = raw, filename
 
     def archive(self, token, project, filename):
         assert token == "synthetic-access-token"
-        assert project == FORM["project"] and filename == FORM["filename"]
+        assert project == FORM["project"] and filename == self.filename
         return 17, self.raw
 
 
@@ -280,6 +280,32 @@ def test_oauth_uses_pkce_and_bound_one_time_state(tmp_path):
     assert b'name="consent" value="yes" required' in form
     assert app.store.public_listings() == []
     assert call(app, callback, cookie=key)[0]["status"] == 403
+
+
+def test_prefill_from_hosted_community_zip(editing, tmp_path):
+    _, _, _, _, adapter, *_ = editing
+    title = "Early 20th Century Dogs playing Billards"
+    tags = community_pack.suggested_keywords("dogs playing billards", "watercolor picture")
+    details = community_pack.draft_details(title, tags)
+    filename = title.replace(" ", "-") + "-12345678.zip"
+    assert community_pack.draft_filename_matches(title, filename)
+    assert not community_pack.draft_filename_matches(title, "IconPress-Community-12345678.zip")
+    raw = community_pack.make_pack(adapter.edit.return_value, {"kind": "text-only"}, draft=details)
+    with ZipFile(BytesIO(raw)) as archive:
+        assert community_pack.DRAFT_FILE in archive.namelist()
+    github = GitHub()
+    app = Publisher(CatalogStore(tmp_path / "state.db", 1), ItchMock(raw, filename), github, ORIGIN)
+    author, csrf = login(app, 2)
+    fields = FORM | {"title": "Old title", "filename": filename, "csrf": csrf, "consent": ""}
+    fill = fields | {"fill_zip": "yes"}
+    assert call(app, "/post", values=fill, cookie=author, origin="https://other.example")[0]["status"] == 403
+    meta, page = call(app, "/post", values=fill, cookie=author)
+    assert meta["status"] == 200
+    assert title.encode() in page and b"dogs, playing, billards, watercolor" in page
+    assert b'name="consent" value="yes" required' in page
+    assert not app.store.public_listings()
+    assert call(app, "/post", values=fields, cookie=author)[0]["status"] == 400
+    assert call(app, "/post", values=fields | {"title": title, "consent": "yes"}, cookie=author)[0]["status"] == 200
 
 
 @pytest.mark.parametrize("host", ["cdn.example.itch.zone",

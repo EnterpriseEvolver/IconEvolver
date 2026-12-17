@@ -1,5 +1,7 @@
 # Current development state
 
+- E146 - IconPress 0.5.9-M6 names Community ZIPs from the reviewed image title and includes `community-draft.json` with public title and keywords. The publisher can recover the details from a hosted ZIP without posting it. All 564 source tests and 16 extracted Windows smoke checks passed. The local preview is unsigned. The live Azure publisher requires the update before it can accept the new ZIPs. Rollout approval is pending.
+
 - E145 - IconPress 0.5.8-M6 uses the supplied brand ICO for the executable, default Windows shortcut and Tk windows. The main header uses its 32 px frame. All 563 offline tests and 16 extracted Windows smoke checks passed. All seven icon frames in the executable match the supplied ICO. The preview ZIP is unsigned.
 
 - E144 - IconPress 0.5.7-M6 adds Edit in My Images. Finished library artwork opens in Edit and export with the saved image on the left. Saving a revision adds a new entry, and revisions of reserved brand artwork remain blocked from Community. Private drafts open in the private editor. All 563 offline tests and 16 extracted Windows smoke checks passed. The preview ZIP is unsigned.

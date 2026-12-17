@@ -7,7 +7,7 @@ from tkinter import messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from iconpress.clients.windows.export_options import choose_community_zip, community_saved_message
+from iconpress.clients.windows.export_options import choose_community_zip, community_saved_message, review_community_details
 from iconpress.clients.windows.internal_window import InternalWindow
 from iconpress.services import image_library as library
 from iconpress.services.advisor import display
@@ -124,15 +124,22 @@ class LibraryWindow:
         if item not in self.artwork:
             self.message.set("Private drafts lack Community provenance. Save a text-only creation or a verified Commons CC0 edit to My Images.")
             return
-        title = self.tree.item(item, "text")
-        path = choose_community_zip(self.window, title)
+        try:
+            title, keywords = self.app.edit_service.library_community_suggestions(int(item))
+        except (EditingError, library.LibraryError) as exc:
+            self.message.set(str(exc))
+            return
+        details = review_community_details(self.window, title, keywords)
+        if not details:
+            return
+        path = choose_community_zip(self.window, details["title"])
         if not path:
             return
         self.busy = True
         self.update_selection()
         self.message.set("Checking provenance and preparing the Community ZIP...")
         future = self.app.executor.submit(self.app.edit_service.export_library_community, int(item), path,
-                                          consent=True, context_valid=lambda: not self.app.closed)
+                                          consent=True, details=details, context_valid=lambda: not self.app.closed)
 
         def poll():
             if not future.done():
@@ -148,7 +155,7 @@ class LibraryWindow:
                 self.message.set("Could not save the Community ZIP. Check your connection and destination.")
             else:
                 origin = self.app.community_settings.portal if self.app.community_settings else ""
-                self.message.set(community_saved_message(saved, origin, title))
+                self.message.set(community_saved_message(saved, origin, details))
         self.window.after(50, poll)
 
     def close(self):

@@ -12,10 +12,11 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from iconpress.domain.intent import bounded_text
 from iconpress.services import itch
-from iconpress.services.community_pack import MAX_CATALOG, MAX_LISTINGS, parse_receipt, positive_id, sha256_id
+from iconpress.services.community_pack import (
+    FILENAME, MAX_CATALOG, MAX_LISTINGS, draft_title, parse_receipt, positive_id, sha256_id, suggested_keywords,
+)
 
 CATALOG = Path(__file__).with_name("community.json")
-FILENAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_. -]{0,119}\.zip")
 CATALOG_URL = re.compile(r"https://raw\.githubusercontent\.com/[A-Za-z0-9_-]+/"
                          r"[A-Za-z0-9_.-]+/[A-Za-z0-9_-]+/catalog\.json")
 
@@ -64,20 +65,19 @@ def _words(value):
     return set(re.findall(r"[^\W_]+", value.casefold()))
 
 
-def community_draft_url(origin, filename, title=""):
+def community_draft_url(origin, filename, title="", *, keywords=None):
     """Open a review form using only publishable labels and the ZIP basename."""
     if not FILENAME.fullmatch(filename):
         raise ValueError("Use an itch.io-compatible ZIP filename.")
     if not title:
         stem = re.sub(r"-[0-9a-f]{8}$", "", filename[:-4])
         title = re.sub(r"[-_]+", " ", stem).strip().title()
-    title = re.sub(r"\.(?:jpe?g|png)$", "", title.strip(), flags=re.IGNORECASE)[:90].strip()
-    words = re.findall(r"[^\W_]+", title.casefold())
-    keywords = list(dict.fromkeys(word for word in words if 2 < len(word) <= 40 and word not in
-                                  {"the", "and", "for", "from", "image", "iconpress", "community", "generated"}))
+    title = draft_title(title)
+    if keywords is None:
+        keywords = suggested_keywords(title) or ("artwork",)
     return publishing_origin(origin) + "/?" + urlencode({
         "title": title or "Community artwork", "filename": filename,
-        "keywords": ", ".join(keywords[:8] or ["artwork"])})
+        "keywords": ", ".join(keywords)})
 
 
 @dataclass(frozen=True)

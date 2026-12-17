@@ -241,6 +241,7 @@ def test_save_to_community_beside_library_saves_verified_remix(editor, tmp_path,
     from dataclasses import replace
     from urllib.parse import parse_qs, urlsplit
     from iconpress.clients.windows import export_options
+    from iconpress.clients.windows import edit_window
     from iconpress.domain.verification import fingerprint
     from iconpress.services import community as shared, community_pack, itch
 
@@ -271,7 +272,9 @@ def test_save_to_community_beside_library_saves_verified_remix(editor, tmp_path,
         finish_edit(window)
         assert community.instate(["!disabled"]), window.message.get()
         consent = MagicMock(side_effect=[False, True])
-        path = tmp_path / "community.zip"
+        review = MagicMock(side_effect=lambda parent, title, keywords: community_pack.draft_details(title, keywords))
+        monkeypatch.setattr(edit_window, "review_community_details", review)
+        path = tmp_path / (community_pack.title_slug(window.artwork_title(90)) + "-test.zip")
         choose_path = MagicMock(return_value=str(path))
         browser = MagicMock(return_value=True)
         monkeypatch.setattr(export_options.messagebox, "askyesno", consent)
@@ -281,7 +284,9 @@ def test_save_to_community_beside_library_saves_verified_remix(editor, tmp_path,
         choose_path.assert_not_called()
         community.invoke()
         finish_edit(window)
-        assert community_pack.read_pack(path.read_bytes())["source"] == {
+        receipt, details = community_pack.read_pack(path.read_bytes(), include_draft=True)
+        assert details["title"] == community_pack.draft_title(window.artwork_title(90))
+        assert receipt["source"] == {
             "kind": "commons-remix", "page_id": evidence.page_id, "revision": evidence.revision,
             "media_sha1": evidence.media_sha1}
         if configured:

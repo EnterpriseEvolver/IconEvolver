@@ -295,10 +295,10 @@ class EditingService:
         return isinstance(artifact, GeneratedImage) or (isinstance(artifact, EditedAsset)
             and artifact.evidence.provider == "wikimedia_commons" and artifact.evidence.license_uri == CC0_URL)
 
-    def save_community_image(self, handle, preferences, name, *, context_valid=lambda: True):
+    def save_community_image(self, handle, preferences, name, *, keywords=(), context_valid=lambda: True):
         """Save a service-issued image locally with provenance and without a CC0 dedication."""
         from PIL import Image
-        from iconpress.services.community_pack import source_receipt
+        from iconpress.services.community_pack import source_receipt, suggested_keywords
 
         with self._lock:
             artifact = self._edits.get(handle)
@@ -309,6 +309,9 @@ class EditingService:
             latest, _, policy = self._authorize_export(artifact, preferences, context_valid)
             provenance = {"source": {"kind": "text-only"}, "policy": policy.digest,
                           "sha256": artifact.result_sha256, "mime": artifact.result.mime_type}
+            tags = suggested_keywords(*keywords)
+            if tags:
+                provenance["community_keywords"] = tags
             if artifact.previous_image_sha256:
                 provenance["previous_image_sha256"] = artifact.previous_image_sha256
             if latest is not None:
@@ -355,8 +358,22 @@ class EditingService:
         except (KeyError, TypeError, ValueError, RasterError, RecursionError):
             raise EditingError("Could not verify saved Community artwork. Check the source and try again.") from None
 
-    def export_library_community(self, key, destination, *, consent, context_valid=lambda: True):
-        from iconpress.services.community_pack import make_pack
+    @staticmethod
+    def library_community_suggestions(key):
+        from iconpress.services.community_pack import draft_title, suggested_keywords
+
+        item, metadata = image_library.load_community(key)
+        try:
+            tags = json.loads(metadata).get("community_keywords", [])
+            if not isinstance(tags, list) or not all(isinstance(tag, str) for tag in tags):
+                raise ValueError
+        except (ValueError, AttributeError, RecursionError):
+            raise EditingError("The saved Community provenance is damaged.") from None
+        title = draft_title(item.name)
+        return title, suggested_keywords(title, *tags[:8]) or ("artwork",)
+
+    def export_library_community(self, key, destination, *, consent, details=None, context_valid=lambda: True):
+        from iconpress.services.community_pack import draft_filename_matches, make_pack
 
         if consent is not True or not context_valid():
             raise EditingError("Community export requires CC0 consent and an active window.")
@@ -365,7 +382,9 @@ class EditingService:
         _, _, source, mime = self._library_source(draft, metadata, policy)
         try:
             result = ImageResult(draft.source, mime, "local", "Saved Community artwork")
-            data = make_pack(result, source)
+            if details is not None and not draft_filename_matches(details["title"], Path(destination).name):
+                raise EditingError("The ZIP filename must include the image title.")
+            data = make_pack(result, source, draft=details)
             if not context_valid() or self.policy_loader().digest != policy.digest:
                 raise EditingError("The export context or policy changed before the ZIP was saved.")
             with image_library.community_export(sha256(draft.source).hexdigest()):
@@ -373,8 +392,8 @@ class EditingService:
         except (KeyError, TypeError, ValueError, RasterError, RecursionError):
             raise EditingError("Could not verify saved Community artwork. Check the source and try again.") from None
 
-    def export_community(self, handle, preferences, destination, *, consent, context_valid=lambda: True):
-        from iconpress.services.community_pack import make_pack, source_receipt
+    def export_community(self, handle, preferences, destination, *, consent, details=None, context_valid=lambda: True):
+        from iconpress.services.community_pack import draft_filename_matches, make_pack, source_receipt
 
         with self._lock:
             artifact = self._edits.get(handle)
@@ -385,7 +404,9 @@ class EditingService:
         try:
             latest, _, policy = self._authorize_export(artifact, preferences, context_valid)
             source = ({"kind": "text-only"} if latest is None else source_receipt(artifact.asset, latest, policy))
-            data = make_pack(artifact.result, source)
+            if details is not None and not draft_filename_matches(details["title"], Path(destination).name):
+                raise EditingError("The ZIP filename must include the image title.")
+            data = make_pack(artifact.result, source, draft=details)
             with self._lock:
                 if self._edits.get(handle) is not artifact or not context_valid():
                     raise EditingError("Editing context changed before the Community ZIP was saved.")

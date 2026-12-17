@@ -91,6 +91,7 @@ class AdvisorApp:
         if os.environ.get("ICONPRESS_REASONING_MODEL") or os.environ.get("ICONPRESS_REASONING_PROVIDER"):
             self.reasoning_config = self.default_intent
         self.search_plan = None
+        self.searched_text = ""
         self.intent_result = None
         self.review_keywords = tk.BooleanVar(root, False)
         self.original_description = None
@@ -803,6 +804,7 @@ class AdvisorApp:
         target = self.session.preferences if not broad or self.source.get() != "Openverse Commons" else None
         intent = self.intent_result.intent if self.intent_result and self.intent_result.intent.search_terms == query else None
         self.search_plan = plan_search(query.strip(), intent)
+        self.searched_text = query
         options = {"all_licenses": True} if broad and target else {}
         if self.intent_result is None or intent is None:
             self.intent_message.set("AI sends your description to the selected provider and may incur charges.")

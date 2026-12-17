@@ -257,17 +257,20 @@ def test_copy_to_community_from_library(editing, source, monkeypatch):
     import tkinter as tk
     from test_advisor_ui import finish
     from iconpress.clients.windows import edit_window, export_options
+    from iconpress.clients.windows import image_library as library_ui
     from iconpress.clients.windows.app import AdvisorApp
     from iconpress.services.community import CommunitySettings
 
     service, _, prefs, config, adapter, *_ = editing
     adapter.create.return_value = adapter.edit.return_value
     private = InternalEditor(source, prefs).save_draft("", "", Options())
-    path = source.with_name("Community-test.zip")
+    path = source.with_name("Dogs-playing-Billards-test.zip")
     consent = MagicMock(side_effect=[False, True])
     monkeypatch.setattr(export_options.messagebox, "askyesno", consent)
     monkeypatch.setattr(export_options.filedialog, "asksaveasfilename", lambda **_: str(path))
-    monkeypatch.setattr(edit_window.simpledialog, "askstring", lambda *_, **kw: "Community test")
+    monkeypatch.setattr(edit_window.simpledialog, "askstring", lambda *_, **kw: "Dogs playing Billards")
+    monkeypatch.setattr(library_ui, "review_community_details",
+                        lambda parent, title, keywords: community_pack.draft_details(title, keywords))
     opened = MagicMock(return_value=True)
     monkeypatch.setattr(export_options.webbrowser, "open", opened)
     root = tk.Tk()
@@ -280,7 +283,7 @@ def test_copy_to_community_from_library(editing, source, monkeypatch):
         assert editor.library_button.instate(["disabled"])
         editor.provider.set("Google")
         editor.model.set(config.model)
-        editor.prompt.set("Synthetic image")
+        editor.prompt.set("Create an original square image of dogs playing billards in watercolor")
         editor.generate()
         finish(app, lambda: not editor.busy)
         assert editor.library_button.instate(["!disabled"]), editor.message.get()
@@ -302,8 +305,12 @@ def test_copy_to_community_from_library(editing, source, monkeypatch):
         browser.copy_button.invoke()
         finish(app, lambda: not browser.busy)
         assert path.exists() and "prefilled" in browser.message.get()
-        opened.assert_called_once_with("https://community.example.com/?title=Community+test&filename=Community-test.zip&keywords=test")
-        assert community_pack.read_pack(path.read_bytes())["source"] == {"kind": "text-only"}
+        opened.assert_called_once_with("https://community.example.com/?title=Dogs+playing+Billards"
+                                       "&filename=Dogs-playing-Billards-test.zip&keywords=dogs%2C+playing%2C+billards%2C+watercolor")
+        receipt, details = community_pack.read_pack(path.read_bytes(), include_draft=True)
+        assert receipt["source"] == {"kind": "text-only"}
+        assert details == {"version": 1, "title": "Dogs playing Billards",
+                           "keywords": ["dogs", "playing", "billards", "watercolor"]}
         assert browser.edit_button.instate(["!disabled"])
         browser.edit_button.invoke()
         editor = app.editor_window

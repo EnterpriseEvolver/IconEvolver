@@ -4,40 +4,71 @@ from datetime import datetime, timezone
 from io import BytesIO
 import os
 from pathlib import Path
-import re
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
 from uuid import uuid4
 import webbrowser
 
 from PIL import Image, ImageTk
 
-from iconpress.services.community import FILENAME, community_draft_url
-from iconpress.services.community_pack import NOTICE
+from iconpress.services.community import community_draft_url
+from iconpress.services.community_pack import NOTICE, draft_details, draft_filename_matches, title_slug
 from iconpress.services.export import teams_background, TEAMS_FILE
 
 
-def choose_community_zip(parent, name="IconPress-Community"):
+class CommunityDetails(simpledialog.Dialog):
+    def __init__(self, parent, title, keywords):
+        self.suggestion = title, keywords
+        super().__init__(parent, title="Review public Community details")
+
+    def body(self, parent):
+        ttk.Label(parent, text="These fields will be included in the public ZIP.").grid(sticky="w", padx=6, pady=4)
+        self.entries = []
+        for label, value in zip(("Image title", "Keywords, separated by commas"), self.suggestion):
+            ttk.Label(parent, text=label).grid(sticky="w", padx=6)
+            entry = ttk.Entry(parent, width=62)
+            entry.insert(0, value)
+            entry.grid(sticky="ew", padx=6, pady=(0, 7))
+            self.entries.append(entry)
+        self.error = ttk.Label(parent, wraplength=420)
+        self.error.grid(sticky="w", padx=6)
+        return self.entries[0]
+
+    def validate(self):
+        title, tags = (entry.get() for entry in self.entries)
+        try:
+            self.result = draft_details(title, (tag.strip() for tag in tags.split(",") if tag.strip()))
+        except ValueError as exc:
+            self.error.configure(text=str(exc))
+            return False
+        return True
+
+
+def review_community_details(parent, title, keywords):
+    return CommunityDetails(parent, title, ", ".join(keywords)).result
+
+
+def choose_community_zip(parent, name):
     accepted = messagebox.askyesno("Release artwork under CC0 1.0", NOTICE + "\n\n"
                                    "Do you have the rights to share this artwork, and do you accept CC0?",
                                    parent=parent, default="no")
     if not accepted:
         return None
-    slug = re.sub(r"[^a-zA-Z0-9]+", "-", name).strip("-")[:80] or "IconPress-Community"
+    slug = title_slug(name)
     path = filedialog.asksaveasfilename(parent=parent, title="Save Community ZIP",
                                         initialfile=f"{slug}-{uuid4().hex[:8]}.zip", defaultextension=".zip",
                                         filetypes=[("ZIP archive", "*.zip")])
-    if path and not FILENAME.fullmatch(Path(path).name):
+    if path and not draft_filename_matches(name, Path(path).name):
         messagebox.showerror("Choose a Community ZIP filename",
-                             "Start the name with a letter or number. Use letters, numbers, spaces, dots, underscores or hyphens, followed by .zip.",
+                             f"Keep {slug} in the ZIP filename and use letters, numbers, spaces, dots, underscores or hyphens.",
                              parent=parent)
         return None
     return path
 
 
-def community_saved_message(path, origin, title=""):
+def community_saved_message(path, origin, draft):
     message = f"Saved {path.name}. Upload it to a free public itch.io project, then post it in the Community portal."
-    if origin and webbrowser.open(community_draft_url(origin, path.name, title)):
+    if origin and webbrowser.open(community_draft_url(origin, path.name, draft["title"], keywords=draft["keywords"])):
         return f"Saved {path.name}. The Community form is prefilled. Upload the ZIP to itch.io, then review and post."
     return message
 

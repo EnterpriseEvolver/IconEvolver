@@ -4,9 +4,11 @@ from hashlib import sha256
 from io import BytesIO
 import json
 import re
+import unicodedata
 from zipfile import BadZipFile, ZipFile, ZipInfo
 
 from iconpress.domain.verification import Preferences
+from iconpress.domain.intent import bounded_text
 from iconpress.policy.engine import evaluate
 from iconpress.services import itch
 from iconpress.services.raster import RasterError, decode_image
@@ -18,6 +20,54 @@ NOTICE = ("I dedicate any copyright and related rights I hold in this artwork un
           "You may copy, modify and share it, including commercially, without credit. "
           "Third-party rights may still apply.")
 PUBLIC_USE = Preferences(intended_use="commercial")
+DRAFT_FILE = "community-draft.json"
+FILENAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_. -]{0,119}\.zip")
+KEYWORD_STOP = frozenset(("the and for from image iconpress community artwork generated create generate make draw "
+                          "original square picture render illustration of with into please add use show that this").split())
+
+
+def suggested_keywords(*texts):
+    words = []
+    for text in texts:
+        clean = re.sub(r"\S*(?:@|://)\S*", " ", text[:1000])
+        words.extend(word for word in re.findall(r"[^\W_]+", clean.casefold())
+                     if 2 < len(word) <= 24 and word.isalpha() and word not in KEYWORD_STOP)
+    return tuple(dict.fromkeys(words))[:8]
+
+
+def draft_title(text):
+    text = " ".join(text.split())
+    return re.sub(r"\.(?:jpe?g|png)$", "", text, flags=re.I)[:90].strip()
+
+
+def title_slug(title):
+    ascii_title = unicodedata.normalize("NFKD", title).encode("ascii", errors="ignore").decode()
+    return re.sub(r"[^A-Za-z0-9]+", "-", ascii_title).strip("-")[:90].rstrip("-")
+
+
+def draft_details(title, keywords):
+    title = bounded_text(title, 90)
+    if not title_slug(title):
+        raise ValueError("Include a Latin letter or a number in the title for the itch.io filename.")
+    keywords = list(dict.fromkeys(bounded_text(word, 40).casefold() for word in keywords))
+    if not 1 <= len(keywords) <= 12 or any("," in word or not any(c.isalnum() for c in word) for word in keywords):
+        raise ValueError("Enter 1–12 comma-separated keywords of up to 40 characters each.")
+    return {"version": 1, "title": title, "keywords": keywords}
+
+
+def draft_filename_matches(title, filename):
+    return bool(FILENAME.fullmatch(filename) and
+                re.search(r"(?:^|-)"+re.escape(title_slug(title).casefold())+r"(?:-|$)",
+                          title_slug(filename[:-4]).casefold()))
+
+
+def draft_json(draft):
+    if not isinstance(draft, dict) or set(draft) != {"version", "title", "keywords"}:
+        raise ValueError("Invalid Community draft details.")
+    if (type(draft["version"]) is not int or draft["version"] != 1
+            or not isinstance(draft["keywords"], list) or draft_details(draft["title"], draft["keywords"]) != draft):
+        raise ValueError("Invalid Community draft details.")
+    return json.dumps(draft, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
 
 
 def sha256_id(value):
@@ -72,7 +122,10 @@ def notice(receipt):
 def zip_bytes(contents):
     output = BytesIO()
     with ZipFile(output, "w") as archive:
-        for name in ("artwork.png", "LICENSE.txt", "provenance.json"):
+        names = ("artwork.png", "LICENSE.txt", "provenance.json")
+        if DRAFT_FILE in contents:
+            names += (DRAFT_FILE,)
+        for name in names:
             entry = ZipInfo(name)
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
@@ -80,15 +133,18 @@ def zip_bytes(contents):
     return output.getvalue()
 
 
-def make_pack(result, source):
+def make_pack(result, source, *, draft=None):
     with decode_image(result.data, result.mime_type) as image:
         image.info.clear()
         png = BytesIO()
         image.save(png, "PNG")
     receipt = parse_receipt({"version": 1, "license": itch.CC0_URL, "source": source,
                              "image_sha256": sha256(png.getbuffer()).hexdigest()})
-    output = zip_bytes({"artwork.png": png.getvalue(), "LICENSE.txt": notice(receipt).encode("utf-8"),
-                        "provenance.json": json.dumps(receipt, sort_keys=True).encode("utf-8")})
+    contents = {"artwork.png": png.getvalue(), "LICENSE.txt": notice(receipt).encode("utf-8"),
+                "provenance.json": json.dumps(receipt, sort_keys=True).encode("utf-8")}
+    if draft is not None:
+        contents[DRAFT_FILE] = draft_json(draft)
+    output = zip_bytes(contents)
     if len(output) > MAX_PACK:
         raise ValueError("The Community ZIP is larger than 10 MB.")
     return output
@@ -107,7 +163,7 @@ def check_png(data):
     raise ValueError("The Community PNG contains unexpected metadata or trailing data.")
 
 
-def read_pack(raw):
+def read_pack(raw, *, include_draft=False):
     """Verify exact contents without unpacking paths to disk."""
     if len(raw) > MAX_PACK:
         raise ValueError("The Community ZIP is larger than 10 MB.")
@@ -115,7 +171,10 @@ def read_pack(raw):
     try:
         with ZipFile(BytesIO(raw)) as archive:
             files = archive.infolist()
-            if len(files) != len(limits) or {file.filename for file in files} != limits.keys():
+            names = {file.filename for file in files}
+            if DRAFT_FILE in names:
+                limits[DRAFT_FILE] = 4096
+            if len(files) != len(limits) or names != limits.keys():
                 raise ValueError("Choose an IconPress Community ZIP containing one PNG and its notices.")
             contents = {}
             for file in files:
@@ -127,6 +186,11 @@ def read_pack(raw):
                 if len(contents[file.filename]) > limit:
                     raise ValueError("Invalid Community ZIP entry.")
         receipt = parse_receipt(json.loads(contents["provenance.json"]))
+        draft = None
+        if DRAFT_FILE in contents:
+            draft = json.loads(contents[DRAFT_FILE])
+            if contents[DRAFT_FILE] != draft_json(draft):
+                raise ValueError("Use the unmodified ZIP exported by IconPress.")
         if (sha256(contents["artwork.png"]).hexdigest() != receipt["image_sha256"]
                 or contents["LICENSE.txt"] != notice(receipt).encode("utf-8")):
             raise ValueError("The image or license notice differs from the provenance record.")
@@ -138,4 +202,4 @@ def read_pack(raw):
             pass
     except (BadZipFile, OSError, EOFError, RuntimeError, NotImplementedError, RecursionError, RasterError) as exc:
         raise ValueError("Could not read the IconPress Community ZIP.") from exc
-    return receipt
+    return (receipt, draft) if include_draft else receipt

@@ -2,6 +2,7 @@
 
 from io import BytesIO
 import json
+import re
 import queue
 import threading
 import webbrowser
@@ -12,12 +13,13 @@ from tkinter.scrolledtext import ScrolledText
 from PIL import Image, ImageTk
 
 from iconpress.clients.windows.export_options import (
-    choose_community_zip, choose_destination, choose_formats, community_saved_message, show_saved,
+    choose_community_zip, choose_destination, choose_formats, community_saved_message, review_community_details, show_saved,
 )
 from iconpress.clients.windows.provider_setup import GOOGLE_IMAGE_MODELS, OPENAI_IMAGE_MODELS, SETUP
 from iconpress.credentials.store import CredentialError
 from iconpress.domain.editing import ImageEditConfig, LOCAL_PRESETS
 from iconpress.services.advisor import display
+from iconpress.services.community_pack import draft_title, suggested_keywords
 from iconpress.services.editing import EditingError
 from iconpress.services.image_library import LibraryError
 from iconpress.services.raster import preview_png
@@ -38,6 +40,7 @@ class EditWindow:
         self.closed = False
         self.busy = False
         self.result = None
+        self.saved_name = ""
         self.diagnostic = None
         self._completed_prompt = None
         self._completed_model = None
@@ -46,6 +49,7 @@ class EditWindow:
         self.provider = tk.StringVar(value="Google")
         self.model = tk.StringVar(value=parent.image_model or GOOGLE_IMAGE_MODELS[0])
         plan = parent.search_plan
+        self.search_terms = (parent.searched_text, plan.style if plan else "") if record is not None else ()
         suggested = plan.edit_prompt if plan else ""
         if self.creating:
             query = parent.query.get().strip()
@@ -295,6 +299,7 @@ class EditWindow:
         if self.result:
             self.service.discard(self.result.handle)
         self.result = None
+        self.saved_name = ""
         self.diagnostic = None
         self.details_button.configure(state="disabled")
         self._pending_prompt, self._pending_model = prompt, config.model
@@ -346,8 +351,11 @@ class EditWindow:
         if (not self._current_result() or not self.valid() or self.busy
                 or not self.service.community_candidate(self.result.handle)):
             return
-        title = "" if self.creating else self.artwork_title(90)
-        path = choose_community_zip(self.window, title or "IconPress-Community")
+        title, keywords = self.community_suggestions()
+        details = review_community_details(self.window, title, keywords)
+        if not details:
+            return
+        path = choose_community_zip(self.window, details["title"])
         if not path:
             return
         handle = self.result.handle
@@ -357,8 +365,8 @@ class EditWindow:
         def work():
             try:
                 saved = self.service.export_community(handle, self.preferences, path, consent=True,
-                                                      context_valid=self.valid)
-                self.events.put(("community-exported", (saved, title)))
+                                                      details=details, context_valid=self.valid)
+                self.events.put(("community-exported", (saved, details)))
             except Exception as exc:
                 message = str(exc) if isinstance(exc, EditingError) else "Could not save the Community ZIP."
                 self.events.put(("error", message))
@@ -368,7 +376,7 @@ class EditWindow:
     def save_to_library(self):
         if not self._current_result() or not self.valid() or self.busy:
             return
-        suggested = "Generated image" if self.creating else self.artwork_title(100)
+        suggested, keywords = self.community_suggestions()
         if self.draft:
             suggested += " (revision)"
         name = simpledialog.askstring("Save to My Images", "Name this image", initialvalue=suggested, parent=self.window)
@@ -380,8 +388,9 @@ class EditWindow:
 
         def work():
             try:
-                self.service.save_community_image(handle, self.preferences, name.strip(), context_valid=self.valid)
-                self.events.put(("library-saved", None))
+                self.service.save_community_image(handle, self.preferences, name.strip(), keywords=keywords,
+                                                  context_valid=self.valid)
+                self.events.put(("library-saved", name.strip()))
             except Exception as exc:
                 message = str(exc) if isinstance(exc, (EditingError, LibraryError)) else "Could not save to My Images."
                 self.events.put(("error", message))
@@ -389,6 +398,18 @@ class EditWindow:
 
     def artwork_title(self, length):
         return display(self.draft.name if self.draft else self.record.asset.title or "Commons edit", length)
+
+    def community_suggestions(self):
+        if self.creating:
+            description = re.sub(r"^(?:create an original square image of|create an image of|generate an image of)\s+",
+                                 "", self._completed_prompt or "", flags=re.I).rstrip(".")
+            initial = description or "Generated image"
+        else:
+            initial = self.artwork_title(100)
+        title = draft_title(self.saved_name or initial)
+        keywords = suggested_keywords(title, *self.search_terms,
+                                      self._completed_prompt or "" if self.creating else "")
+        return title, keywords or ("artwork",)
 
     def quick_save(self):
         if not self._current_result() or self.busy or not self.valid():
@@ -469,9 +490,10 @@ class EditWindow:
                 self.message.set("Image generated. Review the output and provider terms before sharing." if self.creating else "Image edit completed. Review both images; export rechecks the source and current eligibility.")
                 self._save_state("normal")
             elif kind == "community-exported":
-                saved, title = value
-                self.message.set(community_saved_message(saved, self.community_portal, title))
+                saved, details = value
+                self.message.set(community_saved_message(saved, self.community_portal, details))
             elif kind == "library-saved":
+                self.saved_name = value
                 self.message.set("Revision saved as a new entry in My Images." if self.draft else
                                  "Saved to My Images. Select Copy to Community there when you’re ready to make a ZIP.")
             elif kind == "brand-exported":

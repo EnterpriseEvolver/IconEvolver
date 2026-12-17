@@ -18,7 +18,7 @@ from iconpress.domain.intent import bounded_text
 from iconpress.policy.engine import Policy
 from iconpress.services.community import FILENAME, prepare
 from iconpress.services.community_pack import NOTICE, notice, positive_id, read_pack, sha256_id, source_receipt
-from iconpress.services.itch import ShareError
+from iconpress.services.itch import ShareError, project_url
 
 
 COOKIE = "__Host-iconpress"
@@ -183,6 +183,18 @@ class Publisher:
             project = next(iter(projects)) if len(projects) == 1 else ""
         return {**draft, "creator": creator, "project": project}, projects.get(project, {}).get("id")
 
+    def fill_from_zip(self, token, draft):
+        filename = draft.get("filename", "").strip()
+        if not FILENAME.fullmatch(filename):
+            raise ValueError("Enter the exact ZIP filename shown on itch.io.")
+        project = project_url(draft.get("project", "").strip())
+        _, raw = self.itch.archive(token, project, filename)
+        _, details = read_pack(raw, include_draft=True)
+        if details is None:
+            raise ValueError("This ZIP has no saved listing details. Enter the title and keywords manually.")
+        return {**draft, "filename": filename, "project": project, "title": details["title"],
+                "keywords": ", ".join(details["keywords"])}
+
     def home(self, actor=None, csrf="", message="", *, draft=None, upload_project=None):
         draft = draft or {}
         banner = f'<p role="status">{escape(message)}</p>' if message else ""
@@ -208,7 +220,8 @@ class Publisher:
                             'Open itch.io to upload the ZIP</a>, then return here to post.</p>')
         inputs = "".join(input_line(label, name, maximum, draft.get(name, ""))
                          for label, name, maximum in POST_FIELDS)
-        inputs += ('<p><label><input type="checkbox" name="consent" value="yes" required> I have the rights '
+        inputs += ('<p><button type="submit" name="fill_zip" value="yes" formnovalidate>Fill from uploaded ZIP</button></p>'
+                   '<p><label><input type="checkbox" name="consent" value="yes" required> I have the rights '
                    'to share this artwork and dedicate my rights under CC0 1.0 Universal.</label></p>')
         sections.append(form("post", csrf, inputs, "Post to Community"))
         sections.append("<h2>Listings</h2>")
@@ -287,6 +300,15 @@ class Publisher:
             return respond(start, "303 See Other", headers=(("Location", "/"), cookie("", 0)))
         if self.identity_only:
             raise Forbidden("Posting and moderation are disabled during publisher setup.")
+        if action == "post" and values.get("fill_zip") == "yes":
+            draft = {name: values.get(name, "")[:maximum] for _, name, maximum in POST_FIELDS}
+            try:
+                draft = self.fill_from_zip(token, draft)
+                message = "Filled the title and keywords from the uploaded ZIP. Review before posting."
+            except (ValueError, ShareError, ProviderError) as exc:
+                status = "502 Bad Gateway" if isinstance(exc, ProviderError) else "400 Bad Request"
+                return respond(start, status, self.home(actor, csrf, str(exc), draft=draft), form_page=True)
+            return respond(start, "200 OK", self.home(actor, csrf, message, draft=draft), form_page=True)
         if action in {"grant", "revoke"}:
             target = int(values.get("account", "0"))
             if not positive_id(target):
