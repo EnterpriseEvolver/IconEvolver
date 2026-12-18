@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    target = ROOT / "output/IconPress-Documentation-and-Sources_2026-12-18.zip"
+    target = ROOT / "output/IconPress-Documentation-and-Sources_2026-12-18_AI-Setup.zip"
     entries = {}
     for folder, prefix in ((ROOT / "docs/journeys", "journeys"),
                            (ROOT / "build/Journey-Brand-Filing-Package", "examples/brand-filing-package"),
@@ -18,10 +18,12 @@ def main():
         for path in sorted(folder.rglob("*")):
             if path.is_file():
                 entries[f"{prefix}/{path.relative_to(folder).as_posix()}"] = path.read_bytes()
-    for pdf in (ROOT / "output/pdf").glob("0[1-4]-*.pdf"):
+    guides = json.loads((ROOT / "docs/journeys/journeys.json").read_text(encoding="utf-8"))
+    for guide in guides:
+        pdf = ROOT / "output/pdf" / (guide["slug"] + ".pdf")
         entries[f"journeys/{pdf.name}"] = pdf.read_bytes()
-    if sum(name.endswith(".pdf") and name.count("/") == 1 for name in entries) != 4:
-        raise ValueError("All four rendered journey PDFs are required.")
+    if sum(name.endswith(".pdf") and name.count("/") == 1 for name in entries) != len(guides):
+        raise ValueError("All rendered journey PDFs are required.")
     entries["README.txt"] = (
         "IconPress customer journeys — captured 18 December 2026.\n"
         "Start with journeys/README.md. Each journey has its own PDF and Markdown.\n"

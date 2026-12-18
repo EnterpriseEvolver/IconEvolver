@@ -1,6 +1,6 @@
-IconPress 0.6.2 Community - M6 | Windows x64 | Unsigned private test build
+IconPress 0.6.3 Community - M6 | Windows x64 | Unsigned private test build
 
-Extract the entire ZIP to a new permanent folder. Run IconPress-0.6.2-M6.exe.
+Extract the entire ZIP to a new permanent folder. Run IconPress-0.6.3-M6.exe.
 No Python installation is required. Keep _internal next to the executable
 when present. The single-file edition unpacks its runtime at startup.
 Right-click the EXE and use Send to > Desktop (create shortcut).
@@ -84,6 +84,6 @@ Standalone text assessments are temporary. AI requests require confirmation.
 Choose Help I Want To in the top right of IconPress and select a journey.
 The corresponding local illustrated PDF opens in your default PDF viewer.
 The full guides and source materials are in DOCUMENTATION/customer-journeys.
-Four screenshot-rich PDFs, Markdown guides, original screenshots and source
+Five screenshot-rich PDFs, Markdown guides, original screenshots and source
 documents are included. New brand exports bundle dated official USPTO guidance
 in FORUSPTO_TRADEMARK_FILING beside the drawing JPG.

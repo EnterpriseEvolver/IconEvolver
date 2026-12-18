@@ -51,7 +51,7 @@ def test_windows_icon_sizes_and_decoding():
             assert frame.size == size
 
 
-def test_help_journeys_match_the_four_documented_pdfs(tmp_path, monkeypatch):
+def test_help_journeys_match_the_documented_pdfs(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     manifest = json.loads((resource_root() / "docs" / "journeys" / "journeys.json").read_text(encoding="utf-8"))
     assert [filename for _, filename in HELP_JOURNEYS] == [row["slug"] + ".pdf" for row in manifest]

@@ -11,6 +11,7 @@ HELP_JOURNEYS = (
     ("Create an image from scratch and save it to My Images", "02-create-from-scratch-and-save.pdf"),
     ("Share an image from My Images with the Community", "03-my-images-to-community.pdf"),
     ("Create a holiday card or photo collage", "04-holiday-card-photo-collage.pdf"),
+    ("Set up Google AI and configure AI settings", "05-google-ai-account-and-settings.pdf"),
 )
 
 

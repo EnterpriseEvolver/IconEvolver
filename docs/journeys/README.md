@@ -1,11 +1,12 @@
 # IconPress picturebook journeys
 
-Captured 18 December 2026 in the actual IconPress 0.6.0-M6 Windows app and signed-in Edge Community pilot. The 0.6.1 source adds the official USPTO link and bundled PDFs. Each guide begins with its sequence, then shows one screenshot per step.
+Captured 18 December 2026 in the actual IconPress 0.6.0-M6 Windows app and signed-in Edge Community pilot. The 0.6.1 source adds the official USPTO link and bundled PDFs. The fifth guide adds Google setup captures from the 0.6.2 source app. Each guide begins with its sequence, then shows one screenshot per step.
 
 1. [Brand image and trademark filing materials](01-brand-image-and-trademark-filing.md) — includes License Advisor, original/result/prompt, brand reservation and export.
 2. [Create from scratch and save](02-create-from-scratch-and-save.md).
 3. [My Images to Community](03-my-images-to-community.md) — detailed ZIP, itch.io and portal walkthrough. The new cabin remains local; published-state screenshots use the existing Dogs Playing Billards example. A fresh upload was not completed because itch.io presented a security check.
 4. [Holiday card photo collage](04-holiday-card-photo-collage.md) — named list, order, A7 front, preview and print export.
+5. [Google AI account and IconPress settings](05-google-ai-account-and-settings.md) — signup, API project/key, billing, text/image models, private storage and access checks.
 
 PDFs live in `output/pdf` in the source checkout and beside this README in the portable package. The standalone documentation ZIP includes PDFs, Markdown, original captures, source references, and actual sample brand/holiday exports. Screenshots preserve observed UI; no screens or success states were fabricated. Some long browser pages are cropped for readability in the PDF, with full captures retained.
 
