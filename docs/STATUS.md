@@ -1,6 +1,12 @@
 # Current development state
 
-- E146 - IconPress 0.5.9-M6 names Community ZIPs from the reviewed image title and includes `community-draft.json` with public title and keywords. The publisher can recover the details from a hosted ZIP without posting it. All 564 source tests and 16 extracted Windows smoke checks passed. The local preview is unsigned. The live Azure publisher requires the update before it can accept the new ZIPs. Rollout approval is pending.
+- E149 - With explicit owner approval, published Early 20th Century Dogs playing Billards under CC0 to IconPress Community. Azure marked it visible, updated generation 3 and synchronized both listings to GitHub. The desktop initially received the stale generation 2 raw response and correctly rejected it. After propagation, the real IconPress 0.5.9 window showed two listings with Dogs Playing Billards selected, including the exact ZIP filename, tags and matching checksum.
+
+- E148 - Completed the live 0.5.9 Dogs Playing Billards export and hosted prefill test. The owner selected the file in the Windows picker and saved the itch.io project as a draft. Set and saved public visibility, retaining the free asset-pack price and AI graphics disclosure. In the signed-in Azure portal, cleared the title and keywords, supplied the new project URL, and verified Fill from uploaded ZIP restored both fields exactly. The public itch.io project is live. The Community listing form remains prefilled for review.
+
+- E147 - Deployed the 0.5.9 Community publisher update to the existing East US Azure pilot after approval. Run Command succeeded and the VM passed synthetic legacy and metadata ZIP prefill tests. The database and previous publisher modules were backed up at `/var/backups/iconpress-draft.0OLPE9`. Public HTTPS returned 200 and the Azure and GitHub catalogs agree at generation 2 with Red Car Toy present. The owner must sign in again after the restart. A live upload and prefill of the user's own ZIP remain untested.
+
+- E146 - IconPress 0.5.9-M6 names Community ZIPs from the reviewed image title and includes `community-draft.json` with public title and keywords. The publisher can recover the details from a hosted ZIP without posting it. All 564 source tests and 16 extracted Windows smoke checks passed. The local preview is unsigned. The Azure publisher update was deployed in E147.
 
 - E145 - IconPress 0.5.8-M6 uses the supplied brand ICO for the executable, default Windows shortcut and Tk windows. The main header uses its 32 px frame. All 563 offline tests and 16 extracted Windows smoke checks passed. All seven icon frames in the executable match the supplied ICO. The preview ZIP is unsigned.
 
