@@ -1,6 +1,6 @@
-IconPress 0.5.9 Community - M6 | Windows x64 | Unsigned private test build
+IconPress 0.6.0 Community - M6 | Windows x64 | Unsigned private test build
 
-Extract the entire ZIP to a new permanent folder. Run IconPress-0.5.9-M6.exe.
+Extract the entire ZIP to a new permanent folder. Run IconPress-0.6.0-M6.exe.
 No Python installation is required. Keep _internal next to the executable
 when present. The single-file edition unpacks its runtime at startup.
 Right-click the EXE and use Send to > Desktop (create shortcut).
@@ -29,6 +29,12 @@ for each paid request. Check your organization's rules and provider terms.
 Save draft keeps an unencrypted copy including metadata and settings in
 %LOCALAPPDATA%/IconPress/images.db. Resume from My images and confirm rights
 again. AI results open separately and can be saved as new drafts.
+My images > Image lists lets you create named ordered collections. Ctrl-click
+or Shift-click to select saved images and add them to the current list. Move
+items up or down. Choose Create collage for photo frames, cards, postcards or
+coffee mugs. Adjust the print dimensions and layout, confirm permission, then
+preview and export 300 DPI PNG and JPEG files with provenance and hashes.
+Check the exact dimensions, bleed and safe areas with your printer.
 Import > Saved IconPress export reopens a complete export folder and
 rechecks the source before writing new formats with its license notices.
 

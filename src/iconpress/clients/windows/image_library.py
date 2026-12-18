@@ -9,6 +9,7 @@ from PIL import Image, ImageTk
 
 from iconpress.clients.windows.export_options import choose_community_zip, community_saved_message, review_community_details
 from iconpress.clients.windows.internal_window import InternalWindow
+from iconpress.clients.windows.image_lists import ImageLists
 from iconpress.services import image_library as library
 from iconpress.services.advisor import display
 from iconpress.services.editing import EditingError
@@ -29,11 +30,13 @@ class LibraryWindow:
         panel = ttk.Frame(win, padding=16)
         panel.pack(fill="both", expand=True)
         ttk.Label(panel, text="My images", font=("Segoe UI", 18, "bold")).pack(anchor="w")
-        ttk.Label(panel, text="Edit saved artwork, resume a private draft, or make a Community ZIP.").pack(anchor="w")
-        frame = ttk.Frame(panel)
-        frame.pack(fill="both", expand=True, pady=10)
+        ttk.Label(panel, text="Edit saved artwork, arrange image lists, create a collage, or make a Community ZIP.").pack(anchor="w")
+        content = ttk.Frame(panel)
+        content.pack(fill="both", expand=True, pady=10)
+        frame = ttk.Frame(content)
+        frame.pack(side="left", fill="both", expand=True)
         ttk.Style(win).configure("Draft.Treeview", rowheight=64)
-        tree = self.tree = ttk.Treeview(frame, columns=("kind", "saved"), height=6, selectmode="browse",
+        tree = self.tree = ttk.Treeview(frame, columns=("kind", "saved"), height=6, selectmode="extended",
                                        style="Draft.Treeview")
         tree.heading("#0", text="Image", anchor="w")
         tree.column("#0", width=310)
@@ -50,6 +53,8 @@ class LibraryWindow:
         tree.bind("<<TreeviewSelect>>", lambda e: self.update_selection())
         self.message = tk.StringVar(win)
         ttk.Label(panel, textvariable=self.message, wraplength=610).pack(anchor="w", pady=(0, 8))
+        self.lists = ImageLists(content, self)
+        self.lists.pack(side="right", fill="both", padx=(10, 0))
         row = ttk.Frame(panel)
         row.pack(fill="x")
         self.resume_button = ttk.Button(row, text="Resume editing", style="Accent.TButton", command=self.resume)
@@ -98,24 +103,27 @@ class LibraryWindow:
         if rows:
             self.tree.selection_set(str(rows[0][0]))
         self.has_next = len(rows) > library.PAGE_SIZE
+        self.lists.refresh_items()
         self.update_selection()
 
     def update_selection(self):
         selection = self.tree.selection()
-        artwork = selection and selection[0] in self.artwork
-        brand = selection and selection[0] in self.brand_assets
+        single = len(selection) == 1
+        artwork = single and selection[0] in self.artwork
+        brand = single and selection[0] in self.brand_assets
         if brand and not self.busy:
             self.message.set(library.BRAND_SHARING_BLOCKED)
-        for button, enabled in ((self.resume_button, selection and not artwork and not brand),
-                                (self.edit_button, selection),
-                                (self.copy_button, selection and not brand),
-                                (self.remove_button, selection), (self.close_button, True),
+        for button, enabled in ((self.resume_button, single and not artwork and not brand),
+                                (self.edit_button, single),
+                                (self.copy_button, single and not brand),
+                                (self.remove_button, single), (self.close_button, True),
                                 (self.previous, self.offset), (self.next, self.has_next)):
             button.state(["!disabled" if enabled and not self.busy else "disabled"])
+        self.lists.update_actions()
 
     def copy_to_community(self):
         selection = self.tree.selection()
-        if self.busy or not selection:
+        if self.busy or len(selection) != 1:
             return
         item = selection[0]
         if item in self.brand_assets:
@@ -164,7 +172,7 @@ class LibraryWindow:
 
     def edit(self):
         selection = self.tree.selection()
-        if self.busy or not selection:
+        if self.busy or len(selection) != 1:
             return
         if self.app.session.preferences.intended_use == "brand":
             self.message.set("Brand identity requires separate review. Editing is disabled.")
@@ -185,13 +193,13 @@ class LibraryWindow:
         return editor
 
     def resume(self):
-        if self.busy or not self.tree.selection() or self.tree.selection()[0] in (self.artwork | self.brand_assets):
+        if self.busy or len(self.tree.selection()) != 1 or self.tree.selection()[0] in (self.artwork | self.brand_assets):
             return
         return self.edit()
 
     def remove(self):
-        if not self.busy and self.tree.selection() and messagebox.askyesno(
-                "Remove saved image?", "Delete this local image and its saved details? This cannot be undone.",
+        if not self.busy and len(self.tree.selection()) == 1 and messagebox.askyesno(
+                "Remove saved image?", "Delete this local image, its saved details and its entries in image lists? This cannot be undone.",
                 parent=self.window, default="no"):
             try:
                 library.remove(int(self.tree.selection()[0]))

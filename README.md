@@ -49,8 +49,8 @@ Brand identity remains review-only. The online catalog rules are unchanged.
 
 ### Resume a private edit
 
-Choose **Save draft** before closing or exporting. **My images** lists only
-explicitly saved private drafts. Double-click one, confirm permission again and
+Choose **Save draft** before closing or exporting. **My images** lists saved
+private drafts and finished artwork. Double-click a private draft, confirm permission again and
 choose **Apply changes**. **Update draft** replaces the saved settings.
 Removing a draft leaves originals and exports intact.
 
@@ -59,6 +59,27 @@ the source snapshot (including original metadata for local imports), name,
 thumbnail, owner, reference and settings. AI drafts use the generated PNG as
 their source and keep the latest provider/model record. Prompts and reusable
 upload consent are not stored. No upload is required to resume editing.
+
+### Arrange images and create print collages
+
+Open **My images** and choose **New** in Image lists. Select saved images using
+Ctrl-click or Shift-click, then choose **Add selected images**. Images enter the
+list in the displayed order. Use **Move up**, **Move down**, or **Remove** to
+arrange the sequence. Lists are stored locally and can be renamed, reopened or
+deleted independently of saved images. Removing an image from My Images also
+removes its list entries. Private drafts contribute their saved source image.
+
+Choose **Create collage** for a list with at least two images. Pick a photo frame,
+greeting card front, postcard front, coffee mug print area or custom dimensions.
+Choose an equal grid or featured-image layout, select the starting image, adjust
+orientation and spacing, and choose whether to crop or fit entire images. Confirm
+permission, preview the composition and export a new folder containing 300 DPI
+PNG and JPEG files plus the ordered source provenance and checksums. A collage
+is a local print project. Review source permissions and keep required notices.
+The mug presets are approximate starting dimensions. Measure the exact imprint
+area and follow the printer's template for bleed, folds and handle clearance.
+See [photo and card print sizes](https://developer.walgreens.com/support/image-requirements)
+and [an example 20 oz mug imprint](https://photousacorp.com/products/20-oz-jumbo-white-mug).
 
 ## Find a subject and choose its style
 

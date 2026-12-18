@@ -7,6 +7,7 @@ from pathlib import Path
 import sqlite3
 
 from iconpress.domain.verification import utcnow
+from iconpress.domain.intent import bounded_text
 from iconpress.services.export import digest
 from iconpress.services.raster import MAX_IMAGE_BYTES
 
@@ -43,6 +44,14 @@ def _database():
                 draft_id INTEGER PRIMARY KEY REFERENCES drafts(id) ON DELETE CASCADE,
                 provenance TEXT NOT NULL)""")
             db.execute("CREATE TABLE IF NOT EXISTS brand_artwork (sha256 TEXT PRIMARY KEY)")
+            db.execute("""CREATE TABLE IF NOT EXISTS image_lists (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL COLLATE NOCASE UNIQUE)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS image_list_items (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                list_id INTEGER NOT NULL REFERENCES image_lists(id) ON DELETE CASCADE,
+                draft_id INTEGER NOT NULL REFERENCES drafts(id) ON DELETE CASCADE,
+                position INTEGER NOT NULL, UNIQUE(list_id, position))""")
+            db.execute("CREATE INDEX IF NOT EXISTS image_list_drafts ON image_list_items(draft_id)")
             yield db
     except (OSError, sqlite3.Error):
         raise LibraryError("Could not access My images. Check your local storage and try again.") from None
@@ -146,3 +155,88 @@ def _load(key):
 def remove(key):
     with _database() as db:
         db.execute("DELETE FROM drafts WHERE id=?", (key,))
+
+
+def image_lists():
+    with _database() as db:
+        return db.execute("SELECT id,name FROM image_lists ORDER BY name,id").fetchall()
+
+
+def _list_name(name):
+    try:
+        return bounded_text(name, 120)
+    except ValueError:
+        raise LibraryError("Enter a list name of up to 120 characters.") from None
+
+
+def create_list(name):
+    name = _list_name(name)
+    with _database() as db:
+        try:
+            return db.execute("INSERT INTO image_lists(name) VALUES (?)", (name,)).lastrowid
+        except sqlite3.IntegrityError:
+            raise LibraryError("An image list with that name already exists.") from None
+
+
+def rename_list(key, name):
+    name = _list_name(name)
+    with _database() as db:
+        try:
+            changed = db.execute("UPDATE image_lists SET name=? WHERE id=?", (name, key))
+        except sqlite3.IntegrityError:
+            raise LibraryError("An image list with that name already exists.") from None
+        if changed.rowcount != 1:
+            raise LibraryError("This image list is missing. Reopen My images.")
+
+
+def remove_list(key):
+    with _database() as db:
+        db.execute("DELETE FROM image_lists WHERE id=?", (key,))
+
+
+def list_items(key):
+    with _database() as db:
+        return db.execute("""SELECT items.id,items.draft_id,substr(drafts.name,1,255)
+                             FROM image_list_items AS items JOIN drafts ON drafts.id=items.draft_id
+                             WHERE items.list_id=? ORDER BY items.position""", (key,)).fetchall()
+
+
+def add_to_list(key, draft_ids):
+    draft_ids = tuple(draft_ids)
+    if not draft_ids:
+        raise LibraryError("Select at least one saved image.")
+    with _database() as db:
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            position = db.execute("SELECT COALESCE(MAX(position),0) FROM image_list_items WHERE list_id=?", (key,)).fetchone()[0]
+            for draft_id in draft_ids:
+                position += 1
+                item = db.execute("INSERT INTO image_list_items(list_id,draft_id,position) VALUES (?,?,?)",
+                                  (key, draft_id, position)).lastrowid
+            return item
+        except sqlite3.IntegrityError:
+            raise LibraryError("The image or list is missing. Refresh My images.") from None
+
+
+def remove_from_list(key, item_id):
+    with _database() as db:
+        db.execute("DELETE FROM image_list_items WHERE list_id=? AND id=?", (key, item_id))
+
+
+def move_list_item(key, item_id, direction):
+    if direction not in (-1, 1):
+        raise LibraryError("Choose Up or Down to change the list order.")
+    with _database() as db:
+        db.execute("BEGIN IMMEDIATE")
+        rows = db.execute("SELECT id,position FROM image_list_items WHERE list_id=? ORDER BY position", (key,)).fetchall()
+        for index, (row_id, position) in enumerate(rows):
+            if row_id == item_id:
+                break
+        else:
+            raise LibraryError("This list item is missing. Refresh My images.")
+        neighbor = index + direction
+        if 0 <= neighbor < len(rows):
+            other_id, other_position = rows[neighbor]
+            db.execute("UPDATE image_list_items SET position=-1 WHERE id=?", (item_id,))
+            db.execute("UPDATE image_list_items SET position=? WHERE id=?", (position, other_id))
+            db.execute("UPDATE image_list_items SET position=? WHERE id=?", (other_position, item_id))

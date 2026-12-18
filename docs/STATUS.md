@@ -1,5 +1,7 @@
 # Current development state
 
+- E150 - Added named ordered lists to My Images and a local print collage editor in 0.6.0-M6. Supports editable photo frame, greeting card, postcard and 8 oz/20 oz mug print dimensions, thirteen layout patterns, image fit, spacing and 300 DPI PNG/JPEG export with ordered provenance. All 569 offline tests passed with Windows Tk enabled. Visually verified the new workflow using an isolated synthetic library. The unsigned Windows preview passed all 1,384 manifest hashes and all 16 extracted executable smoke checks.
+
 - E149 - With explicit owner approval, published Early 20th Century Dogs playing Billards under CC0 to IconPress Community. Azure marked it visible, updated generation 3 and synchronized both listings to GitHub. The desktop initially received the stale generation 2 raw response and correctly rejected it. After propagation, the real IconPress 0.5.9 window showed two listings with Dogs Playing Billards selected, including the exact ZIP filename, tags and matching checksum.
 
 - E148 - Completed the live 0.5.9 Dogs Playing Billards export and hosted prefill test. The owner selected the file in the Windows picker and saved the itch.io project as a draft. Set and saved public visibility, retaining the free asset-pack price and AI graphics disclosure. In the signed-in Azure portal, cleared the title and keywords, supplied the new project URL, and verified Fill from uploaded ZIP restored both fields exactly. The public itch.io project is live. The Community listing form remains prefilled for review.
