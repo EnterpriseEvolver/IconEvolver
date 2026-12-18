@@ -68,6 +68,7 @@ def main():
                "--distpath", str(bundle if args.onefile else dist), "--workpath", str(work / "pyinstaller"),
                "--specpath", str(work), "--version-file", str(version_file),
                "--add-data", f"{ROOT / 'policy' / 'license_rules.v0.4.1.json'}:policy",
+               "--add-data", f"{ROOT / 'resources' / 'uspto'}:resources/uspto",
                "--hidden-import", "keyring.backends.Windows",
                "--collect-submodules", "tiktoken_ext",
                "--collect-data", "langchain_core",
@@ -77,6 +78,10 @@ def main():
                str(ROOT / "packaging" / "windows_entry.py")]
     subprocess.run(command, cwd=ROOT, check=True)
     shutil.copy2(ROOT / "packaging" / "PORTABLE_README.txt", bundle / "README.txt")
+    journeys = bundle / "DOCUMENTATION" / "customer-journeys"
+    shutil.copytree(ROOT / "docs" / "journeys", journeys)
+    for pdf in (ROOT / "output" / "pdf").glob("0[1-4]-*.pdf"):
+        shutil.copy2(pdf, journeys / pdf.name)
     notices = bundle / "THIRD_PARTY_NOTICES"
     notices.mkdir()
     # Keep the distribution license plus supplemental incorporated-library notices.

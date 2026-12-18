@@ -1,6 +1,7 @@
 """Review source terms and save a brand asset from the current editor result."""
 
 import tkinter as tk
+import webbrowser
 from tkinter import ttk
 
 from iconpress.clients.windows.export_options import choose_destination
@@ -30,6 +31,8 @@ class BrandWindow:
                   wraplength=480).pack(anchor="w", pady=(0, 8))
         self.check_button = ttk.Button(panel, text="Check source terms", command=self.check_source)
         self.check_button.pack(anchor="w")
+        ttk.Button(panel, text="USPTO filing instructions (official)",
+                   command=lambda: webbrowser.open("https://www.uspto.gov/trademarks/apply/base-application-requirements")).pack(anchor="w", pady=(8, 0))
         self.status = tk.StringVar(window, "Check the source terms before exporting. Review trademark conflicts separately.")
         ttk.Label(panel, textvariable=self.status, wraplength=480).pack(anchor="w", pady=8)
         ttk.Checkbutton(panel, text="I claim this mark. Add ™ to the icon files and notice.",

@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Journey Demo - Snowy Pines",
+    "prompt": "Photorealistic winter holiday photograph, snow laden pine forest at sunrise, golden light, pristine snow, landscape composition, no people, no words, no logos.",
+    "library_key": 10,
+    "reported_model": "gemini-nano-banana-3"
+  },
+  {
+    "name": "Journey Demo - Holiday Lantern",
+    "prompt": "Photorealistic holiday still life, glowing brass lantern on snowy wooden porch with evergreen branches and red berries, warm bokeh, no words, no logos.",
+    "library_key": 11,
+    "reported_model": "gemini-nano-banana-3"
+  },
+  {
+    "name": "Journey Demo - Winter Village",
+    "prompt": "Photorealistic winter holiday village at blue hour, small cozy houses, snowy rooftops, warm windows, peaceful mountain backdrop, no people, no words, no logos.",
+    "library_key": 12,
+    "reported_model": "gemini-nano-banana-3"
+  }
+]

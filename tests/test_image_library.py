@@ -226,6 +226,11 @@ def test_brand_export_reserves_existing_library_copies_and_keeps_notice_on_reexp
         assert icon.getpixel((880, 960)) == (23, 37, 47, 255)
     hashes = json.loads((folder / "SHA256SUMS.json").read_text())
     assert "TRADEMARKS.txt" in hashes and hashes[drawing_path] == digest(drawing)
+    for name in ("USPTO-Registration-Toolkit_2026-12-18.pdf", "USPTO-Pre-filing-Checklist_2026-12-18.pdf"):
+        path = "FORUSPTO_TRADEMARK_FILING/" + name
+        contents = (folder / path).read_bytes()
+        assert contents.startswith(b"%PDF-") and hashes[path] == digest(contents)
+    assert "https://trademarkcenter.uspto.gov/" in (folder / "FORUSPTO_TRADEMARK_FILING/READ-ME.txt").read_text()
     assert service.brand_reserved(result.handle) and library.recent()[0][-1] == -1
     with pytest.raises(EditingError, match="brand asset"):
         service.export_community(result.handle, prefs, source.with_name("forbidden.zip"), consent=True)

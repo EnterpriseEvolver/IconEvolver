@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "origin": "local_collage",
+  "policy_sha256": "45afb461eb49426226c5fc8080595b50140cac73d83a593457d1037220f5bdfc",
+  "image_list": {
+    "id": 1,
+    "name": "Journey Demo - Holiday Card",
+    "start": 1
+  },
+  "target": "Greeting card A7 front",
+  "print_dimensions_inches": [
+    7.0,
+    5.0
+  ],
+  "pixel_size": [
+    2100,
+    1500
+  ],
+  "dpi": 300,
+  "pattern": "4 \u2013 2 \u00d7 2 grid",
+  "spacing": "0.1 inch",
+  "image_fit": "Fill cells (crop)",
+  "sources": [
+    {
+      "library_id": 11,
+      "name": "Journey Demo - Holiday Lantern",
+      "sha256": "aacd8a92902a4c32ffb04f9beff5cfbbcfe64816fa95b244ecfb9d38fa191f08",
+      "source_pixels": [
+        1024,
+        1024
+      ],
+      "cell_pixels": [
+        30,
+        30,
+        1035,
+        735
+      ],
+      "brand_asset": false,
+      "saved_provenance": {
+        "source": {
+          "kind": "text-only"
+        },
+        "policy": "45afb461eb49426226c5fc8080595b50140cac73d83a593457d1037220f5bdfc",
+        "sha256": "aacd8a92902a4c32ffb04f9beff5cfbbcfe64816fa95b244ecfb9d38fa191f08",
+        "mime": "image/jpeg"
+      }
+    },
+    {
+      "library_id": 12,
+      "name": "Journey Demo - Winter Village",
+      "sha256": "850abe4740290bb5c68e20173879e5eaf4dfc26ea8d1c34f47b26e757fbf156f",
+      "source_pixels": [
+        1024,
+        1024
+      ],
+      "cell_pixels": [
+        1065,
+        30,
+        2070,
+        735
+      ],
+      "brand_asset": false,
+      "saved_provenance": {
+        "source": {
+          "kind": "text-only"
+        },
+        "policy": "45afb461eb49426226c5fc8080595b50140cac73d83a593457d1037220f5bdfc",
+        "sha256": "850abe4740290bb5c68e20173879e5eaf4dfc26ea8d1c34f47b26e757fbf156f",
+        "mime": "image/jpeg"
+      }
+    },
+    {
+      "library_id": 9,
+      "name": "Journey Demo - Winter Cabin",
+      "sha256": "b04856bf8d0e68708e252ff967401d5b12e664a265f6db2b8436bee6551928ab",
+      "source_pixels": [
+        1024,
+        1024
+      ],
+      "cell_pixels": [
+        30,
+        765,
+        1035,
+        1470
+      ],
+      "brand_asset": false,
+      "saved_provenance": {
+        "source": {
+          "kind": "text-only"
+        },
+        "policy": "45afb461eb49426226c5fc8080595b50140cac73d83a593457d1037220f5bdfc",
+        "sha256": "b04856bf8d0e68708e252ff967401d5b12e664a265f6db2b8436bee6551928ab",
+        "mime": "image/jpeg",
+        "community_keywords": [
+          "winter",
+          "holiday",
+          "cozy",
+          "red",
+          "cabin",
+          "snowy",
+          "pine",
+          "trees"
+        ]
+      }
+    },
+    {
+      "library_id": 10,
+      "name": "Journey Demo - Snowy Pines",
+      "sha256": "e3efdac4d2a100a4f481fe4fa5b8c6dcc90c3d1cd2d1fa3f7a91f1a6d4567d6e",
+      "source_pixels": [
+        1024,
+        1024
+      ],
+      "cell_pixels": [
+        1065,
+        765,
+        2070,
+        1470
+      ],
+      "brand_asset": false,
+      "saved_provenance": {
+        "source": {
+          "kind": "text-only"
+        },
+        "policy": "45afb461eb49426226c5fc8080595b50140cac73d83a593457d1037220f5bdfc",
+        "sha256": "e3efdac4d2a100a4f481fe4fa5b8c6dcc90c3d1cd2d1fa3f7a91f1a6d4567d6e",
+        "mime": "image/jpeg"
+      }
+    }
+  ],
+  "upscaled_images": 0,
+  "scope": "Local print project. No public license or Community eligibility is asserted for the collage.",
+  "permission_statement": "I own or have permission to use and combine these images for this print project.",
+  "created_at_utc": "2026-12-18T15:12:43.109845+00:00",
+  "exported_at_utc": "2026-12-18T15:13:09.287505+00:00",
+  "files_sha256": {
+    "collage.png": "5a41325553d4d3a1b47cca56a1c58c6d34d8a36f3d717f7632ab60c2676932f8",
+    "collage.jpg": "9c990c8c132fdfcebbcce6e35a68775c0494e7829db859b9a07894bbab5a36b1",
+    "PRINT_README.txt": "f1bde0af54f70a1a03e52ef2234762b7fb1b9c6753219033dede8f255b5ef4d9"
+  }
+}

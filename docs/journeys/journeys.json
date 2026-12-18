@@ -1,0 +1,335 @@
+[
+  {
+    "slug": "01-brand-image-and-trademark-filing",
+    "title": "Create a brand image and prepare trademark filing materials",
+    "summary": "Find a corroborated CC0 photograph, understand the License Advisor, transform it into a mascot, and export a reserved brand asset with a separate USPTO drawing. This walkthrough uses a new demonstration panda equivalent to the owner's IconPress logo workflow. It does not submit a trademark application.",
+    "notes": [
+      "CC0 is a public-domain dedication, not proof of ownership or trademark exclusivity. This journey does not imply that every public-domain assertion passes the current brand exporter.",
+      "The captured 0.6.0 dialog predates the added USPTO link. Updated source exports include two dated official PDFs; the captured bundle was re-exported through the current service with fresh source checks."
+    ],
+    "steps": [
+      {
+        "title": "Start with Find & modify",
+        "text": "Enter red panda and click Find & modify. Ordinary image search and license checks do not require paid AI.",
+        "image": "01-advisor-start.jpg"
+      },
+      {
+        "title": "Read the License Advisor before selecting",
+        "text": "The live search returned 20 evaluated records: one eligible and 19 blocked under the selected preferences. BY and BY-SA examples require obligations or further review; a thumbnail is not authorization. Openverse returned a security challenge, so the app used its Commons fallback and reported partial results.",
+        "image": "02-advisor-restrictions.jpg"
+      },
+      {
+        "title": "Choose the corroborated CC0 source",
+        "text": "Select Red panda (9396927473).jpg. The row is Policy eligible with cc0 1.0. Eligibility applies to the source under current preferences; it does not guarantee ownership or trademark rights.",
+        "image": "03-advisor-cc0-eligible.jpg"
+      },
+      {
+        "title": "Inspect the original-source evidence",
+        "text": "Open Source evidence. The exact source is Commons page 55029483; the brand check later records revision 1263987709. Keep evidence with the exported artwork.",
+        "image": "04-source-evidence.jpg"
+      },
+      {
+        "title": "Open Edit & export",
+        "text": "The verified original is on the left. Local styles are free. Select Google for the custom mascot transformation.",
+        "image": "05-editor-original.jpg"
+      },
+      {
+        "title": "Describe the change and run the paid edit",
+        "text": "Prompt: Create a square red panda mascot icon: large sunglasses, black leather jacket, colorful party hat, teal-purple rounded background. No words or trademark symbols. Click Edit with Google (paid).",
+        "image": "06-brand-prompt.jpg"
+      },
+      {
+        "title": "Review before, after and instructions together",
+        "text": "The paid call completed. The screenshot contains the original photograph, generated mascot, prompt, and requested/reported model. Review the result before export.",
+        "image": "07-brand-before-after-prompt.jpg"
+      },
+      {
+        "title": "Choose Save as Brand Asset",
+        "text": "Enter the actual brand and legal owner in real use. This documentation uses Journey Demo Panda and an explicitly labeled example owner. The optional TM claim is left unchecked; the filing JPG excludes an app-added TM either way.",
+        "image": "10-brand-dialog.jpg"
+      },
+      {
+        "title": "Check source terms",
+        "text": "Click Check source terms. The app freshly corroborates exact Commons CC0 1.0 and reports permission for commercial adaptation. Trademark conflicts remain a separate review. Only then is Choose folder and save enabled.",
+        "image": "11-brand-terms-verified.jpg"
+      },
+      {
+        "title": "Save the brand package",
+        "text": "Select a permanent output location. The app writes the icon, full result, original, notices, evidence, provenance and manifest plus FORUSPTO_TRADEMARK_FILING. The exact artwork becomes a Brand asset and Community sharing is disabled on this PC.",
+        "image": "12-brand-export-complete.jpg"
+      },
+      {
+        "title": "Compare the owner's original IconPress example",
+        "text": "Owner-supplied reference: original red panda at left, leather-jacket mascot at right, and full modification instructions above. This is the supplied historical screenshot, not a claim that this exact image was regenerated during this walkthrough.",
+        "image": "00-owner-reference.jpg"
+      }
+    ],
+    "sources": [
+      "Captured in the real IconPress 0.6.0 Windows preview on 2026-12-18. Screenshots are actual application or browser states, not mockups.",
+      "Current implementation: src/iconpress/clients/windows and src/iconpress/services. Supporting source documents are in source/.",
+      "Exact example source: https://commons.wikimedia.org/w/index.php?curid=55029483",
+      "Official current filing requirements: https://www.uspto.gov/trademarks/apply/base-application-requirements",
+      "Drawing guidance: https://www.uspto.gov/trademarks/basics/mark-drawings-trademarks",
+      "File online: https://trademarkcenter.uspto.gov/",
+      "Bundled unmodified PDFs: USPTO-Registration-Toolkit_2026-12-18.pdf (18 pages) and USPTO-Pre-filing-Checklist_2026-12-18.pdf (2 pages). The suffix is download date, not publication date. See source/uspto-sources.json for URLs and SHA-256.",
+      "The complete example filing package is in build/Journey-Brand-Filing-Package. Its filing JPG is journey_demo_panda_logo.trademark-submission.jpg. Choose the drawing JPG when the filing form asks for a drawing; the whole export and guidance PDFs are not the drawing or a specimen of actual use."
+    ]
+  },
+  {
+    "slug": "02-create-from-scratch-and-save",
+    "title": "Create an original image and save it to My Images",
+    "summary": "Open Create from scratch, provide a text prompt, generate an image with the selected provider, review it and save a named copy locally. Only text is sent; there is no third-party source photograph or corroborated source license.",
+    "notes": [
+      "Paid generation was expressly authorized for this documentation. The actual requested and reported model in these captures is gemini-nano-banana-3.",
+      "My Images is local storage. The Type label Community artwork means eligible provenance for the Community export workflow; it does not mean the image has already been uploaded or published."
+    ],
+    "steps": [
+      {
+        "title": "Open Create from scratch",
+        "text": "From the main window choose Create from scratch. Choose Google or OpenAI and a supported image model. Reuse a securely stored key or use Set up key; never include the key in the prompt.",
+        "image": "20-create-start.jpg"
+      },
+      {
+        "title": "Write the original image prompt",
+        "text": "Original square winter holiday illustration: a cozy red cabin, snowy pine trees, warm glowing windows and northern lights. Beautiful photographic realism, no people, no text, no logos. Review the text, then click Generate with Google (paid).",
+        "image": "21-create-prompt.jpg"
+      },
+      {
+        "title": "Review the generated output",
+        "text": "The left pane explains that input is text only; the right pane shows the actual winter cabin result. Review provider terms and possible third-party rights. Generation itself does not establish exclusivity.",
+        "image": "22-create-result.jpg"
+      },
+      {
+        "title": "Save to My Images and name the image",
+        "text": "Click Save to My Images. Replace the suggested name with Journey Demo - Winter Cabin, then click OK. Naming the saved image does not publish it.",
+        "image": "23-create-save-name.jpg"
+      },
+      {
+        "title": "Check the save confirmation",
+        "text": "The status confirms Saved to My Images. You can now close the generation window without losing this named copy. Saving does not run another generation.",
+        "image": "24-create-saved.jpg"
+      },
+      {
+        "title": "Reopen My Images",
+        "text": "Click My images on the main window. The new winter image is listed with its save time. Edit opens the saved artwork; Copy to Community starts a separate, explicit public-export workflow.",
+        "image": "25-my-images-saved.jpg"
+      }
+    ],
+    "sources": [
+      "Captured in the real IconPress 0.6.0 Windows preview on 2026-12-18. Screenshots are actual application or browser states, not mockups.",
+      "Current implementation: src/iconpress/clients/windows and src/iconpress/services. Supporting source documents are in source/.",
+      "UI: src/iconpress/clients/windows/edit_window.py and image_library.py",
+      "Core: src/iconpress/services/editing.py and image_library.py",
+      "The winter cabin was generated in the GUI. Three supporting winter images for the holiday-card guide were generated through the same application service, then saved into My Images; their exact prompts are in source/supporting-generation-prompts.json."
+    ]
+  },
+  {
+    "slug": "03-my-images-to-community",
+    "title": "From My Images to the public Community catalog",
+    "summary": "This journey separates five states: saved locally, Community ZIP prepared, ZIP hosted on itch.io, listing posted to IconPress Community, and catalog refreshed in the desktop. Saving locally or uploading to itch.io alone does not create a Community listing.",
+    "notes": [
+      "The new Winter Cabin example was saved and exported locally during this capture. Hosting, upload settings, ZIP prefill and published-result screens use the existing Dogs playing Billards example, clearly identified at the handoff below. No new public listing was created for documentation.",
+      "Private drafts lack the required public provenance. Brand assets are blocked from Community. Text-only creations and exact reverified Commons CC0 1.0 remixes use the Community export path.",
+      "The portal may suggest the last used itch.io project. In this capture it suggested the Dogs project for Winter Cabin. Verify the URL and choose the matching project; do not trust the suggestion blindly."
+    ],
+    "steps": [
+      {
+        "title": "Select the saved image",
+        "text": "Open My Images and select the Winter Cabin Community artwork entry. This label means the export workflow is available, not that the artwork is public. Click Copy to Community.",
+        "image": "25-my-images-saved.jpg"
+      },
+      {
+        "title": "Review public title and keywords",
+        "text": "These fields will be placed in the ZIP as community-draft.json. Correct the title and comma-separated keywords before clicking OK. Do not include private information.",
+        "image": "31-community-public-details.jpg"
+      },
+      {
+        "title": "Read the CC0 dedication",
+        "text": "The dialog explains copying, modification and sharing, including commercial use without credit, while third-party rights may remain. Only accept when you have the rights and intend that release. Choose No to cancel. The documentation example proceeded to a local ZIP.",
+        "image": "32-community-cc0-consent.jpg"
+      },
+      {
+        "title": "Save the ZIP with its title and revision",
+        "text": "Keep the title slug and revision suffix in the filename. The actual file here is Journey-Demo-Winter-Cabin-d1ed611f.zip. Choose Save. A new revision should use a new filename.",
+        "image": "33-community-save-zip.jpg"
+      },
+      {
+        "title": "Review the prefilled Community portal",
+        "text": "The app opens the portal with title, creator, filename and keywords. Sign in with itch.io if needed. The suggested project URL is an older Dogs project: replace it with the project that actually hosts your ZIP. This form is not a file upload screen.",
+        "image": "34-community-prefilled.png",
+        "crop": [
+          0,
+          0,
+          982,
+          580
+        ]
+      },
+      {
+        "title": "Set up the matching itch.io asset project",
+        "text": "From the portal upload link, open the itch.io dashboard and create or edit the matching project. Use a descriptive title, Game assets and Downloadable. From this step onward the screenshot demonstrates the existing published Dogs example, not the unhosted Winter Cabin.",
+        "image": "35-itch-project-full.png",
+        "crop": [
+          0,
+          180,
+          982,
+          835
+        ]
+      },
+      {
+        "title": "Choose free access and upload the exact ZIP",
+        "text": "Use No payments for a free project. Click Upload files, select the Community ZIP on your PC, and verify the complete filename after upload. Keep Hide this file unchecked. The illustrated uploaded file belongs to the existing Dogs project. Its file-type dropdown was captured as Executable; for artwork, choose the appropriate graphical-assets classification when setting up your project.",
+        "image": "35-itch-project-full.png",
+        "crop": [
+          35,
+          840,
+          965,
+          1400
+        ]
+      },
+      {
+        "title": "Complete description, tags and AI disclosure",
+        "text": "Explain the artwork, rights and use. Disclose generative AI and select Graphics for AI-created artwork. The screenshot shows the existing project's Yes and Graphics settings. Do not claim human photography for generated images.",
+        "image": "35-itch-project-full.png",
+        "crop": [
+          35,
+          1430,
+          965,
+          2305
+        ]
+      },
+      {
+        "title": "Save and publish the itch.io project",
+        "text": "Review as Draft first. When ready to release, choose Public and Save; ensure the uploaded ZIP is visible and freely downloadable. This captured project was already public. Publication on itch.io still does not create an IconPress catalog listing.",
+        "image": "35-itch-project-full.png",
+        "crop": [
+          35,
+          2810,
+          965,
+          3240
+        ]
+      },
+      {
+        "title": "Return to the portal and fill from the hosted ZIP",
+        "text": "Enter the exact public project URL and full uploaded ZIP filename. Choose Fill from uploaded ZIP. The live Dogs example returned a success message and restored its title and keywords from community-draft.json. This reads hosted metadata; it does not post the listing.",
+        "image": "36-community-fill-from-zip.png",
+        "crop": [
+          0,
+          0,
+          982,
+          605
+        ]
+      },
+      {
+        "title": "Confirm rights and choose Post to Community",
+        "text": "Review title, creator, URL, ZIP and keywords. Confirm the rights/CC0 checkbox, then choose Post to Community when you intend to publish. The screenshot leaves the checkbox unchecked because this capture did not create another listing. Existing visible listings below are the published end-state examples.",
+        "image": "36-community-fill-from-zip.png",
+        "crop": [
+          0,
+          430,
+          982,
+          1000
+        ]
+      },
+      {
+        "title": "Check the public license record",
+        "text": "A visible listing links to a public record containing the creator, exact filename, ZIP SHA-256 and artwork SHA-256. This existing Dogs record demonstrates the result of a successful post. Keep the hashes to identify the downloaded revision.",
+        "image": "37-community-public-license.png"
+      },
+      {
+        "title": "Handle browser security checks manually",
+        "text": "itch.io may show this security-verification page when opening a public page or a new-project form. Wait for it to finish or complete the human check yourself. This capture did not bypass the check. Browser checks and file-picker access are separate issues.",
+        "image": "38-itch-security-check.png"
+      }
+    ],
+    "sources": [
+      "Captured in the real IconPress 0.6.0 Windows preview on 2026-12-18. Screenshots are actual application or browser states, not mockups.",
+      "Current implementation: src/iconpress/clients/windows and src/iconpress/services. Supporting source documents are in source/.",
+      "Workflow and eligibility: docs/COMMUNITY_CATALOG.md. Public exports contain artwork.png, community-provenance.json, LICENSE.txt and community-draft.json.",
+      "Desktop export: src/iconpress/clients/windows/export_options.py and services/community_pack.py. Hosted verification: src/iconpress/community_server.",
+      "Portal: https://enterpriseevolver-iconpress-community.eastus.cloudapp.azure.com/",
+      "Existing hosted example: https://iconpressuser.itch.io/early-20th-century-dogs-playing-billards",
+      "Existing public license record: https://enterpriseevolver-iconpress-community.eastus.cloudapp.azure.com/license/c38eb2a587275768da9b02cf868f6eea5752bc951eb066e8fac74c4fd310ec2a",
+      "After posting, return to Search Community Creations in IconPress and Refresh. If the publisher and GitHub catalog generations differ, wait for synchronization and retry; a freshness error is not proof the post failed.",
+      "If browser automation cannot select a local file, manually choose it in the native picker. The ChatGPT Edge extension may require Allow access to file URLs for its automated file chooser; change that only if you choose to enable it. No Edge setting was changed during this capture."
+    ]
+  },
+  {
+    "slug": "04-holiday-card-photo-collage",
+    "title": "Create a holiday card photo collage",
+    "summary": "Build a named list of four winter images, arrange their order, preview a 7 by 5 inch greeting card front, and export PNG and JPEG print files with provenance. The example uses newly generated photographic illustrations so no family photographs are needed.",
+    "notes": [
+      "Captured in the real IconPress 0.6.0-M6 Windows app on 18 December 2026. All screens are real session captures.",
+      "The three supporting generation calls used the source application service; list creation, ordering, preview and export were performed through the Windows UI."
+    ],
+    "steps": [
+      {
+        "title": "Open My images",
+        "text": "Four winter scenes are saved in My Images. These are AI-generated photographic illustrations, not personal photographs. The cabin was created through the UI in journey 2; three supporting images were generated through the same application service with owner-authorized paid calls. Prompts and actual model records are included in source/supporting-generation-prompts.json.",
+        "image": "40-collage-library.jpg"
+      },
+      {
+        "title": "Create a named image list",
+        "text": "Click New in Image lists and name the list Journey Demo - Holiday Card. The list keeps references to your saved images and their order.",
+        "image": "41-collage-list-name.jpg"
+      },
+      {
+        "title": "Add selected images",
+        "text": "Select a holiday image on the left, then click Add selected images. Repeat for the other three. This screenshot shows Holiday Lantern added as the first image.",
+        "image": "42-collage-add-photo.jpg"
+      },
+      {
+        "title": "Review the four-image sequence",
+        "text": "All four images now appear on the right: Lantern, Village, Pines, Cabin. The numbered list determines collage cell order.",
+        "image": "43-collage-four-photos.jpg"
+      },
+      {
+        "title": "Change the order",
+        "text": "Select Cabin in the right-hand list and click Move up once. The final sequence is Lantern, Village, Cabin, Pines. Click Create collage.",
+        "image": "44-collage-reordered.jpg"
+      },
+      {
+        "title": "Understand the collage editor",
+        "text": "The initial preview shows numbered placeholders. Choose print dimensions, layout, image fit and white spacing before rendering. These local layout operations do not make paid AI calls.",
+        "image": "45-collage-editor.jpg"
+      },
+      {
+        "title": "Choose a greeting card print target",
+        "text": "Open Print target and select Greeting card A7 front. Photo/frame sizes and other print targets also appear in this menu.",
+        "image": "46-collage-print-target.jpg"
+      },
+      {
+        "title": "Review A7 dimensions and layout",
+        "text": "A7 front sets 7 by 5 inches, 2100 by 1500 pixels at 300 DPI. This example uses the four-image 2 by 2 grid, Fill cells (crop), and 0.1 inch white spacing. It creates front artwork, not a folded-card interior or envelope.",
+        "image": "47-collage-a7-settings.jpg"
+      },
+      {
+        "title": "Confirm permission and preview",
+        "text": "Confirm you have permission to combine the images, then click Preview collage. Inspect all four cells for cropping and order. The bright aurora cabin appears third after the reorder. No greeting-text editor is present in this version; add typography later in your print-design tool if desired.",
+        "image": "48-collage-preview.jpg"
+      },
+      {
+        "title": "Choose where to export",
+        "text": "Click Export PNG + JPEG, then select a parent folder. The app creates a new dated IconPress folder inside it. Here the parent is the project output folder.",
+        "image": "49-collage-export-location.jpg"
+      },
+      {
+        "title": "Confirm successful export",
+        "text": "The status reports collage.png, collage.jpg and provenance saved. Open export folder becomes available. The saved image is 2100 by 1500 pixels with 300 DPI metadata.",
+        "image": "50-collage-exported.jpg"
+      },
+      {
+        "title": "Keep print files and provenance together",
+        "text": "Open export folder shows both images, PRINT_README.txt, provenance.json and SHA256SUMS.json. The provenance records dimensions, ordered sources, layout and generation origins. Check your printer bleed and safe-area requirements before ordering a card.",
+        "image": "51-collage-export-files.jpg"
+      }
+    ],
+    "sources": [
+      "App capture: IconPress 0.6.0-M6, Windows; 18 December 2026.",
+      "Generated source prompts and actual model records: source/supporting-generation-prompts.json.",
+      "Live print export: output/IconPress-20261218-151309-7bb0006a.",
+      "Implementation: src/iconpress/clients/windows/collage_window.py and src/iconpress/services/collage.py.",
+      "Four generated scenes: Holiday Lantern, Winter Village, Winter Cabin and Snowy Pines.",
+      "The documentation ZIP includes the real print export as examples/holiday-card."
+    ]
+  }
+]

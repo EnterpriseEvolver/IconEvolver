@@ -20,6 +20,7 @@ from iconpress.policy.federal import STATUTE, verified_agency
 from iconpress.policy.license_text import CC0, confirmed_grant
 from iconpress.domain.verification import utcnow
 from iconpress.services.raster import decode_image
+from iconpress.resources import resource_root
 
 ICO_SIZES = tuple((size, size) for size in (16, 24, 32, 48, 64, 128, 256))
 TEAMS_SIZE = (1920, 1080)
@@ -27,6 +28,7 @@ TEAMS_FILE = "teams-background.png"
 TRADEMARK_DRAWING_FOLDER = "FORUSPTO_TRADEMARK_FILING"
 TRADEMARK_DRAWING_LIMIT = 5_000_000
 TRADEMARK_DRAWING_SUFFIX = "_logo.trademark-submission.jpg"
+USPTO_GUIDANCE_NAMES = ("USPTO-Registration-Toolkit_2026-12-18.pdf", "USPTO-Pre-filing-Checklist_2026-12-18.pdf", "READ-ME.txt")
 
 
 def trademark_drawing_path(mark):
@@ -118,6 +120,10 @@ def bundle_files(artifact, export_evidence, export_decision, policy, *, teams=No
             "Trademark clearance and registration are separate. Do not submit this brand asset to Community.\n").encode("utf-8")
         instructions = ("Brand asset: keep TRADEMARKS.txt with the exported brand files.\n"
                         f"Review {filing_path} as the separate USPTO logo drawing.\n")
+        guidance = resource_root() / "resources" / "uspto"
+        for name in USPTO_GUIDANCE_NAMES:
+            extras[f"{TRADEMARK_DRAWING_FOLDER}/{name}"] = (guidance / name).read_bytes()
+        instructions += "Official USPTO guidance downloaded 2026-12-18 is in the filing folder. Check the live links for updates before filing.\n"
     with decode_image(artifact.result.data, artifact.result.mime_type) as image:
         if brand is not None:
             extras[filing_path] = trademark_drawing(image)
@@ -288,7 +294,8 @@ def write_new_bundle(destination, files, authorize=lambda: None):
                 raise ValueError("Invalid export bundle entry.")
             output_path = payload / name
             if re.fullmatch(rf"{TRADEMARK_DRAWING_FOLDER}/[a-z0-9][a-z0-9_]{{0,79}}"
-                            + re.escape(TRADEMARK_DRAWING_SUFFIX), name):
+                            + re.escape(TRADEMARK_DRAWING_SUFFIX), name) or name in {
+                                f"{TRADEMARK_DRAWING_FOLDER}/{item}" for item in USPTO_GUIDANCE_NAMES}:
                 output_path.parent.mkdir(exist_ok=True)
             elif Path(name).name != name or name in {".", ".."} or any(c in name for c in ":/\\\0"):
                 raise ValueError("Invalid export bundle entry.")
