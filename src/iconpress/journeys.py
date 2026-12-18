@@ -1,0 +1,27 @@
+"""Fixed local PDF help destinations used by the desktop and portable builder."""
+
+from pathlib import Path
+import sys
+
+from iconpress.resources import resource_root
+
+
+HELP_JOURNEYS = (
+    ("Create a brand image and prepare trademark filing materials", "01-brand-image-and-trademark-filing.pdf"),
+    ("Create an image from scratch and save it to My Images", "02-create-from-scratch-and-save.pdf"),
+    ("Share an image from My Images with the Community", "03-my-images-to-community.pdf"),
+    ("Create a holiday card or photo collage", "04-holiday-card-photo-collage.pdf"),
+)
+
+
+def journey_pdf(filename):
+    if filename not in {name for _, name in HELP_JOURNEYS}:
+        raise ValueError("Unknown IconPress help journey.")
+    if getattr(sys, "frozen", False):
+        folder = Path(sys.executable).resolve().parent / "DOCUMENTATION" / "customer-journeys"
+    else:
+        folder = resource_root() / "output" / "pdf"
+    path = folder / filename
+    if not path.is_file():
+        raise FileNotFoundError("The IconPress journey PDF is missing.")
+    return path

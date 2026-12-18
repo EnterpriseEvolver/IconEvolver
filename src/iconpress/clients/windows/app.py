@@ -11,6 +11,7 @@ from uuid import UUID
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from iconpress.resources import resource_root
+from iconpress.journeys import HELP_JOURNEYS, journey_pdf
 from iconpress.clients.windows.export_options import choose_destination, choose_formats, show_saved
 import webbrowser
 
@@ -161,6 +162,12 @@ class AdvisorApp:
             brand_icon = next(image for image in self.window_icons if image.width() == 32)
             ttk.Label(top, image=brand_icon).pack(side="left", padx=(0, 8))
         ttk.Label(top, text=DISPLAY_NAME, font=("Segoe UI", 23, "bold")).pack(side="left")
+        self.help_button = ttk.Menubutton(top, text="Help I Want To…")
+        self.help_menu = tk.Menu(self.help_button, tearoff=False)
+        for label, filename in HELP_JOURNEYS:
+            self.help_menu.add_command(label=label, command=lambda name=filename: self.open_help_journey(name))
+        self.help_button.configure(menu=self.help_menu)
+        self.help_button.pack(side="right", padx=(12, 0))
         self.policy_label = ttk.Label(top, text="Policy 0.4.1 · Draft")
         self.policy_label.pack(side="right")
         description = ttk.Frame(root, padding=(20, 0, 20, 8))
@@ -1376,6 +1383,17 @@ class AdvisorApp:
             return
         from iconpress.clients.windows.image_library import LibraryWindow
         return LibraryWindow(self)
+
+    def open_help_journey(self, filename):
+        try:
+            path = journey_pdf(filename)
+        except (ValueError, OSError):
+            self.footer_error("Help guide unavailable. Check that you have the complete IconPress package.", "Journey help")
+            return
+        try:
+            os.startfile(str(path))
+        except (OSError, AttributeError):
+            self.footer_error("Could not open the help PDF. Open it with your PDF viewer.", "Journey help", detail=str(path))
 
     def import_image(self):
         from iconpress.clients.windows.internal_window import choose_image

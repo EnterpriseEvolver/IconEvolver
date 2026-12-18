@@ -85,6 +85,32 @@ def test_import_menu_opens_the_corresponding_picker(app, tmp_path, monkeypatch):
     folder_picker.assert_called_once()
 
 
+def test_help_menu_opens_each_local_pdf_and_reports_errors(app, monkeypatch):
+    from iconpress.clients.windows import app as advisor
+    from iconpress.journeys import HELP_JOURNEYS, journey_pdf
+
+    opened = MagicMock()
+    monkeypatch.setattr(advisor.os, "startfile", opened, raising=False)
+    assert app.help_button.cget("text") == "Help I Want To…"
+    assert app.help_menu.index("end") == len(HELP_JOURNEYS) - 1
+    for index, (label, filename) in enumerate(HELP_JOURNEYS):
+        assert app.help_menu.entrycget(index, "label") == label
+        app.help_menu.invoke(index)
+        opened.assert_called_with(str(journey_pdf(filename)))
+    assert opened.call_count == len(HELP_JOURNEYS)
+    app.busy = True
+    app._busy_controls(True)
+    assert app.help_button.instate(["!disabled"])
+    opened.side_effect = OSError
+    app.help_menu.invoke(0)
+    assert "Could not open the help PDF" in app.status.get()
+    opened.reset_mock()
+    monkeypatch.setattr(advisor, "journey_pdf", MagicMock(side_effect=FileNotFoundError))
+    app.help_menu.invoke(0)
+    assert "Help guide unavailable" in app.status.get()
+    opened.assert_not_called()
+
+
 def test_image_terms_and_optional_export_context(app):
     assert app.terms_box.current() == 0
     assert str(app.terms_box["state"]) == "readonly"

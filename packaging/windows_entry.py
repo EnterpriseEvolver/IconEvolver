@@ -95,6 +95,8 @@ def self_test(destination):
         Image.new("RGB", (320, 180), "teal").save(buffer, format="PNG")
         store = CredentialStore(backend=object(), environ={})
         app = AdvisorApp(root, synthetic_service(buffer.getvalue(), blocked=True), IntentService(store))
+        from iconpress.journeys import HELP_JOURNEYS, journey_pdf
+        result["checks"]["journey_pdfs"] = all(journey_pdf(filename).is_file() for _, filename in HELP_JOURNEYS)
         result["checks"]["brand_icon"] = {image.width() for image in app.window_icons} == {16, 24, 32, 48, 64, 128, 256}
         result["checks"]["default_use"] = (
             app.use.get() == "Commercial / public software" and app.session.preferences.intended_use == "commercial"

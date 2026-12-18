@@ -18,6 +18,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from iconpress.version import MILESTONE, RELEASE_NAME, VERSION
+from iconpress.journeys import HELP_JOURNEYS, journey_pdf
 
 
 def git(*args):
@@ -46,6 +47,7 @@ def main():
     archive = dist / f"{release}-windows-x64.zip"
     if bundle.exists() or archive.exists() or archive.with_suffix(".zip.sha256").exists():
         raise SystemExit("This release already exists. Preserve it or explicitly move it before rebuilding.")
+    journey_guides = [journey_pdf(filename) for _, filename in HELP_JOURNEYS]
     work = ROOT / "build" / ("preview" if args.preview else "") / release
     work.mkdir(parents=True, exist_ok=True)
     version_file = work / "windows-version.txt"
@@ -80,7 +82,7 @@ def main():
     shutil.copy2(ROOT / "packaging" / "PORTABLE_README.txt", bundle / "README.txt")
     journeys = bundle / "DOCUMENTATION" / "customer-journeys"
     shutil.copytree(ROOT / "docs" / "journeys", journeys)
-    for pdf in (ROOT / "output" / "pdf").glob("0[1-4]-*.pdf"):
+    for pdf in journey_guides:
         shutil.copy2(pdf, journeys / pdf.name)
     notices = bundle / "THIRD_PARTY_NOTICES"
     notices.mkdir()

@@ -1,11 +1,15 @@
 """Resource/version contracts; actual frozen runtime is separately smoke-tested."""
 
 from pathlib import Path
+import json
 import sys
 import tomllib
 
+import pytest
+
 from iconpress.policy.engine import DEFAULT_POLICY, Policy
 from iconpress.resources import resource_root
+from iconpress.journeys import HELP_JOURNEYS, journey_pdf
 from iconpress.version import DISPLAY_NAME, MILESTONE, RELEASE_NAME, VERSION
 
 
@@ -45,3 +49,30 @@ def test_windows_icon_sizes_and_decoding():
             frame = icon.ico.getimage(size)
             frame.load()
             assert frame.size == size
+
+
+def test_help_journeys_match_the_four_documented_pdfs(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    manifest = json.loads((resource_root() / "docs" / "journeys" / "journeys.json").read_text(encoding="utf-8"))
+    assert [filename for _, filename in HELP_JOURNEYS] == [row["slug"] + ".pdf" for row in manifest]
+    for _, filename in HELP_JOURNEYS:
+        path = journey_pdf(filename)
+        with path.open("rb") as pdf:
+            assert pdf.read(5) == b"%PDF-"
+
+
+def test_frozen_help_uses_documentation_beside_executable(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path / "temporary-runtime"), raising=False)
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "IconPress.exe"))
+    monkeypatch.chdir(tmp_path.parent)
+    folder = tmp_path / "DOCUMENTATION" / "customer-journeys"
+    folder.mkdir(parents=True)
+    for _, filename in HELP_JOURNEYS:
+        (folder / filename).write_bytes(b"%PDF-")
+        assert journey_pdf(filename) == folder / filename
+    with pytest.raises(ValueError):
+        journey_pdf("../outside.pdf")
+    (folder / HELP_JOURNEYS[-1][1]).unlink()
+    with pytest.raises(FileNotFoundError):
+        journey_pdf(HELP_JOURNEYS[-1][1])

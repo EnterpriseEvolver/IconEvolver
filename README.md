@@ -15,6 +15,10 @@ IconPress combines Openverse discovery, exact-file Commons corroboration and det
 
 Choose a file or enter a description to start.
 
+Select **Help I Want To…** in the top-right corner to open an illustrated PDF
+journey for brand artwork, creating from scratch, sharing to Community, or
+creating a holiday card collage. The guides are included in the Windows package.
+
 - **Import…** opens an image file for local editing or a saved IconPress export folder for re-export.
 
 - **Find & modify** searches existing images and checks their licenses. Pressing Enter also starts this search. Select an eligible result to edit it.
