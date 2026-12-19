@@ -20,10 +20,10 @@ from tkinter import ttk
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from iconpress.discovery.commons import CommonsVerifier
-from iconpress.discovery.openverse import OpenverseClient
-from iconpress.domain.verification import Preferences
-from iconpress.policy.engine import Policy, evaluate
+from iconevolver.discovery.commons import CommonsVerifier
+from iconevolver.discovery.openverse import OpenverseClient
+from iconevolver.domain.verification import Preferences
+from iconevolver.policy.engine import Policy, evaluate
 
 
 def main():
@@ -34,9 +34,9 @@ def main():
     destination.mkdir(parents=True, exist_ok=True)
     events = queue.Queue()
     root = tk.Tk()
-    root.title("IconPress M1-M2 | Product-owner QA execution")
+    root.title("IconEvolver M1-M2 | Product-owner QA execution")
     root.geometry("1180x760")
-    tk.Label(root, text="IconPress M1-M2: executing real CLI and core services", font=("Segoe UI", 18, "bold"), anchor="w").pack(fill="x", padx=16, pady=(12, 3))
+    tk.Label(root, text="IconEvolver M1-M2: executing real CLI and core services", font=("Segoe UI", 18, "bold"), anchor="w").pack(fill="x", padx=16, pady=(12, 3))
     tk.Label(root, text="QA runner only | M3 advisor UI not implemented | Live metadata + offline tests | No artwork/model calls", anchor="w").pack(fill="x", padx=16)
     status = tk.StringVar(value="Running checks...")
     tk.Label(root, textvariable=status, anchor="w", fg="#155d87").pack(fill="x", padx=16, pady=8)
@@ -61,11 +61,11 @@ def main():
     def worker():
         try:
             env = dict(os.environ, PYTHONPATH=str(ROOT / "src"))
-            command = [sys.executable, "-m", "iconpress", "cat", "--limit", "3", "--live"]
+            command = [sys.executable, "-m", "iconevolver", "cat", "--limit", "3", "--live"]
             run = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=80)
             (destination / "discovery-cli.stdout.json").write_text(run.stdout, encoding="utf-8")
             results["checks"]["discovery_cli"] = {"command": command, "exit": run.returncode, "stderr": run.stderr}
-            lines = ["LIVE DISCOVERY — actual CLI execution", "Command: python -m iconpress cat --limit 3 --live", f"Exit code: {run.returncode}", ""]
+            lines = ["LIVE DISCOVERY — actual CLI execution", "Command: python -m iconevolver cat --limit 3 --live", f"Exit code: {run.returncode}", ""]
             if run.returncode == 0:
                 data = json.loads(run.stdout)
                 lines += [f"Query: {data['query']} | Records: {data['returned_count']}", f"Retrieved UTC: {data['retrieved_at_utc']}", ""]
@@ -112,7 +112,7 @@ def main():
             results["live_error"] = f"{type(exc).__name__}: {exc}"
             publish("2 Source verification", "LIVE CHECK FAILED\n" + results["live_error"] + "\nNo successful verification claimed.")
         try:
-            with tempfile.TemporaryDirectory(prefix="iconpress-owner-qa-") as temp:
+            with tempfile.TemporaryDirectory(prefix="iconevolver-owner-qa-") as temp:
                 command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--basetemp={temp}/tests"]
                 run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=90)
             results["checks"]["offline_suite"] = {"command": command, "exit": run.returncode, "stdout": run.stdout, "stderr": run.stderr}

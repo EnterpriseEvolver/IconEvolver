@@ -11,11 +11,11 @@ import pytest
 
 from test_advisor import record
 from test_advisor_ui import app, tk_root, finish
-from iconpress.credentials.store import CredentialStore
-from iconpress.domain.editing import ImageResult
-from iconpress.services.editing import EditingService
+from iconevolver.credentials.store import CredentialStore
+from iconevolver.domain.editing import ImageResult
+from iconevolver.services.editing import EditingService
 
-pytestmark = pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Opt-in desktop Tk tests")
+pytestmark = pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Opt-in desktop Tk tests")
 
 
 @pytest.fixture
@@ -130,7 +130,7 @@ def test_failed_regeneration_clears_previous_result(editor):
 
 def test_error_details_reach_actual_widgets_and_clear_on_next_attempt(editor):
     from tkinter.scrolledtext import ScrolledText
-    from iconpress.domain.editing import ImageProviderError
+    from iconevolver.domain.editing import ImageProviderError
     window, provider = editor
     provider.edit.side_effect = ImageProviderError("Google HTTP 400: open Error details", {
         "response": {"http_status": 400, "error": {"message": "Unsupported image size synthetic-key"}}})
@@ -240,10 +240,10 @@ def test_free_edit_export_without_keys_or_upload(editor, tmp_path, style):
 def test_save_to_community_beside_library_saves_verified_remix(editor, tmp_path, monkeypatch, configured):
     from dataclasses import replace
     from urllib.parse import parse_qs, urlsplit
-    from iconpress.clients.windows import export_options
-    from iconpress.clients.windows import edit_window
-    from iconpress.domain.verification import fingerprint
-    from iconpress.services import community as shared, community_pack, itch
+    from iconevolver.clients.windows import export_options
+    from iconevolver.clients.windows import edit_window
+    from iconevolver.domain.verification import fingerprint
+    from iconevolver.services import community as shared, community_pack, itch
 
     window, provider = editor
     app = window.parent
@@ -304,7 +304,7 @@ def test_save_to_community_beside_library_saves_verified_remix(editor, tmp_path,
 
 def test_export_options_select_teams(editor, tmp_path, monkeypatch):
     from tkinter import ttk
-    from iconpress.clients.windows import export_options
+    from iconevolver.clients.windows import export_options
     window, provider = editor
     window.generate()
     finish_edit(window)
@@ -314,12 +314,12 @@ def test_export_options_select_teams(editor, tmp_path, monkeypatch):
     next(w for w in widgets if isinstance(w, ttk.Radiobutton) and w["value"] == "crop").invoke()
     next(w for w in widgets if isinstance(w, ttk.Button)).invoke()
     finish_edit(window)
-    assert list(tmp_path.glob("IconPress-*/teams-background.png"))
+    assert list(tmp_path.glob("IconEvolver-*/teams-background.png"))
     provider.edit.assert_called_once()
 
 
 def test_brand_dialog_checks_source_and_disables_sharing(editor, tmp_path, monkeypatch):
-    from iconpress.clients.windows import brand_window
+    from iconevolver.clients.windows import brand_window
 
     window, provider = editor
     app = window.parent
@@ -349,7 +349,7 @@ def test_brand_dialog_checks_source_and_disables_sharing(editor, tmp_path, monke
 
 
 def test_save_original_without_edit(editor, tmp_path, monkeypatch):
-    from iconpress.clients.windows import export_options
+    from iconevolver.clients.windows import export_options
     window, provider = editor
     app = window.parent
     window.close()
@@ -358,7 +358,7 @@ def test_save_original_without_edit(editor, tmp_path, monkeypatch):
     app.original_button.invoke()
     finish(app, lambda: not app.busy)
     assert "Export complete" in app.status.get(), app.status.get()
-    dest = next(tmp_path.glob("IconPress-*"))
+    dest = next(tmp_path.glob("IconEvolver-*"))
     assert next(dest.glob("original.*")).read_bytes() == app.edit_service.media_fetch.return_value
     assert "Source image unchanged" in (dest / "ATTRIBUTION.txt").read_text()
     assert (dest / "icon.ico").is_file()
@@ -387,11 +387,11 @@ def test_create_with_selected_record_sends_only_prompt(editor, tmp_path, monkeyp
     creator.generate_button.invoke()
     finish_edit(creator)
     assert creator.valid() and creator.result and len(creator.photos) == 1
-    from iconpress.clients.windows import export_options
+    from iconevolver.clients.windows import export_options
     monkeypatch.setattr(export_options.filedialog, "askdirectory", lambda **kwargs: str(tmp_path))
     creator.export_button.invoke()
     finish_edit(creator)
-    dest = next(tmp_path.glob("IconPress-*"))
+    dest = next(tmp_path.glob("IconEvolver-*"))
     assert (dest / "generated.png").read_bytes() == provider.create.return_value.data
     assert (dest / "icon.ico").is_file() and (dest / "teams-background.png").is_file()
     provider.create.assert_called_once_with(creator.prompt.get())
@@ -430,7 +430,7 @@ def test_google_cost_links_open_only_official_pages(editor, monkeypatch):
 def test_open_editor_resumes_only_after_refresh(editor):
     from datetime import timedelta
     from dataclasses import replace
-    from iconpress.domain.verification import utcnow
+    from iconevolver.domain.verification import utcnow
     window, provider = editor
     app = window.parent
     original = window.record
@@ -450,7 +450,7 @@ def test_open_editor_resumes_only_after_refresh(editor):
     provider.edit.assert_not_called()
 
 def test_share_from_scratch(editor, tmp_path, monkeypatch):
-    from iconpress.services import itch
+    from iconevolver.services import itch
     window, provider = editor
     app = window.parent
     window.close()
@@ -526,6 +526,6 @@ def test_share_from_scratch(editor, tmp_path, monkeypatch):
 
 
 def test_public_words():
-    from iconpress.clients.windows.itch_window import suggested_title
+    from iconevolver.clients.windows.itch_window import suggested_title
     assert suggested_title("A cartoon of a detective dog", "1234") == "Cartoon Detective Dog"
-    assert suggested_title("my private family address 125", "1234") == "IconPress 1234"
+    assert suggested_title("my private family address 125", "1234") == "IconEvolver 1234"

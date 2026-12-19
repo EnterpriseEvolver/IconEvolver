@@ -30,7 +30,7 @@ if ! getent passwd "$account" >/dev/null; then
 fi
 install -d -m 0755 "$runtime" "$runtime/src" "$runtime/policy" "$webroot"
 install -d -m 0700 "$config_dir"
-cp -a -- "$bundle/src/iconpress" "$runtime/src/"
+cp -a -- "$bundle/src/iconevolver" "$runtime/src/"
 cp -a -- "$bundle/policy/." "$runtime/policy/"
 "$python_runtime" -m venv "$runtime/.venv"
 "$runtime/.venv/bin/pip" install --require-hashes --only-binary=:all: -r "$bundle/requirements.txt"

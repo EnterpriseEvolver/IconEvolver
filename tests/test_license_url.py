@@ -6,11 +6,11 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from iconpress.discovery.commons_search import CommonsSearch
-from iconpress.discovery.network import NetworkError, fetch_cc_terms
-from iconpress.domain.intent import ReasoningConfig
-from iconpress.services.advisor import AdvisorService
-from iconpress.services.license_url import ReviewError, assess, lookup, resolve
+from iconevolver.discovery.commons_search import CommonsSearch
+from iconevolver.discovery.network import NetworkError, fetch_cc_terms
+from iconevolver.domain.intent import ReasoningConfig
+from iconevolver.services.advisor import AdvisorService
+from iconevolver.services.license_url import ReviewError, assess, lookup, resolve
 from test_advisor_ui import finish, tk_root
 from test_license_review import free_file, model_service
 from test_network import response
@@ -60,8 +60,8 @@ def test_exact_file(sample, url, key, value):
 @pytest.mark.parametrize("status,mime,size", [(302, "text/plain", 4), (200, "text/html", 4),
                                               (200, "text/plain", 48001)])
 def test_cc_refuses_unsafe_response(status, mime, size):
-    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), \
-            patch("iconpress.discovery.network.PinnedHTTPS") as conn:
+    with patch("iconevolver.discovery.network.public_address", return_value="1.1.1.1"), \
+            patch("iconevolver.discovery.network.PinnedHTTPS") as conn:
         conn.return_value.getresponse.return_value = response(status, {"Content-Type": mime, "Content-Length": str(size)})
         with pytest.raises(NetworkError):
             fetch_cc_terms(resolve(CC + "deed.en"))
@@ -74,7 +74,7 @@ def test_terms_only(monkeypatch, tmp_path):
     fields = model.return_value["parsed"]
     fields.update(quote="Sample grant", conditions="None")
     fields["permissions"] = dict.fromkeys(fields["permissions"], True)
-    with patch("iconpress.services.license_url.fetch_cc_terms", return_value=b"Creative Commons Legal Code CC0 1.0 Universal " + b"Sample grant " * 100) as fetch:
+    with patch("iconevolver.services.license_url.fetch_cc_terms", return_value=b"Creative Commons Legal Code CC0 1.0 Universal " + b"Sample grant " * 100) as fetch:
         def check(**kw):
             return assess(intent, CONFIG, "commercial", confirmed=True, context_valid=lambda: True, **kw)
         with pytest.raises(ReviewError):
@@ -97,10 +97,10 @@ def test_terms_only(monkeypatch, tmp_path):
     assert not list(tmp_path.rglob("*.json"))
 
 
-@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
+@pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Desktop Tk")
 def test_url_dialog(sample, tmp_path, monkeypatch, tk_root):
     import tkinter as tk
-    from iconpress.clients.windows.app import AdvisorApp
+    from iconevolver.clients.windows.app import AdvisorApp
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     sample[1]["query"]["pages"][0]["imageinfo"][0]["size"] = len(sample[2])
     _, source, intent, model = free_file(sample)

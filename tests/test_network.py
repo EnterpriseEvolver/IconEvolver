@@ -5,7 +5,7 @@ import socket
 
 import pytest
 
-from iconpress.discovery.network import NetworkError, PinnedHTTPS, approved_url, canonical_media_url, fetch, public_address
+from iconevolver.discovery.network import NetworkError, PinnedHTTPS, approved_url, canonical_media_url, fetch, public_address
 
 
 @pytest.mark.parametrize("url,media", [
@@ -71,7 +71,7 @@ def response(status=200, headers=None, data=b"{}"):
     (200, {"Content-Type": "application/json", "Content-Length": "30"}, b"{}"),
 ], ids=["redirect", "rate-limit", "server", "html", "encoding", "oversized", "bad-size", "truncated"])
 def test_bad_http_fail_closed(status, headers, data):
-    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch("iconpress.discovery.network.PinnedHTTPS") as conn:
+    with patch("iconevolver.discovery.network.public_address", return_value="1.1.1.1"), patch("iconevolver.discovery.network.PinnedHTTPS") as conn:
         conn.return_value.getresponse.return_value = response(status, headers, data)
         with pytest.raises(NetworkError): fetch("https://commons.wikimedia.org/w/api.php?action=query")
         conn.return_value.request.assert_called_once()  # redirect never followed
@@ -79,14 +79,14 @@ def test_bad_http_fail_closed(status, headers, data):
 
 
 def test_response_size_without_header():
-    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch("iconpress.discovery.network.PinnedHTTPS") as conn, patch("iconpress.discovery.network.MAX_METADATA", 1):
+    with patch("iconevolver.discovery.network.public_address", return_value="1.1.1.1"), patch("iconevolver.discovery.network.PinnedHTTPS") as conn, patch("iconevolver.discovery.network.MAX_METADATA", 1):
         conn.return_value.getresponse.return_value = response(data=b"{}")
         with pytest.raises(NetworkError, match="size limit"):
             fetch("https://commons.wikimedia.org/w/api.php")
 
 
 def test_success_and_timeout():
-    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch("iconpress.discovery.network.PinnedHTTPS") as conn:
+    with patch("iconevolver.discovery.network.public_address", return_value="1.1.1.1"), patch("iconevolver.discovery.network.PinnedHTTPS") as conn:
         conn.return_value.getresponse.return_value = response()
         assert fetch("https://commons.wikimedia.org/w/api.php") == b"{}"
         conn.return_value.request.side_effect = TimeoutError("sensitive details")
@@ -95,16 +95,16 @@ def test_success_and_timeout():
 
 
 def test_deadline_rejected():
-    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch("iconpress.discovery.network.time.monotonic", side_effect=[0, 16]):
+    with patch("iconevolver.discovery.network.public_address", return_value="1.1.1.1"), patch("iconevolver.discovery.network.time.monotonic", side_effect=[0, 16]):
         with pytest.raises(NetworkError): fetch("https://commons.wikimedia.org/w/api.php")
 
 
 def test_openverse_headers_support_anonymous_json_search():
-    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch("iconpress.discovery.network.PinnedHTTPS") as conn:
+    with patch("iconevolver.discovery.network.public_address", return_value="1.1.1.1"), patch("iconevolver.discovery.network.PinnedHTTPS") as conn:
         conn.return_value.getresponse.return_value = response(data=b'{"results":[]}')
         assert fetch("https://api.openverse.org/v1/images/?q=cat&page_size=5") == b'{"results":[]}'
         headers = conn.return_value.request.call_args.kwargs["headers"]
-        assert headers["User-Agent"].startswith("IconPress/")
+        assert headers["User-Agent"].startswith("IconEvolver/")
         assert headers["Accept"] == "application/json"
         assert "Authorization" not in headers and "Cookie" not in headers
 
@@ -116,7 +116,7 @@ def test_openverse_headers_support_anonymous_json_search():
     (429, {"Retry-After": "sensitive remote text"}, "Wait before searching"),
 ])
 def test_openverse_actionable_access_errors(status, headers, message):
-    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch("iconpress.discovery.network.PinnedHTTPS") as conn:
+    with patch("iconevolver.discovery.network.public_address", return_value="1.1.1.1"), patch("iconevolver.discovery.network.PinnedHTTPS") as conn:
         reply = response(status, headers)
         conn.return_value.getresponse.return_value = reply
         with pytest.raises(NetworkError, match=message):
@@ -130,18 +130,18 @@ def test_openverse_actionable_access_errors(status, headers, message):
     (True, "upload.wikimedia.org", "/wikipedia/commons/a/ab/Example.png", "image/png"),
 ])
 def test_individual_file_request_headers(media, host, path, kind):
-    from iconpress.version import VERSION
-    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch("iconpress.discovery.network.PinnedHTTPS") as conn:
+    from iconevolver.version import VERSION
+    with patch("iconevolver.discovery.network.public_address", return_value="1.1.1.1"), patch("iconevolver.discovery.network.PinnedHTTPS") as conn:
         conn.return_value.getresponse.return_value = response(headers={"Content-Type": kind})
         fetch("https://" + host + path, media=media)
         headers = conn.return_value.request.call_args.kwargs["headers"]
-        assert headers["User-Agent"].startswith("IconPress/" + VERSION)
+        assert headers["User-Agent"].startswith("IconEvolver/" + VERSION)
         assert kind in headers["Accept"]
         assert "Authorization" not in headers and "Cookie" not in headers
 
 
 def test_view_only_uses_fixed_thumbnail_paths(monkeypatch):
-    from iconpress.discovery import network
+    from iconevolver.discovery import network
     seen = []
     monkeypatch.setattr(network, "_read", lambda url, media, maximum: seen.append((url.geturl(), media, maximum)))
     network.fetch_thumbnail("https://upload.wikimedia.org/wikipedia/commons/a/ab/Test.jpg", None)
@@ -157,8 +157,8 @@ def test_view_only_uses_fixed_thumbnail_paths(monkeypatch):
 
 
 def test_commons_busy_is_distinct_from_bad_metadata():
-    from iconpress.discovery.commons_search import CommonsSearch
-    from iconpress.discovery.openverse import DiscoveryError
+    from iconevolver.discovery.commons_search import CommonsSearch
+    from iconevolver.discovery.openverse import DiscoveryError
     client = CommonsSearch(lambda _: b'{"error":{"code":"cirrussearch-too-busy-error","info":"private"}}')
     with pytest.raises(DiscoveryError, match="Wikimedia Commons is busy") as exc:
         client.search("panda", ())
@@ -166,7 +166,7 @@ def test_commons_busy_is_distinct_from_bad_metadata():
 
 
 def test_commons_busy_uses_filename_index_once():
-    from iconpress.discovery.commons_search import CommonsSearch
+    from iconevolver.discovery.commons_search import CommonsSearch
     transport = MagicMock(side_effect=[b'{"error":{"code":"cirrussearch-too-busy-error"}}', b'{"batchcomplete":true}'])
     found = CommonsSearch(transport).search("red panda", ())
     assert found.filename_only and not found.assets
@@ -179,8 +179,8 @@ def test_commons_busy_uses_filename_index_once():
 @pytest.mark.parametrize("content,shown", [("text/html; private=secret", "text/html"),
                                            ("secret/value", "unknown type"), ("", "no Content-Type")])
 def test_openverse_unexpected_format(content, shown):
-    with patch("iconpress.discovery.network.public_address", return_value="1.1.1.1"), patch(
-            "iconpress.discovery.network.PinnedHTTPS") as conn:
+    with patch("iconevolver.discovery.network.public_address", return_value="1.1.1.1"), patch(
+            "iconevolver.discovery.network.PinnedHTTPS") as conn:
         reply = response(200, {"Content-Type": content}, b"secret")
         conn.return_value.getresponse.return_value = reply
         with pytest.raises(NetworkError) as err:

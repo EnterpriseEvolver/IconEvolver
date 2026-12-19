@@ -9,8 +9,8 @@ import pytest
 
 from test_advisor import record
 from test_editing import editing
-from iconpress.services import itch
-from iconpress.services.editing import EditingError
+from iconevolver.services import itch
+from iconevolver.services.editing import EditingError
 
 
 def test_guard_and_pack(editing, tmp_path, monkeypatch):
@@ -63,7 +63,7 @@ def test_guard_and_pack(editing, tmp_path, monkeypatch):
     monkeypatch.setattr(itch, "push", upload)
     share(second.handle)
     assert len(calls) == 2 and calls[0][0] == calls[1][0]
-    assert calls[0][0].startswith("artist/my-pack:iconpress-")
+    assert calls[0][0].startswith("artist/my-pack:iconevolver-")
     assert calls[1][1] == ["icon-001.png", "icon-002.png", "CREDITS.txt"]
 
 
@@ -81,12 +81,12 @@ def test_butler_command(tmp_path, monkeypatch):
     run = Mock()
     monkeypatch.setattr(subprocess, "run", run)
     monkeypatch.setenv("GOOGLE_API_KEY", "synthetic")
-    itch.push(str(exe), "icons.zip", "user/pack:iconpress-123")
-    assert run.call_args.args[0] == [str(exe), "push", "icons.zip", "user/pack:iconpress-123"]
+    itch.push(str(exe), "icons.zip", "user/pack:iconevolver-123")
+    assert run.call_args.args[0] == [str(exe), "push", "icons.zip", "user/pack:iconevolver-123"]
     assert "GOOGLE_API_KEY" not in run.call_args.kwargs["env"]
     run.side_effect = subprocess.TimeoutExpired("butler", 180)
     with pytest.raises(itch.ShareError):
-        itch.push(str(exe), "icons.zip", "user/pack:iconpress-123")
+        itch.push(str(exe), "icons.zip", "user/pack:iconevolver-123")
 
 
 def test_project_history(tmp_path, monkeypatch):

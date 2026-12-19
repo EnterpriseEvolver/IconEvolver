@@ -9,11 +9,11 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from iconpress.discovery.commons_search import CommonsSearch
-from iconpress.discovery.openverse import DiscoveryError, OpenverseClient
-from iconpress.domain.assets import SearchResults
-from iconpress.domain.verification import utcnow
-from iconpress.services.advisor import AdvisorError, AdvisorService
+from iconevolver.discovery.commons_search import CommonsSearch
+from iconevolver.discovery.openverse import DiscoveryError, OpenverseClient
+from iconevolver.domain.assets import SearchResults
+from iconevolver.domain.verification import utcnow
+from iconevolver.services.advisor import AdvisorError, AdvisorService
 from test_advisor import record
 
 
@@ -82,11 +82,11 @@ def test_source_cursors():
         OpenverseClient(api).search("test", page=3)
 
 
-@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
+@pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Desktop Tk")
 def test_stream_and_keep_selection(record):
     import tkinter as tk
     from test_advisor_ui import finish
-    from iconpress.clients.windows.app import AdvisorApp
+    from iconevolver.clients.windows.app import AdvisorApp
     client, verifier = MagicMock(), MagicMock()
     client.search.side_effect = [page(record[0], 0, 20, 2), page(record[0], 20, 3, None)]
     gate = threading.Event()

@@ -5,8 +5,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from iconpress.services import community, itch
-from iconpress.services.editing import EditingError
+from iconevolver.services import community, itch
+from iconevolver.services.editing import EditingError
 from test_advisor import record
 from test_advisor_ui import app, tk_root
 from test_editing import editing
@@ -23,14 +23,14 @@ SETTINGS = {"enabled": True, "portal": "https://community.example.com",
 
 
 def write_settings(tmp_path, settings):
-    path = tmp_path / "IconPress" / "community.json"
+    path = tmp_path / "IconEvolver" / "community.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(settings), encoding="utf-8")
 
 
 def test_missing_installer_choice_is_off_even_with_endpoint_environment(monkeypatch):
-    monkeypatch.setenv("ICONPRESS_COMMUNITY_PORTAL", SETTINGS["portal"])
-    monkeypatch.setenv("ICONPRESS_COMMUNITY_CATALOG", SETTINGS["catalog"])
+    monkeypatch.setenv("ICONEVOLVER_COMMUNITY_PORTAL", SETTINGS["portal"])
+    monkeypatch.setenv("ICONEVOLVER_COMMUNITY_CATALOG", SETTINGS["catalog"])
     assert community.CommunitySettings.for_desktop() is None
 
 
@@ -58,7 +58,7 @@ def test_installer_can_enable_then_disable_community(tmp_path):
 
 def test_partial_config_is_disabled_and_windows_utf8_file_is_supported(tmp_path):
     write_settings(tmp_path, SETTINGS)
-    path = tmp_path / "IconPress" / "community.json"
+    path = tmp_path / "IconEvolver" / "community.json"
     path.write_text('{"enabled": true,', encoding="utf-8")
     assert community.CommunitySettings.for_desktop() is None
     path.write_text(json.dumps(SETTINGS), encoding="utf-8-sig")
@@ -68,10 +68,11 @@ def test_partial_config_is_disabled_and_windows_utf8_file_is_supported(tmp_path)
 def test_seed_search():
     rows, warning = community.load()
     assert not warning
-    for query in ("dog playing poker", "HANDSTAND, dog", "IconPressUser", "against all odds"):
+    for query in ("dog playing poker", "HANDSTAND, dog", "IconEvolverUser", "against all odds"):
         item, origin = community.search(rows, query)[0]
         assert origin == "Community"
-        assert item.url == "https://iconpressuser.itch.io/against-all-odds"
+    # The owner renamed the same account; immutable artwork provenance is unchanged.
+    assert item.url == "https://iconevolveruser.itch.io/against-all-odds"
     assert not community.search(rows, "dog train")
     assert community.search(rows, "")
 
@@ -128,7 +129,7 @@ def test_opt_in(editing, tmp_path, monkeypatch):
         license="CC0-1.0", url="https://ada.itch.io/pack")
 
 
-@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Tk opt-in")
+@pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Tk opt-in")
 def test_disabled_community_has_no_browsing_controls_or_requests(app, monkeypatch):
     browser, fetch = Mock(), Mock()
     monkeypatch.setattr("webbrowser.open", browser)
@@ -145,9 +146,9 @@ def test_disabled_community_has_no_browsing_controls_or_requests(app, monkeypatc
         window.close()
 
 
-@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Tk opt-in")
+@pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Tk opt-in")
 def test_shared_refresh_removes_listing_and_disables_links(request, tmp_path, monkeypatch):
-    from iconpress.clients.windows import community_window
+    from iconevolver.clients.windows import community_window
 
     class InlineWorker:
         def __init__(self, target, daemon):
@@ -189,10 +190,10 @@ def test_shared_refresh_removes_listing_and_disables_links(request, tmp_path, mo
     finally:
         window.window.destroy()
 
-@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Tk opt-in")
+@pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Tk opt-in")
 def test_guided_setup(app, monkeypatch):
     import tkinter as tk
-    from iconpress.clients.windows.itch_setup import SetupGuide
+    from iconevolver.clients.windows.itch_setup import SetupGuide
     browser = Mock(return_value=True)
     monkeypatch.setattr("webbrowser.open", browser)
     parent = tk.Toplevel(app.root)
@@ -219,9 +220,9 @@ def test_guided_setup(app, monkeypatch):
     parent.destroy()
 
 
-@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Tk opt-in")
+@pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Tk opt-in")
 def test_guide_without_account_or_generation(app, monkeypatch):
-    from iconpress.clients.windows.itch_setup import SetupGuide
+    from iconevolver.clients.windows.itch_setup import SetupGuide
 
     browser = Mock(return_value=False)
     monkeypatch.setattr("webbrowser.open", browser)

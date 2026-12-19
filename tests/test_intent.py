@@ -5,9 +5,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from iconpress.credentials.store import CredentialError, CredentialStore
-from iconpress.domain.intent import ReasoningConfig, SearchIntent
-from iconpress.services.intent import IntentError, IntentService
+from iconevolver.credentials.store import CredentialError, CredentialStore
+from iconevolver.domain.intent import ReasoningConfig, SearchIntent
+from iconevolver.services.intent import IntentError, IntentService
 
 VALID = {"search_terms": "red panda", "edit_prompt": "make a square icon", "requested_use": "commercial"}
 
@@ -27,11 +27,13 @@ def test_key_storage_explicit_windows_vault_and_no_plaintext_fallback():
     assert store.get("google") == "synthetic-key"
     backend.set_password.assert_not_called()
     store.set("google", "synthetic-saved-key", remember=True)
-    backend.set_password.assert_called_once_with("IconPress.reasoning", "google", "synthetic-saved-key")
+    backend.set_password.assert_called_once_with("IconEvolver.reasoning", "google", "synthetic-saved-key")
     assert store.get("openai") is None
     backend.get_password.return_value = "synthetic-saved-key"
     store.forget("google")
-    backend.delete_password.assert_called_once_with("IconPress.reasoning", "google")
+    assert backend.delete_password.call_count == 2
+    backend.delete_password.assert_any_call("IconEvolver.reasoning", "google")
+    backend.delete_password.assert_any_call("IconPress.reasoning", "google")
     backend.set_password.side_effect = RuntimeError("synthetic-secret remote detail")
     with pytest.raises(CredentialError) as exc: store.set("openai", "synthetic-key", remember=True)
     assert "synthetic-secret" not in str(exc.value)
@@ -150,8 +152,8 @@ def test_real_provider_sdk_wire_contract_with_mock_http(provider):
 
 
 def test_real_provider_constructors_bind_without_live_calls():
-    from iconpress.providers.reasoning import create_chat
-    from iconpress.orchestration.intent import SCHEMA
+    from iconevolver.providers.reasoning import create_chat
+    from iconevolver.orchestration.intent import SCHEMA
     for provider in ("openai", "anthropic", "google"):
         chat = create_chat(ReasoningConfig(provider, "synthetic-model"), "synthetic-key")
         assert chat.max_retries == 0
@@ -160,7 +162,7 @@ def test_real_provider_constructors_bind_without_live_calls():
 
 def test_real_google_sdk_response_contract(monkeypatch):
     from google.genai import types
-    from iconpress.providers.reasoning import create_chat
+    from iconevolver.providers.reasoning import create_chat
     config = ReasoningConfig("google", "synthetic-model")
     chat = create_chat(config, "synthetic-key")
     generate = MagicMock(return_value=types.GenerateContentResponse(

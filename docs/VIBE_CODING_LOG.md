@@ -1,5 +1,23 @@
 # Vibe-coding evidence log
 
+## E166 - 2026-12-18 Eastern - Store enrollment and migration checkpoint
+
+Owner authorized full migration to IconEvolver, a new IconEvolverUser itch.io
+account, Azure changes and Store-first publication. Confirmed this is a personal
+hobby/course project unrelated to business/profession. In Edge selected Individual
+developer, continued, selected the previously authorized Microsoft account and
+verified onboarding reached Identity verification. It requests a live photograph
+of an original unexpired government photo ID and a selfie; did not start that
+private capture. Left the onboarding tab marked for continuation. Profile details,
+account setup and agreements remain incomplete; no app reservation/publication.
+Initial audit found 95 affected source/test/tool/deploy/config files. Inspected
+legacy SQLite/data directories, credential service names and Community settings
+to identify preservation requirements. Added ICONEVOLVER_STORE_MIGRATION.md.
+Documentation only in this checkpoint; no product rename, service deployment,
+account creation, secret change, commit or push. Code tests not applicable.
+Next: owner verification and enrollment; then local migration and MSIX preparation
+using genuine Partner Center identity values.
+
 Record actual prompts, responses, iterations and tests. This is a factual record, not a synthetic transcript. Screenshots belong in `docs/screenshots/` after reviewing for credentials and personal data. Include failed iterations and rationale.
 
 ## E000 — 2026-12-10 — planning in ChatGPT
@@ -1079,3 +1097,591 @@ Added the fifth item to HELP_JOURNEYS; portable builds now require/copy it using
 Updated tools/bundle_journeys.py to use every guide in the JSON manifest, preserving the previous ZIP and producing output/IconPress-Documentation-and-Sources_2026-12-18_AI-Setup.zip. Verified ZIP CRCs and all 98 file hashes: 61,046,078 bytes, SHA-256 5dfac86026903d421d64b4c9c3320ef50b453d23a8ad84af26191448500f538f. The portable preview build is in progress; no commit, push or deployment.
 
 Final browser captures exclude profile/email badges by taking clipped page screenshots. Re-rendered/reviewed the 16-page guide and refreshed the new 0.6.3 distribution documentation, file manifest and archive after the final capture refinements. The executable code was unchanged by this documentation refresh. The final unsigned ZIP is dist/preview/IconPress-0.6.3-M6-windows-x64.zip (97,944,893 bytes, SHA-256 ed9b606db19d2bd107ff0f55bac83825e4ed0c00a6b8dc4ea242182773564577). All five packaged PDFs and the final three clipped browser captures match their source bytes. tools/verify_portable.py --preview --report build/preview/IconPress-0.6.3-M6-smoke.json passed all 1,506 manifest hashes and all 17 extracted executable checks, including journey_pdfs. Computer Use launched the actual 0.6.3 EXE, observed five Help items and selected Set up Google AI and configure AI settings; Edge displayed the 16-page guide. Menu evidence: build/google-setup-pdf-review/help-menu.jpg. Clean-machine verification and signing remain unperformed. Next: owner review of onboarding clarity. No account, credential, payment or paid inference changes; no commit, push or deployment.
+
+## E154 - 2026-12-18 Eastern - Preliminary trademark and Store preparation
+
+Owner selected the least-cost route and supplied an individual legal owner, then confirmed the existing Microsoft account as the intended publishing account. Personal identifiers are retained in chat rather than this shared log. Used Edge Computer Use to search the official USPTO system in Wordmark mode for IconPress. The rendered results page said No results found, with live and dead filters selected and no individual class selected. This was a single preliminary name search, not a comprehensive clearance search; similar spellings, designs, state registrations and priority have not been cleared.
+
+Web research found https://iconpress.io/ describing IconPress software for managing and customizing WordPress icons. The fetched page included an Internet Archive capture wrapper, so present operations and US rights are unverified. A product with the identical name in a related field is a material reason to investigate before filing or launch, not a determination of infringement. USPTO explains that earlier US common-law use may affect rights even absent federal registration: https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks . Current fees checked at https://www.uspto.gov/trademarks/trademark-fee-information : $350 base per class for a complete application; intent-to-use adds $150 per class to allege use. No use date, qualifying distribution, actual logo specimen, citizenship or domicile has been verified. Demonstration brand exports from E151 are not the owner's actual filing artwork.
+
+Opened https://storedeveloper.microsoft.com/ and its Sign In page. Automatic approval review rejected selecting the suggested existing account because the publisher identity was not confirmed; owner subsequently explicitly authorized that account. No retry performed yet. Kept the sign-in tab for continuation. Microsoft's documentation identifies Store-distributed MSIX as eligible for Microsoft-managed signing: https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options . Current unsigned portable ZIP is not a completed Store submission. No account enrollment, legal terms acceptance, payment, trademark filing or publication occurred. No source code changed; no code tests needed for this research/status-only task. Next: resolve name concern, then continue authorized Store account inspection and prepare publishing assets before qualifying use-based filing.
+
+## E155 - 2026-12-18 Eastern - Existing IconPress products investigated
+
+User prefers retaining the name and authorized further investigation. Read official WordPress listing and developer/support pages through Edge Computer Use. Listing expressly states permanent closure August 27, 2020 at Author Request. The discontinued-10 support thread has an October 21, 2020 user's secondhand report that both editions were discontinued. Viewed the current homepage: Buy Pro and Get Lite link to the closed listing. The current privacy page gives a December 10, 2026 update date without identifying a legal company; continuity of ownership is unknown. Developer account activity is not treated as current product use.
+
+Web research verified the separate bboyJohnn/IconPress GitHub repository and releases page, advertising image conversion, ICO and platform icon exports with desktop builds. Also read AROS developer forum posts for IconPress dating to November 2023 and November 2024. Did not infer post dates from thread-wide last-updated labels, or US use from worldwide web availability. No software downloaded/run. Public-source research cannot establish actual US priority, nonuse/abandonment, legal owners or rights transfers. Checked USPTO confusion, common-law search and consent guidance and 15 USC 1127. These support a targeted review rather than treating product closure as clearance. No legal conclusion of infringement or availability made.
+
+Created docs/ICONPRESS_NAME_RESEARCH_2026-12-18.md with source links, primary versus secondhand evidence, software overlap, unknowns and a limited-scope attorney review brief for preserving the name. No owner contacted, account action, fee, application, public launch, product rename or code change. Verification: source-page observations and documentation diff check; code tests not applicable. Next: resolve specific US-use/priority questions for the three software leads before paying to file or publishing under the name.
+
+## E156 - 2026-12-18 Eastern - Journey-based positioning for naming
+
+User asked to define the differentiating feature before comparing natural, non-AI-sounding names, suggesting PublicImage. Read all five docs/journeys Markdown walkthroughs and docs/COMMUNITY_CATALOG.md. The strongest product story is the connected reuse workflow: discover source artwork, evaluate permissions, transform or create, preserve source/license/generation history and explicitly distribute eligible artwork for others to reuse. Image generation, local saving and collages support this story; license evidence and the distribution handoff are the proposed emphasis, not a verified claim of market uniqueness. Community currently limits eligible remixes to reverified Commons CC0, also accepts text-only creations, and requires an explicit contributor dedication. Private/brand choices remain distinct.
+
+Prepared user-facing positioning and a semantic comparison of IconPress and PublicImage. PublicImage suggests broader imagery/public sharing but may imply that all content is public or public domain; proposed explanatory language avoids that implication and a blanket legal-safety guarantee. No name availability search performed in this task; no product rename or code change. Documentation-only status/evidence update; no code tests applicable. Next: use the agreed positioning as the naming brief, then screen candidate availability separately.
+
+## E157 - 2026-12-18 Eastern - PublicImage preliminary screen
+
+User asked whether PublicImage is clear to use. Used official USPTO Wordmark UI for publicimage (No results found), then quoted public image (broad results). Fresh state after a transient click timeout confirmed query and results. Reviewed leading phrase matches and expanded the PUBLIC IMAGE LIMITED goods/services modal for serial 85983909. Observed live PUBLIC IMAGE 75037153 cosmetics, PUBLIC IMAGE LIMITED 85983909 recordings/printed images/music entertainment, and PUBLIC IMAGE WORKS 99647705 education. Did not claim that all Class 9 software conflicts, that broad result count represented exact matches, or that no joined-word hit proves availability. TSDR histories and full educational goods were not inspected.
+
+Verified public-image.co identifies a creative-direction/design business in Stockholm. Additional leads include historical Public Image USA content-production posts and unrelated Infomir firmware category usage. US priority/rights and domain availability not established. Read USPTO similarity/descriptiveness/search guidance. Wrote docs/PUBLICIMAGE_NAME_RESEARCH_2026-12-18.md with findings, boundaries and candidate recommendation. No code change, filing, payment, contact, domain purchase or rename. Documentation diff check performed; code tests not applicable. Next: compare additional natural-name candidates before investing in clearance of a finalist.
+
+## E158 - 2026-12-18 Eastern - ImageTrail candidate screen
+
+User requested availability of ImageTrail / ImageTrail Icon Maker. Web search found and directly verified https://chromewebstore.google.com/detail/image-trail-by-true-line/kopcjofaojfpgdoianeddagpenhijphi and https://github.com/true-line/image-trail . Store listing identifies Image Trail by True Line AI LLC, version 0.27.9, updated November 11, 2026, with image URL navigation, bookmarks/original capture, galleries and exports. Repository says prerelease and not published, which conflicts with the accessible store listing; did not rely on that sentence to assert unavailability. Also found widespread descriptive image-trail animation components, and a 2010 microstock forum reference to an ImageTrail service; historical forum lead not independently verified.
+
+Existing related image software is a material screening concern. Recommend not adopting ImageTrail or treating the descriptive Icon Maker suffix as sufficient separation. No determination of infringement, US priority or registration bar. Federal database and domain availability were not completed; marketplace finding alone supports withholding clearance. No third party contacted, software installed, money spent, name changed or code edited. Documentation diff check performed; no code tests applicable.
+
+## E159 - 2026-12-18 Eastern - ImageEvolver candidate screen
+
+Owner suggested ImageEvolver to fit EnterpriseEvolver.ai. Searched joined/spaced names and trademark references. Directly verified https://sourceforge.net/projects/imageevolver/ (Image Evolver, project registered February 17, 2009; listed last update November 29, 2016; downloadable graphics software recreating images with transparent shapes), its linked https://github.com/aaronbot3000/image-evolver (README version 3.3, ImageEvolver copyright 2009-2010 Aaron Fan), and https://willrobertson.id.au/projects/evolver/ (November 2009 project describing image evolution with OpenCV). Third-party generic Evolver trademark results were not treated as established conflicts. No federal database clearance, rights-owner contact, actual US use/priority investigation, domain availability check, software installation, payment or name change. Branding fit is favorable but availability remains unresolved; old release dates do not prove abandonment. Documentation diff check performed; no code tests applicable.
+
+## E160 - 2026-12-18 Eastern - Registration versus prior use clarified
+
+Owner questioned whether federal registration supersedes earlier unregistered projects and expressed less concern about decade-old inactive projects. Rechecked USPTO registration-benefits and comprehensive-clearance guidance: registration supplies a legal ownership presumption and broad rights for covered goods/services, but earlier US common-law use can affect those rights and support challenges. Distinguish ten years without updates from actual discontinued trademark use. Corrected prior overly categorical screening recommendations: a historical matching project is a lead, not automatic disqualification. Owner's tolerance supports prioritizing active relevant US uses and federal conflicts, with old projects treated proportionately. No finding that ImageEvolver is cleared, no new filing, payment or code change. Chat clarification only; no code tests applicable.
+
+## E161 - 2026-12-18 Eastern - Fresh name comparison with measured activity
+
+Owner requested probability and a fresh ImageEvolver/IconPress comparison before costly rebranding, specifically whether GitHub IconPress had updates/consumption in three years. Public GitHub API confirmed bboyJohnn/IconPress created October 20, 2025; latest push/release October 11, 2026; substantive batch/icon/UI changes. Recorded assets total 13 downloads (8 initial exe, 2 current Linux, 3 current macOS, 0 current Windows). aaronbot3000/image-evolver latest push February 11, 2012; no GitHub releases. SourceForge public requested-three-year download statistics returned 67 downloads, 27 US-attributed, including activity in November/December 2026. Downloads are events, not unique/active users or legal-use findings. Preserved API evidence under build/name-review-20261218. Sandbox DNS failed; escalated read-only API requests succeeded. Saved second retrieval enumerates arrays correctly.
+
+Official USPTO browser searches found no ImageEvolver joined/CM/full-mark regex matches. Broader results surfaced live EVOLVER registrations and business/finance/manufacturing AI application 99515703. Expanded that and OSR 87644840 goods, distinguishing their fields from image creation. IconPress full-mark regex found only cancelled ICON EXPRESS 74359476. No comprehensive phonetic/state/TSDR/rightsholder investigation completed. Wrote docs/NAME_COMPARISON_2026-12-18.md with exact queries, facts, public source endpoints, unresolved issues and coordinated rebrand considerations. Declined to invent a statistical legal-success probability. Prefer further assessment of ImageEvolver over active overlapping IconPress, but no full rebrand yet. No third-party contact, inference call, filing, fee, publication or product code change. Documentation diff check performed; code tests inapplicable.
+
+## E162 - 2026-12-18 Eastern - Domain suffix and spelling variants
+
+Owner asked whether ImageEvolver.ai or AImageEvolver would get around the naming issue. Rechecked current USPTO TMEP domain-name treatment and likelihood-of-confusion guidance. Domain suffix generally carries little source-identifying weight; marks assessed in their entirety. AImageEvolver may be read as AI plus ImageEvolver and is not a reliable conflict workaround. This is a qualitative assessment, not a determination that either mark is unregistrable. No independent variant/domain availability searches, payment, purchase, filing or code change. No code tests applicable.
+
+## E163 - 2026-12-18 Eastern - IconEvolver screen
+
+User proposed IconEvolver. Searched quoted joined/spaced name with software/trademark terms; returned unrelated Evolver material, no identifiable exact-name product. In official Edge USPTO search entered FM:/icon.*evolver/; fresh result state said No results found. Full-mark regex covers joined/spaced text with the queried ordering but is not comprehensive phonetic/similar-mark/state/common-law clearance. Existing EVOLVER software/AI records from E161 remain relevant to assessing the full compound; did not infer automatic conflict or clearance. Branding connects to EnterpriseEvolver.ai and icon transformation, but narrows the perceived scope versus images/collages. No domain availability check, acquisition, filing, payment, product rename or source code change. No code tests applicable.
+
+## E164 - 2026-12-18 Eastern - Filing preparation and naming archive
+
+Owner authorized proceeding with filing and requested preservation of the naming conversation for a future app feature. Confirmed IconEvolver is planned, not distributed under that name, and selected a combined IconEvolver/panda design. Owner also requested EnterpriseEvolver.ai standard-character mark: initially open-source software, possible later courses/presentations and paid software. Basis and specific software functions for the second mark remain unresolved. Private draft records the previously confirmed individual owner; citizenship/domicile/contact data not inferred.
+
+Opened actual Trademark Center eligibility route in Edge; it redirected to USPTO sign-in. No account login/creation, ID verification, online draft, agreement acceptance, signature, payment or submission. Kept sign-in tab for owner continuation. Tool documentation exposed no separate browser takeover API; no authentication input was entered. Homepage warns Jan 1 ID Manual annual updates remove goods/services from drafts and invalidate pending signature requests.
+
+Located and viewed actual owner panda edited.png in D:/Data/tech_education/EnterpriseEvolver/IconPress_BrandImage/IconPress-20261217-211901-64aeb1f1. Preserved its full provenance/export privately; did not substitute demo artwork. Created private HTML layout proposal showing unchanged image above IconEvolver text, explicitly not a final filing drawing/specimen. Combined design/color/description and approved ID selection remain pending. Current fees: two one-class ITU applications would be $700 initial plus $300 later use fees, conditionally; no payment approved/executed.
+
+Official Enterprise Evolver record 99162941 shows April 16, 2026 abandonment for failure/late response to Office action, claimed 2012 first use, CAD software, December 29, 2025 final refusal. Document loader did not complete and refusal grounds were not read. Verified enterpriseevolver.com advertises software/consulting from Capability Management Inc. Flagged current marketplace concern; did not equate abandoned application with trademark abandonment. No second application is ready to submit.
+
+Saved 65 visible relevant chat messages as conversation.md/json, three earlier research memos, public API JSON, actual brand/source export, two official guidance PDFs, filing preparation brief, feature brief, private owner draft and layout proposal. ZIP output/Trademark-Name-Research_2026-12-18.zip is 16,412,516 bytes, SHA256 e969103d141f58d68a38fab3191092f3804384043125cb55d7401374a24fbead. Verified CRC and all 28 content-file hashes. Export scope begins with filing-cost discussion and excludes hidden reasoning/system/developer text, credentials/raw tool outputs, and unrelated Microsoft identity reply. Added exact ZIP/directory ignores and verified git check-ignore. Sanitized docs/BRAND_NAME_RESEARCH_FEATURE_BRIEF.md preserves candidate history, owner preferences, evidence/interpretation distinctions, corrections, and future customer journey; added M12 backlog. docs/TRADEMARK_FILING_PREPARATION_2026-12-18.md records concrete draft choices and remaining fields. git diff --check passed with line-ending notices. No app code changes or tests required. No product rename, new image generation, commit or push. Next: owner USPTO sign-in, combined drawing review, complete truthful IDs/owner fields and resolve EnterpriseEvolver.ai offering/conflict before submission/payment.
+
+## E165 - 2026-12-18 Eastern - Store timing and launch-before-filing option
+
+User asked for help and whether publishing IconEvolver on Microsoft Store first would help, including timing. Verified official Microsoft guidance: manual account reviews typically 2–5 business days, app certification up to 3 business days, MSIX Store-managed signing free. Current unsigned portable ZIP needs migration/branding, MSIX preparation/verification and Store materials. Offered provisional 1–2 week or longer planning allowance, explicitly not a promise. Store-first may support use-based filing and avoid $150/class subsequent use fee only after qualifying genuine distribution and adequate actual-mark evidence. Distinguish combined IconEvolver design from EnterpriseEvolver.ai use and listing availability from actual use. Earlier filing preserves earlier application date; no launch decision or rename silently assumed. No code change, submission, publication or payment; no code tests applicable. Updated filing brief and archive.
+
+## E167 - 2026-12-18 Eastern - Store reservation and first branding checkpoint
+
+Owner reported Microsoft developer enrollment completed and signed in. Verified
+Partner Center Apps and games overview, selected MSIX or PWA app, checked the
+IconEvolver name (available), reserved it and verified its overview reports In draft.
+Product ID 9N9JPV8GT3P3. Read Product Identity: package name
+EnterpriseEvolver.ai.IconEvolver, publisher CN=68C2C832-29FA-4803-990A-5499DA102729,
+publisher display EnterpriseEvolver.ai. Captured public package metadata in
+packaging/store-identity.json. No agreement accepted, submission or publication
+performed by the agent. Left Product Identity tab marked for continuation.
+
+Updated Windows UI branding, new export folder names, preview version 0.7.0,
+portable README and build product strings. Import label explicitly supports old
+IconPress exports. Kept current internal package/data/vault identifiers pending
+compatibility migration. Added actual-identity MSIX preparation manifest and
+identity/version agreement test. Official manual MSIX guidance checked at
+https://learn.microsoft.com/en-us/windows/msix/desktop/desktop-to-uwp-manual-conversion.
+Standard Windows Kits directory search found no MakeAppx.exe. Manifest assets,
+frozen executable, MakeAppx validation and install/update testing remain pending.
+No claim this preparation manifest is a validated submission package.
+
+First pytest run: 465 passed, 79 skipped, 28 failures from long sandbox temporary
+file paths. Reran with TMP/TEMP=build/rename-temp and --basetemp=build/rename-tests:
+493 passed, 79 skipped in 22.94s. Set ICONPRESS_TEST_TK=1 and ran
+ tests/test_advisor_ui.py tests/test_packaging.py with short temp paths:
+45 passed in 14.81s. Added Store identity test and ran test_store_manifest.py and
+test_packaging.py: 7 passed in 1.08s. Default uv cache was denied by sandbox;
+UV_CACHE_DIR=build/uv-cache uv lock --check --offline --python .venv/Scripts/python.exe
+resolved all 74 packages successfully. Asked which email to use for the requested
+new itch.io account. No paid generation, credential migration, live deployment,
+new executable build, commit or push. Next: internal package/data compatibility,
+itch.io setup and Azure cutover, current documentation and validated MSIX.
+
+## E168 - 2026-12-18 Eastern - Runtime migration, artifacts and Azure deployment
+
+Owner confirmed the email for the requested IconEvolverUser account and directed
+continuing migration/Store preparation. Renamed src/iconpress to src/iconevolver;
+updated source/tests/tools/packaging imports and deployment Python entrypoints.
+Renamed active runtime branding, notices, User-Agent/cookie/internal extension
+names and runtime icon reference. Kept old creator URLs/provenance in community.json
+and tests; these are source history, not app labels. Updated README/current source
+links and environment examples. Policy versions, source eligibility and dependency
+pins unchanged.
+
+Added compatibility.py: new installations use IconEvolver profile; an existing
+IconPress profile remains authoritative without copying a live SQLite database;
+conflicting roots fail explicitly. Existing physical profile was not moved. Vault
+reads prefer new service and fall back to old, new Remember writes to new service,
+Forget removes both; no actual key read/migration through agent tools. New environment
+settings win over legacy even when empty/disabled. Existing itch channel IDs remain
+valid. Community reader accepts exactly the new or original legacy notice bytes,
+with all original archive/hash/provenance checks retained. Added synthetic tests
+for legacy profile conflict, env precedence, vault behavior and old ZIP/tamper cases.
+Initial runs caught stale expectations for creator identity and two vault lookups;
+corrected tests without changing historical creators. Final full command with
+ICONEVOLVER_TEST_TK=1, workspace TMP/TEMP and --basetemp=build/rebrand-final-all:
+577 passed in 125.42s. Focused compatibility run: 66 passed, 4 Tk skips. Offline uv
+lock check using workspace cache passed (74 packages).
+
+Built preview with build/m6-env/Scripts/python.exe tools/build_portable.py --preview.
+ZIP 97,954,424 bytes; SHA256 876fbba74273ac5deafae71212dd2138139aa4385fc10e8ae383749e6a1bb627.
+verify_portable.py --preview --report build/preview/IconEvolver-0.7.0-M6-verified.json
+passed all 1,506 extracted file hashes and runtime checks; not a clean-machine test.
+Downloaded official Microsoft.Windows.SDK.BuildTools 10.0.28000.3231 from NuGet
+(archive SHA256 8a4264ae5b6294fbe74718f954fe276a5ee88c0df2b2483a6e5f53ce2be963d0).
+MakeAppx Authenticode Valid, signer Microsoft Corporation. No SDK installer or root
+certificate installed. Added build_msix.py, verifying frozen input hashes, exact
+reserved identity/version, staging without overwrite, PNG packaging assets from
+approved ICO and MakeAppx validation enabled. MSIX creation and CRC/manifest checks
+passed: dist/store/IconEvolver-0.7.0-M6-x64.msix, 101,718,713 bytes,
+SHA256 b7516b12b0fc08f1cc7b94760b0fda733366545f6eeea760eccbab40c53eb29e.
+Unsigned, installation untested, Store server validation unverified.
+
+Verified GitHub admin rights and absence of EnterpriseEvolver/IconEvolver, then
+renamed the existing code repository through GitHub API and updated origin. No
+commit, source push or release publication. Catalog repository not renamed yet.
+
+Azure resource inventory confirmed existing pilot resources. Prepared an 85-file,
+154,043-byte credential-free publisher bundle. Initial Action Run Command file did
+not execute despite its success envelope; live old branding exposed this. Used
+Managed Run Command through REST with JSON script instead. Backup uses SQLite online
+backup and integrity_check, mode 600 under root-only backup directory. Prior source
+and systemd units retained; error trap restores prior units/service. New package
+copied and compiled with public-source read permissions, units changed to import
+iconevolver, service restarted. Existing DB, permissions, identity, config and URLs
+retained. Managed instanceView: Succeeded, exit 0, no stderr, SQLite backup integrity
+ok, service active. Backup /var/backups/iconevolver-rebrand-20261218T214420Z.
+HTTPS independently returned 200 and IconEvolver Community; generation still 3.
+Windows az.cmd ampersand quoting broke one status query and emitted code-only source;
+used portable python.exe -IBm azure.cli directly for correct instanceView query.
+No secret or user database contents printed. No DNS/IAM/account ownership change.
+
+In Edge created Store Submission 1 (1152921505702763692), opened Packages. Attempted
+filechooser upload of MSIX; tool stalled then session expired. Fresh page read showed
+no package, so upload is not claimed. Upload troubleshooting says enable ChatGPT
+extension Allow access to file URLs in Edge; left Packages page for continuation.
+Opened itch.io/register; Cloudflare verification prevented the form. No username,
+email, password, agreement or account submitted. Left registration page for owner
+verification/password/signup. Full migration still needs owner/project transfer,
+DNS/OAuth/catalog/resource cutover, safe offline physical profile/checkout rename,
+current journey PDFs/screenshots, listing/privacy/support materials and actual MSIX
+install/update tests. No paid generation, certification request or publication.
+
+## E169 - 2026-12-19 Eastern - Store package saved; identity/session clarification
+
+Owner reported new itch.io account created and Edge file-URL access enabled.
+Browser inventory changed Edge ID from 3 to 4 after extension reload; rebound using
+fresh inventory. Filechooser opened successfully. With an explicit 15-second file
+selection timeout, attached dist/store/IconEvolver-0.7.0-M6-x64.msix; upload completed.
+Partner Center displayed the restricted runFullTrust approval warning, version
+0.7.0.0 X64, Windows.Desktop min 10.0.19041.0 and Desktop selected. Saved package.
+Fresh overview explicitly showed Validated and Packages Complete. No certification
+submission or publication. Selected Multimedia design / Illustration + graphic
+design and generative AI in Properties; personal-information answer stayed Yes.
+Selected direct privacy text option but did not enter/save an incomplete policy.
+
+Connected itch.io dashboard still identified IconPressUser and its six projects.
+Public iconevolveruser.itch.io returned Page not found; did not equate this with
+proof that no new/empty account exists. Asked where the new account was created;
+owner replied they were unsure and thought the agent had done it, suggesting Chrome.
+Clarified the agent had not completed signup. Chrome was not in the connected
+browser inventory or visible app inventory. No logout, new account, project transfer,
+OAuth change or ownership alteration performed.
+
+Owner noted many hours had elapsed and sessions might have timed out. After kernel
+reset/reconnection, current inventory showed only in-app browser/MCP Apps, no Edge
+or Chrome. Edge was still open. Native CUA inspection of exact returned Edge window
+confirmed the Properties form retained category/subcategory, personal-information
+Yes, direct-policy-text field and AI declaration. Did not navigate away or discard
+unsaved fields. No browser security setting or authentication dialog automated.
+
+Checked current Microsoft MSIX privacy/support guidance: direct privacy text is
+supported; privacy still required for this app. Reviewed implemented storage/vault,
+provider/network and Community data flows (server-memory OAuth sessions, seven-day
+configured cookie lifetime, private SQLite ownership/audit, public catalog and CC0
+postings; nginx access logs disabled in bootstrap). Prepared release draft
+PRIVACY.md and Store description/certification/checklist in STORE_SUBMISSION.md.
+Draft explicitly needs final release review, deployed support channel verification
+and prominent in-app privacy notice/link. No blanket compliance claim. Itch.io
+administrator guidance says project ownership transfers are handled through support;
+no message sent. Checked Developer Mode registry flag (not enabled at inspected
+location); Get-AppxPackage was sandbox denied. Did not change security settings,
+install trust certificates or claim MSIX install testing. Documentation diff check
+passed. No runtime edit or new tests; prior 577-test evidence remains as recorded.
+Next restore browser connection, confirm/create actual requested itch identity,
+finish privacy/support/listing/rating/restricted capability fields and perform
+runtime/privacy and Store installation checks before certification.
+
+## E170 - 2026-12-19 Eastern - Store properties and offline privacy release candidate
+
+User reconnected Edge and requested account verification and continued migration.
+Fresh inventory showed Edge ID 3. Existing dashboard identified IconPressUser;
+a server refresh reached Cloudflare Performing security verification. The intended
+new account remains unconfirmed; no signup, password entry, logout, ownership,
+OAuth, moderator or Azure change was made. Browser connections/kernel reset during
+a tools update; later recovered the existing Edge connection. Native fallback
+inspection encountered a different foreground window and did not force input.
+
+Store Properties Save encountered Sign in required / expired session. Used the
+normal Sign in action, which refreshed the existing Microsoft session without new
+credential entry. Restored category Multimedia design / Illustration + graphic
+design, personal-information Yes, generative-AI declaration, direct privacy notice,
+project URL and public Issues support URL. Saved successfully; fresh overview
+explicitly reported Properties Complete, Packages Complete and validated 0.7.0.
+GitHub API confirmed the support repository is public and Issues enabled. No personal
+phone/address or private email was entered as public support information. Free
+pricing page has worldwide/public defaults. Selected USD - United States; retail
+price menu returned No results found for Free and 0.00, so cleared the filter and
+did not save or choose a paid substitute. Pricing remains incomplete.
+
+Added canonical resources/privacy/PRIVACY.txt matching the notice entered in the
+Store draft. privacy.py reads it locally with size/header checks; privacy_window.py
+provides a read-only offline viewer and an explicit public support-page button.
+Main app exposes Privacy before a search; AI settings exposes Privacy and data use
+before applying keys/provider settings. Opening the viewer itself uses no browser,
+credentials or network. Added the resource to PyInstaller and a frozen self-test
+check. Bumped version/lock/portable README/MSIX manifest to 0.7.1/0.7.1.0 and corrected
+current source path references in architecture/packaging docs. No license eligibility
+or provider policy changes, paid calls, source commit or push.
+
+Full test run with ICONEVOLVER_TEST_TK=1 and workspace TMP/TEMP:
+.venv/Scripts/python.exe -m pytest -q --basetemp=build/privacy-071-all --tb=short
+580 passed in 219.48s. Includes actual Tk read-only privacy view before any search,
+no browser opening, source resource independent of cwd, frozen missing/invalid/
+oversized resource failure. Offline uv lock check passed, 74 packages.
+
+Built portable preview with tools/build_portable.py --preview. ZIP size 97,959,215;
+SHA256 c58c620884810e1de7df39fb7d0365a7e2a328725c91f0b6aadbb5de50ea044b.
+verify_portable.py passed all 1,507 extracted file hashes and 18 runtime checks,
+including bundled privacy notice. Report build/preview/IconEvolver-0.7.1-M6-verified.json.
+Not a clean-machine or Store installation test. Built unsigned MSIX with the verified
+Microsoft MakeAppx tool and validation enabled; CRC/manifest checks passed. MSIX size
+101,723,718; SHA256 23ad8fdb60aa9f56347433c19d8f3a022ee526f2e6cd0142a9b7846a1a0b53ca.
+No signing certificate installed or OS security setting changed.
+
+Uploaded 0.7.1 MSIX successfully to Submission 1. Store shows new version ranked
+first and warns old 0.7.0 will be removed after Save because the higher version
+supports the same customers. Original artifacts remain local and re-uploadable.
+Latest read still showed Analyzing package at 100%, runFullTrust warning, Save
+disabled. A state-based wait timed out with that same visible status; no disabled
+button bypass or claim of final saved validation. Retained the pending package
+page and Cloudflare account page. No certification request or publication.
+Updated migration/submission docs and shared status; git diff --check passed.
+Next: owner completes itch security verification and confirms actual account;
+finish package analysis/Save and verify overview, set Free when selector is working,
+ratings/listing/options, current screenshots and remaining cutover/install checks.
+
+
+## E171 - 2026-12-19 Eastern - Existing account renamed and live catalog preserved
+
+Owner completed Cloudflare verification. Account settings showed the requested
+email was already verified on the existing account; private contact information
+was not copied into tracked evidence. Previewed the actual username form and
+asked rename-versus-separate-account choice because the site locks a subsequent
+rename until December 26. Owner explicitly selected renaming. Checked the site's
+confirmation and submitted; observed "Your username has been changed" and then
+IconEvolverUser in settings and Dashboard. Dashboard retains all six projects:
+five published, one draft. Form states old profile links redirect to new URLs.
+Same account, numeric owner and roles retained; no transfer or new credential.
+
+Added tools/rename_community_creator.py with dry run by default, owner-scoped exact
+host matching, preservation of custom creator labels, before/after SharedListing
+validation, writer transaction, non-overwriting online SQLite backup and integrity
+check, per-row audit and one desired-generation increment. No-op reruns leave
+generation/audit unchanged. Synthetic tests cover foreign ownership, all four
+moderation states, original IDs/hashes/provenance/licenses, backup consistency,
+invalid-record rollback, existing backup preservation and missing database.
+.venv/Scripts/python.exe -m pytest -q tests/test_rename_community_creator.py
+--basetemp=build/rename-creator-tests --tb=short: 3 passed in 1.39s.
+
+Azure Managed Run Command dry run: changed 2, applied false, generation 3, exit 0.
+Applied with private backup and normal sync: changed 2, generation 4, integrity ok,
+identities/states preserved, service active, exit 0. Backup is
+/var/backups/iconevolver-creator-20261219T170231Z/catalog.sqlite3. Public GitHub
+catalog and HTTPS /catalog-generation both returned 4; two public records show
+IconEvolverUser and iconevolveruser.itch.io project URLs. No source git push;
+existing authorized catalog sync published the metadata snapshot. Existing old-name
+DNS, OAuth callback, catalog repository and bundled seed remain transitional.
+
+Partner Center overview explicitly confirms 0.7.1 Validated and Packages Complete,
+with earlier 0.7.0 also listed. Pricing still has an empty retail-price list with
+USD selected; 0.00 did not become a price. Save draft retained Incomplete status,
+no verified Free price and no paid substitute. Rechecked selector: empty listbox.
+Saved English description, short description, initial feature and Developed by;
+overview now Store listings Incomplete (screenshots missing). Saved partial IARC:
+All Other App Types, no bundled ratings-relevant content, Yes native content
+sharing, Yes online/AI content. Overview Age ratings In Progress; no rating or
+agreement finalized. Entered runFullTrust justification and clicked Save; overview
+still Submission options Incomplete, so do not call that section complete.
+No certification, publication, installation/trust changes, paid calls or source
+commit/push. Updated STORE_SUBMISSION and ICONEVOLVER_STORE_MIGRATION.
+
+## E172 - 2026-12-19 Eastern - Community rules and public report channel
+
+Owner explicitly approved adding family-friendly Community policy and reporting
+before ratings. Added /rules prohibiting nudity, sexually explicit material and
+graphic real-world violence in public artwork/listing/linked Community download.
+All portal pages link rules and a public GitHub report form at existing support
+repository. Text explicitly explains GitHub account/public issue, text-only report,
+no image/private data/credential attachments, manual review, no automatic screening
+or guaranteed response, current-catalog hide limits and continued valid CC0 rights.
+Added separate required Community-rules confirmation; server rejects absent/no
+confirmation before provider archive fetch. Existing CC0 consent remains separate.
+No automatic image classifier, source-license change or new access credentials.
+
+.venv/Scripts/python.exe -m pytest -q tests/test_community_publishing.py
+ tests/test_rename_community_creator.py --basetemp=build/community-rules-tests
+ --tb=short: 18 passed in 6.76s. Includes anonymous public rules/report visibility,
+missing/declined confirmation blocked without download or catalog mutation, and
+existing successful posting/moderation plus migration preservation checks.
+
+Deployed only web.py through Managed Run Command after backing up prior code and
+online SQLite; backup integrity ok, compile check passed, rollback handler retained
+old code on failure. Service restart active, job exit 0. Backup:
+/var/backups/iconevolver-rules-20261219T170808Z. Public HTTPS /rules returned 200
+with policy, public reporting and manual review text. Session restart clears old
+in-memory sign-ins as designed. Desktop 0.7.1 artifacts remain unchanged; server
+policy is independently deployed. Updated COMMUNITY_ADMIN_GUIDE and shared status.
+Ratings still require accurate treatment of online search and AI content; this
+Community policy alone is not a universal content filter or age-rating guarantee.
+Next: complete remaining Store fields/screenshots/install checks, coordinated
+DNS/OAuth/catalog/client endpoint migration and refreshed journey documentation.
+
+
+## E173 - 2026-12-19 Eastern - Free pricing, ratings and four Store screenshots
+
+Refreshed saved pricing page. Retail selector eventually populated actual tiers,
+including 0. Selected 0, saved and verified Pricing and availability Complete.
+No paid tier, trial or tax/payout onboarding was selected. Read actual IARC help:
+potential accessible material counts; search engines displaying content internally
+are included. Answered conservatively for unfiltered online imagery/text, while
+adult/violent material is not the primary purpose. Community public nudity/graphic
+violence prohibited, reporting Yes, no personal blocking/chat/friends-only mode,
+no precise location/digital purchases/rewards and no age-restricted sales focus.
+All Other App Types; Community sharing optional, not primary content purpose.
+Preview generated US ESRB Adults Only 18+ and displayed other regions 18+.
+Asked action-time approval for this concrete preview and IARC Terms/majority
+checkbox. Owner explicitly chose Accept IARC Terms and save current 18+ ratings.
+Checked and saved; authoritative overview Age ratings Complete. Not a claim that
+the app focuses on or guarantees exclusion of adult content.
+
+Launched frozen 0.7.1 through Computer Use. Real red-panda discovery returned 20
+records, currently blocked without required corroboration/preferences; no fabricated
+eligibility. Existing saved brand export opened its export-options workflow without
+writing an export. My Images retained existing artwork and holiday list. Opened
+saved panda brand asset and successfully applied free local Rounded square style.
+Opened four-image holiday list and rendered real collage preview after confirming
+reuse of existing owner-authorized journey artwork. No paid image calls or new
+public artwork listings. Captured current advisor, library, local before/after edit,
+collage and privacy. Native capture bytes were JPEG despite assigned .png suffix;
+first Store upload rejected format. Preserved original .capture.jpg bytes and
+transcoded to actual PNG, with no image content edits. One screenshot was briefly
+removed while identifying unlabeled controls, then restored from exact local file.
+Uploaded 04-local-edit, 05-collage, 03-my-images and 01-license-advisor individually;
+all four validated and were saved. Store listings Complete. Manifest records
+hashes/dimensions/order. Privacy capture shows clipped action labels at current
+scaling; retain as QA evidence and fix layout before a polished release, not Store
+marketing evidence. Capture itself was not repainted.
+
+Submission options persisted earlier explanation but revealed 500-character
+maximum (667/500). Replaced with concise desktop/file-dialog/SQLite/vault/elevation
+justification, saved, verified Complete. All six sections Complete, Submit for
+certification enabled. Publishing option remains after certification. No final
+certification submission, publication, paid price or source commit/push.
+
+## E174 - 2026-12-19 Eastern - Signed EXE and real MSIX install/upgrade test
+
+Owner asked to sign code/EXE during ongoing Store work. Rechecked history and
+existing Azure resource: enterpriseevolver-sign Basic, existing iconpress-public
+certificate profile Active/PublicTrust. Prior signer scope remains unchanged.
+No current-user private code-signing certificate. Reused established Azure CLI
+credential mode and official Microsoft signing client/SDK, no new subscription,
+permissions, credentials or trust changes. Verified 1,507 source bundle files,
+copied to dist/signing-071, signed only staged EXE. Azure signing succeeded;
+SignTool /pa /all /v /tw zero warnings/errors, Authenticode Valid, Jonathan Silber,
+Microsoft timestamp December 19, 2026. Description IconEvolver by EnterpriseEvolver.ai.
+Signed EXE SHA256 3d7969d00e8e6badc24324e1cb6431c4b2d9e85b9f05bd0bef96f73acc8eb556.
+
+Compared copied bundle: only EXE differs from original before regenerating copied
+FILES.sha256.json. Created signed ZIP 97,888,469 bytes, SHA256
+922b22fabc8153e6ad195ac8d94dd7fcb089e58c2a8c43037e98e94faf39b50a.
+Extracted to build/signed-071-verify, CRC and all 1,507 hashes passed; EXE signature
+Valid with timestamp. Frozen offline --self-test passed all 18 checks without
+Python on child PATH, output build/signed-071-verify/self-test.json. Original
+unsigned preview and Store candidate remain untouched.
+
+Normal Add-AppxPackage of actual Store MSIX failed 0x800B0100, missing signature.
+Read Microsoft unsigned test documentation: special OID entails a different
+identity and executable unsigned install normally requires admin. Did not disable
+signature validation or change security settings. Instead derived separate
+LocalTest MSIX identities from the original 0.7.0/0.7.1 payloads using the verified
+public certificate publisher. Stored certificate subject only in ignored build
+staging; no raw subject/private contact details copied into tracked docs.
+MakeAppx validation enabled for both test packages. Older standalone SignTool
+reported unrecognized MSIX format; matching official SDK 10.0.28000.3231 including
+its MSIX signature provider successfully signed/timestamped both. Both verified
+under Authenticode policy. This reused existing signing plan; no new billing tier.
+
+Normal signed Add-AppxPackage 0.7.0 succeeded, status Ok; Computer Use launched
+installed package AUMID and observed 0.7.0 UI. Closed app. Normal upgrade to 0.7.1
+succeeded; Get-AppxPackage reports version 0.7.1.0/status Ok, same LocalTest family
+EnterpriseEvolver.ai.IconEvolver.LocalTest_6smhw9x3dqzem. Installed executable ran
+--self-test successfully, 18/18 checks, frozen true, version 0.7.1. Computer Use
+launched upgraded AUMID and verified existing artwork/ordered holiday list through
+My Images. Native evidence installed-070.jpg, installed-071.jpg and
+upgraded-library.jpg under build/msix-local-test. LocalTest remains installed.
+This tests a distinct development package family on this PC, not final Microsoft
+Store identity/signature/acquisition, clean machine or actual saved-key use.
+No trust root, developer setting, signature bypass, paid AI call, source push or
+Store certification/publication. Shared status, Store notes, packaging evidence
+updated; git diff --check passed before final doc additions, then checked again.
+Remaining: privacy layout follow-up, coordinated endpoint/bundled seed migration,
+current journey PDFs and physical offline paths; eventual final Store-signed test.
+
+
+## E175-E177 - 2026-12-19 - Privacy, catalog migration and journey refresh
+
+Read AGENT_GUIDE and its canonical project/policy/status/evidence files before edits.
+Fixed privacy_window.py action clipping using grid-reserved footer/actions and
+responsive wrapping. Added real Tk layout regression checks at 1/1.5/2/3 scaling.
+Initial test failed because withdrawn parent prevented layout; mapped test windows
+and reran: privacy subset 7 passed/39 deselected. Full Windows Tk suite:
+ICONEVOLVER_TEST_TK=1 .venv/Scripts/python.exe -m pytest -q
+--basetemp=build/release-072-all --tb=short: 589 passed in 351.11s.
+Offline uv lock check passed. Bumped project/runtime/portable/MSIX version to 0.7.2.
+Built portable preview (build/release-072-build.txt), preserved originals.
+verify_portable.py --preview --report build/release-072-verify.json passed all
+1,507 hashes and 18 frozen runtime checks with Python removed from child PATH.
+Archive 97,959,701 bytes; SHA-256
+489d95b2aa35aa35ab0a0f7fc0ccde77a877fcba201d71de2b223bf14c5f0e41.
+Computer Use verified current privacy actions and successful Close.
+
+Added exact legacy pilot pair remapping without profile writes, credentials or
+opt-in changes; custom/mixed endpoints retained. Focused community/rebrand suite
+26 passed, 4 skipped, then included in full suite. Updated mutable seed account.
+Renamed public catalog repo using gh repo rename; retained ID R_kgDOWWo50g.
+Updated its description and server repository setting only. Public new raw catalog
+is generation 4 with two listings, service sync active/success. Preflight private
+backup /var/backups/iconevolver-endpoints-20261219T175557Z, SQLite integrity ok,
+nginx valid. Managed RunCommands iconevolver-endpoint-preflight and
+iconevolver-catalog-endpoint succeeded. Private env/credentials never printed.
+Azure availability endpoint reports new DNS label available. Prepared guarded
+origin-cutover.sh with private backups and rollback, reusing existing ACME account.
+Did NOT change DNS/origin/TLS/OAuth: itch.io user/settings remained at Performing
+security verification after multiple observations; same Edge tab retained for owner.
+New 0.7.2 pilot URL is not active; preview is not ready for public release.
+
+Archived prior PDFs/spec in output/journey-history-2026-12-18. Captured ten real
+0.7.2 app screens under docs/journeys/screenshots/current-072-*.jpg. Native tool
+returns JPEG; retained correct encoding. Free local style and collage preview
+succeeded. Viewed public metadata and CC0 dedication, selected No; no new dedication
+or ZIP/listing claimed. No paid request. Updated spec/Markdown/README and renderer
+with individual capture-date notes, preserved paid historical before/after/prompt.
+Five PDFs render to 17/10/19/17/19 pages (82 total). Rendered review pages with
+pdftoppm, checked pypdf page counts, visually inspected all covers and sample
+current/historical/source pages including privacy and paid panda before/after.
+Review evidence build/journey-review-072. Created workspace-only doc environment
+from pinned ReportLab/Pillow/pypdf, freeze retained in build. Added binary Git
+attributes to prevent PDF newline conversion/text whitespace diagnostics.
+Corrected bundle example path to its actual historical IconPress export directory.
+New documentation ZIP includes prior PDFs, current guides, original captures,
+source references/official USPTO PDFs and actual brand/collage exports: 115 file
+hashes verified, ZIP CRC passed; 112,254,615 bytes, SHA-256
+25c42e4ff416431621dc846d0b258e0fbbb882f210ce9e3a75ba23f477f332b0.
+Preview executable bundle predates refreshed docs; preserved rather than silently
+modifying its versioned contents. Final signed bundle/MSIX upload waits for coupled
+endpoint cutover. Updated Store/migration gates and shared status. No source commit,
+push, final certification/publication or Windows security changes.
+
+
+## E178-E179 - 2026-12-19 - Endpoint cutover and final candidate
+
+## December 19 final 0.7.2 candidate (E178-E179)
+
+The coordinated endpoint migration succeeded. Current portal:
+https://enterpriseevolver-iconevolver-community.eastus.cloudapp.azure.com/
+The same itch.io OAuth application 3173/client ID is renamed IconEvolver Community
+and uses the new callback. Owner sign-in round trip succeeded; public HTTPS,
+/rules and /catalog-generation return 200. Catalog generation 4/two listings agree
+with EnterpriseEvolver/IconEvolver-Community and the actual desktop loader returns
+both listings. Same IP/VM, owner, keys, database and public catalog IDs retained.
+Certificate expires March 19, 2027 and renewal is scheduled. Private rollback backup:
+/var/backups/iconevolver-origin-20261219T181930Z. Internal resource/service paths
+retain legacy names for compatibility; no infrastructure replacement was needed.
+
+Final candidate: dist/store/IconEvolver-0.7.2-M6-x64.msix, 116,159,510 bytes,
+SHA-256 e3cefa6f8ed3baef0d36344b2f68d426ef57e2f28e64fc65a1b04ce53313e1e1.
+MakeAppx validation, ZIP CRC and reserved Store identity/version checks passed.
+Outer Store package is unsigned for Microsoft signing; embedded EXE is signed.
+Signed portable: dist/final-072/IconEvolver-0.7.2-M6-windows-x64-signed.zip,
+111,807,991 bytes, SHA-256
+098771344758c5ea48da1d3cecb7b3324904870e5756ae6ca852395971c62e6d.
+Authenticode Valid, Jonathan Silber, Microsoft timestamp; zero SignTool warnings
+or errors. All 1,519 extracted file hashes and 18 offline frozen runtime checks
+passed without Python on child PATH. All five external PDFs match current source
+PDF bytes. Original preview and earlier artifacts remain unchanged. Runtime source
+hashes match original preview; only copied EXE signature and external docs changed.
+
+Separate signed LocalTest 0.7.1 to 0.7.2 upgrade succeeded with normal Windows
+installation. Registered version 0.7.2.0/status Ok; actual installed UI launches and
+retains existing artwork/holiday list. Distinct LocalTest family on this PC remains
+a limitation: final Store-signed acquisition and clean-machine checks are pending.
+No security/trust setting changed.
+
+Guides now total 84 pages, including new authenticated portal/rules captures after
+cutover. Final documentation ZIP: output/IconEvolver-Documentation-and-Sources_2026-12-19_Final.zip;
+117 file hashes/ZIP CRC verified, 112,859,041 bytes, SHA-256
+c0fc890f7f41c2bcd7b23f3b15b02f597f2ab373c0a15a276579b53425319420.
+Prior review bundle/PDF history retained. Rendered current Community cover, portal,
+rules and sources for visual inspection. No new paid generation or public listing.
+
+0.7.2 is uploaded to Partner Center; final validation/Save must be confirmed before
+calling the draft submission-ready. No certification/publication or source push.
+Earlier readiness checkpoints below are historical and superseded by this one.
+
+
+
+## E180 - Final Store draft saved
+
+Partner Center now displays only IconEvolver-0.7.2-M6-x64.msix, Validated,
+Packages Complete. All six sections are Complete and Submit for certification is
+enabled. Saved after upload/analysis; the refreshed form enabled Save and returned
+to the overview. Superseded 0.7.0/0.7.1 draft entries were automatically removed
+by Save because the newer package covers the same customers; local recovery
+artifacts are preserved. Evidence: screenshots/store-072/ready-overview.jpg.
+The four previously saved 0.7.1 feature screenshots remain the listing assets;
+the refreshed 0.7.2 guides and UI QA captures are bundled with the final app.
+
+Installed 0.7.2 offline runtime also passed all 18 checks (frozen true); Windows
+registered version 0.7.2.0/status Ok. Evidence:
+build/msix-local-test/installed-072-self-test.json, installed-072.jpg and
+upgraded-library-072.jpg. Existing artwork and holiday order retained.
+Post-packaging focused suite: 32 passed, 4 skipped. Full unchanged runtime suite
+previously passed 589 tests. git diff --check passed. No source commit or push.
+
+Ready for certification review/submission. No certification/publication performed.
+The restricted runFullTrust capability still needs Microsoft's certification
+approval; final Store-signed acquisition/clean-machine test remains future work.
+
+Additional workflow detail: build_msix.py now accepts an explicit verified --source folder, retaining hash/identity/overwrite checks. Deploy publisher.env.example uses new variable/repository names. Initial non-escalated Azure/Appx reads were denied by filesystem sandbox; reran authorized operations with reviewed escalation. No security bypass or trust changes. Final documentation bundler uses a distinct Final filename and refuses overwrites.
+
+
+## E181 - Store certification submission
+
+E181 - December 19, 2026: Owner explicitly authorized Microsoft Store certification submission of IconEvolver 0.7.2. Verified saved 0.7.2 Validated and all six sections Complete, then clicked Submit for certification. Partner Center confirms In certification: Submission Complete, Pre-processing In progress, Certification and Publishing Not started. Existing setting publishes automatically after certification passes. Site states a few hours, sometimes up to 3 business days; no approval or public availability claimed. Submission 1: 1152921505702763692, Store ID 9N9JPV8GT3P3. Actual screenshot docs/screenshots/store-072/submitted-certification.jpg. No new agreement checkbox or payment appeared. No runtime changes, tests, source commit or push. Next: inspect certification outcome and address any Microsoft feedback, then verify final Store acquisition after publication.
+
+
+## E182 - Certification status check
+
+E182 - Checked live Partner Center overview and Action Center after owner requested certification feedback. IconEvolver 0.7.2 Submission 1 remains In certification: Submission Complete, Pre-processing In progress, Certification and Publishing Not started. No rejection, certification report or required correction displayed. Action Center showed only a profile-verification notice, no IconEvolver review feedback. Automatic publication after passing remains configured. No remote changes, runtime edits or tests; next step is certification outcome review.
+
+
+## E183 - Commit message review
+
+E183 - Reviewed tracked working-tree diffs and untracked files for a concise commit-message request. Scope: IconPress to IconEvolver runtime/import/build migration and legacy compatibility, 0.7.2 privacy/Community safeguards and endpoints, MSIX packaging, refreshed journey/evidence docs and brand research. Suggested: Rename IconPress to IconEvolver and prepare 0.7.2 for Microsoft Store. Two generated documentation ZIPs exceed 112 MB each; recommend leaving generated archives out of the source commit. No staging, commit, push or tests performed; disk changes cannot include unsaved VS Code buffers.

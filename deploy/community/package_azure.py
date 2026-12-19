@@ -26,7 +26,7 @@ def main():
                     "--no-emit-project", "--format", "requirements-txt", "--output-file", str(requirements),
                     "--quiet"], cwd=root, check=True)
 
-    bundle_dir = (root / "src" / "iconpress", root / "policy", Path(__file__).resolve().parent)
+    bundle_dir = (root / "src" / "iconevolver", root / "policy", Path(__file__).resolve().parent)
     suffixes = {".py", ".json", ".sh", ".service", ".timer", ".example"}
     inputs = [(path, path.relative_to(root)) for directory in bundle_dir for path in directory.rglob("*")
               if path.is_file() and path.suffix in suffixes]

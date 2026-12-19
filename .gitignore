@@ -10,6 +10,8 @@ build/
 dist/
 *.log
 exports/
+output/Trademark-Name-Research_2026-12-18.zip
+output/trademark-research-2026-12-18/
 *.key
 *.pem
 .DS_Store

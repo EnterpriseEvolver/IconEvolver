@@ -71,6 +71,6 @@ Once the project is public, select the local entry and choose **Save listing for
 
 ### Maintainer review
 
-Check the public project URL, credits, AI disclosure, downloadable item, creator consent and CC0 statement for that specific image. Review keywords for relevance and personal information. Add the reviewed JSON object to the array in [community.json](../src/iconpress/services/community.json) and run the Community tests before distributing a new build. Keep project, title and creator combinations unique. Remove stale or withdrawn links in subsequent builds. Older offline copies retain their bundled entries.
+Check the public project URL, credits, AI disclosure, downloadable item, creator consent and CC0 statement for that specific image. Review keywords for relevance and personal information. Add the reviewed JSON object to the array in [community.json](../src/iconevolver/services/community.json) and run the Community tests before distributing a new build. Keep project, title and creator combinations unique. Remove stale or withdrawn links in subsequent builds. Older offline copies retain their bundled entries.
 
 The steps above describe the older bundled catalog. In builds with the [shared Community catalog](COMMUNITY_CATALOG.md), Community is off until the Windows user opts in. **Share to Community** uses the configured publisher. **Share on itch.io** saves a ZIP or uploads to the creator's own itch.io project.

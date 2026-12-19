@@ -5,10 +5,10 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from iconpress.__main__ import main
-from iconpress.discovery.normalize import license_uri, normalize, source_identity
-from iconpress.discovery.openverse import DiscoveryError, MAX_BYTES, OpenverseClient, fetch
-from iconpress.discovery.network import NetworkError
+from iconevolver.__main__ import main
+from iconevolver.discovery.normalize import license_uri, normalize, source_identity
+from iconevolver.discovery.openverse import DiscoveryError, MAX_BYTES, OpenverseClient, fetch
+from iconevolver.discovery.network import NetworkError
 
 
 @pytest.fixture
@@ -106,24 +106,24 @@ def test_duplicate_conflicting_claims_remain_visible(record):
 
 @pytest.mark.parametrize("message", ["Source unavailable or timed out", "Source HTTP 429", "Source HTTP 503", "Source redirect refused"])
 def test_transport_errors(message):
-    with patch("iconpress.discovery.openverse.bounded_fetch", side_effect=NetworkError(message)):
+    with patch("iconevolver.discovery.openverse.bounded_fetch", side_effect=NetworkError(message)):
         with pytest.raises(DiscoveryError, match=message):
             fetch("https://api.openverse.org/v1/images/", 15)
 
 
 @pytest.mark.parametrize("url", ["http://api.openverse.org/v1/images/", "https://api.openverse.org.evil.test/v1/images/", "http://127.0.0.1/", "https://api.openverse.org/v1/images/1/thumb/"])
 def test_arbitrary_endpoints_refused(url):
-    with patch("iconpress.discovery.openverse.bounded_fetch") as opener:
+    with patch("iconevolver.discovery.openverse.bounded_fetch") as opener:
         with pytest.raises(DiscoveryError, match="approved"):
             fetch(url, 15)
         opener.assert_not_called()
 
 
 def test_cli_empty_and_error(capsys):
-    with patch("iconpress.__main__.OpenverseClient", return_value=client([])):
+    with patch("iconevolver.__main__.OpenverseClient", return_value=client([])):
         assert main(["square", "--live"]) == 0
         assert "No results found" in capsys.readouterr().out
-    with patch("iconpress.__main__.OpenverseClient") as factory:
+    with patch("iconevolver.__main__.OpenverseClient") as factory:
         factory.return_value.search.side_effect = DiscoveryError("Openverse timed out")
         assert main(["square", "--live"]) == 1
         assert "timed out" in capsys.readouterr().err
@@ -138,7 +138,7 @@ def test_cli_requires_opt_in():
                                                   (True, False, "cc0,by"), (True, True, "cc0,by,by-sa")])
 def test_editing_search_matches_preferences_before_verification(record, credit, share, expected):
     from urllib.parse import parse_qs, urlsplit
-    from iconpress.services.advisor import AdvisorService, Preferences
+    from iconevolver.services.advisor import AdvisorService, Preferences
     rows = [dict(record, license_version="2.0"),
             dict(record, license="cc0", license_version="1.0", width=20000, height=20000,
                  foreign_landing_url="https://commons.wikimedia.org/wiki/File:Large.png"),
@@ -157,7 +157,7 @@ def test_editing_search_matches_preferences_before_verification(record, credit, 
 
 
 def test_broad_search_omits_license_parameter_and_preserves_other_versions(record):
-    from iconpress.services.advisor import AdvisorService, Preferences
+    from iconevolver.services.advisor import AdvisorService, Preferences
     rows = [dict(record, license_version="2.0")]
     transport = MagicMock(return_value=json.dumps({"results": rows}).encode())
     service = AdvisorService(discovery=OpenverseClient(transport), verifier=MagicMock())
@@ -167,8 +167,8 @@ def test_broad_search_omits_license_parameter_and_preserves_other_versions(recor
 
 
 def test_anonymous_app_requests_json_without_changing_browser_link():
-    from iconpress.discovery.openverse import search_url
-    with patch("iconpress.discovery.openverse.bounded_fetch", return_value=b'{"results":[]}') as transport:
+    from iconevolver.discovery.openverse import search_url
+    with patch("iconevolver.discovery.openverse.bounded_fetch", return_value=b'{"results":[]}') as transport:
         OpenverseClient().search("red & blue", 20, source="wikimedia", licenses=("cc0",))
         browser = search_url("red & blue", 20, "wikimedia", ("cc0",))
         assert "format=" not in browser

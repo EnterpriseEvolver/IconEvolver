@@ -1,4 +1,4 @@
-"""Opt-in actual Tk widget tests; HTTP/media mocked. ICONPRESS_TEST_TK=1."""
+"""Opt-in actual Tk widget tests; HTTP/media mocked. ICONEVOLVER_TEST_TK=1."""
 
 from dataclasses import replace
 import os
@@ -9,10 +9,10 @@ from unittest.mock import ANY, MagicMock
 import pytest
 
 from test_advisor import record  # shared synthetic raster/evidence fixture
-from iconpress.services.advisor import AdvisorError, AdvisorResults, AdvisorService
-from iconpress.domain.verification import utcnow
+from iconevolver.services.advisor import AdvisorError, AdvisorResults, AdvisorService
+from iconevolver.domain.verification import utcnow
 
-pytestmark = pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Set ICONPRESS_TEST_TK=1 with a working desktop Tk runtime")
+pytestmark = pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Set ICONEVOLVER_TEST_TK=1 with a working desktop Tk runtime")
 
 
 @pytest.fixture(scope="module")
@@ -27,7 +27,7 @@ def tk_root():
 @pytest.fixture
 def app(record, tk_root):
     import tkinter as tk
-    from iconpress.clients.windows.app import AdvisorApp
+    from iconevolver.clients.windows.app import AdvisorApp
     root = tk.Toplevel(tk_root)
     root.withdraw()
     service = AdvisorService()
@@ -49,7 +49,7 @@ def finish(app, predicate):
 
 
 def test_import_menu_opens_the_corresponding_picker(app, tmp_path, monkeypatch):
-    from iconpress.clients.windows import app as advisor
+    from iconevolver.clients.windows import app as advisor
 
     export_folder = tmp_path / "prior-export"
     output_folder = tmp_path / "reformatted"
@@ -69,7 +69,7 @@ def test_import_menu_opens_the_corresponding_picker(app, tmp_path, monkeypatch):
     image_picker.assert_called_once()
     folder_picker.assert_not_called()
 
-    assert app.import_menu.entrycget(1, "label") == "Saved IconPress export…"
+    assert app.import_menu.entrycget(1, "label") == "Saved IconEvolver / IconPress export…"
     app.import_menu.invoke(1)
     folder_picker.assert_called_once()
     image_picker.assert_called_once()
@@ -86,8 +86,8 @@ def test_import_menu_opens_the_corresponding_picker(app, tmp_path, monkeypatch):
 
 
 def test_help_menu_opens_each_local_pdf_and_reports_errors(app, monkeypatch):
-    from iconpress.clients.windows import app as advisor
-    from iconpress.journeys import HELP_JOURNEYS, journey_pdf
+    from iconevolver.clients.windows import app as advisor
+    from iconevolver.journeys import HELP_JOURNEYS, journey_pdf
 
     opened = MagicMock()
     monkeypatch.setattr(advisor.os, "startfile", opened, raising=False)
@@ -143,6 +143,58 @@ def test_desktop_default_use_applies_before_first_search(app):
     app.use.set("Private use")
     assert app.session.preferences.intended_use == "private"
     app.service.search.assert_called_once()
+
+
+def test_privacy_is_available_before_first_search_without_opening_browser(app, monkeypatch):
+    import tkinter as tk
+    from iconevolver.privacy import privacy_text
+    browser = MagicMock()
+    monkeypatch.setattr("iconevolver.clients.windows.privacy_window.webbrowser.open", browser)
+    app.privacy_button.invoke()
+    app.root.update()
+    window = next(child for child in app.root.winfo_children()
+                  if isinstance(child, tk.Toplevel) and child.title() == "IconEvolver - Privacy and support")
+    def children(widget):
+        for child in widget.winfo_children():
+            yield child
+            yield from children(child)
+    text = next(child for child in children(window) if isinstance(child, tk.Text))
+    assert str(text["state"]) == "disabled"
+    assert text.get("1.0", "end-1c") == privacy_text()
+    browser.assert_not_called()
+    app.service.search.assert_not_called()
+    window.destroy()
+
+
+@pytest.mark.parametrize("scaling", [1.0, 1.5, 2.0, 3.0])
+def test_privacy_actions_remain_visible_in_small_high_dpi_window(app, scaling):
+    from tkinter import ttk
+    from iconevolver.clients.windows.privacy_window import show_privacy
+    previous = app.root.tk.call("tk", "scaling")
+    window = None
+    try:
+        app.root.tk.call("tk", "scaling", scaling)
+        app.root.deiconify()
+        window = show_privacy(app.root)
+        window.geometry("650x420")
+        window.deiconify()
+        window.update()
+        panel = window.winfo_children()[0]
+        actions = next(child for child in panel.winfo_children()
+                       if isinstance(child, ttk.Frame))
+        buttons = actions.winfo_children()
+        assert [button["text"] for button in buttons] == ["Open support page", "Close"]
+        for button in buttons:
+            assert button.winfo_height() >= button.winfo_reqheight()
+            bottom = button.winfo_rooty() - window.winfo_rooty() + button.winfo_height()
+            assert bottom <= window.winfo_height()
+        buttons[1].invoke()
+        assert not window.winfo_exists()
+        window = None
+    finally:
+        if window is not None:
+            window.destroy()
+        app.root.tk.call("tk", "scaling", previous)
 
 
 def test_preferences_filters_preview_and_evidence(app):
@@ -231,7 +283,7 @@ def test_preference_change_during_preview_does_not_display_late_image(app, recor
 
 
 def test_image_link_works_for_blocked_review_and_unverified_results(app, record, monkeypatch):
-    from iconpress.clients.windows import app as ui
+    from iconevolver.clients.windows import app as ui
     opened = []
     monkeypatch.setattr(ui.webbrowser, "open", opened.append)
     app.filter.set("all")
@@ -264,7 +316,7 @@ def test_image_link_works_for_blocked_review_and_unverified_results(app, record,
 
 def test_ai_interpretation_is_reviewed_before_search_and_preserves_preferences(app):
     app.review_box.invoke()
-    from iconpress.domain.intent import IntentResult, ReasoningConfig, SearchIntent
+    from iconevolver.domain.intent import IntentResult, ReasoningConfig, SearchIntent
     app.reasoning_config = ReasoningConfig("google", "synthetic-model")
     app.intent_service.parse = MagicMock(return_value=IntentResult(
         SearchIntent("red panda", "make an icon", "commercial"), "google", "synthetic-model", "synthetic-reported"))
@@ -283,8 +335,8 @@ def test_ai_interpretation_is_reviewed_before_search_and_preserves_preferences(a
 
 def test_ai_failure_and_late_result_do_not_replace_description(app):
     import threading
-    from iconpress.domain.intent import IntentResult, ReasoningConfig, SearchIntent
-    from iconpress.services.intent import IntentError
+    from iconevolver.domain.intent import IntentResult, ReasoningConfig, SearchIntent
+    from iconevolver.services.intent import IntentError
     app.reasoning_config = ReasoningConfig("openai", "synthetic-model")
     app.query.set("find a cat")
     app.intent_service.parse = MagicMock(side_effect=IntentError("AI failed; use keyword search."))
@@ -325,8 +377,8 @@ def test_ai_settings_masks_key_and_clears_it_on_provider_switch(app):
 
 def test_guided_setup_navigates_and_uses_only_selected_provider_links(app, monkeypatch):
     from tkinter import ttk
-    from iconpress.clients.windows import ai_settings
-    from iconpress.clients.windows.provider_setup import SETUP
+    from iconevolver.clients.windows import ai_settings
+    from iconevolver.clients.windows.provider_setup import SETUP
     opened = []
     monkeypatch.setattr(ai_settings.webbrowser, "open", opened.append)
     window = app.open_ai_settings()
@@ -364,9 +416,9 @@ def test_guided_setup_navigates_and_uses_only_selected_provider_links(app, monke
 
 def test_model_dropdowns_allow_custom_ids_and_keep_image_choice_out_of_intent(app):
     from tkinter import ttk
-    from iconpress.clients.windows.provider_setup import TEXT_MODELS, GOOGLE_IMAGE_MODELS
-    from iconpress.credentials.store import CredentialStore
-    from iconpress.services.intent import IntentService
+    from iconevolver.clients.windows.provider_setup import TEXT_MODELS, GOOGLE_IMAGE_MODELS
+    from iconevolver.credentials.store import CredentialStore
+    from iconevolver.services.intent import IntentService
     app.intent_service = IntentService(CredentialStore(environ={}))
     window = app.open_ai_settings()
     panel = window.winfo_children()[0]
@@ -423,9 +475,9 @@ def test_direct_search_after_openverse_error(app):
 
 
 def test_interpret_reuses_existing_google_key_without_setup(app, monkeypatch):
-    from iconpress.credentials.store import CredentialStore
-    from iconpress.domain.intent import IntentResult, SearchIntent
-    from iconpress.clients.windows.provider_setup import TEXT_MODELS
+    from iconevolver.credentials.store import CredentialStore
+    from iconevolver.domain.intent import IntentResult, SearchIntent
+    from iconevolver.clients.windows.provider_setup import TEXT_MODELS
     app.reasoning_config = None
     store = CredentialStore(environ={})
     store.set("google", "synthetic-google-key")
@@ -435,7 +487,7 @@ def test_interpret_reuses_existing_google_key_without_setup(app, monkeypatch):
     app.query.set(text)
     mock = MagicMock(return_value=IntentResult(SearchIntent("photo printing press", "", "unspecified"),
                                                "google", TEXT_MODELS["google"][0], None))
-    monkeypatch.setattr("iconpress.orchestration.intent.parse_intent", mock)
+    monkeypatch.setattr("iconevolver.orchestration.intent.parse_intent", mock)
     app.interpret_button.invoke()
     finish(app, lambda: not app.busy)
     app.open_ai_settings.assert_not_called()
@@ -449,7 +501,7 @@ def test_interpret_reuses_existing_google_key_without_setup(app, monkeypatch):
 
 
 def test_missing_google_key_opens_setup_without_using_another_provider(app):
-    from iconpress.credentials.store import CredentialStore
+    from iconevolver.credentials.store import CredentialStore
     vault = MagicMock()
     vault.get_password.return_value = None
     app.intent_service.credentials = CredentialStore(backend=vault, environ={"OPENAI_API_KEY": "synthetic-other"})
@@ -459,11 +511,13 @@ def test_missing_google_key_opens_setup_without_using_another_provider(app):
     finish(app, lambda: not app.busy)
     app.open_ai_settings.assert_called_once()
     assert app.query.get() == "a printing press" and "key" in app.status.get()
-    vault.get_password.assert_called_once_with("IconPress.reasoning", "google")
+    assert vault.get_password.call_count == 2
+    vault.get_password.assert_any_call("IconEvolver.reasoning", "google")
+    vault.get_password.assert_any_call("IconPress.reasoning", "google")
 
 
 def test_ai_search_uses_selected_source_and_checks_results(app):
-    from iconpress.domain.intent import IntentResult, SearchIntent
+    from iconevolver.domain.intent import IntentResult, SearchIntent
     app.source.set("Commons direct")
     app.limit.set("3")
     app.terms_box.current(3)
@@ -478,7 +532,7 @@ def test_ai_search_uses_selected_source_and_checks_results(app):
 
 
 def test_changed_source_during_ai_requires_review(app):
-    from iconpress.domain.intent import IntentResult, SearchIntent
+    from iconevolver.domain.intent import IntentResult, SearchIntent
     app.intent_service.parse = MagicMock(return_value=IntentResult(
         SearchIntent("printing press", "", "unspecified"), "google", "mock", None))
     app.interpret_button.invoke()
@@ -690,8 +744,8 @@ def test_all_licenses_scoped_acceptance_and_order(app, record):
 
 @pytest.mark.parametrize("scope", ["All sources", "Openverse Commons"])
 def test_openverse_browser_and_retry(app, record, monkeypatch, scope):
-    from iconpress.discovery.openverse import OpenverseClient, DiscoveryError
-    from iconpress.domain.assets import SearchResults
+    from iconevolver.discovery.openverse import OpenverseClient, DiscoveryError
+    from iconevolver.domain.assets import SearchResults
     browser = MagicMock(return_value=True)
     monkeypatch.setattr("webbrowser.open", browser)
     transport = MagicMock(side_effect=DiscoveryError("HTTP 403"))
@@ -730,8 +784,8 @@ def test_openverse_browser_and_retry(app, record, monkeypatch, scope):
 
 @pytest.mark.parametrize("scope", ["All sources", "Openverse for editing"])
 def test_browser_clipboard_import_preserves_results_until_success(app, record, monkeypatch, scope):
-    from iconpress.discovery.openverse import DiscoveryError
-    from iconpress.domain.assets import SearchResults
+    from iconevolver.discovery.openverse import DiscoveryError
+    from iconevolver.domain.assets import SearchResults
     direct, discovery, verifier = MagicMock(), MagicMock(), MagicMock()
     direct.search.return_value = SearchResults("test", (record[0].asset,), 1, 0, utcnow().isoformat())
     discovery.search.side_effect = DiscoveryError("HTTP 403")
@@ -770,7 +824,7 @@ def test_browser_clipboard_import_preserves_results_until_success(app, record, m
 
 
 def test_footer_keeps_full_error_and_clears_on_success(app):
-    from iconpress.services.advisor import AdvisorError
+    from iconevolver.services.advisor import AdvisorError
     app.service.search.side_effect = AdvisorError("Failure " * 50 + "end of message")
     app.search()
     finish(app, lambda: not app.busy)
@@ -782,7 +836,7 @@ def test_footer_keeps_full_error_and_clears_on_success(app):
 
 
 def test_retry_missing_commons_license(app, record):
-    from iconpress.domain.verification import fingerprint
+    from iconevolver.domain.verification import fingerprint
     row, _ = record
     uri = "https://creativecommons.org/publicdomain/zero/1.0/"
     asset = replace(row.asset, license_code="cc0", license_version="1.0", declared_license_uri=uri)

@@ -19,7 +19,7 @@ import webbrowser
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from iconpress.discovery.network import PinnedHTTPS, public_address, USER_AGENT
+from iconevolver.discovery.network import PinnedHTTPS, public_address, USER_AGENT
 
 HOST = "api.openverse.org"
 SEARCH = "/v1/images/?q=cat&page_size=1&page=1&source=wikimedia"
@@ -217,7 +217,7 @@ def show_window(output):
     from tkinter import ttk
 
     root = tk.Tk()
-    root.title("IconPress · Openverse HTTP inspector (masked)")
+    root.title("IconEvolver · Openverse HTTP inspector (masked)")
     root.geometry("1000x740")
     ttk.Label(root, text="Openverse request & response", font=("Segoe UI", 17, "bold"), padding=12).pack(anchor="w")
     ttk.Label(root, text="Actual search JSON appears below, labeled by request. Secrets are redacted.\nSearch bodies stay in this window; only the diagnostic summary is saved.", padding=12).pack(anchor="w")

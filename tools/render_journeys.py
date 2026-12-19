@@ -28,7 +28,7 @@ def paragraph(c, text, y, size=14):
 def chrome(c, name, page):
     c.setFillColorRGB(1,1,1); c.rect(0,0,*PAGE,fill=1,stroke=0)
     c.setFillColorRGB(.08,.35,.39); c.setFont("Helvetica-Bold",11)
-    c.drawString(44,PAGE[1]-28,"ICONPRESS  /  CUSTOMER JOURNEY  /  18 DECEMBER 2026")
+    c.drawString(44,PAGE[1]-28,"ICONEVOLVER  /  CUSTOMER JOURNEY  /  UPDATED 19 DECEMBER 2026")
     c.setFillColorRGB(.3,.35,.4); c.setFont("Helvetica",10)
     c.drawString(44,24,name)
     c.drawRightString(PAGE[0]-44,24,str(page))
@@ -64,12 +64,14 @@ def render(spec):
             page+=1; chrome(c,spec['title'],page)
             y=paragraph(c,f"{i}. {step['title']}",PAGE[1]-60,24)
             y=paragraph(c,step['text'],y)
+            if step.get('capture_note'):
+                y=paragraph(c,step['capture_note'],y,11)
             bottom=56
             scale=min((PAGE[0]-88)/im.width,(y-bottom)/im.height)
             width,height=im.width*scale,im.height*scale
             c.drawImage(ImageReader(im),(PAGE[0]-width)/2,bottom+(y-bottom-height)/2,width,height)
             c.showPage()
-        md += [f"## {i}. {step['title']}","",step['text'],"",f"![{step['title']}](screenshots/{step['image']})",""]
+        md += [f"## {i}. {step['title']}","",step['text'],"",step.get('capture_note',''),"",f"![{step['title']}](screenshots/{step['image']})",""]
     page+=1; chrome(c,spec['title'],page)
     y=paragraph(c,"Sources and capture notes",PAGE[1]-60,24)
     for line in spec['sources']:

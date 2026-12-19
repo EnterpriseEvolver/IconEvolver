@@ -15,10 +15,10 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from iconpress.discovery.network import PinnedHTTPS, public_address
+from iconevolver.discovery.network import PinnedHTTPS, public_address
 
 DESCRIPTION = (
-    "IconPress is a Windows desktop prototype helping individual developers find candidate "
+    "IconEvolver is a Windows desktop prototype helping individual developers find candidate "
     "images for application and shortcut icons and understand their licensing obligations. "
     "It uses bounded interactive Openverse image-metadata searches (1-20 results; no bulk "
     "scraping), corroborates exact file-level license metadata against Wikimedia Commons, "
@@ -50,7 +50,7 @@ class WindowsVault:
             raise ValueError("Vault verification failed")
 
     def check(self):
-        target = "IconPress/Openverse/storage-check-" + uuid.uuid4().hex
+        target = "IconEvolver/Openverse/storage-check-" + uuid.uuid4().hex
         # A new random target is used; no existing user credential is touched.
         self.save(target, {"client_id": "synthetic", "client_secret": "synthetic"})
         self.api.CredDelete(target, self.api.CRED_TYPE_GENERIC, 0)
@@ -67,7 +67,7 @@ def registration_request(payload):
         connection = PinnedHTTPS("api.openverse.org", address, remaining)
         connection.request("POST", "/v1/auth_tokens/register/", body=json.dumps(payload).encode(), headers={
             "Content-Type": "application/json", "Accept": "application/json", "Accept-Encoding": "identity",
-            "User-Agent": "IconPress/0.1 (license metadata research; https://EnterpriseEvolver.ai/iconpress)"})
+            "User-Agent": "IconEvolver/0.1 (license metadata research; https://EnterpriseEvolver.ai/iconevolver)"})
         response = connection.getresponse()
         result = {"http_status": response.status,
                   "json_response": response.getheader("Content-Type", "").split(";", 1)[0].strip().lower() == "application/json",
@@ -115,7 +115,7 @@ def curl_registration_request(payload):
 
 def register(email, vault, send=registration_request, name=None):
     report = {"attempted_at_utc": datetime.now(timezone.utc).isoformat(),
-              "application_name": name or "IconPress-desktop-M3-" + uuid.uuid4().hex[:12],
+              "application_name": name or "IconEvolver-desktop-M3-" + uuid.uuid4().hex[:12],
               "registration_created": False, "credentials_stored": False}
     try:
         if not isinstance(email, str) or len(email) > 254 or email.count("@") != 1 or any(ord(c) < 33 for c in email):
@@ -130,7 +130,7 @@ def register(email, vault, send=registration_request, name=None):
         credentials = {key: payload[key] for key in ("client_id", "client_secret")}
         if not all(isinstance(value, str) and value for value in credentials.values()):
             raise ValueError("Invalid registration response")
-        target = "IconPress/Openverse/" + report["application_name"]
+        target = "IconEvolver/Openverse/" + report["application_name"]
         vault.save(target, credentials)
         report.update(credentials_stored=True, credential_target=target, email_verification_required=True,
                       outcome="Client registered; credentials saved in Windows Credential Manager. Verify email next.")

@@ -12,11 +12,11 @@ The diagram describes the 0.4.0-M6 desktop build. Solid arrows indicate data flo
 
 ### Implementation references
 
-- [Intent](../src/iconpress/orchestration/intent.py) validates structured search suggestions. The user controls intended use and license preferences.
-- [Discovery](../src/iconpress/services/advisor.py) and [HTTPS transport](../src/iconpress/discovery/network.py) handle catalog queries. The discovery limits are 2 MB of metadata and 10 MB of media. These limits apply to discovery traffic.
-- [Policy](../src/iconpress/policy/engine.py) classifies source records. The [source guard](../src/iconpress/services/guard.py) rechecks metadata around download and verifies the file against the Commons SHA-1. Only eligible sources can be edited. Brand use requires review.
-- [Editing and generation](../src/iconpress/services/editing.py) use [LangChain orchestration](../src/iconpress/orchestration/editing.py) for explicit provider calls. The model cannot authorize a source.
-- [Credentials](../src/iconpress/credentials/store.py) are separate from [exports](../src/iconpress/services/export.py). Treat prompts and source metadata as potentially private. [Re-import](../src/iconpress/services/saved_bundle.py) verifies hashes against the local manifest. These hashes do not authenticate the author of a bundle.
+- [Intent](../src/iconevolver/orchestration/intent.py) validates structured search suggestions. The user controls intended use and license preferences.
+- [Discovery](../src/iconevolver/services/advisor.py) and [HTTPS transport](../src/iconevolver/discovery/network.py) handle catalog queries. The discovery limits are 2 MB of metadata and 10 MB of media. These limits apply to discovery traffic.
+- [Policy](../src/iconevolver/policy/engine.py) classifies source records. The [source guard](../src/iconevolver/services/guard.py) rechecks metadata around download and verifies the file against the Commons SHA-1. Only eligible sources can be edited. Brand use requires review.
+- [Editing and generation](../src/iconevolver/services/editing.py) use [LangChain orchestration](../src/iconevolver/orchestration/editing.py) for explicit provider calls. The model cannot authorize a source.
+- [Credentials](../src/iconevolver/credentials/store.py) are separate from [exports](../src/iconevolver/services/export.py). Treat prompts and source metadata as potentially private. [Re-import](../src/iconevolver/services/saved_bundle.py) verifies hashes against the local manifest. These hashes do not authenticate the author of a bundle.
 
 ## Two kinds of portability
 
@@ -27,7 +27,7 @@ Runtime models are independent of development tools. Reasoning (OpenAI/Anthropic
 ## Source layout
 
 ```text
-src/iconpress/
+src/iconevolver/
   domain/          # typed dataclasses/contracts; no SDKs or GUI
   policy/          # load rules, validate evidence, pure decision logic
   discovery/       # Openverse adapter, approved source verifier

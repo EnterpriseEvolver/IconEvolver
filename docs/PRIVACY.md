@@ -1,0 +1,92 @@
+# IconEvolver privacy notice — release draft
+
+The exact plain-text notice saved in the Store draft and bundled for the 0.7.1
+runtime is [resources/privacy/PRIVACY.txt](../resources/privacy/PRIVACY.txt).
+The prose below is the release-review working document; update the canonical text
+and Store draft together when changing the notice.
+
+Prepared December 19, 2026 for the 0.7 series. This draft describes the implemented
+desktop and Community data flows. It has not yet been published as the effective
+release notice. Publisher display name: EnterpriseEvolver.ai.
+
+## Local images and settings
+
+The Windows app stores images you save, thumbnails, editing settings, provenance,
+image lists and license-review notes on your PC. Drafts and review notes are not
+encrypted by the app. New installations use the IconEvolver application-data
+directory; existing installations may retain the original IconPress directory.
+Exports are saved to the location you choose. Exported provenance can contain your
+prompts, image history and source information; review it before sharing.
+
+API keys can be entered for a session, provided through your own environment
+settings, or saved explicitly in Windows Credential Manager. Saved legacy keys
+remain readable. Keys are used to authenticate requests to the selected provider;
+they are not included in artwork exports or sent to the Community publisher.
+
+## Search and optional AI requests
+
+Image discovery sends search terms and related requests to services such as
+Openverse and Wikimedia Commons. These services receive normal network information,
+including the connecting IP address. Source media is downloaded when needed for
+the workflow you select.
+
+When you choose an AI operation, the app sends the relevant description, license
+excerpt or image-editing instructions to your selected provider. An image-editing
+request also sends its source image. Text-only generation sends the prompt. The
+provider receives your API credentials and normal connection information and
+handles that data under its own terms and privacy policy. A provider may charge
+for the request. Local editing, collage composition and local export do not require
+an AI upload. Do not send sensitive information or images unless you intend the
+selected service to receive them.
+
+The app does not enable publisher advertising or analytics tracking. Visiting
+external links or enabling your own development/tracing configuration can involve
+additional services outside this default workflow.
+
+## Optional Community publishing
+
+Community browsing is optional. It fetches public catalog metadata from GitHub and
+checks freshness with the Community publisher. Opening a creator page connects
+your browser to itch.io.
+
+Signing into the publisher uses itch.io OAuth. The publisher receives your itch.io
+account identity and authorized project/upload information to verify submissions
+and enforce ownership and moderation. OAuth credentials and sign-in state are
+held in server memory, not placed in the public catalog. The sign-in cookie is
+Secure, HttpOnly and SameSite=Lax, with a maximum configured lifetime of seven
+days; restarting the publisher clears its in-memory sessions.
+
+Posting is an explicit action. The artwork download, title, public creator label,
+project URL, keywords, image hash and source/provenance details become public on
+itch.io and/or the GitHub catalog. Community export omits private generation
+prompts and API keys. Review the public ZIP and listing before posting. The
+publisher retains account IDs, listing ownership, state and moderation audit
+records in private server storage, including records needed after a listing is
+hidden or withdrawn. Hosting providers also process operational connection data.
+
+## Choices, retention and removal
+
+You can avoid AI operations, keep Community browsing disabled and refrain from
+uploading or posting artwork. Delete saved images through My Images; remove other
+local exports and review files from their saved locations. Close the app before
+removing an application-data directory. Windows, backup software and services you
+choose may retain additional copies. Forgetting a saved key in the app removes
+both current and legacy Windows vault entries; environment-provided keys must be
+removed from your own environment separately.
+
+Contributors can withdraw their own Community listings. Manage hosted downloads
+through itch.io. Withdrawal does not recall copies already downloaded, erase
+GitHub history or revoke a previously granted CC0 dedication. Private operational,
+ownership and moderation records are retained until removed by the operator;
+there is currently no automatic purge schedule. Backups can retain earlier copies.
+
+For support or to request a private contact channel, use
+https://github.com/EnterpriseEvolver/IconEvolver/issues. Issues are public: do not
+post keys, passwords, private images or sensitive account details. The app's
+publisher cannot control the retention practices of services you separately use.
+
+## Release review still required
+
+Before making this effective, verify the final deployed services and support
+channel, add a prominent in-app copy/link, and ensure the Store text matches this
+notice. A Store policy field does not by itself verify legal compliance.

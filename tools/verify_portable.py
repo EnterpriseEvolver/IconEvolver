@@ -14,7 +14,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from iconpress.version import RELEASE_NAME, VERSION, MILESTONE
+from iconevolver.version import RELEASE_NAME, VERSION, MILESTONE
 
 
 def verify(onefile, live, preview=False):
@@ -26,7 +26,7 @@ def verify(onefile, live, preview=False):
     report = {"archive": archive.name, "sha256": digest, "bytes": archive.stat().st_size,
               "tested_at_utc": datetime.now(timezone.utc).isoformat(), "host": platform.platform(),
               "clean_machine": False, "python_on_child_path": False}
-    with TemporaryDirectory(prefix="IconPress M6 ") as directory:
+    with TemporaryDirectory(prefix="IconEvolver M6 ") as directory:
         root = Path(directory)
         with zipfile.ZipFile(archive) as z:
             if z.testzip() is not None:

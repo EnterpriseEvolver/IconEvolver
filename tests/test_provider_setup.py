@@ -3,8 +3,8 @@
 from urllib.parse import urlsplit
 import pytest
 
-from iconpress.clients.windows.provider_setup import SETUP, STEPS, setup_step
-from iconpress.domain.intent import PROVIDERS
+from iconevolver.clients.windows.provider_setup import SETUP, STEPS, setup_step
+from iconevolver.domain.intent import PROVIDERS
 
 
 def test_all_guides_have_four_actionable_steps_and_fixed_official_https_links():
@@ -32,8 +32,8 @@ def test_no_guarantee_of_free_access_or_subscription_api_entitlement():
 
 
 def test_text_and_image_suggestions_are_separate_and_valid_configuration_ids():
-    from iconpress.clients.windows.provider_setup import TEXT_MODELS, GOOGLE_IMAGE_MODELS
-    from iconpress.domain.intent import ReasoningConfig
+    from iconevolver.clients.windows.provider_setup import TEXT_MODELS, GOOGLE_IMAGE_MODELS
+    from iconevolver.domain.intent import ReasoningConfig
     assert set(TEXT_MODELS) == set(PROVIDERS)
     for provider, models in TEXT_MODELS.items():
         for model in models:

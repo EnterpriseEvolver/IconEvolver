@@ -1,0 +1,21 @@
+IconEvolver privacy notice
+Prepared December 19, 2026. Publisher display name: EnterpriseEvolver.ai.
+
+LOCAL DATA AND KEYS
+IconEvolver stores saved images, thumbnails, editing settings, provenance, image lists and license-review notes on your PC. Drafts and review notes are not encrypted by the app. New installations use the IconEvolver application-data directory; existing installations may retain the original IconPress directory. Exports go to your chosen location and can contain prompts, image history and source information. Review them before sharing.
+API keys may be supplied for the session, through your environment settings or explicitly saved in Windows Credential Manager. Saved legacy keys remain readable. Keys authenticate requests to the selected provider; they are not included in artwork exports or sent to the Community publisher.
+
+SEARCH AND OPTIONAL AI
+Image discovery sends search terms and related requests to services such as Openverse and Wikimedia Commons. Those services receive normal connection information, including your IP address. Source media is downloaded when needed for the selected workflow.
+When you choose an AI operation, the relevant description, license excerpt or editing instructions are sent to your selected provider. Image editing also sends its source image; text-only generation sends the prompt. The provider receives your API credentials and connection information and processes data under its own terms and privacy policy. Provider charges may apply. Local editing, collage composition and local export do not require an AI upload. Avoid sensitive inputs unless you intend that service to receive them.
+The app does not enable publisher advertising or analytics tracking. External links and your own development/tracing settings can involve additional services.
+
+OPTIONAL COMMUNITY
+Community browsing is optional. It fetches public catalog metadata from GitHub and checks freshness with the Community publisher. Creator links open itch.io in your browser.
+Publisher sign-in uses itch.io OAuth. The publisher receives your account identity and authorized project/upload information to verify submissions and enforce ownership and moderation. OAuth credentials and sign-in state are held in server memory, not published in the catalog. The sign-in cookie is Secure, HttpOnly and SameSite=Lax, with a maximum configured lifetime of seven days. Restarting the publisher clears in-memory sessions.
+Posting is explicit. The artwork download, title, public creator label, project URL, keywords, image hash and source/provenance details become public on itch.io and/or the GitHub catalog. Community export omits private generation prompts and API keys. Review the public ZIP and listing before posting. Account IDs, listing ownership, state and moderation audit records remain in private server storage, including records needed after hiding or withdrawal. Hosting providers process operational connection data.
+
+CHOICES, RETENTION AND REMOVAL
+You can avoid AI operations, leave Community browsing disabled and refrain from uploading or posting artwork. Delete images through My Images and remove local exports/review files from their saved locations. Close the app before removing an application-data directory. Windows, backup software and services you choose may retain copies. Forgetting a key removes both current and legacy Windows vault entries; remove environment-provided keys from your own environment separately.
+Contributors can withdraw their Community listings. Manage hosted downloads through itch.io. Withdrawal does not recall downloaded copies, erase GitHub history or revoke a granted CC0 dedication. Private operational, ownership and moderation records remain until removed by the operator; there is currently no automatic purge schedule. Backups may retain earlier copies.
+For support or to request a private contact channel, use https://github.com/EnterpriseEvolver/IconEvolver/issues. Issues are public: do not post keys, passwords, private images or sensitive account details. The publisher cannot control retention by services you separately use.

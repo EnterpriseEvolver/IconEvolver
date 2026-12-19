@@ -13,7 +13,7 @@ spec.loader.exec_module(module)
 def test_registration_stores_secret_but_report_omits_personal_data():
     send, vault = MagicMock(), MagicMock()
     send.return_value = ({"http_status": 201}, {"client_id": "synthetic-id", "client_secret": "synthetic-secret"})
-    report = module.register("synthetic@example.invalid", vault, send, name="IconPress-synthetic")
+    report = module.register("synthetic@example.invalid", vault, send, name="IconEvolver-synthetic")
     assert report["registration_created"] and report["credentials_stored"]
     assert report["email_verification_required"]
     assert all(value not in json.dumps(report) for value in ("synthetic-id", "synthetic-secret", "synthetic@example.invalid"))

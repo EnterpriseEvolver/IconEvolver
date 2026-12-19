@@ -1,0 +1,40 @@
+{
+  "version": "0.7.1",
+  "capture_date": "2026-12-19",
+  "method": "Real Windows Computer Use capture; PNG transcoding only, no pixel edits.",
+  "store_order": [
+    {
+      "file": "04-local-edit.png",
+      "size": [
+        1982,
+        1428
+      ],
+      "sha256": "ede31f9d9bcf16929eecab60389ed454a66fe91d68d3ef809e6a9542c7056bb8"
+    },
+    {
+      "file": "05-collage.png",
+      "size": [
+        1982,
+        1428
+      ],
+      "sha256": "099a359c4f23f954e6ff7356acadac6a1cc5035102fd1110885fb1ce513e8ff3"
+    },
+    {
+      "file": "03-my-images.png",
+      "size": [
+        1571,
+        1389
+      ],
+      "sha256": "cebff327dcfd9a07616f9c531fc17b960a5720094797e67c3da23fca7a85cee2"
+    },
+    {
+      "file": "01-license-advisor.png",
+      "size": [
+        1982,
+        1428
+      ],
+      "sha256": "f39df8b8918ba91f4cbd9ce2f051f76d636fb7363f5ff4e5813d816bf7720f8c"
+    }
+  ],
+  "excluded": "02-privacy.png: buttons visibly clipped at current display scaling; retained as QA evidence, not uploaded."
+}

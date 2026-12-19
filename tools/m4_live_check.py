@@ -13,7 +13,7 @@ import tkinter as tk
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from iconpress.clients.windows.app import AdvisorApp
+from iconevolver.clients.windows.app import AdvisorApp
 
 
 def fresh_matching_search(intent, found, accepted_at):
@@ -31,7 +31,7 @@ def main(output, setup_guide=False):
     root = tk.Tk()
     app = AdvisorApp(root)
     if setup_guide:
-        root.title("IconPress M4 - Guided setup")
+        root.title("IconEvolver M4 - Guided setup")
         root.after(100, app.open_ai_settings)
     previous = None
     def poll():

@@ -1,6 +1,6 @@
-IconPress 0.6.3 Community - M6 | Windows x64 | Unsigned private test build
+IconEvolver 0.7.2 Community - M6 | Windows x64 | Unsigned private test build
 
-Extract the entire ZIP to a new permanent folder. Run IconPress-0.6.3-M6.exe.
+Extract the entire ZIP to a new permanent folder. Run IconEvolver-0.7.2-M6.exe.
 No Python installation is required. Keep _internal next to the executable
 when present. The single-file edition unpacks its runtime at startup.
 Right-click the EXE and use Send to > Desktop (create shortcut).
@@ -27,7 +27,7 @@ Convert SVG to PNG before importing. Apply changes previews your local edit.
 Optional AI edit sends the preview and prompt only after separate approval
 for each paid request. Check your organization's rules and provider terms.
 Save draft keeps an unencrypted copy including metadata and settings in
-%LOCALAPPDATA%/IconPress/images.db. Resume from My images and confirm rights
+%LOCALAPPDATA%/IconEvolver/images.db. Resume from My images and confirm rights
 again. AI results open separately and can be saved as new drafts.
 My images > Image lists lets you create named ordered collections. Ctrl-click
 or Shift-click to select saved images and add them to the current list. Move
@@ -35,7 +35,7 @@ items up or down. Choose Create collage for photo frames, cards, postcards or
 coffee mugs. Adjust the print dimensions and layout, confirm permission, then
 preview and export 300 DPI PNG and JPEG files with provenance and hashes.
 Check the exact dimensions, bleed and safe areas with your printer.
-Import > Saved IconPress export reopens a complete export folder and
+Import > Saved IconEvolver export reopens a complete export folder and
 rechecks the source before writing new formats with its license notices.
 
 Find & modify searches online for free. Try Commons direct with red panda.
@@ -50,23 +50,23 @@ optional. A session key is cleared on exit. No keys are supplied.
 Share only intended outputs and required notices. Export folders can include
 your prompt, metadata and original image. Keep them private by default.
 Choose Save as Brand Asset after editing or generating. Review the source
-terms, enter the brand and owner, and choose whether to add TM. IconPress
+terms, enter the brand and owner, and choose whether to add TM. IconEvolver
 saves TRADEMARKS.txt and blocks Community export for the exact artwork on
 this Windows profile. Trademark clearance and registration are separate.
 The clean JPG uses your brand name, for example
 FORUSPTO_TRADEMARK_FILING/iconpress_logo.trademark-submission.jpg.
 
 
-The executable includes the IconPress brand icon. Create a Windows shortcut
+The executable includes the IconEvolver brand icon. Create a Windows shortcut
 to the executable and leave its icon set to the default. Keep the entire
 folder together for folder builds.
 
 Source artwork credit: Red Panda (25193861686).jpg by Mathias Appel, CC0 1.0.
 https://commons.wikimedia.org/w/index.php?curid=47140751
 https://creativecommons.org/publicdomain/zero/1.0/
-The IconPress brand artwork adapts that photo with sunglasses, a leather
-jacket, a party hat and a new background. IconPress exported the ICO with
-the TM badge. IconPress uses the adapted artwork as its brand identifier.
+The IconEvolver brand artwork adapts that photo with sunglasses, a leather
+jacket, a party hat and a new background. IconEvolver exported the ICO with
+the TM badge. IconEvolver uses the adapted artwork as its brand identifier.
 
 Check the reason under Edit & export. For supported U.S. federal work,
 review agency restrictions and confirm the scope for the selected image.
@@ -81,7 +81,7 @@ Creative Commons 4.0 or CC0 1.0 links. For other sites, paste public terms
 with the URL blank. Only a verified Commons file can gain editing access.
 Standalone text assessments are temporary. AI requests require confirmation.
 
-Choose Help I Want To in the top right of IconPress and select a journey.
+Choose Help I Want To in the top right of IconEvolver and select a journey.
 The corresponding local illustrated PDF opens in your default PDF viewer.
 The full guides and source materials are in DOCUMENTATION/customer-journeys.
 Five screenshot-rich PDFs, Markdown guides, original screenshots and source

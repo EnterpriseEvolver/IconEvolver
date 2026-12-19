@@ -1,15 +1,16 @@
-# IconPress 0.5.0 Community (M6)
+# IconEvolver 0.7.1 Community (M6)
 
-## Windows quick start
+Microsoft Store product **9N9JPV8GT3P3** is reserved and in draft.
+The renamed Windows preview and MSIX are being prepared; no Store release is
+published yet. See [migration status](docs/ICONEVOLVER_STORE_MIGRATION.md).
+Existing IconPress exports remain supported. Existing local profiles and saved
+API keys remain accessible through explicit compatibility handling.
 
-Extract the entire private ZIP from `dist/IconPress-0.5.0-M6-windows-x64.zip`
-to your chosen location and run **IconPress-0.5.0-M6.exe**. Keep the
-`_internal` directory with it. The optional `-single` edition embeds the runtime
-in its executable. Both are unsigned and bundle Python. Keep M3 separate.
-See [build instructions and verification limits](docs/PACKAGING.md) and
-[the packaged window](docs/screenshots/m6-windows.jpg).
+**Privacy** in the main window and **Privacy and data use** in AI settings open
+the bundled notice without a network request. The public support link is available
+there too; do not post private images, keys or account details in public issues.
 
-IconPress combines Openverse discovery, exact-file Commons corroboration and deterministic license policy with a Windows advisor. M4 adds configured reasoning adapters; M5 adds local icon styles and gated Google and OpenAI image editing, comparison and PNG/ICO export with provenance and notices. Google text intent has a real smoke check; local editing and export were verified on a real Commons photo. The user reported a successful live Google edit. OpenAI image editing remains mock-tested. See `docs/STATUS.md` for verified results.
+IconEvolver combines Openverse discovery, exact-file Commons corroboration and deterministic license policy with a Windows advisor. M4 adds configured reasoning adapters; M5 adds local icon styles and gated Google and OpenAI image editing, comparison and PNG/ICO export with provenance and notices. Google text intent has a real smoke check; local editing and export were verified on a real Commons photo. The user reported a successful live Google edit. OpenAI image editing remains mock-tested. See `docs/STATUS.md` for verified results.
 
 ## Choose how to start
 
@@ -19,7 +20,7 @@ Select **Help I Want To…** in the top-right corner to open an illustrated PDF
 journey for brand artwork, creating from scratch, sharing to Community, or
 creating a holiday card collage. The guides are included in the Windows package.
 
-- **Import…** opens an image file for local editing or a saved IconPress export folder for re-export.
+- **Import…** opens an image file for local editing or a saved IconEvolver export folder for re-export.
 
 - **Find & modify** searches existing images and checks their licenses. Pressing Enter also starts this search. Select an eligible result to edit it.
 - **Create from scratch** opens a text-only prompt for review. No search or source image is needed. Only the paid Generate button sends it to the image provider.
@@ -48,7 +49,7 @@ creating a holiday card collage. The guides are included in the Windows package.
 
 The version 1 permission record documents the user's statement and source hash.
 It does not verify ownership or create a license. Keep existing permissions and
-required notices. Private imports and their AI edits cannot be published through IconPress.
+required notices. Private imports and their AI edits cannot be published through IconEvolver.
 Brand identity remains review-only. The online catalog rules are unchanged.
 
 ### Resume a private edit
@@ -58,7 +59,8 @@ private drafts and finished artwork. Double-click a private draft, confirm permi
 choose **Apply changes**. **Update draft** replaces the saved settings.
 Removing a draft leaves originals and exports intact.
 
-Drafts are unencrypted in `%LOCALAPPDATA%/IconPress/images.db`. They contain
+Drafts are unencrypted in `%LOCALAPPDATA%/IconEvolver/images.db`. Existing installations
+retain `%LOCALAPPDATA%/IconPress/images.db` until migration. They contain
 the source snapshot (including original metadata for local imports), name,
 thumbnail, owner, reference and settings. AI drafts use the generated PNG as
 their source and keep the latest provider/model record. Prompts and reusable
@@ -88,14 +90,14 @@ and [an example 20 oz mug imprint](https://photousacorp.com/products/20-oz-jumbo
 ## Find a subject and choose its style
 
 Try **printing press cartoon** with **Commons direct** and **Find & modify**.
-For a recognized style, IconPress searches the style and the underlying subject.
+For a recognized style, IconEvolver searches the style and the underlying subject.
 The printing press example also checks letterpress and Gutenberg press.
 **Search with AI** can propose up to two related terms for other subjects and
 separate style from the edit request. Select **Review keywords first** to see
 the planned terms before discovery. Expansion applies to **All sources**, **Openverse for editing**
 and **Commons direct**. The **Openverse Commons** research scope uses one query.
 
-For graphic styles, IconPress compares up to four eligible previews locally
+For graphic styles, IconEvolver compares up to four eligible previews locally
 using flat areas and edge contrast alongside title matches. This can surface
 useful photographs. It cannot guarantee what an image depicts. Select an image
 and open **Edit & export** to review the suggested style prompt before paying.
@@ -122,7 +124,7 @@ shortcut and choose **Properties > Shortcut > Change Icon > Browse**.
 The Teams background fits the whole image with blurred edges. Use **Teams options** in the editor for a center crop or to skip Teams. In Teams
 select **Video effects > Add new** and upload **teams-background.png**.
 Only upload the PNG. The full folder contains the original, prompt and notices.
-To reuse a prior result, choose **Import… > Saved IconPress export…** and select the
+To reuse a prior result, choose **Import… > Saved IconEvolver export…** and select the
 complete export folder. Keep the original use and notice preferences.
 Formatting runs locally, with online source rechecks and no paid generation.
 
@@ -145,7 +147,7 @@ The selected limit applies to the first group of results. Use **Openverse Common
 for broader research and **All images found** to see reasons for exclusions.
 **All sources** is the default. It searches Commons directly first and then
 checks the full Openverse index. Results are interleaved and deduplicated before the shared limit.
-If a template-filtered Commons search is busy, IconPress tries full-text
+If a template-filtered Commons search is busy, IconEvolver tries full-text
 search with the same license filter applied locally before using filename
 prefixes. The limit is a maximum. Duplicates, unsupported formats, search
 service availability and your filters can reduce the number shown.
@@ -180,10 +182,10 @@ first. You can start without running a search.
   replaces search results and opens the normal file-specific check.
 - For an official [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
   or [Creative Commons 4.0](https://creativecommons.org/licenses/by/4.0/) link,
-  IconPress retrieves the English legal text. Read the AI recommendation,
+  IconEvolver retrieves the English legal text. Read the AI recommendation,
   required conditions and excerpt in the scrollable assessment.
 - For other sites, leave the URL blank and paste the complete public license
-  text. Remove sensitive information first. IconPress does not visit other sites.
+  text. Remove sensitive information first. IconEvolver does not visit other sites.
 
 Standalone assessments are temporary and cannot authorize an image. Each new
 AI request asks for confirmation and may incur a charge.
@@ -196,16 +198,16 @@ credits, source, notices and a description of changes.
 
 **AI review** can unlock **Edit & export** for a Commons image
 whose rights were unclear. Choose a text model in **AI settings**. After you
-confirm a potentially paid request, IconPress rechecks the file and sends
+confirm a potentially paid request, IconEvolver rechecks the file and sends
 public page text, metadata and intended use. It sends no image or private draft.
 
-**Policy eligible** with **No credit** means the model cited a supported grant that IconPress matched
+**Policy eligible** with **No credit** means the model cited a supported grant that IconEvolver matched
 to the file. The grant must allow use, editing, redistribution in a package
 and commercial use without required credit or other conditions. **Favorable**
 alone leaves unresolved issues in place. Open **Decision & obligations** for
 details. A saved result can be read for free.
 
-The local JSON record under `%LOCALAPPDATA%/IconPress/LicenseReviews` expires
+The local JSON record under `%LOCALAPPDATA%/IconEvolver/LicenseReviews` expires
 15 minutes after metadata retrieval. Changing the revision, file hash, metadata,
 use, software license setting or policy invalidates the match. Reopening the
 image does not renew validation or start a paid call. Very long pages and
@@ -217,7 +219,7 @@ Before using Google, open **AI settings** or choose Google in the editor.
 [Spend & cap](https://aistudio.google.com/spend) opens AI Studio to check monthly
 spending for the project associated with your key.
 [Prepaid balance](https://aistudio.google.com/billing) opens the billing account view.
-IconPress sends no key in either link and cannot read your remaining budget.
+IconEvolver sends no key in either link and cannot read your remaining budget.
 [Google documents processing delays](https://ai.google.dev/gemini-api/docs/billing#project-spend-caps)
 that can allow spending above a project cap.
 
@@ -258,7 +260,7 @@ change licensing preferences or approval. Keyword search still works without AI.
 ```powershell
 uv sync --locked --inexact --extra ai --group dev
 $env:PYTHONPATH = 'src'
-.venv/Scripts/python.exe -m iconpress.clients.windows
+.venv/Scripts/python.exe -m iconevolver.clients.windows
 ```
 
 AI settings includes a four-step provider setup guide with official sign-up/key,
@@ -274,7 +276,7 @@ The M6 package includes the M4 and M5 features.
 
 The last M3 Windows x64 snapshot is `dist/IconPress-0.1.2-M3-windows-x64.zip`.
 Extract the whole ZIP wherever you want, launch the executable inside its folder,
-and create a desktop shortcut named **IconPress M3**. Keep `_internal` and notices
+and create a desktop shortcut named **IconEvolver M3**. Keep `_internal` and notices
 beside the executable. Both the version and milestone appear in the UI.
 No installer is needed; later versions can live in separate folders.
 
@@ -287,7 +289,7 @@ verification. ZIPs stay outside Git; Maven is not used.
 ### Connecting to Openverse
 
 Normal searches need internet access but **no registration or bearer token**.
-IconPress supplies its descriptive `User-Agent` and `Accept: application/json`.
+IconEvolver supplies its descriptive `User-Agent` and `Accept: application/json`.
 App searches also specify `format=json` because Openverse can return its
 HTML Image List page with HTTP 200 even when the client asks for JSON.
 The browser recovery link still opens the human-readable page.
@@ -306,17 +308,17 @@ using Commons results or bring the failed search back from your browser.
 
 1. Click **Open in browser** and complete any challenge on api.openverse.org.
 2. Click inside the **Image List** page when the results appear. Press Ctrl+A,
-   then Ctrl+C. IconPress recognizes the full Openverse page, including its
+   then Ctrl+C. IconEvolver recognizes the full Openverse page, including its
    response headings and plain-text footer, and also accepts raw JSON. Never copy browser credentials.
-3. Click **Import from clipboard** in IconPress. Keep the same search settings.
+3. Click **Import from clipboard** in IconEvolver. Keep the same search settings.
    **Retry search** instead makes a new request from the desktop app, which can
    still be blocked.
 
 Import reads clipboard text only when clicked. It accepts one Openverse image
 response up to 2 MB and the requested page size (at most 20). Check that you
-copied the right tab. IconPress checks the request shown on an Image List page
+copied the right tab. IconEvolver checks the request shown on an Image List page
 against the failed search. Raw JSON alone cannot confirm the query.
-IconPress merges it with completed searches, applies the shared limit, and
+IconEvolver merges it with completed searches, applies the shared limit, and
 rechecks original sources and licenses. Some Openverse thumbnails may still
 be unavailable. The app never imports browser cookies.
 
@@ -331,7 +333,7 @@ for the normal installation path.
 
 ```powershell
 $env:PYTHONPATH = 'src'
-.venv/Scripts/python.exe -m iconpress.clients.windows
+.venv/Scripts/python.exe -m iconevolver.clients.windows
 ```
 
 Use the environment setup below if `.venv` does not exist. The UI uses standard
@@ -420,7 +422,7 @@ Requires Python 3.12+ and uv. From the repository root:
 uv sync --locked --inexact --group dev
 uv run --no-sync pytest -q
 $env:PYTHONPATH = 'src'
-uv run --no-sync python -m iconpress 'blue square' --limit 10 --live
+uv run --no-sync python -m iconevolver 'blue square' --limit 10 --live
 ```
 
 `--live` explicitly enables a free Openverse metadata request: at most 20 records and a 2 MB response limit. No API key is needed. Redirects and non-search endpoints are refused. Errors go to stderr with exit code 1; empty searches return an explanatory message. Tests use only synthetic metadata, generated raster images and mocked HTTP. Runtime uses Python's standard library and Pillow 13.0.0; all dependencies are locked in `uv.lock`. `--inexact` preserves unrelated packages in existing environments.
@@ -433,7 +435,7 @@ Actual live evidence: [docs/m1-live-search.json](docs/m1-live-search.json), sepa
 
 ```powershell
 $env:PYTHONPATH = 'src'
-uv run --no-sync python -m iconpress 'red panda' --source wikimedia --limit 5 --live --verify --accept-credit --accept-share-alike --use commercial --software-license MIT
+uv run --no-sync python -m iconevolver 'red panda' --source wikimedia --limit 5 --live --verify --accept-credit --accept-share-alike --use commercial --software-license MIT
 ```
 
 `--verify` makes at most one Commons metadata request per returned record, sequentially, and prints evidence, policy version, counts, status, reasons, explanations and obligations. The CLI does not download images or call models. Without `--verify`, records remain unverified. To see rejected notice preferences, omit `--accept-credit` or `--accept-share-alike`; `--use brand` always prevents editing. Private use applies the same conservative rules. `--software-license` is context only; it does not clear EULA, DRM or trademark issues or relicense artwork.
@@ -477,4 +479,4 @@ After Create from scratch, choose **Share on itch.io** to add a credited PNG to 
 
 Choose **Search  Community Creations  (itch.io)** and search for **dog playing poker** to find *Against All Odds*. [Community discovery and local listings](docs/ITCH_SHARING.md#discover-artwork-in-iconpress-community) use a bundled catalog and local metadata. Open the creator page to review the artwork and terms.
 
-When Commons reports that full-text search is overloaded, IconPress tries the Commons filename index once for queries of at least two characters. The partial-results notice indicates narrower coverage. File verification and license checks still apply.
+When Commons reports that full-text search is overloaded, IconEvolver tries the Commons filename index once for queries of at least two characters. The partial-results notice indicates narrower coverage. File verification and license checks still apply.

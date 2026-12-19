@@ -8,9 +8,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    target = ROOT / "output/IconPress-Documentation-and-Sources_2026-12-18_AI-Setup.zip"
+    target = ROOT / "output/IconEvolver-Documentation-and-Sources_2026-12-19_Final.zip"
+    if target.exists():
+        raise FileExistsError(target)
     entries = {}
     for folder, prefix in ((ROOT / "docs/journeys", "journeys"),
+                           (ROOT / "output/journey-history-2026-12-18", "history/2026-12-18"),
                            (ROOT / "build/Journey-Brand-Filing-Package", "examples/brand-filing-package"),
                            (ROOT / "output/IconPress-20261218-151309-7bb0006a", "examples/holiday-card")):
         if not folder.is_dir():
@@ -25,7 +28,7 @@ def main():
     if sum(name.endswith(".pdf") and name.count("/") == 1 for name in entries) != len(guides):
         raise ValueError("All rendered journey PDFs are required.")
     entries["README.txt"] = (
-        "IconPress customer journeys — captured 18 December 2026.\n"
+        "IconEvolver customer journeys â€” refreshed 19 December 2026; historical captures labeled.\n"
         "Start with journeys/README.md. Each journey has its own PDF and Markdown.\n"
         "Original screenshots, dated USPTO PDFs and project documentation are in journeys/.\n"
         "examples/ contains the actual demo brand and holiday-card exports.\n"

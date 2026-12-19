@@ -1,5 +1,70 @@
 # IconPress 0.5.0-M6 for Windows x64
 
+## E180 - Final Store draft saved
+
+Partner Center now displays only IconEvolver-0.7.2-M6-x64.msix, Validated,
+Packages Complete. All six sections are Complete and Submit for certification is
+enabled. Saved after upload/analysis; the refreshed form enabled Save and returned
+to the overview. Superseded 0.7.0/0.7.1 draft entries were automatically removed
+by Save because the newer package covers the same customers; local recovery
+artifacts are preserved. Evidence: screenshots/store-072/ready-overview.jpg.
+The four previously saved 0.7.1 feature screenshots remain the listing assets;
+the refreshed 0.7.2 guides and UI QA captures are bundled with the final app.
+
+Installed 0.7.2 offline runtime also passed all 18 checks (frozen true); Windows
+registered version 0.7.2.0/status Ok. Evidence:
+build/msix-local-test/installed-072-self-test.json, installed-072.jpg and
+upgraded-library-072.jpg. Existing artwork and holiday order retained.
+Post-packaging focused suite: 32 passed, 4 skipped. Full unchanged runtime suite
+previously passed 589 tests. git diff --check passed. No source commit or push.
+
+Ready for certification review/submission. No certification/publication performed.
+The restricted runFullTrust capability still needs Microsoft's certification
+approval; final Store-signed acquisition/clean-machine test remains future work.
+
+## December 19 final 0.7.2 candidate (E178-E179)
+
+The coordinated endpoint migration succeeded. Current portal:
+https://enterpriseevolver-iconevolver-community.eastus.cloudapp.azure.com/
+The same itch.io OAuth application 3173/client ID is renamed IconEvolver Community
+and uses the new callback. Owner sign-in round trip succeeded; public HTTPS,
+/rules and /catalog-generation return 200. Catalog generation 4/two listings agree
+with EnterpriseEvolver/IconEvolver-Community and the actual desktop loader returns
+both listings. Same IP/VM, owner, keys, database and public catalog IDs retained.
+Certificate expires March 19, 2027 and renewal is scheduled. Private rollback backup:
+/var/backups/iconevolver-origin-20261219T181930Z. Internal resource/service paths
+retain legacy names for compatibility; no infrastructure replacement was needed.
+
+Final candidate: dist/store/IconEvolver-0.7.2-M6-x64.msix, 116,159,510 bytes,
+SHA-256 e3cefa6f8ed3baef0d36344b2f68d426ef57e2f28e64fc65a1b04ce53313e1e1.
+MakeAppx validation, ZIP CRC and reserved Store identity/version checks passed.
+Outer Store package is unsigned for Microsoft signing; embedded EXE is signed.
+Signed portable: dist/final-072/IconEvolver-0.7.2-M6-windows-x64-signed.zip,
+111,807,991 bytes, SHA-256
+098771344758c5ea48da1d3cecb7b3324904870e5756ae6ca852395971c62e6d.
+Authenticode Valid, Jonathan Silber, Microsoft timestamp; zero SignTool warnings
+or errors. All 1,519 extracted file hashes and 18 offline frozen runtime checks
+passed without Python on child PATH. All five external PDFs match current source
+PDF bytes. Original preview and earlier artifacts remain unchanged. Runtime source
+hashes match original preview; only copied EXE signature and external docs changed.
+
+Separate signed LocalTest 0.7.1 to 0.7.2 upgrade succeeded with normal Windows
+installation. Registered version 0.7.2.0/status Ok; actual installed UI launches and
+retains existing artwork/holiday list. Distinct LocalTest family on this PC remains
+a limitation: final Store-signed acquisition and clean-machine checks are pending.
+No security/trust setting changed.
+
+Guides now total 84 pages, including new authenticated portal/rules captures after
+cutover. Final documentation ZIP: output/IconEvolver-Documentation-and-Sources_2026-12-19_Final.zip;
+117 file hashes/ZIP CRC verified, 112,859,041 bytes, SHA-256
+c0fc890f7f41c2bcd7b23f3b15b02f597f2ab373c0a15a276579b53425319420.
+Prior review bundle/PDF history retained. Rendered current Community cover, portal,
+rules and sources for visual inspection. No new paid generation or public listing.
+
+0.7.2 is uploaded to Partner Center; final validation/Save must be confirmed before
+calling the draft submission-ready. No certification/publication or source push.
+Earlier readiness checkpoints below are historical and superseded by this one.
+
 ## Run the private build
 
 Use `dist/IconPress-0.5.0-M6-windows-x64.zip` for the standard folder build.
@@ -158,7 +223,7 @@ but is unnecessary for this local milestone snapshot. A future authorized
 GitHub Release could host the ZIP plus checksum, linked to reviewed source.
 Nothing has been published, tagged, committed or pushed by the agent.
 
-Version fields live in `src/iconpress/version.py`; the product version must match
+Version fields live in `src/iconevolver/version.py`; the product version must match
 `pyproject.toml`. The milestone is a separate label. Windows file resources carry
 numeric version `(0, 1, 0, 0)`, FileVersion `0.1.0`, ProductVersion `0.1.0-M3`.
 The build refuses to overwrite an existing release folder/ZIP. A new milestone
@@ -251,3 +316,40 @@ Both PyInstaller modes use `packaging/iconpress.ico` for the executable and bund
 The IconPress brand export supplies all seven sizes (16, 24, 32, 48, 64, 128 and 256 px). The main window also uses the 32 px frame in its header. See PORTABLE_README.txt for the source photo and adaptations. [Red Panda by Mathias Appel](https://commons.wikimedia.org/w/index.php?curid=47140751)
 
 To test a revision while preserving the existing versioned distribution, use the same build environment and add `--preview` to both `tools/build_portable.py` and `tools/verify_portable.py`. Preview artifacts go under `dist/preview`, with the same overwrite protection as release builds.
+# December 19, 2026: signed IconEvolver 0.7.1 and MSIX checks
+
+Signed portable download:
+`dist/signing-071/IconEvolver-0.7.1-M6-windows-x64-signed.zip` (97,888,469 bytes).
+SHA-256 `922b22fabc8153e6ad195ac8d94dd7fcb089e58c2a8c43037e98e94faf39b50a`.
+Extract the complete folder; the EXE requires its bundled runtime files.
+
+Reused the existing active Azure Basic/PublicTrust profile and previously scoped
+signer access. No new subscription, role, identity validation or trust certificate
+was created. SignTool verified the staged EXE with zero warnings/errors and Windows
+Authenticode reports Valid, Jonathan Silber, with Microsoft timestamp. The program
+description is IconEvolver by EnterpriseEvolver.ai. Signed EXE SHA-256:
+`3d7969d00e8e6badc24324e1cb6431c4b2d9e85b9f05bd0bef96f73acc8eb556`.
+Evidence: `build/iconevolver-071-signature.json` and signature verification text.
+Preserved the unsigned preview and Store package; only the copied EXE changed.
+Regenerated copied FILES.sha256.json and archive checksum, verified all 1,507 files
+after extraction and passed 18 frozen runtime checks without Python on child PATH.
+
+The unsigned Store identity package failed normal local Add-AppxPackage with
+0x800B0100, as expected without a signature. Microsoft signs the Store package;
+the Azure certificate has a different publisher identity. For actual local install
+and upgrade testing, made separate `EnterpriseEvolver.ai.IconEvolver.LocalTest`
+packages from the original 0.7.0/0.7.1 payloads with the verified certificate's
+publisher, and signed/timestamped both. Matching SDK 10.0.28000.3231 successfully
+signed and verified both; installed SDK 10.0.26100's standalone SignTool first
+reported unrecognized MSIX format. No signature validation was disabled.
+
+Normal signed install of 0.7.0 succeeded, the installed UI launched, normal update
+to 0.7.1 succeeded, and Windows reports 0.7.1.0/status Ok. Installed 0.7.1 passed
+all 18 offline runtime checks. Computer Use verified the upgraded UI and existing
+artwork/holiday list in My Images. Evidence is under `build/msix-local-test/`.
+LocalTest remains installed. This is development-PC evidence under a distinct
+package family, not Store acquisition, final Store-signature or clean-machine QA.
+No Windows trust/security setting changed. No publication occurred.
+
+References: [Microsoft signing options](https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options),
+[unsigned test identity requirements](https://learn.microsoft.com/windows/msix/package/unsigned-package).

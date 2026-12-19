@@ -7,8 +7,8 @@ import os
 from PIL import Image
 import pytest
 
-from iconpress.services import collage, image_library as library
-from iconpress.services.export import digest
+from iconevolver.services import collage, image_library as library
+from iconevolver.services.export import digest
 
 
 @pytest.fixture
@@ -118,12 +118,12 @@ def test_fit_preserves_full_image_and_missing_sequence_fails(images):
                        collage.FITTING[0], confirmed=True)
 
 
-@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
+@pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Desktop Tk")
 def test_collage_from_my_images(images, monkeypatch, tmp_path):
     import tkinter as tk
     from test_advisor_ui import finish
-    from iconpress.clients.windows.app import AdvisorApp
-    from iconpress.clients.windows import collage_window, image_lists
+    from iconevolver.clients.windows.app import AdvisorApp
+    from iconevolver.clients.windows import collage_window, image_lists
 
     root = tk.Tk()
     app = AdvisorApp(root)

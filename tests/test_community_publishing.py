@@ -11,29 +11,44 @@ import pytest
 
 from test_editing import editing
 from test_advisor import record
-from iconpress.community_server import __main__ as server
-from iconpress.community_server.providers import Itch, ProviderError
-from iconpress.community_server.store import CatalogStore
-from iconpress.community_server.web import Publisher
-from iconpress.domain.verification import fingerprint
-from iconpress.services import community, community_pack, itch
-from iconpress.services.editing import EditingError
+from iconevolver.community_server import __main__ as server
+from iconevolver.community_server.providers import Itch, ProviderError
+from iconevolver.community_server.store import CatalogStore
+from iconevolver.community_server.web import Publisher
+from iconevolver.domain.verification import fingerprint
+from iconevolver.services import community, community_pack, itch
+from iconevolver.services.editing import EditingError
 
 ORIGIN = "https://community.example.com"
 RAW = "https://raw.githubusercontent.com/test/community/main/catalog.json"
 FORM = dict(title="Synthetic icon", creator="Tester", project="https://tester.itch.io/icons",
-            filename="test.zip", keywords="circle, orange", consent="yes")
+            filename="test.zip", keywords="circle, orange", consent="yes", community_rules="yes")
+
+
+def test_legacy_branded_pack_remains_exactly_validated(editing, tmp_path):
+    service, _, prefs, config, editor, *_ = editing
+    editor.create.return_value = editor.edit.return_value
+    result = service.create(prefs, "synthetic compatibility artwork", config)
+    pack = service.export_community(result.handle, prefs, tmp_path / "legacy.zip", consent=True)
+    with ZipFile(BytesIO(pack.read_bytes())) as archive:
+        contents = {name: archive.read(name) for name in archive.namelist()}
+    current = community_pack.read_pack(pack.read_bytes())
+    contents["LICENSE.txt"] = contents["LICENSE.txt"].replace(b"IconEvolver", b"IconPress")
+    assert community_pack.read_pack(community_pack.zip_bytes(contents)) == current
+    contents["LICENSE.txt"] += b"Unverified replacement terms"
+    with pytest.raises(ValueError, match="license notice differs"):
+        community_pack.read_pack(community_pack.zip_bytes(contents))
 
 
 @pytest.mark.parametrize("flag", [None, "0", "true"])
 def test_publisher_requires_independent_server_opt_in(tmp_path, monkeypatch, flag):
     database = tmp_path / "private.db"
-    monkeypatch.setenv("ICONPRESS_COMMUNITY_DB", str(database))
-    monkeypatch.setenv("ICONPRESS_COMMUNITY_PORTAL", ORIGIN)
+    monkeypatch.setenv("ICONEVOLVER_COMMUNITY_DB", str(database))
+    monkeypatch.setenv("ICONEVOLVER_COMMUNITY_PORTAL", ORIGIN)
     if flag is None:
-        monkeypatch.delenv("ICONPRESS_COMMUNITY_SERVER_ENABLED", raising=False)
+        monkeypatch.delenv("ICONEVOLVER_COMMUNITY_SERVER_ENABLED", raising=False)
     else:
-        monkeypatch.setenv("ICONPRESS_COMMUNITY_SERVER_ENABLED", flag)
+        monkeypatch.setenv("ICONEVOLVER_COMMUNITY_SERVER_ENABLED", flag)
     db, github = Mock(), Mock()
     monkeypatch.setattr(server, "CatalogStore", db)
     monkeypatch.setattr(server, "GitHubCatalog", github)
@@ -53,14 +68,14 @@ def test_publisher_honors_configured_https_origin_and_catalog_repository(tmp_pat
         "OWNER_ID": "31", "GITHUB_APP_ID": "32", "GITHUB_INSTALLATION_ID": "33", "DB": str(database),
         "ITCH_CLIENT_ID": "synthetic-client",
     }.items():
-        monkeypatch.setenv("ICONPRESS_COMMUNITY_" + name, value)
+        monkeypatch.setenv("ICONEVOLVER_COMMUNITY_" + name, value)
     if systemd_credential:
-        monkeypatch.delenv("ICONPRESS_COMMUNITY_GITHUB_KEY_PATH", raising=False)
+        monkeypatch.delenv("ICONEVOLVER_COMMUNITY_GITHUB_KEY_PATH", raising=False)
         monkeypatch.setenv("CREDENTIALS_DIRECTORY", str(tmp_path))
         expected_key = tmp_path / "github-app.pem"
     else:
         expected_key = tmp_path / "app.pem"
-        monkeypatch.setenv("ICONPRESS_COMMUNITY_GITHUB_KEY_PATH", str(expected_key))
+        monkeypatch.setenv("ICONEVOLVER_COMMUNITY_GITHUB_KEY_PATH", str(expected_key))
     github = Mock()
     monkeypatch.setattr(server, "GitHubCatalog", github)
     publisher = server.create_app()
@@ -122,7 +137,31 @@ class ItchMock:
 def login(app, account):
     key, csrf = f"synthetic-session-{account}", f"synthetic-csrf-{account}"
     app.sessions.put(key, (account, "synthetic-access-token", csrf), 60)
-    return f"__Host-iconpress={key}", csrf
+    return f"__Host-iconevolver={key}", csrf
+
+
+def test_community_rules_are_public_and_unconfirmed_posts_never_fetch_uploads(tmp_path):
+    provider = Mock()
+    app = Publisher(CatalogStore(tmp_path / "rules.db", 1), provider, GitHub(), ORIGIN)
+    status, rules = call(app, "/rules")
+    assert status["status"] == 200
+    assert b"nudity" in rules and b"graphic real-world violence" in rules
+    assert b"reviewed manually" in rules and b"no automatic content screening" in rules
+    assert b"Reports are public" in rules and b"require a GitHub account" in rules
+    assert b"https://github.com/EnterpriseEvolver/IconEvolver/issues/new?" in rules
+    _, public = call(app)
+    assert b'href="/rules"' in public and b"Report Community content" in public
+    author, csrf = login(app, 2)
+    for flag in (None, "no"):
+        values = FORM | {"csrf": csrf}
+        if flag is None:
+            values.pop("community_rules")
+        else:
+            values["community_rules"] = flag
+        status, body = call(app, "/post", values=values, cookie=author)
+        assert status["status"] == 400 and b"family-friendly Community rules" in body
+    provider.archive.assert_not_called()
+    assert app.store.public_listings() == [] and app.store.generation() == 1
 
 
 def test_post_other_install_and_moderator_remove(editing, tmp_path):
@@ -289,7 +328,7 @@ def test_prefill_from_hosted_community_zip(editing, tmp_path):
     details = community_pack.draft_details(title, tags)
     filename = title.replace(" ", "-") + "-12345678.zip"
     assert community_pack.draft_filename_matches(title, filename)
-    assert not community_pack.draft_filename_matches(title, "IconPress-Community-12345678.zip")
+    assert not community_pack.draft_filename_matches(title, "IconEvolver-Community-12345678.zip")
     raw = community_pack.make_pack(adapter.edit.return_value, {"kind": "text-only"}, draft=details)
     with ZipFile(BytesIO(raw)) as archive:
         assert community_pack.DRAFT_FILE in archive.namelist()
@@ -348,7 +387,7 @@ def test_github_app_only_updates_catalog_repository(tmp_path):
     pytest.importorskip("cryptography")
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import padding, rsa
-    from iconpress.community_server.providers import GitHubCatalog
+    from iconevolver.community_server.providers import GitHubCatalog
 
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     pem = tmp_path / "mock-key.pem"

@@ -4,18 +4,18 @@ from dataclasses import replace
 from hashlib import sha1, sha256
 import json
 
-from iconpress.discovery.normalize import normalize
-from iconpress.discovery.openverse import DiscoveryError
-from iconpress.domain.assets import SearchResults
-from iconpress.domain.verification import Evidence, fingerprint, utcnow
-from iconpress.services.advisor import AdvisorService
+from iconevolver.discovery.normalize import normalize
+from iconevolver.discovery.openverse import DiscoveryError
+from iconevolver.domain.assets import SearchResults
+from iconevolver.domain.verification import Evidence, fingerprint, utcnow
+from iconevolver.services.advisor import AdvisorService
 
 
 def synthetic_record():
     return {"id": "00000000-0000-4000-8000-000000000001", "title": "SYNTHETIC TEST: blue rectangle",
-        "creator": "IconPress synthetic test fixture", "provider": "wikimedia", "source": "wikimedia",
-        "foreign_landing_url": "https://commons.wikimedia.org/wiki/File:IconPress_Synthetic_Test.png",
-        "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/IconPress_Synthetic_Test.png",
+        "creator": "IconEvolver synthetic test fixture", "provider": "wikimedia", "source": "wikimedia",
+        "foreign_landing_url": "https://commons.wikimedia.org/wiki/File:IconEvolver_Synthetic_Test.png",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/IconEvolver_Synthetic_Test.png",
         "license": "by-sa", "license_version": "4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
         "width": 320, "height": 180}
 

@@ -1,4 +1,42 @@
-# IconPress Community administrator guide
+# IconEvolver Community administrator guide
+
+**December 19, 2026 checkpoint:** the existing itch.io account was renamed to
+IconEvolverUser with owner approval; all six projects remain (five published, one
+draft). The two live catalog records now use the new mutable creator label and
+URLs, with ownership/provenance unchanged. Portal and GitHub catalog agree at
+generation **4**. Server-only Community rules/reporting deployment is documented
+below; older checkpoint tables remain historical.
+
+Current endpoints (December 19 cutover): https://enterpriseevolver-iconevolver-community.eastus.cloudapp.azure.com and `EnterpriseEvolver/IconEvolver-Community`. Existing OAuth application 3173/client ID, owner, data and service paths are retained. HTTPS and owner sign-in passed; catalog generation 4/two listings retained. Private origin backup: `/var/backups/iconevolver-origin-20261219T181930Z`. Older checkpoint tables below are historical.
+
+## Community content rules and reports
+
+Public Community artwork, listing text and the linked Community download must not
+contain nudity, sexually explicit material or graphic real-world violence. This
+policy was explicitly approved by the owner on December 19. Contributors must
+separately confirm the rules when posting; the server rejects missing confirmation
+before fetching the upload. The rules are at `/rules`, linked from portal pages.
+This policy does not change source-license eligibility or claim automated screening.
+
+The Report Community content link opens a **public GitHub issue** on the existing
+IconEvolver support repository and requires a GitHub account. Ask for the listing
+URL/ID and a text explanation only; do not request image attachments, private
+details, credentials or API keys. Review manually using the existing hide/restore
+controls and record a reason. No response-time guarantee or private report channel
+is implemented. Hiding affects the current catalog after refresh; remove an itch.io
+upload separately if authorized. Prior downloads/history and valid CC0 rights
+cannot be recalled. A visible record does not establish human content review.
+
+**December 18, 2026 migration checkpoint:** the publisher now runs the tested
+`iconevolver` Python package and displays **IconEvolver Community** over verified
+HTTPS. Catalog generation remains **3**, with the two previously published listings.
+The older setup-state table below is historical and must not be read as current
+catalog/sign-in evidence. Resource/service identifiers, DNS and owner registration
+remain unchanged pending coordinated cutover. Integrity-verified SQLite backup,
+prior source and systemd units are retained in
+`/var/backups/iconevolver-rebrand-20261218T214420Z`. See
+[migration state](ICONEVOLVER_STORE_MIGRATION.md). No account transfer or new listing
+was made during the code update.
 
 **Last reviewed December 17, 2026 Eastern.** This runbook covers the shared Community pilot. The [Community catalog setup](COMMUNITY_CATALOG.md) describes the app configuration and [standalone itch.io sharing](ITCH_SHARING.md) covers creator uploads and Butler.
 

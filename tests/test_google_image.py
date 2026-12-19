@@ -7,8 +7,8 @@ from unittest.mock import MagicMock
 from PIL import Image
 import pytest
 
-from iconpress.domain.editing import ImageEditConfig
-from iconpress.providers import google_image
+from iconevolver.domain.editing import ImageEditConfig
+from iconevolver.providers import google_image
 
 
 def png():

@@ -9,13 +9,13 @@ from unittest.mock import MagicMock
 from PIL import Image
 import pytest
 
-from iconpress.discovery.normalize import normalize
-from iconpress.discovery.openverse import DiscoveryError
-from iconpress.domain.assets import SearchResults
-from iconpress.domain.verification import Evidence, Preferences, fingerprint, utcnow
-from iconpress.policy.engine import Policy, evaluate
-from iconpress.services.advisor import AdvisorError, AdvisorRecord, AdvisorResults, AdvisorService, AdvisorSession, display
-from iconpress.services.guard import AuthorizationError
+from iconevolver.discovery.normalize import normalize
+from iconevolver.discovery.openverse import DiscoveryError
+from iconevolver.domain.assets import SearchResults
+from iconevolver.domain.verification import Evidence, Preferences, fingerprint, utcnow
+from iconevolver.policy.engine import Policy, evaluate
+from iconevolver.services.advisor import AdvisorError, AdvisorRecord, AdvisorResults, AdvisorService, AdvisorSession, display
+from iconevolver.services.guard import AuthorizationError
 
 
 @pytest.fixture
@@ -129,7 +129,7 @@ def test_display_inert_bounded_control_free():
 
 
 def test_expanded_search_dedup_conflicts_and_visual_ranking(record):
-    from iconpress.services.search_plan import plan_search, variants
+    from iconevolver.services.search_plan import plan_search, variants
     plan = plan_search("printing press cartoon")
     assert plan.search_terms == "printing press" and "cartoon" in plan.edit_prompt
     assert variants(plan) == ("printing press cartoon", '"printing press"', "letterpress", "Gutenberg press")
@@ -148,14 +148,14 @@ def test_expanded_search_dedup_conflicts_and_visual_ranking(record):
 
 
 def test_rank_matches_before_unrelated_titles(record):
-    from iconpress.services.search_plan import plan_search, title_score, graphic_score
+    from iconevolver.services.search_plan import plan_search, title_score, graphic_score
     plan = plan_search("printing press cartoon")
     assert title_score(replace(record[0].asset, title="Vintage printing press"), plan) > title_score(record[0].asset, plan)
     assert graphic_score(record[1]) == 0
 
 
 def test_stop_expansion_on_challenge_keep_completed_batch(record):
-    from iconpress.services.search_plan import plan_search
+    from iconevolver.services.search_plan import plan_search
     plan = plan_search("cartoon of a printing press")
     assert plan.search_terms == "printing press"
     row, _ = record

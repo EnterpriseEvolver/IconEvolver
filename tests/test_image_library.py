@@ -12,12 +12,12 @@ import pytest
 from test_advisor import record
 from test_editing import editing
 from test_internal_image import artwork
-from iconpress.domain.editing import ImageEditConfig, ImageResult
-from iconpress.domain.verification import Preferences, fingerprint
-from iconpress.services import community_pack, image_library as library, itch
-from iconpress.services.editing import EditingError, EditingService
-from iconpress.services.export import TRADEMARK_DRAWING_LIMIT, digest, trademark_drawing_path
-from iconpress.services.internal_image import InternalEditor, InternalError, Options
+from iconevolver.domain.editing import ImageEditConfig, ImageResult
+from iconevolver.domain.verification import Preferences, fingerprint
+from iconevolver.services import community_pack, image_library as library, itch
+from iconevolver.services.editing import EditingError, EditingService
+from iconevolver.services.export import TRADEMARK_DRAWING_LIMIT, digest, trademark_drawing_path
+from iconevolver.services.internal_image import InternalEditor, InternalError, Options
 
 
 @pytest.fixture
@@ -28,7 +28,7 @@ def source(tmp_path, monkeypatch):
 
 def test_snapshot_roundtrip(source):
     editor = InternalEditor(source, Preferences())
-    assert not (source.parent / "IconPress").exists()
+    assert not (source.parent / "IconEvolver").exists()
     orig = source.read_bytes()
     source.rename(source.with_name("moved.png"))
     key = editor.save_draft("", "", Options())
@@ -215,7 +215,7 @@ def test_brand_export_reserves_existing_library_copies_and_keeps_notice_on_reexp
     assert "Test mark™" in notice and "Test Owner" in notice
     assert (folder / "edited.png").read_bytes() == adapter.edit.return_value.data
     drawing_path = "FORUSPTO_TRADEMARK_FILING/test_mark_logo.trademark-submission.jpg"
-    assert trademark_drawing_path("IconPress") == "FORUSPTO_TRADEMARK_FILING/iconpress_logo.trademark-submission.jpg"
+    assert trademark_drawing_path("IconEvolver") == "FORUSPTO_TRADEMARK_FILING/iconevolver_logo.trademark-submission.jpg"
     drawing = (folder / drawing_path).read_bytes()
     with Image.open(BytesIO(drawing)) as filing:
         assert filing.format == "JPEG" and filing.mode == "RGB" and filing.info["dpi"] == (300, 300)
@@ -257,14 +257,14 @@ def test_brand_generated_export_disables_legacy_itch_sharing(editing, source):
                                destination=source.with_name("forbidden.zip"))
 
 
-@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
+@pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Desktop Tk")
 def test_copy_to_community_from_library(editing, source, monkeypatch):
     import tkinter as tk
     from test_advisor_ui import finish
-    from iconpress.clients.windows import edit_window, export_options
-    from iconpress.clients.windows import image_library as library_ui
-    from iconpress.clients.windows.app import AdvisorApp
-    from iconpress.services.community import CommunitySettings
+    from iconevolver.clients.windows import edit_window, export_options
+    from iconevolver.clients.windows import image_library as library_ui
+    from iconevolver.clients.windows.app import AdvisorApp
+    from iconevolver.services.community import CommunitySettings
 
     service, _, prefs, config, adapter, *_ = editing
     adapter.create.return_value = adapter.edit.return_value
@@ -319,7 +319,7 @@ def test_copy_to_community_from_library(editing, source, monkeypatch):
         assert browser.edit_button.instate(["!disabled"])
         browser.edit_button.invoke()
         editor = app.editor_window
-        assert editor.window.title() == "IconPress - Edit and export"
+        assert editor.window.title() == "IconEvolver - Edit and export"
         finish(app, lambda: bool(editor.image_labels[0]["image"]))
         assert editor.provider.get() == "Local" and not editor.result
         editor.generate_button.invoke()
@@ -334,13 +334,13 @@ def test_copy_to_community_from_library(editing, source, monkeypatch):
         app.close()
 
 
-@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
+@pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Desktop Tk")
 def test_resume(source, monkeypatch):
     import tkinter as tk
     from test_advisor_ui import finish
-    from iconpress.clients.windows import internal_window as ui
-    from iconpress.clients.windows.app import AdvisorApp
-    from iconpress.services.community import CommunitySettings
+    from iconevolver.clients.windows import internal_window as ui
+    from iconevolver.clients.windows.app import AdvisorApp
+    from iconevolver.services.community import CommunitySettings
     settings = CommunitySettings("https://community.example.com", "https://raw.githubusercontent.com/test/catalog/main/catalog.json")
     monkeypatch.setattr(CommunitySettings, "for_desktop", lambda: settings)
     root = tk.Tk()

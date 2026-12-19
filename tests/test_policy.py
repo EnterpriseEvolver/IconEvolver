@@ -11,12 +11,12 @@ from unittest.mock import MagicMock, patch
 from PIL import Image
 import pytest
 
-from iconpress.discovery.commons import CommonsVerifier
-from iconpress.discovery.network import NetworkError
-from iconpress.discovery.normalize import normalize, source_identity
-from iconpress.domain.verification import Preferences, utcnow
-from iconpress.policy.engine import Policy, evaluate
-from iconpress.services.guard import AuthorizationError, GuardedEditor, validate_raster
+from iconevolver.discovery.commons import CommonsVerifier
+from iconevolver.discovery.network import NetworkError
+from iconevolver.discovery.normalize import normalize, source_identity
+from iconevolver.domain.verification import Preferences, utcnow
+from iconevolver.policy.engine import Policy, evaluate
+from iconevolver.services.guard import AuthorizationError, GuardedEditor, validate_raster
 
 
 @pytest.fixture
@@ -296,11 +296,11 @@ def test_bad_image_content(sample, data):
 
 def test_pixel_and_byte_limits(sample):
     _, _, evidence, _ = ready(sample)
-    with patch("iconpress.services.guard.MAX_MEDIA", 1), pytest.raises(AuthorizationError):
+    with patch("iconevolver.services.guard.MAX_MEDIA", 1), pytest.raises(AuthorizationError):
         validate_raster(sample[2], evidence)
     with pytest.raises(AuthorizationError):
         validate_raster(sample[2], replace(evidence, width=100))
-    with patch("iconpress.services.guard.Image.open") as image:
+    with patch("iconevolver.services.guard.Image.open") as image:
         image.return_value.__enter__.return_value.width = 16000001
         image.return_value.__enter__.return_value.height = 1
         with pytest.raises(AuthorizationError):
@@ -321,11 +321,11 @@ def test_jpeg_supported_and_animation_rejected(sample):
 
 
 def test_cli_policy_counts_and_preferences(sample, capsys):
-    from iconpress.__main__ import main
-    from iconpress.domain.assets import SearchResults
+    from iconevolver.__main__ import main
+    from iconevolver.domain.assets import SearchResults
     asset, source, _, _ = ready(sample)
     results = SearchResults("synthetic", (asset,), 1, 0, utcnow().isoformat())
-    with patch("iconpress.__main__.OpenverseClient") as client, patch("iconpress.__main__.CommonsVerifier", return_value=source):
+    with patch("iconevolver.__main__.OpenverseClient") as client, patch("iconevolver.__main__.CommonsVerifier", return_value=source):
         client.return_value.search.return_value = results
         assert main(["synthetic", "--live", "--verify", "--accept-credit", "--source", "wikimedia"]) == 0
         output = json.loads(capsys.readouterr().out)
@@ -378,8 +378,8 @@ def test_real_commons_cc0_template_and_conflict(sample, template):
 @pytest.mark.parametrize("changed", [False, True])
 @pytest.mark.parametrize("overloaded", [False, True])
 def test_direct_search_rechecks_file_without_openverse(sample, changed, overloaded):
-    from iconpress.discovery.commons_search import CommonsSearch
-    from iconpress.services.advisor import AdvisorService
+    from iconevolver.discovery.commons_search import CommonsSearch
+    from iconevolver.services.advisor import AdvisorService
     _, payload, _ = sample
     search = deepcopy(payload)
     page = search["query"]["pages"][0]
@@ -409,7 +409,7 @@ def test_direct_search_rechecks_file_without_openverse(sample, changed, overload
 
 
 def test_direct_broad_search_keeps_unsupported_license_for_inspection(sample):
-    from iconpress.discovery.commons_search import CommonsSearch
+    from iconevolver.discovery.commons_search import CommonsSearch
     _, payload, _ = sample
     page = payload["query"]["pages"][0]
     page["index"] = 1
@@ -446,7 +446,7 @@ def test_contradictory_usage_terms_require_review(sample, terms):
 
 def test_busy_template_search_preserves_full_text_paging_and_filters(sample):
     from urllib.parse import parse_qs, urlsplit
-    from iconpress.discovery.commons_search import CommonsSearch
+    from iconevolver.discovery.commons_search import CommonsSearch
     _, payload, _ = sample
     page = payload["query"]["pages"][0]
     page["index"] = 1
@@ -465,8 +465,8 @@ def test_busy_template_search_preserves_full_text_paging_and_filters(sample):
 
 
 def test_busy_second_page_restarts_query_without_duplicate_rows(sample):
-    from iconpress.discovery.commons_search import CommonsSearch
-    from iconpress.services.advisor import AdvisorService
+    from iconevolver.discovery.commons_search import CommonsSearch
+    from iconevolver.services.advisor import AdvisorService
     page = sample[1]["query"]["pages"][0]
     page["index"] = 1
     page["imageinfo"][0]["size"] = 100

@@ -2,7 +2,7 @@
 
 from urllib.parse import quote
 
-from iconpress.services.diagnostics import masked_diagnostic
+from iconevolver.services.diagnostics import masked_diagnostic
 
 
 def test_masks_credentials_payload_and_personal_data_without_hiding_options():

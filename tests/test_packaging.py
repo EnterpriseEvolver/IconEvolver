@@ -7,10 +7,10 @@ import tomllib
 
 import pytest
 
-from iconpress.policy.engine import DEFAULT_POLICY, Policy
-from iconpress.resources import resource_root
-from iconpress.journeys import HELP_JOURNEYS, journey_pdf
-from iconpress.version import DISPLAY_NAME, MILESTONE, RELEASE_NAME, VERSION
+from iconevolver.policy.engine import DEFAULT_POLICY, Policy
+from iconevolver.resources import resource_root
+from iconevolver.journeys import HELP_JOURNEYS, journey_pdf
+from iconevolver.version import DISPLAY_NAME, MILESTONE, RELEASE_NAME, VERSION
 
 
 def test_version_and_milestone_are_separate():
@@ -20,7 +20,7 @@ def test_version_and_milestone_are_separate():
     assert MILESTONE == "M6" and MILESTONE in DISPLAY_NAME
     portable = (root / "packaging" / "PORTABLE_README.txt").read_text(encoding="utf-8")
     assert RELEASE_NAME + ".exe" in portable
-    assert RELEASE_NAME == f"IconPress-{VERSION}-{MILESTONE}"
+    assert RELEASE_NAME == f"IconEvolver-{VERSION}-{MILESTONE}"
 
 
 def test_source_policy_independent_of_working_directory(tmp_path, monkeypatch):
@@ -42,7 +42,7 @@ def test_frozen_resource_location_and_fail_closed(tmp_path, monkeypatch):
 
 def test_windows_icon_sizes_and_decoding():
     from PIL import Image
-    with Image.open(resource_root() / "packaging" / "iconpress.ico") as icon:
+    with Image.open(resource_root() / "packaging" / "iconevolver.ico") as icon:
         assert icon.format == "ICO"
         assert icon.ico.sizes() == {(s, s) for s in (16, 24, 32, 48, 64, 128, 256)}
         for size in icon.ico.sizes():
@@ -64,7 +64,7 @@ def test_help_journeys_match_the_documented_pdfs(tmp_path, monkeypatch):
 def test_frozen_help_uses_documentation_beside_executable(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path / "temporary-runtime"), raising=False)
-    monkeypatch.setattr(sys, "executable", str(tmp_path / "IconPress.exe"))
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "IconEvolver.exe"))
     monkeypatch.chdir(tmp_path.parent)
     folder = tmp_path / "DOCUMENTATION" / "customer-journeys"
     folder.mkdir(parents=True)

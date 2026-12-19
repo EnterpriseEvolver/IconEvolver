@@ -7,15 +7,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from iconpress.discovery.normalize import normalize
-from iconpress.domain.intent import ReasoningConfig
-from iconpress.domain.verification import Preferences, utcnow
-from iconpress.policy.engine import Policy, evaluate
-from iconpress.policy.federal import STATUTE
-from iconpress.services.advisor import AdvisorRecord, AdvisorResults, AdvisorService, AdvisorSession
-from iconpress.services.editing import EditingService
-from iconpress.services.intent import IntentService
-from iconpress.services import license_review as review
+from iconevolver.discovery.normalize import normalize
+from iconevolver.domain.intent import ReasoningConfig
+from iconevolver.domain.verification import Preferences, utcnow
+from iconevolver.policy.engine import Policy, evaluate
+from iconevolver.policy.federal import STATUTE
+from iconevolver.services.advisor import AdvisorRecord, AdvisorResults, AdvisorService, AdvisorSession
+from iconevolver.services.editing import EditingService
+from iconevolver.services.intent import IntentService
+from iconevolver.services import license_review as review
 from test_policy import sample, verifier
 from test_advisor_ui import tk_root
 
@@ -110,10 +110,10 @@ def test_advisory_only_and_revision_binding(sample, monkeypatch, tmp_path):
     assert supplied.call_count == 2
 
 
-@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
+@pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Desktop Tk")
 def test_license_actions(sample, tmp_path, monkeypatch):
     import tkinter as tk
-    from iconpress.clients.windows.app import AdvisorApp
+    from iconevolver.clients.windows.app import AdvisorApp
     from test_advisor_ui import finish
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     row, source, image = federal(sample)
@@ -230,7 +230,7 @@ def free_file(sample, grant=GRANT):
                                    "This work may be used, modified and distributed for any purpose. No credit is required.",
                                    "You are free to use, edit and package this file for commercial use without credit."])
 def test_free_grant_roundtrip(sample, tmp_path, monkeypatch, grant):
-    from iconpress.domain.editing import ImageEditConfig
+    from iconevolver.domain.editing import ImageEditConfig
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     row, source, intent, stub = free_file(sample, grant)
     prefs, policy = Preferences("commercial"), Policy.load()
@@ -279,11 +279,11 @@ def test_incomplete_grants_never_authorize(sample, tmp_path, monkeypatch, failur
     assert evaluate(row.asset, row.evidence, prefs, Policy.load()).status != "eligible"
 
 
-@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
+@pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Desktop Tk")
 @pytest.mark.parametrize("initial", ["review", "blocked"])
 def test_ui_text_grant(sample, tmp_path, monkeypatch, tk_root, initial):
     import tkinter as tk
-    from iconpress.clients.windows.app import AdvisorApp
+    from iconevolver.clients.windows.app import AdvisorApp
     from test_advisor_ui import finish
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     if initial == "blocked":
@@ -373,10 +373,10 @@ def test_ai_resolves_only_exact_blocked_free_template(sample, tmp_path, monkeypa
     stub.assert_called_once()
 
 
-@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
+@pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Desktop Tk")
 def test_ai_review_offers_free_attribution_acceptance(sample, tk_root, monkeypatch):
     import tkinter as tk
-    from iconpress.clients.windows.app import AdvisorApp
+    from iconevolver.clients.windows.app import AdvisorApp
     data, payload, png = sample
     data.update(license_version="2.0", license_url="https://creativecommons.org/licenses/by/2.0/")
     meta = payload["query"]["pages"][0]["imageinfo"][0]["extmetadata"]
@@ -401,10 +401,10 @@ def test_ai_review_offers_free_attribution_acceptance(sample, tk_root, monkeypat
         app.close()
 
 
-@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
+@pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Desktop Tk")
 def test_faa_review_offers_scoped_acceptance_without_model(sample, tk_root, monkeypatch):
     import tkinter as tk
-    from iconpress.clients.windows.app import AdvisorApp
+    from iconevolver.clients.windows.app import AdvisorApp
     federal(sample, "FAA", "PD-USGov")
     data, payload, png = sample
     data["creator"] = "Federal Aviation Administration"

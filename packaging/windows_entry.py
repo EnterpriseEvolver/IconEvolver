@@ -6,9 +6,9 @@ import json
 from pathlib import Path
 import sys
 
-from iconpress.clients.windows.app import main
-from iconpress.policy.engine import DEFAULT_POLICY, Policy
-from iconpress.version import MILESTONE, VERSION
+from iconevolver.clients.windows.app import main
+from iconevolver.policy.engine import DEFAULT_POLICY, Policy
+from iconevolver.version import MILESTONE, VERSION
 
 
 def live_search_test(destination):
@@ -16,7 +16,7 @@ def live_search_test(destination):
     import time
     import tkinter as tk
     from datetime import datetime, timezone
-    from iconpress.clients.windows.app import AdvisorApp
+    from iconevolver.clients.windows.app import AdvisorApp
 
     root = tk.Tk()
     app = AdvisorApp(root)
@@ -55,6 +55,8 @@ def self_test(destination):
     root = None
     try:
         result["checks"]["bundled_policy"] = Policy.load().validated() is not None
+        from iconevolver.privacy import privacy_text
+        result["checks"]["privacy_notice"] = bool(privacy_text())
         result["policy_file"] = DEFAULT_POLICY.name
         root = tk.Tk()
         root.withdraw()
@@ -76,9 +78,9 @@ def self_test(destination):
         result["checks"]["provider_imports"] = all(callable(cls) for cls in
             (genai.Client, ChatOpenAI, ChatAnthropic, ChatGoogleGenerativeAI, ChatPromptTemplate, WinVaultKeyring))
         from synthetic_advisor import synthetic_record, synthetic_service
-        from iconpress.clients.windows.app import AdvisorApp
-        from iconpress.credentials.store import CredentialStore
-        from iconpress.services.intent import IntentService
+        from iconevolver.clients.windows.app import AdvisorApp
+        from iconevolver.credentials.store import CredentialStore
+        from iconevolver.services.intent import IntentService
         from tempfile import TemporaryDirectory
         from uuid import uuid4
         import time
@@ -95,7 +97,7 @@ def self_test(destination):
         Image.new("RGB", (320, 180), "teal").save(buffer, format="PNG")
         store = CredentialStore(backend=object(), environ={})
         app = AdvisorApp(root, synthetic_service(buffer.getvalue(), blocked=True), IntentService(store))
-        from iconpress.journeys import HELP_JOURNEYS, journey_pdf
+        from iconevolver.journeys import HELP_JOURNEYS, journey_pdf
         result["checks"]["journey_pdfs"] = all(journey_pdf(filename).is_file() for _, filename in HELP_JOURNEYS)
         result["checks"]["brand_icon"] = {image.width() for image in app.window_icons} == {16, 24, 32, 48, 64, 128, 256}
         result["checks"]["default_use"] = (
@@ -111,7 +113,7 @@ def self_test(destination):
         next(w for w in panel.winfo_children() if isinstance(w, ttk.Button) and w["text"] == "Apply settings").invoke()
         result["checks"]["masked_session_entry"] = store.get("google") == sample
         store.clear()
-        from iconpress.clients.windows.internal_window import InternalWindow
+        from iconevolver.clients.windows.internal_window import InternalWindow
         with TemporaryDirectory() as temp:
             path = Path(temp) / "synthetic.png"
             path.write_bytes(buffer.getvalue())
@@ -158,7 +160,7 @@ def self_test(destination):
         )
         from dataclasses import replace
         from datetime import timedelta
-        from iconpress.domain.verification import utcnow
+        from iconevolver.domain.verification import utcnow
         before = app.session.results.records[0]
         expiry = (utcnow() - timedelta(minutes=16)).isoformat()
         stale = replace(before, evidence=replace(before.evidence, retrieved_at_utc=expiry))

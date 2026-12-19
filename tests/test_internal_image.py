@@ -8,10 +8,10 @@ from unittest.mock import MagicMock
 from PIL import Image
 import pytest
 
-from iconpress.domain.verification import Preferences
-from iconpress.policy.engine import Policy
-from iconpress.services.editing import EditingError, EditingService
-from iconpress.services.internal_image import InternalEditor, InternalError, Options
+from iconevolver.domain.verification import Preferences
+from iconevolver.policy.engine import Policy
+from iconevolver.services.editing import EditingError, EditingService
+from iconevolver.services.internal_image import InternalEditor, InternalError, Options
 
 
 def artwork(path):
@@ -108,12 +108,12 @@ def test_bad_files(tmp_path):
         InternalEditor(png, Preferences())
 
 
-@pytest.mark.skipif(os.environ.get("ICONPRESS_TEST_TK") != "1", reason="Desktop Tk")
+@pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Desktop Tk")
 def test_import_dialog(tmp_path, monkeypatch):
     import tkinter as tk
     from test_advisor_ui import finish
-    from iconpress.clients.windows import internal_window as ui
-    from iconpress.clients.windows.app import AdvisorApp
+    from iconevolver.clients.windows import internal_window as ui
+    from iconevolver.clients.windows.app import AdvisorApp
     root = tk.Tk()
     root.report_callback_exception = MagicMock()
     app = AdvisorApp(root)

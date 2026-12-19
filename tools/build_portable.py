@@ -17,8 +17,8 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from iconpress.version import MILESTONE, RELEASE_NAME, VERSION
-from iconpress.journeys import HELP_JOURNEYS, journey_pdf
+from iconevolver.version import MILESTONE, RELEASE_NAME, VERSION
+from iconevolver.journeys import HELP_JOURNEYS, journey_pdf
 
 
 def git(*args):
@@ -56,21 +56,22 @@ def main():
       ffi=FixedFileInfo(filevers={parts!r}, prodvers={parts!r}, mask=0x3f, flags=0,
                        OS=0x40004, fileType=0x1, subtype=0, date=(0, 0)),
       kids=[StringFileInfo([StringTable('040904B0', [
-        StringStruct('FileDescription', 'IconPress {MILESTONE} License Advisor'),
+        StringStruct('FileDescription', 'IconEvolver {MILESTONE} License Advisor'),
         StringStruct('FileVersion', '{VERSION}'),
-        StringStruct('ProductName', 'IconPress'),
+        StringStruct('ProductName', 'IconEvolver'),
         StringStruct('ProductVersion', '{VERSION}-{MILESTONE}'),
         StringStruct('OriginalFilename', '{RELEASE_NAME}.exe')])]),
         VarFileInfo([VarStruct('Translation', [1033, 1200])])])''', encoding="utf-8")
-    icon = ROOT / "packaging" / "iconpress.ico"
+    icon = ROOT / "packaging" / "iconevolver.ico"
     command = [sys.executable, "-m", "PyInstaller", "--onefile" if args.onefile else "--onedir", "--windowed", "--noupx",
                "--icon", str(icon), "--add-data", f"{icon}:packaging",
-               "--add-data", f"{ROOT / 'src/iconpress/services/community.json'}:iconpress/services",
+               "--add-data", f"{ROOT / 'src/iconevolver/services/community.json'}:iconevolver/services",
                "--name", RELEASE_NAME, "--paths", str(ROOT / "src"), "--paths", str(ROOT / "tools"),
                "--distpath", str(bundle if args.onefile else dist), "--workpath", str(work / "pyinstaller"),
                "--specpath", str(work), "--version-file", str(version_file),
                "--add-data", f"{ROOT / 'policy' / 'license_rules.v0.4.1.json'}:policy",
                "--add-data", f"{ROOT / 'resources' / 'uspto'}:resources/uspto",
+               "--add-data", f"{ROOT / 'resources' / 'privacy'}:resources/privacy",
                "--hidden-import", "keyring.backends.Windows",
                "--collect-submodules", "tiktoken_ext",
                "--collect-data", "langchain_core",
@@ -106,7 +107,7 @@ def main():
                     target = notices / package / item
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(source, target)
-    info = {"onefile": args.onefile, "product": "IconPress", "version": VERSION, "milestone": MILESTONE,
+    info = {"onefile": args.onefile, "product": "IconEvolver", "version": VERSION, "milestone": MILESTONE,
             "built_at_utc": datetime.now(timezone.utc).isoformat(), "source_commit": git("rev-parse", "HEAD"),
             "source_tree_dirty": bool(git("status", "--porcelain")),
             "python": sys.version.split()[0], "platform": "windows-x64", "signed": False,

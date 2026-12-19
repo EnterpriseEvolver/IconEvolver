@@ -11,12 +11,12 @@ from PIL import Image
 import pytest
 
 from test_advisor import record
-from iconpress.credentials.store import CredentialStore
-from iconpress.domain.editing import ImageEditConfig, ImageResult
-from iconpress.domain.verification import Preferences, fingerprint, utcnow
-from iconpress.policy.engine import Policy
-from iconpress.services.editing import EditingError, EditingService
-from iconpress.services.export import supplied_notices, write_new_bundle
+from iconevolver.credentials.store import CredentialStore
+from iconevolver.domain.editing import ImageEditConfig, ImageResult
+from iconevolver.domain.verification import Preferences, fingerprint, utcnow
+from iconevolver.policy.engine import Policy
+from iconevolver.services.editing import EditingError, EditingService
+from iconevolver.services.export import supplied_notices, write_new_bundle
 
 
 @pytest.fixture
@@ -63,7 +63,7 @@ def test_success_sends_exact_original_and_exports_reopenable_files_and_hashes(ed
 
 
 def test_controlled_provider_diagnostic_survives_service_with_defensive_masking(editing):
-    from iconpress.domain.editing import ImageProviderError
+    from iconevolver.domain.editing import ImageProviderError
     service, item, prefs, config, editor, *_ = editing
     editor.edit.side_effect = ImageProviderError("Google HTTP 400 synthetic-api-key", {
         "response": {"http_status": 400, "error": {"status": "INVALID_ARGUMENT", "message": "Unsupported option synthetic-api-key"}},
@@ -136,7 +136,7 @@ def test_export_refuses_changed_context_or_overwrite(editing, case, tmp_path):
     with pytest.raises(EditingError): service.export(handle, prefs, destination, context_valid=context)
     if case == "existing": assert (destination / "keep.txt").read_text() == "keep"
     else: assert not destination.exists()
-    assert not list(tmp_path.glob(".iconpress-export-*"))
+    assert not list(tmp_path.glob(".iconevolver-export-*"))
 
 
 @pytest.mark.parametrize("code,version,uri,phrase", [
@@ -191,7 +191,7 @@ def test_source_notices_are_preserved_as_inert_text():
 def test_openai_transport_through_gate(editing, record, monkeypatch, status, tmp_path):
     import base64
     import httpx
-    from iconpress.providers import openai_image
+    from iconevolver.providers import openai_image
     service, item, prefs, _, editor, _, _ = editing
     service.editor_factory = None
     service.credentials.set("openai", "synthetic-openai-key")
@@ -230,8 +230,8 @@ def test_openai_transport_through_gate(editing, record, monkeypatch, status, tmp
                                       [{"b64_json": "AAAA"}, {"b64_json": "AAAA"}], [{"b64_json": "AAAA"}]])
 def test_openai_rejects_unusable_results(record, response):
     import httpx
-    from iconpress.providers.openai_image import OpenAIImageEditor
-    from iconpress.domain.editing import ImageProviderError
+    from iconevolver.providers.openai_image import OpenAIImageEditor
+    from iconevolver.domain.editing import ImageProviderError
     transport = httpx.MockTransport(lambda request: httpx.Response(200, json={"data": response}))
     adapter = OpenAIImageEditor(ImageEditConfig("openai", "test-image"), "synthetic-key", transport)
     with pytest.raises(ImageProviderError, match="one valid PNG"):
@@ -277,7 +277,7 @@ def test_reformat_fails_closed(editing, tmp_path, failure):
 
 
 def test_teams_background_framing():
-    from iconpress.services.export import teams_background
+    from iconevolver.services.export import teams_background
     original = Image.new("RGBA", (90, 90), "red")
     original.paste("blue", (0, 0, 90, 15))
     fit = teams_background(original, "fit", (160, 90))
@@ -300,7 +300,7 @@ def test_saved_export_default_label_capitalization(editing, tmp_path):
 def test_generate_from_text_only_openai_and_export(editing, tmp_path, monkeypatch):
     import httpx
     import base64
-    from iconpress.providers import openai_image
+    from iconevolver.providers import openai_image
     service, _, prefs, config, editor, fetch, _ = editing
     service.editor_factory = None
     service.credentials.set("openai", "synthetic-openai-key")

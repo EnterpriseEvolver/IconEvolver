@@ -19,12 +19,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from synthetic_advisor import synthetic_service
 from PIL import Image, ImageDraw
-from iconpress.clients.windows.app import AdvisorApp
-from iconpress.credentials.store import CredentialStore
-from iconpress.domain.editing import ImageResult
-from iconpress.domain.verification import utcnow
-from iconpress.services.editing import EditingService
-from iconpress.services.intent import IntentError, IntentService
+from iconevolver.clients.windows.app import AdvisorApp
+from iconevolver.credentials.store import CredentialStore
+from iconevolver.domain.editing import ImageResult
+from iconevolver.domain.verification import utcnow
+from iconevolver.services.editing import EditingService
+from iconevolver.services.intent import IntentError, IntentService
 
 
 def main(output, close=False):
@@ -51,7 +51,7 @@ def main(output, close=False):
     editing = EditingService(app_service.verifier, app_service.media_fetch, credentials, editor_factory=lambda *args: SyntheticEditor())
     root = tk.Tk()
     app = AdvisorApp(root, app_service, intent, editing)
-    root.title("IconPress M5 - OFFLINE SYNTHETIC TEST (no AI calls)")
+    root.title("IconEvolver M5 - OFFLINE SYNTHETIC TEST (no AI calls)")
     app.image_model = "synthetic-offline-image"
     app.query.set("SYNTHETIC OFFLINE FIXTURE")
     app.filter.set("all")
@@ -67,7 +67,7 @@ def main(output, close=False):
             raise RuntimeError("Offline synthetic UI acceptance timed out")
         if stage[0] == "search" and not app.busy:
             editor = app.open_editor()
-            editor.window.title("IconPress M5 - OFFLINE SYNTHETIC EDIT/EXPORT")
+            editor.window.title("IconEvolver M5 - OFFLINE SYNTHETIC EDIT/EXPORT")
             ttk.Label(editor.window, text="OFFLINE SYNTHETIC TEST - no model or network request", font=("Segoe UI", 11, "bold")).pack()
             editor.provider.set("Google")
             editor.prompt.set("SYNTHETIC TEST: add the prebuilt orange circle; no actual AI request")
