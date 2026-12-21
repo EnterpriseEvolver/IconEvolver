@@ -1,14 +1,13 @@
-# IconEvolver privacy notice — release draft
+# IconEvolver privacy notice — version 0.7.3
 
-The exact plain-text notice saved in the Store draft and bundled for the 0.7.1
-runtime is [resources/privacy/PRIVACY.txt](../resources/privacy/PRIVACY.txt).
-The prose below is the release-review working document. The hosted Trademark
-Advisor update is prepared locally and requires a matching Store notice update
-before publication.
+The exact plain-text notice bundled with the published 0.7.3 portable release
+is [resources/privacy/PRIVACY.txt](../resources/privacy/PRIVACY.txt). The same
+December 21 notice was saved and verified in Microsoft Store submission 2,
+which is awaiting certification. The prose below describes the corresponding
+desktop and hosted data flows.
 
-Prepared December 19, 2026 for the 0.7 series. This draft describes the implemented
-desktop and Community data flows. It has not yet been published as the effective
-release notice. Publisher display name: EnterpriseEvolver.ai.
+Updated December 21, 2026 for version 0.7.3. Publisher display name:
+EnterpriseEvolver.ai.
 
 ## Local images and settings
 
@@ -93,8 +92,8 @@ https://github.com/EnterpriseEvolver/IconEvolver/issues. Issues are public: do n
 post keys, passwords, private images or sensitive account details. The app's
 publisher cannot control the retention practices of services you separately use.
 
-## Release review still required
+## Release verification
 
-Before making this effective, verify the final deployed services and support
-channel, add a prominent in-app copy/link, and ensure the Store text matches this
-notice. A Store policy field does not by itself verify legal compliance.
+The 0.7.3 signed portable release includes the local notice, accessible through
+Privacy in the app. The submitted Store notice was reopened and compared with
+the bundled text. Store certification is pending.
