@@ -44,8 +44,9 @@ class InternalWindow:
         panel = ttk.Frame(win, padding=12)
         panel.pack(fill="both", expand=True)
         ttk.Label(panel, text="Private image editor", font=("Segoe UI", 18, "bold")).pack(anchor="w")
-        ttk.Label(panel, text="Local by default. AI edit asks before each paid upload. Your original file stays unchanged.").pack(
-            anchor="w", pady=(2, 4))
+        ttk.Label(panel, text="Enter the owner and confirm permission, then click Apply changes. "
+                  "AI edit becomes available for the preview and asks before each paid upload.",
+                  wraplength=680).pack(anchor="w", pady=(2, 4))
         row = ttk.Frame(panel)
         row.pack(fill="x")
         self.images = []
@@ -149,14 +150,17 @@ class InternalWindow:
         self.editor = editor
         self._show(0, editor.preview)
         self.window.title("IconEvolver  /  " + editor.name[:80])
-        self.details.set(f"{editor.size[0]} x {editor.size[1]} pixels. Zoom to crop. Horizontal and vertical move the crop within the image.")
+        details = f"{editor.size[0]} x {editor.size[1]} pixels. Zoom to crop. Horizontal and vertical move the crop within the image."
+        if editor.source_container == "MPO":
+            details += " This JPEG contains multiple pictures. The primary photograph was selected."
+        self.details.set(details)
         owner, reference, options = editor.settings
         self.owner.set(owner)
         self.reference.set(reference)
         self.confirmed.set(False)
         self.set_options(options)
         self.draft_button.configure(text="Update draft" if editor.draft_key else "Save draft")
-        self.message.set("Enter the owner and confirm your permission to enable editing.")
+        self.message.set("Enter the owner and confirm permission, then click Apply changes to enable AI edit.")
         self.controls[0].focus_set()
 
     def set_options(self, options):
@@ -177,9 +181,9 @@ class InternalWindow:
             self.images[1].configure(image="", text="Apply changes to preview")
             self.images[1].photo = None
         if self.editor and not self.busy:
-            self.message.set("Apply changes to preview your edits or enable AI edit."
+            self.message.set("Click Apply changes to preview your edits and enable AI edit."
                              if self.confirmed.get() and self.owner.get().strip()
-                             else "Enter the owner and confirm your permission to enable editing.")
+                             else "Enter the owner and confirm permission, then click Apply changes to enable AI edit.")
         self._controls()
 
     def _controls(self):
@@ -213,8 +217,13 @@ class InternalWindow:
                 self.message.set(str(exc))
                 if not self.editor:
                     self.images[0].configure(text="Image unavailable")
+                    messagebox.showerror("Image import failed", str(exc), parent=self.window)
             except Exception:
-                self.message.set("Could not complete this operation. Check the file or destination and try again.")
+                message = "Could not complete this operation. Check the file or destination and try again."
+                self.message.set(message)
+                if not self.editor:
+                    self.images[0].configure(text="Image unavailable")
+                    messagebox.showerror("Image import failed", message, parent=self.window)
             else:
                 success(value)
             if not self.closed:

@@ -1812,3 +1812,12 @@ E191 - User requested larger text and deterministic restoration of step bullets 
 ## E213 - IconEvolver 0.7.5 signed release and Store update
 
 - Owner authorized commit/merge, publish and Store submission. Fast-forwarded master to clean source `690f58e4d6a03706387cc5c42ea81f1d6df0bf98`. Initial regression failures were attributable to overlong sandbox temporary paths; short base directory rerun passed 519/85 skipped. Unsigned preview and signed copy verified 18 frozen checks each, final extraction 1484 hashes, no Python on test child PATH. Existing Azure signer produced valid SHA-256 signature and Microsoft timestamp. Public GitHub release v0.7.5 verified matching signed ZIP digest 5c8935af47e7c6cc1cf9bba47f5ca9808ab681495faa1b48a4676dabf4d63bf3. Validated Store MSIX version 0.7.5.0 exactly matches signed portable file hashes; Microsoft signs the outer Store package. Previous Store 0.7.3 now live. Partner Center submission 3, ID 1152921505702788306, accepted with Pre-processing in progress; release notes and certification instructions updated, automatic publish on certification. Screenshot docs/screenshots/store-075/submitted-certification.jpg. No new AI paid calls. Await Store certification.
+
+## E214 - Signed 0.7.5 launch
+
+- Verified the signed executable against its manifest, launched it in the desktop session, opened Help I Want To and observed all five guide entries. Ready for owner acceptance.
+
+## E215 - Private JPEG/MPO import
+
+- Reproduced silent disabled editing with an owner-provided JPEG that Pillow identified as a two-frame MPO. Updated private-only decoding to accept the primary bounded photo, including EXIF orientation, while preserving original source bytes and recording the selected frame. Added prominent import failure dialog and clearer editing instructions. Actual owner file loaded in the updated desktop at 480 x 640 and local preview generation succeeded. Synthetic MPO and private draft regression exercised, plus actual Tk import-error dialog. No personal photo evidence retained, no paid call or release.
+- Full offline regression: 520 passed, 86 skipped; focused interactive Tk import-error test passed.

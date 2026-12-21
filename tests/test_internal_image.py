@@ -12,6 +12,8 @@ from iconevolver.domain.verification import Preferences
 from iconevolver.policy.engine import Policy
 from iconevolver.services.editing import EditingError, EditingService
 from iconevolver.services.internal_image import InternalEditor, InternalError, Options
+from iconevolver.services import image_library
+from iconevolver.services.raster import RasterError, decode_image
 
 
 def artwork(path):
@@ -150,6 +152,31 @@ def test_import_dialog(tmp_path, monkeypatch):
         app.close()
 
 
+@pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Desktop Tk")
+def test_failed_import_shows_dialog(tmp_path, monkeypatch):
+    import tkinter as tk
+    from test_advisor_ui import finish
+    from iconevolver.clients.windows import internal_window as ui
+    from iconevolver.clients.windows.app import AdvisorApp
+
+    root = tk.Tk()
+    app = AdvisorApp(root)
+    try:
+        invalid = tmp_path / "invalid.jpeg"
+        invalid.write_bytes(b"invalid")
+        error = MagicMock()
+        monkeypatch.setattr(ui.messagebox, "showerror", error)
+        window = ui.InternalWindow(app, invalid)
+        finish(app, lambda: not window.busy)
+        assert window.editor is None
+        assert window.apply_button.instate(["disabled"])
+        error.assert_called_once()
+        assert "Image import failed" == error.call_args.args[0]
+        window.close()
+    finally:
+        app.close()
+
+
 def test_oriented_jpeg_and_oversize(tmp_path):
     photo = tmp_path / "photo.jpeg"
     exif = Image.Exif()
@@ -162,3 +189,32 @@ def test_oriented_jpeg_and_oversize(tmp_path):
     Image.new("1", (4001, 4000)).save(tmp_path / "large.png")
     with pytest.raises(InternalError):
         InternalEditor(tmp_path / "large.png", Preferences())
+
+
+def test_private_mpo_import_uses_only_primary_photo(tmp_path, monkeypatch):
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "profile"))
+    path = tmp_path / "multi_picture.jpeg"
+    orientation = Image.Exif()
+    orientation[274] = 6
+    Image.new("RGB", (120, 60), "red").save(
+        path, format="MPO", save_all=True, exif=orientation,
+        append_images=[Image.new("RGB", (40, 40), "blue")])
+    original = path.read_bytes()
+    with Image.open(path) as image:
+        assert image.format == "MPO" and image.n_frames == 2
+    with pytest.raises(RasterError):
+        decode_image(original, "image/jpeg")
+    editor = InternalEditor(path, Preferences())
+    assert editor.source_container == "MPO" and editor.size == (60, 120)
+    with Image.open(BytesIO(editor.apply("Studio", "", True, Options()))) as image:
+        r, g, b, a = image.getpixel((512, 512))
+        assert r > 240 and g < 20 and b < 20 and a == 255
+    folder = editor.export(tmp_path / "result")
+    meta = json.loads((folder / "provenance.json").read_text())
+    assert meta["source_container"] == "MPO" and meta["source_frame"] == 0
+    assert meta["source_sha256"] == sha256(original).hexdigest()
+    key = editor.save_draft("Studio", "", Options())
+    draft, provenance = image_library.load_for_edit(key)
+    assert provenance is None and draft.source == original
+    assert InternalEditor(draft, Preferences()).source_container == "MPO"
+    assert path.read_bytes() == original
