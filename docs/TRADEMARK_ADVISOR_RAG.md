@@ -4,7 +4,7 @@
 
 The advisor retrieves US trademark filing and clearance guidance from a dedicated Pinecone index and asks the configured LangChain text provider for an answer supported by numbered source passages. It provides research guidance only. Determining whether a specific mark is available requires current trademark records and broader clearance research.
 
-## Pinecone setup
+## Administrator-only Pinecone setup
 
 1. Open https://app.pinecone.io/ and sign up or sign in.
 2. Select the free Starter plan and the Default project (or a dedicated project if available on your plan). Check the plan on https://www.pinecone.io/pricing/ before provisioning.
@@ -25,7 +25,7 @@ If the index does not exist yet, after confirming Starter plan availability, run
 .venv\Scripts\python.exe -m iconevolver.trademark_cli ingest
 ```
 
-After indexing, launch the source desktop application and select **Trademark Advisor...** beside Test license by URL. **Find official guidance** retrieves passages from Pinecone. **Ask AI** uses the selected IconEvolver text provider after explicit confirmation. Alternatively run `ask` with the text model ID already configured in IconEvolver through the development CLI. Google, OpenAI and Anthropic are supported through the existing provider factory; it reuses Windows Credential Manager or an environment key where available. The question and retrieved public guidance go to the selected AI provider. Model charges may apply.
+After indexing and deploying the hosted gateway, launch the source desktop application and select **Trademark Advisor...** beside Test license by URL. **Find official guidance** retrieves passages through IconEvolver's HTTPS service without a desktop Pinecone credential. **Ask AI** uses the selected IconEvolver text provider after explicit confirmation. The development CLI remains available to administrators for direct corpus management and testing. Google, OpenAI and Anthropic are supported through the existing provider factory; it reuses Windows Credential Manager or an environment key where available. The question and retrieved public guidance go to the selected AI provider. Model charges may apply.
 
 ## Ingestion and evaluation
 
@@ -35,9 +35,11 @@ The Week 2 target is 15 questions, including ambiguous, unsupported and multi-so
 
 References: [Pinecone quickstart](https://docs.pinecone.io/guides/get-started/quickstart), [Pinecone document chunks](https://docs.pinecone.io/guides/data/manage-document-chunks), [USPTO clearance guidance](https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks).
 
-## Production retrieval boundary (proposed)
+## Hosted retrieval boundary (Azure pilot)
 
-The current direct, user-supplied Pinecone key is a development configuration. For distribution of the shared IconEvolver trademark corpus, use a server-side retrieval endpoint so that installing the app does not require a Pinecone account or expose an EnterpriseEvolver project key. Keep the user's separate AI provider key in the existing BYOK workflow.
+The desktop uses a fixed server-side retrieval endpoint on the existing Azure Community VM. Users do not need a Pinecone account or project key. The separate AI provider key remains in the existing BYOK workflow. Direct Pinecone access is for administrator development and ingestion only.
+
+The advisor displays the remaining shared daily retrieval allowance as a percentage and count, refreshed on opening, after retrieval, or with Refresh allowance. Health reports the allowance without spending a Pinecone search. The allowance resets at midnight UTC and represents the pilot gateway's own limit.
 
 ```text
 IconEvolver desktop -- HTTPS query --> Azure retrieval endpoint
@@ -47,8 +49,8 @@ IconEvolver desktop -- HTTPS query --> Azure retrieval endpoint
                               fixed index / namespace / top-k
 ```
 
-The endpoint would accept only a bounded question, select the server-configured trademark index and namespace, cap retrieval at five records, return source passages and provenance, and enforce per-user or anonymous rate limits and a service-wide usage ceiling. Do not embed a shared APIM subscription secret in the desktop executable. Use short-lived authenticated user tokens if requiring sign-in, or deliberately limited anonymous access if preserving a no-account experience. Keep ingestion/write access separate, with a least-privilege search key for the server where available. Store server secrets in Azure Key Vault accessed by managed identity or the existing VM's protected service credential mechanism during the pilot. Avoid logging query text or credentials by default.
+The public `POST /api/trademark/v1/search` endpoint accepts only a JSON question of at most 2,000 characters, uses the server-configured index host and `uspto-guidance-v1` namespace, and returns at most five passages and allowlisted official source URLs. Requests are anonymous, with Nginx limits of six requests per minute per source IP (burst three) and a persisted SQLite budget of 100 attempts per UTC day across all users. Failed upstream calls consume the daily budget. The separate loopback service receives the Pinecone credential through systemd `LoadCredential`. The Starter plan limits API key permissions to All, so the pilot uses the existing project credential; the public gateway only permits the fixed data-plane search operation. Administrator ingestion remains separate. The gateway has no question/body logging or key endpoint. Do not embed a shared APIM subscription secret in the desktop executable.
 
-The existing Azure Community VM and HTTPS service can host a small, separately scoped Python retrieval route initially, subject to load and security review. Azure API Management (APIM) is an appropriate optional gateway for policy enforcement, request limits, authentication, and Key Vault-backed named values. A dedicated APIM instance or other billed resource should be sized and priced before deployment. No gateway or proxy has been provisioned yet.
+The existing Azure Community VM and Nginx HTTPS service host a separate Gunicorn/WSGI process bound to `127.0.0.1:8082`. No new public port or paid Azure resource is required. APIM and Key Vault remain potential enhancements when the pilot needs stronger centralized authentication, quotas and managed secret rotation. See the [administrator guide](COMMUNITY_ADMIN_GUIDE.md) for deployment, checks, and recovery.
 
 References: [Microsoft APIM named values and Key Vault](https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-properties), [APIM rate limit by key](https://learn.microsoft.com/en-us/azure/api-management/rate-limit-by-key-policy), [Pinecone roles and permissions release notes](https://docs.pinecone.io/release-notes/2026).

@@ -1,10 +1,15 @@
-IconEvolver 0.7.2 Community - M6 | Windows x64 | Unsigned private test build
+IconEvolver 0.7.3 Community - M6 | Windows x64
 
-Extract the entire ZIP to a new permanent folder. Run IconEvolver-0.7.2-M6.exe.
+Extract the entire ZIP to a new permanent folder. Run IconEvolver-0.7.3-M6.exe.
 No Python installation is required. Keep _internal next to the executable
 when present. The single-file edition unpacks its runtime at startup.
 Right-click the EXE and use Send to > Desktop (create shortcut).
 Keep earlier versions in separate folders. Do not overwrite your M3 demo.
+
+Trademark Advisor retrieves official USPTO guidance through IconEvolver's
+hosted service. No Pinecone API key is required. The shared daily search
+allowance is shown in the Advisor and resets at midnight UTC. Optional AI
+answers use your configured AI provider and may incur charges.
 
 Community browsing starts off. To enable it, use the desktop opt-in file and the
 public endpoints supplied by your Community operator. The Community setup

@@ -1,0 +1,34 @@
+[Unit]
+Description=IconEvolver hosted trademark guidance
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+User=iconevolver-trademark
+Group=iconevolver-trademark
+WorkingDirectory=/opt/iconevolver-trademark
+EnvironmentFile=/etc/iconevolver-trademark/retrieval.env
+Environment=PYTHONPATH=/opt/iconevolver-trademark/src
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=ICONEVOLVER_TRADEMARK_BUDGET_DB=/var/lib/iconevolver-trademark/usage.sqlite3
+LoadCredential=pinecone-key:/etc/iconevolver-trademark/pinecone-key
+StateDirectory=iconevolver-trademark
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/iconpress-community/.venv/bin/gunicorn --bind 127.0.0.1:8082 --workers 1 --threads 2 --timeout 40 --limit-request-line 4096 iconevolver.trademark_server:create_app()
+Restart=on-failure
+RestartSec=5
+MemoryMax=120M
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

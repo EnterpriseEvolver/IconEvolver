@@ -87,6 +87,9 @@ def main():
         shutil.copy2(pdf, journeys / pdf.name)
     explainer = ROOT / "output" / "pdf" / "IconEvolver-Pinecone-RAG-Explained.pdf"
     shutil.copy2(explainer, journeys / explainer.name)
+    architecture = ROOT / "docs" / "diagrams" / "IconEvolver-hosted-architecture.pdf"
+    shutil.copy2(architecture, bundle / "DOCUMENTATION" / architecture.name)
+    shutil.copy2(ROOT / "docs" / "TRADEMARK_ADVISOR_RAG.md", bundle / "DOCUMENTATION" / "TRADEMARK_ADVISOR_RAG.md")
     notices = bundle / "THIRD_PARTY_NOTICES"
     notices.mkdir()
     # Keep the distribution license plus supplemental incorporated-library notices.

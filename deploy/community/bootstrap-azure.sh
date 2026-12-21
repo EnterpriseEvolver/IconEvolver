@@ -93,6 +93,7 @@ server {
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto https;
     proxy_read_timeout 90s;
+    include /etc/nginx/snippets/iconevolver-trademark*.conf;
 
     location = /login {
         limit_req zone=iconpress_login burst=4 nodelay;

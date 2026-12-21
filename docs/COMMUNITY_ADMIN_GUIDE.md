@@ -9,6 +9,52 @@ below; older checkpoint tables remain historical.
 
 Current endpoints (December 19 cutover): https://enterpriseevolver-iconevolver-community.eastus.cloudapp.azure.com and `EnterpriseEvolver/IconEvolver-Community`. Existing OAuth application 3173/client ID, owner, data and service paths are retained. HTTPS and owner sign-in passed; catalog generation 4/two listings retained. Private origin backup: `/var/backups/iconevolver-origin-20261219T181930Z`. Older checkpoint tables below are historical.
 
+## Hosted trademark retrieval
+
+**December 21, 2026 checkpoint.** The existing East US VM now also hosts the Trademark Advisor retrieval gateway. No additional Azure hosting resource or Pinecone plan upgrade was needed. The updated desktop uses HTTPS without a Pinecone key. Optional AI answer generation still uses BYOK on the desktop. The public endpoints are `/api/trademark/v1/health` (GET) and `/api/trademark/v1/search` (POST JSON with a single `question` field, at most 2,000 characters). Health checks establish that the gateway is running. A search also exercises Pinecone. The unchanged Community OAuth and listing routes use the existing publisher.
+
+| Component | Administration |
+| --- | --- |
+| Azure VM | `iconpress-community-vm` in `iconpress-community-pilot`, East US. Use Azure Run Command. Public inbound TCP 80/443 only. |
+| Retrieval process | `iconevolver-trademark.service`, separate unprivileged service account, Gunicorn on `127.0.0.1:8082`, source in `/opt/iconevolver-trademark/src`. Publisher remains on port 8081. |
+| HTTPS and limits | Nginx snippet `/etc/nginx/snippets/iconevolver-trademark.conf`, rate zone `/etc/nginx/conf.d/iconevolver-trademark-limits.conf`. Six requests/minute per IP with burst 3, plus 100 upstream search attempts per UTC day across all users. |
+| Persistent usage | `/var/lib/iconevolver-trademark/usage.sqlite3`, updated atomically. The UTC calendar day resets the shared allowance. |
+| Pinecone | Existing `iconevolver-trademark` index, namespace `uspto-guidance-v1`. Ingestion and management remain administrator operations. |
+| Credential | Root-owned mode 0600 `/etc/iconevolver-trademark/pinecone-key`, loaded with systemd `LoadCredential`. Fixed index host in `/etc/iconevolver-trademark/retrieval.env`. The existing admin key remains in Windows Credential Manager as `IconEvolver.trademark/pinecone`. No new local secret file was created. |
+
+The public gateway accepts only bounded question text and returns up to five passages from allowlisted USPTO sources. It exposes no ingestion, arbitrary index selection or other Pinecone operations. Request bodies and API keys are excluded from application logs. The service rejects queries when its daily allowance is exhausted. HTTP 429 can also indicate the short per-IP limit. Wait for the applicable limit to reset. There is no direct Pinecone fallback in the desktop. Starter currently offers only full-project API keys in the console. When scoped keys become available, rotate to a dedicated retrieval-only credential. Monitor the Pinecone usage dashboard and the Azure subscription budget. The public pilot is shared and can exhaust its daily allowance under heavy use.
+
+### Deploy or rotate the key
+
+From the repo, with the Azure CLI signed into the existing subscription and the owner's Pinecone administrator credential saved locally, run:
+
+```powershell
+python deploy/community/deploy_trademark.py --azure-cli build/azure-cli-2.94.1-x64/bin/az.cmd
+```
+
+The script finds the existing index host and sends the deployment through Azure Managed Run Command protected parameters. Keep the credential out of shell arguments, repo and ticket/chat text. For rotation, update the saved administrator credential through the local masked CLI setup, run the deployment and verify a search before revoking the previous key in Pinecone. The installer backs up the prior Nginx site in `/etc/iconevolver-trademark/community-nginx.*`, validates configuration and reloads Nginx. It restarts the retrieval service; the separate publisher continues to handle publishing.
+
+### Verify and troubleshoot
+
+Trademark Advisor shows the remaining percentage and count of the shared daily
+allowance when opened and after each retrieval attempt. Refresh allowance uses
+the health endpoint without consuming a Pinecone search. Both health and search
+return an `allowance` object with `limit` and `remaining` counts (including daily
+limit responses and upstream failures when the counter is readable). The health
+endpoint still shares the Nginx per-IP request limit. All counts are snapshots for
+the UTC calendar day and may change as other users search.
+
+```powershell
+$base = 'https://enterpriseevolver-iconevolver-community.eastus.cloudapp.azure.com'
+Invoke-RestMethod "$base/api/trademark/v1/health"
+Invoke-RestMethod "$base/api/trademark/v1/search" -Method Post -ContentType 'application/json' -Body '{"question":"What is a trademark specimen?"}'
+Invoke-RestMethod "$base/catalog-generation"
+```
+
+Expected: health status `ok`, a JSON response with USPTO passages, and the current Community catalog generation (4 at deployment). The search uses the daily allowance. If retrieval fails, use Azure Run Command to check `systemctl is-active iconevolver-trademark.service iconpress-community.service nginx`, `nginx -t`, and `journalctl -u iconevolver-trademark.service --no-pager -n 50`. Review Pinecone availability and quota before rotating credentials. Avoid dumping environment or credential files into Run Command output. If the gateway needs temporary shutdown, `systemctl stop iconevolver-trademark.service` leaves the publisher running. Restart it with `systemctl start iconevolver-trademark.service`. To remove its public routing, restore the previous site configuration from the matching backup and validate with `nginx -t` before reloading. Review subsequent publisher changes before restoring a historical backup.
+
+Live acceptance returned five passages from the hosted desktop search with no client key. [Screenshot](screenshots/trademark-hosted/live-retrieval.jpg). The existing catalog-generation and rules routes returned HTTP 200. See the [current architecture diagram](diagrams/IconEvolver-hosted-architecture.pdf).
+
 ## Community content rules and reports
 
 Public Community artwork, listing text and the linked Community download must not

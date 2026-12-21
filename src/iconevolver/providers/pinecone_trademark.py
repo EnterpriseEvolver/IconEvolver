@@ -78,7 +78,11 @@ class TrademarkIndex:
         return total
 
     def retrieve(self, question):
-        result = self.transport(self._host(), f"/namespaces/{NAMESPACE}/documents/search", self.key, {
+        return self.retrieve_from_host(self._host(), question)
+
+    def retrieve_from_host(self, host, question):
+        """Data-plane-only retrieval with a configured index host."""
+        result = self.transport(host, f"/namespaces/{NAMESPACE}/documents/search", self.key, {
             "top_k": 5, "score_by": [{"type": "embed", "fields": ["chunk_text"], "query": question}],
             "include_fields": ["chunk_text", "source_url", "retrieved_at"],
         })

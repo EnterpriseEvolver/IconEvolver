@@ -1,17 +1,16 @@
 """Desktop research dialog for the curated USPTO trademark RAG index."""
 
-import os
 import re
 import tkinter as tk
 import webbrowser
 from tkinter import messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
-from iconevolver.clients.windows.trademark_setup import open_setup, saved_key
 from iconevolver.clients.windows.trademark_format import answer_lines, format_passage
 from iconevolver.domain.intent import bounded_text
-from iconevolver.providers.pinecone_trademark import PineconeError, TrademarkIndex
+from iconevolver.providers.hosted_trademark import HostedTrademarkIndex
 from iconevolver.services.trademark_advisor import answer_question
 from iconevolver.services.trademark_corpus import SOURCE_URLS
+from iconevolver.services.trademark_retrieval import RetrievalError
 
 
 class TrademarkDialog:
@@ -36,8 +35,11 @@ class TrademarkDialog:
         self.search.pack(side="left")
         self.ask = ttk.Button(row, text="Ask AI (charges may apply)", style="Trademark.TButton", command=lambda: self.start(True))
         self.ask.pack(side="left", padx=6)
-        ttk.Button(row, text="Pinecone key setup", style="Trademark.TButton", command=lambda: open_setup(window)).pack(side="right")
-        self.status = tk.StringVar(value="Queries are sent to Pinecone. AI answers also use your configured AI provider.")
+        self.refresh = ttk.Button(row, text="Refresh allowance", style="Trademark.TButton", command=self.refresh_allowance)
+        self.refresh.pack(side="right")
+        self.allowance_text = tk.StringVar(value="Checking shared daily trademark allowance…")
+        ttk.Label(frame, textvariable=self.allowance_text, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(4, 0))
+        self.status = tk.StringVar(value="Official guidance uses IconEvolver's hosted search service. AI answers also use your configured AI provider.")
         ttk.Label(frame, textvariable=self.status, wraplength=860, font=("Segoe UI", 11)).pack(anchor="w", pady=6)
         self.output = ScrolledText(frame, wrap="word", font=("Segoe UI", 11), state="disabled",
                                    padx=12, pady=10, spacing1=2, spacing3=5)
@@ -46,6 +48,36 @@ class TrademarkDialog:
         self.output.tag_configure("bold", font=("Segoe UI", 11, "bold"))
         self.output.tag_configure("bullet", lmargin1=12, lmargin2=25)
         self.output.tag_configure("source", font=("Segoe UI", 12, "bold"), foreground="#153246", spacing1=10)
+        self.refresh_allowance()
+
+    def show_allowance(self, allowance):
+        if allowance is None:
+            self.allowance_text.set("Shared daily trademark allowance unavailable. Refresh to check again.")
+            return
+        remaining, limit = allowance["remaining"], allowance["limit"]
+        self.allowance_text.set(f"Shared daily trademark allowance: {remaining * 100 // limit}% left ({remaining}/{limit} searches) · resets midnight UTC")
+
+    def set_busy(self, busy):
+        state = "disabled" if busy else "normal"
+        for button in (self.search, self.ask, self.refresh):
+            button.configure(state=state)
+
+    def refresh_allowance(self):
+        self.set_busy(True)
+        self.allowance_text.set("Checking shared daily trademark allowance…")
+        future = self.app.executor.submit(HostedTrademarkIndex().refresh_allowance)
+
+        def finish():
+            if not future.done():
+                self.window.after(100, finish)
+                return
+            self.set_busy(False)
+            try:
+                self.show_allowance(future.result())
+            except Exception:
+                self.show_allowance(None)
+
+        self.window.after(100, finish)
 
     def _insert_answer(self, answer, count):
         self.output.insert("end", "AI answer\n", "heading")
@@ -98,13 +130,7 @@ class TrademarkDialog:
     def start(self, use_ai):
         try:
             question = bounded_text(self.question.get(), 2000)
-            key = os.environ.get("PINECONE_API_KEY") or saved_key()
-            if not key:
-                self.status.set("Set up and save your Pinecone key, then try again.")
-                return
-            if key in question:
-                raise ValueError
-            index = TrademarkIndex(key)
+            index = HostedTrademarkIndex()
             config = self.app.reasoning_config or self.app.default_intent
             ai_key = self.app.intent_service.credentials.get(config.provider) if use_ai and config else None
             if use_ai and (not config or not ai_key):
@@ -124,8 +150,8 @@ class TrademarkDialog:
                 return answer_question(question, index, create_chat(config, ai_key, max_tokens=4096, low_latency=True))
             return "", [record for record in index.retrieve(question) if record.get("source_url") in SOURCE_URLS]
 
-        self.search.configure(state="disabled")
-        self.ask.configure(state="disabled")
+        self.set_busy(True)
+        self.allowance_text.set("Updating shared daily trademark allowance…")
         self.status.set("Retrieving official guidance...")
         future = self.app.executor.submit(work)
 
@@ -133,13 +159,13 @@ class TrademarkDialog:
             if not future.done():
                 self.window.after(100, finish)
                 return
-            self.search.configure(state="normal")
-            self.ask.configure(state="normal")
+            self.set_busy(False)
+            self.show_allowance(index.allowance)
             try:
                 answer, passages = future.result()
                 self.render_result(answer, passages)
                 self.status.set(f"Retrieved {len(passages)} passages.")
-            except PineconeError as exc:
+            except RetrievalError as exc:
                 self.status.set(str(exc))
             except Exception:
                 self.status.set("Trademark research failed. Check model access, key and connection.")

@@ -1,6 +1,14 @@
 # Architecture and portability
 
-## M6 runtime architecture
+## Current runtime architecture — hosted Trademark Advisor
+
+[Architecture PDF](diagrams/IconEvolver-hosted-architecture.pdf) | [PNG](diagrams/IconEvolver-hosted-architecture.png)
+
+![IconEvolver desktop, Azure services and Pinecone trust boundaries](diagrams/IconEvolver-hosted-architecture.png)
+
+The Windows desktop sends trademark guidance questions over HTTPS to the existing Azure Community VM. Nginx routes `/api/trademark/v1/search` to a dedicated Python/Gunicorn service. That service performs semantic retrieval against the fixed USPTO Pinecone index using a server-held credential and returns up to five source passages. The desktop optionally uses LangChain and its existing BYOK AI provider to synthesize a cited answer. License enforcement and image editing retain their existing desktop flows. The gateway shares the VM but runs under a separate account, loopback port, and request budget from the Community publisher. See the [administrator guide](COMMUNITY_ADMIN_GUIDE.md#hosted-trademark-retrieval) and [RAG implementation](TRADEMARK_ADVISOR_RAG.md).
+
+## Historical M6 runtime architecture
 
 [Editable SVG](diagrams/IconPress-M6-architecture.svg) | [Vector PDF](diagrams/IconPress-M6-architecture.pdf) | [High-resolution PNG](diagrams/IconPress-M6-architecture.png)
 
@@ -40,7 +48,7 @@ policy/            # versioned rules (included as package data when built)
 tests/             # synthetic fixtures, offline unit/integration tests
 ```
 
-Keep dependency direction UI -> services -> domain/interfaces; adapters implement interfaces. Domain and policy never import LangChain or provider SDKs. Windows UI stays responsive using worker execution and main-thread updates. No API server now; future iOS can use a reviewed server API or native implementation. Avoid promising Python reuse on iOS without a separate design decision.
+Keep dependency direction UI -> services -> domain/interfaces; adapters implement interfaces. Domain and policy never import LangChain or provider SDKs. Windows UI stays responsive using worker execution and main-thread updates. Community publishing and trademark retrieval now have hosted APIs. Future iOS can use reviewed server APIs or native implementation. Avoid promising Python reuse on iOS without a separate design decision.
 
 ## Contracts (conceptual, implement using typed classes)
 

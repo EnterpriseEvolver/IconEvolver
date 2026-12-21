@@ -2,8 +2,9 @@
 
 The exact plain-text notice saved in the Store draft and bundled for the 0.7.1
 runtime is [resources/privacy/PRIVACY.txt](../resources/privacy/PRIVACY.txt).
-The prose below is the release-review working document; update the canonical text
-and Store draft together when changing the notice.
+The prose below is the release-review working document. The hosted Trademark
+Advisor update is prepared locally and requires a matching Store notice update
+before publication.
 
 Prepared December 19, 2026 for the 0.7 series. This draft describes the implemented
 desktop and Community data flows. It has not yet been published as the effective
@@ -29,6 +30,13 @@ Image discovery sends search terms and related requests to services such as
 Openverse and Wikimedia Commons. These services receive normal network information,
 including the connecting IP address. Source media is downloaded when needed for
 the workflow you select.
+
+Trademark Advisor sends your question to the IconEvolver-hosted Azure gateway,
+which forwards it to Pinecone to search public USPTO guidance. The gateway does
+not store question text and keeps a daily aggregate request count. Hosting and
+retrieval providers process normal connection and service data. Avoid private
+details in questions. Optional AI answers also send your question and retrieved
+passages to your selected BYOK AI provider.
 
 When you choose an AI operation, the app sends the relevant description, license
 excerpt or image-editing instructions to your selected provider. An image-editing
