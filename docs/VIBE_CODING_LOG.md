@@ -1736,3 +1736,31 @@ E191 - User requested larger text and deterministic restoration of step bullets 
 ## E194 - Week 2 presentation revisions
 
 - Added exact official URLs to each of six comparison results in the explainer PDF and enlarged slide 3 for legibility. Added failure analysis with timings, observed errors and recovery, and an appendix from questions.json enumerating the 15 live questions. Rebuilt nine-slide narrated MP4; ffmpeg full decode and volume detection passed (3:54.49, mean -20.1 dB). PDF has seven pages, six URL annotations and 15 question IDs. No new API calls. User uploaded DOCX; revised MP4 pending upload and assignment submission.
+
+## E195 - Narration rehearsal and distribution documentation
+
+- Created output/week2-submission/IconEvolver-Week2-Narration.md and IconEvolver-Week2-Rehearsal.html. First-person opening, exact slide wording, nine manually advanced slides, five-minute countdown with pacing targets estimated from actual synthetic narration. Added explainer PDF to tools/build_portable.py and tools/bundle_journeys.py plus guide/readme references. Existing packaged releases untouched; packaging tests 6 passed. Local file URL browser automation blocked, so user can open viewer directly. Homework submission and Azure retrieval pending.
+
+## E196 - Rehearsal recording
+
+- Added local video and microphone recording controls to IconEvolver-Week2-Rehearsal.html. Canvas emits only the slides, not the script/timer. Browser requests mic permission and exports WebM on stop. Automatic stop at five minutes. Owner microphone interaction required for live validation.
+
+## E197 - Slide-by-slide recording
+
+- Rehearsal viewer records separately for each slide and supports replay and replacement without redoing other slides. Countdown includes retained takes and current recording. Download/load takes JSON supports continuing later and assembling final MP4. JS syntax checked; no microphone capture by agent.
+
+## E198 - Owner-narrated Week 2 walkthrough
+
+- Read nine owner-provided audio takes without logging audio. Assembled synchronized slide visuals and normalized narration in a new 4:55.74 MP4; ffmpeg metadata, decoder and volume checks passed. Kept owner voice local pending authorized Drive upload. Converted uploaded DOCX to native Google Doc and verified anyone-with-link Viewer; MP4 upload still pending and form submission unconfirmed.
+
+## E199 - Week 2 submission confirmed
+
+- Correct owner-narrated MP4 uploaded and shared Viewer to anyone with link. Native Google Doc shared Viewer too. Submitted The Gen Academy Week 2 form with the GitHub repository and both verified Drive links. The response page confirmed submission was recorded and response copy will be emailed. Course review is pending. No Azure changes or public release.
+
+## E200 - Commit message review
+
+- Reviewed git status, tracked diffs, staged summary and recent commit history. Suggested a source commit covering Week 2 submission and RAG distribution documentation; flagged staged private trademark worksheet and generated artifacts for scope review. No staging, commit, push or new tests.
+
+## E201 - Local-only commit exclusions
+
+- Unstaged the private trademark worksheet. Added explicit ignore paths for local filing evidence, related generator, both generated documentation ZIPs (112859041 and 112254615 bytes), owner narration and generated Week 2 media. Local files retained; no commit/push or runtime test.

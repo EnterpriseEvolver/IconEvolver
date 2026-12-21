@@ -14,6 +14,8 @@ Originally captured 18 December 2026 in the actual IconPress 0.6.0-M6 Windows ap
 
 PDFs live in `output/pdf` in the source checkout and beside this README in the portable package. The standalone documentation ZIP includes PDFs, Markdown, original captures, source references, and actual sample brand/holiday exports. Screenshots preserve observed UI; no screens or success states were fabricated. Some long browser pages are cropped for readability in the PDF, with full captures retained.
 
+The supplementary guide `IconEvolver-Pinecone-RAG-Explained.pdf` explains the Trademark Advisor's retrieval approach and includes the Week 2 evaluation questions, failure analysis, and official USPTO source links. It is included alongside the customer journeys in new distributions.
+
 ## Official USPTO guidance
 
 - [Current application requirements](https://www.uspto.gov/trademarks/apply/base-application-requirements)

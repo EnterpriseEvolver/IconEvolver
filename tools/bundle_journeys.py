@@ -27,6 +27,8 @@ def main():
         entries[f"journeys/{pdf.name}"] = pdf.read_bytes()
     if sum(name.endswith(".pdf") and name.count("/") == 1 for name in entries) != len(guides):
         raise ValueError("All rendered journey PDFs are required.")
+    explainer = ROOT / "output/pdf/IconEvolver-Pinecone-RAG-Explained.pdf"
+    entries[f"journeys/{explainer.name}"] = explainer.read_bytes()
     entries["README.txt"] = (
         "IconEvolver customer journeys â€” refreshed 19 December 2026; historical captures labeled.\n"
         "Start with journeys/README.md. Each journey has its own PDF and Markdown.\n"

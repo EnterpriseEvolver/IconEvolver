@@ -15,3 +15,20 @@ output/trademark-research-2026-12-18/
 *.key
 *.pem
 .DS_Store
+
+# Local trademark filing preparation and oversized documentation bundles
+/docs/ICONEVOLVER_TRADEMARK_WORKSHEET_2026-12-20.md
+/output/trademark-evidence-2026-12-20/
+/output/pdf/IconEvolver-Microsoft-Store-Specimen-Candidate_2026-12-20.pdf
+/output/pdf/IconEvolver-Trademark-Evidence_2026-12-20.pdf
+/scripts/build_trademark_evidence.py
+/output/IconEvolver-Documentation-and-Sources_2026-12-19_Final.zip
+/output/IconEvolver-Documentation-and-Sources_2026-12-19_Review.zip
+
+# Local owner narration and generated Week 2 media
+/output/week2-submission/owner-narration/
+/output/week2-submission/IconEvolver-Week2-Jonathan-Silber.mp4
+/output/week2-submission/scene-*.png
+/output/week2-submission/scene-*.wav
+/output/week2-submission/segment-*.mp4
+/output/week2-submission/concat.txt

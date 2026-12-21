@@ -84,6 +84,7 @@ Standalone text assessments are temporary. AI requests require confirmation.
 Choose Help I Want To in the top right of IconEvolver and select a journey.
 The corresponding local illustrated PDF opens in your default PDF viewer.
 The full guides and source materials are in DOCUMENTATION/customer-journeys.
-Five screenshot-rich PDFs, Markdown guides, original screenshots and source
-documents are included. New brand exports bundle dated official USPTO guidance
+Five screenshot-rich journey PDFs, the Trademark Advisor RAG explainer,
+Markdown guides, original screenshots and source documents are included.
+New brand exports bundle dated official USPTO guidance
 in FORUSPTO_TRADEMARK_FILING beside the drawing JPG.

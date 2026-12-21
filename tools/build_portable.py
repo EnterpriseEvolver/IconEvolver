@@ -85,6 +85,8 @@ def main():
     shutil.copytree(ROOT / "docs" / "journeys", journeys)
     for pdf in journey_guides:
         shutil.copy2(pdf, journeys / pdf.name)
+    explainer = ROOT / "output" / "pdf" / "IconEvolver-Pinecone-RAG-Explained.pdf"
+    shutil.copy2(explainer, journeys / explainer.name)
     notices = bundle / "THIRD_PARTY_NOTICES"
     notices.mkdir()
     # Keep the distribution license plus supplemental incorporated-library notices.
