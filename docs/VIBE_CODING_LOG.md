@@ -1728,3 +1728,7 @@ E191 - User requested larger text and deterministic restoration of step bullets 
 ## E192 - Week 2 submission preparation (2026-12-20 Eastern)
 
 - Prepared docs/WEEK2_SUBMISSION.md and output/week2-submission/IconEvolver-Week2-Project.docx from the real 15-question evaluation. Recorded Q11 replay shows the ITU steps and fee source combination, 5/5 supported grouped claims and 6.781s latency. No new paid calls. Actual browser submission pending. Preserve the private filing materials and two oversized ZIPs locally per owner approval.
+
+## E193 - Week 2 publication preparation
+
+- Master and origin/master verified at 54b4742 after approved push. No >100 MB blobs in outgoing commits and targeted credential pattern check returned no matches. Generated 3:03 narrated MP4 using actual evidence and an explicitly labeled recorded Q11 replay; checked audio/video metadata and full decode. Automated Google Drive file chooser timed out, no upload confirmed. Owner asked to enable file upload or select the two files manually. Coursework form is pending. Private filing materials and large ZIPs remain on disk.
