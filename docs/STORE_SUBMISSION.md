@@ -232,3 +232,9 @@ has approved the restricted capability.
 Sources: [MSIX privacy/support information](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/support-info),
 [Store policies](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies),
 [itch.io administrator guidance on ownership transfers](https://itch.io/t/183061/transfer-project-ownership).
+
+## December 21 — 0.7.3 release candidate (E204)
+
+The hosted Trademark Advisor feature is merged into local master at source commit `aaf658ff743fd946fd73188ae9bd1d80358083e0`. Version 0.7.3.0 Store MSIX is `dist/store/IconEvolver-0.7.3-M6-x64.msix`, SHA-256 `e164b2ce5ae6c51814fdc4ecb7ee72ef87ec56f02984709539c671488243b352`. MakeAppx validation, CRC and all 1523 signed-portable payload hashes passed. Outer MSIX signing is deferred to the Microsoft Store. No package upload, installation or certification for 0.7.3 has occurred. Before submission, use the updated December 21 privacy notice from `resources/privacy/PRIVACY.txt` and prepared release notes `build/store-release-073-whats-new.txt`. Keep the published 0.7.2 build available until certification completes.
+
+The signed portable ZIP is `dist/final-073/IconEvolver-0.7.3-M6-windows-x64-signed.zip` with adjacent SHA-256 checksum. All 602 regression tests (including Tk) and all 18 extracted frozen runtime checks passed on the development PC. SignTool verified the extracted EXE signature and timestamp with zero warnings/errors. Live trademark retrieval from the signed EXE returned five passages and updated the daily allowance. Evidence: `docs/screenshots/trademark-hosted/signed-073-retrieval.jpg`, `build/release-073-signed-smoke.json`, and `build/iconevolver-073-extracted-signature.txt`.
