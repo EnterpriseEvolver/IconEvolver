@@ -1825,3 +1825,23 @@ E191 - User requested larger text and deterministic restoration of step bullets 
 ## E216 - IconEvolver 0.7.6 signed release and Store submission
 
 - Owner authorized commit, merge, build, signing and both release destinations. Clean source 51018f1b0a7fc99a6921f4c2a754bbb29b48bae3 merged into master; 520 offline tests passed and 86 skipped. Unsigned and signed extracted packages each passed 18 frozen checks. Azure signer and Microsoft timestamp verified with zero warnings/errors; signed ZIP SHA-256 08eca18a63bdb9d8a56342b8065d3a4afc5b018a6c6d30fe0c1e45d1ec8447e5, 1484 file hashes verified. Store MSIX payload matched the signed portable manifest and MakeAppx validation passed, SHA-256 808cb359b21fae500895ad62ad52b061d61c7734ddbe9e4420f1969092217d64. GitHub public release v0.7.6 confirmed uploaded ZIP digest. Partner Center showed 0.7.5 live and accepted submission 4 (1152921505702788816) for 0.7.6.0; status Update in certification, pre-processing in progress and automatic publishing selected. Evidence in build/release-076-signed-smoke.json, build/iconevolver-076-extracted-signature.txt, build/release-076-tests.log and build/msix-076-final.log. No personal image included or AI request made. Await Store certification.
+
+## E217 - Signed 0.7.6 desktop launch
+
+- Verified timestamped Authenticode signature and signed file manifest, launched the exact 0.7.6 executable, and confirmed responding desktop process and version in its title. Owner acceptance pending.
+
+## E218 - Technology inventory and logical diagram
+
+- Inspected the current 0.7.6 source and locked dependencies plus Azure deployment and release documentation. Created a technical inventory of AI, data, desktop, security, cloud and distribution technologies, identifying Pydantic as transitive and LangGraph absent. Generated standalone vector PDF and rendered PNG separating the Windows app, Credential Manager, local data, image sources, AI APIs, Azure gateway/publisher, Pinecone, itch.io and GitHub. All document references resolved and the visual output was checked. Existing release and runtime untouched.
+
+## E219 - Technical documentation publication
+
+- Owner requested publishing the reviewed technology inventory and logical architecture diagram to GitHub master, including the reproducible renderer. Verified all 36 technology rows, document links and git diff whitespace. Documentation-only change.
+
+## E220 - Technical documentation naming
+
+- Updated terminology and architecture asset names for consistency with project technical documentation. Diagram content and runtime unchanged.
+
+## E221 - Consolidated technical documentation history
+
+- Owner authorized replacing the two recent documentation commits with one consolidated technical documentation commit. No runtime changes; release tags and earlier history retained. Verified no repository forks or pull requests at time of review.
