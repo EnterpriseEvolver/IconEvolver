@@ -14,6 +14,8 @@ HELP_JOURNEYS = (
     ("Set up Google AI and configure AI settings", "05-google-ai-account-and-settings.pdf"),
 )
 
+USPTO_CHECKLIST_URL = "https://www.uspto.gov/sites/default/files/documents/TM-Prefiling-Checklist-flyer.pdf"
+
 
 def uspto_checklist_pdf():
     if getattr(sys, "frozen", False):

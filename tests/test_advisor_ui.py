@@ -113,20 +113,28 @@ def test_help_menu_opens_each_local_pdf_and_reports_errors(app, monkeypatch):
 
 def test_trademark_checklist_opens_bundled_pdf(app, monkeypatch):
     from iconevolver.clients.windows import trademark_window
-    from iconevolver.journeys import uspto_checklist_pdf
+    from iconevolver.journeys import USPTO_CHECKLIST_URL, uspto_checklist_pdf
 
     opened = MagicMock()
+    browse = MagicMock(return_value=True)
     showerror = MagicMock()
     monkeypatch.setattr(trademark_window.os, "startfile", opened, raising=False)
+    monkeypatch.setattr(trademark_window.webbrowser, "open", browse)
     monkeypatch.setattr(trademark_window.messagebox, "showerror", showerror)
     monkeypatch.setattr(trademark_window.TrademarkDialog, "refresh_allowance", lambda self: None)
     dialog = trademark_window.TrademarkDialog(app)
     try:
         dialog.checklist_button.invoke()
         opened.assert_called_once_with(str(uspto_checklist_pdf()))
+        dialog.live_checklist_button.invoke()
+        browse.assert_called_once_with(USPTO_CHECKLIST_URL)
         showerror.assert_not_called()
         opened.side_effect = OSError
         dialog.checklist_button.invoke()
+        showerror.assert_called_once()
+        showerror.reset_mock()
+        browse.return_value = False
+        dialog.live_checklist_button.invoke()
         showerror.assert_called_once()
     finally:
         dialog.window.destroy()

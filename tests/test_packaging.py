@@ -9,7 +9,7 @@ import pytest
 
 from iconevolver.policy.engine import DEFAULT_POLICY, Policy
 from iconevolver.resources import resource_root
-from iconevolver.journeys import HELP_JOURNEYS, journey_pdf, uspto_checklist_pdf
+from iconevolver.journeys import HELP_JOURNEYS, USPTO_CHECKLIST_URL, journey_pdf, uspto_checklist_pdf
 from iconevolver.version import DISPLAY_NAME, MILESTONE, RELEASE_NAME, VERSION
 
 
@@ -82,6 +82,8 @@ def test_uspto_checklist_matches_source_and_resolves_in_frozen_app(tmp_path, mon
     source = resource_root() / "docs" / "journeys" / "source" / "USPTO-Pre-filing-Checklist_2026-12-18.pdf"
     assert uspto_checklist_pdf() == source
     assert source.read_bytes().startswith(b"%PDF-")
+    manifest = json.loads((source.parent / "uspto-sources.json").read_text(encoding="utf-8"))
+    assert USPTO_CHECKLIST_URL == next(entry["url"] for entry in manifest if entry["filename"] == source.name)
     filename = source.name
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)

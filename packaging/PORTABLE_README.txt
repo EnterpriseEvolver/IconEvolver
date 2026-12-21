@@ -10,7 +10,8 @@ Trademark Advisor retrieves official USPTO guidance through IconEvolver's
 hosted service. No Pinecone API key is required. The shared daily search
 allowance is shown in the Advisor and resets at midnight UTC. Optional AI
 answers use your configured AI provider and may incur charges.
-Open USPTO pre-filing checklist in Trademark Advisor to read the bundled PDF.
+Open pre-filing checklist in Trademark Advisor to read the bundled USPTO PDF,
+or choose Live USPTO version to view the official online document.
 
 Community browsing starts off. To enable it, use the desktop opt-in file and the
 public endpoints supplied by your Community operator. The Community setup
