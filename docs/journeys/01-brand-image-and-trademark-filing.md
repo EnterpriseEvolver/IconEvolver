@@ -1,148 +1,87 @@
 # Create a brand image and prepare trademark filing materials
 
-Current IconEvolver screens are followed by the preserved original walkthrough. Find a corroborated CC0 photograph, understand the License Advisor, transform it into a mascot, and export a reserved brand asset with a separate USPTO drawing. This walkthrough uses a new demonstration panda equivalent to the owner's IconEvolver logo workflow. It does not submit a trademark application.
+Turn a verified public-domain animal photograph into a playful photorealistic mascot with Google image editing, reserve it as a brand asset, and prepare a separate trademark filing drawing. The frog is a deliberately distinct documentation example.
 
 ## Journey sequence
 
-1. Open the renamed IconEvolver advisor
-2. Review privacy with all actions visible
-3. Reopen saved brand artwork and apply a free local style
-4. Start with Find & modify
-5. Read the License Advisor before selecting
-6. Choose the corroborated CC0 source
-7. Inspect the original-source evidence
-8. Open Edit & export
-9. Describe the change and run the paid edit
-10. Review before, after and instructions together
-11. Choose Save as Brand Asset
-12. Check source terms
-13. Save the brand package
-14. Compare the owner's original IconPress example
+1. Find a source in IconEvolver
+2. Verify the exact original photograph
+3. Open Edit & export and describe the evolution
+4. Refine the face and spectacles
+5. Inspect the evolved mascot
+6. Save as Brand Asset
+7. Export and reserve the brand package
+8. Use Trademark Advisor before filing
 
-Updated 19 December 2026. Current IconEvolver 0.7.2 captures precede preserved historical screenshots. The account is IconEvolverUser; the catalog repository is IconEvolver-Community. The new HTTPS portal and existing OAuth client callback are live, and owner sign-in was verified. Historical screenshots retain their original hostname and branding.
-CC0 is a public-domain dedication, not proof of ownership or trademark exclusivity. This journey does not imply that every public-domain assertion passes the current brand exporter.
-The captured 0.6.0 dialog predates the added USPTO link. Updated source exports include two dated official PDFs; the captured bundle was re-exported through the current service with fresh source checks.
+Updated 21 December 2026. Native IconEvolver editor review captures show the actual source photograph and Google's live outputs. The selected design was revised twice from the saved image through IconEvolver.
+Rob Mitchell's photograph is corroborated as CC0 1.0. The source terms permit adaptation and commercial use. Trademark conflicts, distinctiveness and protection for the resulting design need separate review.
+The example owner is Documentation example only. TM was left unchecked. No trademark application or Community listing was submitted.
 
-## 1. Open the renamed IconEvolver advisor
+## 1. Find a source in IconEvolver
 
-Use Find & modify for ordinary source search and corroboration. The Privacy notice is available before a search. This is the current 0.7.2 application; the original paid transformation is preserved later in this guide.
+Start with Find & modify and choose Commercial / public software or the appropriate intended use. Use No attribution required if you want to focus on CC0 sources. Open Test license by URL to look up the exact frog file directly, or search for common frog. After the exact file has been looked up, decline the optional AI review when the deterministic CC0 check already reports Policy eligible.
 
-Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh.
+Actual IconEvolver 0.7.4 capture, 21 December 2026. Exact Commons file returned one Policy eligible result; the optional AI review was declined.
 
-![Open the renamed IconEvolver advisor](screenshots/current-072-advisor.jpg)
+![Find a source in IconEvolver](screenshots/current-074-frog-eligible.jpg)
 
-## 2. Review privacy with all actions visible
+## 2. Verify the exact original photograph
 
-Privacy opens an offline, read-only notice. Open support page is an explicit external action; Close or Escape returns to the app. The resized dialog preserves both buttons.
+Common frog (15833070000).jpg by Rob Mitchell, Commons page 64163635. IconEvolver's live evidence check corroborated CC0 1.0, revision 1006446852, and returned Policy eligible for commercial use. Source: https://commons.wikimedia.org/w/index.php?curid=64163635
 
-Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh.
+Actual 2816 x 2112 source photograph retrieved and verified by the editing service on 21 December 2026.
 
-![Review privacy with all actions visible](screenshots/current-072-privacy.jpg)
+![Verify the exact original photograph](screenshots/frog-cc0-original.jpg)
 
-## 3. Reopen saved brand artwork and apply a free local style
+## 3. Open Edit & export and describe the evolution
 
-The retained panda is a brand asset. The current editor shows the saved artwork and the Rounded square result side by side. This is a new local edit of existing generated artwork, not a second paid generation. Brand assets stay out of Community release.
+Choose Google as the editing provider and use your own configured API key. Select gemini-nano-banana-3. Ask for a photorealistic upright frog with miniature orange bow tie, navy shorts and spectacles, still standing in the person's palm. Click Edit with Google (paid) when ready. The exact prompt is recorded in source/frog-photoreal-edit-evidence.json.
 
-Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh.
+Actual IconEvolver editor with the initial saved live Google result reopened for review. The original source photograph and output are displayed side by side.
 
-![Reopen saved brand artwork and apply a free local style](screenshots/current-072-local-edit.jpg)
+![Open Edit & export and describe the evolution](screenshots/frog-photoreal-initial-editor.jpg)
 
-## 4. Start with Find & modify
+## 4. Refine the face and spectacles
 
-Enter red panda and click Find & modify. Ordinary image search and license checks do not require paid AI.
+The first photorealistic edit succeeded. Save to My Images and reopen the saved edit for further refinement. Ask Google for a closer, more frontal camera angle while retaining the frog and clothing, then darken only the existing spectacles. The requested and reported model for all three edits was gemini-nano-banana-3.
 
-Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved.
+Actual IconEvolver before-and-after view reopened with the verified saved final result. The export preserves the CC0 source and its lineage through both revisions.
 
-![Start with Find & modify](screenshots/01-advisor-start.jpg)
+![Refine the face and spectacles](screenshots/frog-photoreal-editor.jpg)
 
-## 5. Read the License Advisor before selecting
+## 5. Inspect the evolved mascot
 
-The live search returned 20 evaluated records: one eligible and 19 blocked under the selected preferences. BY and BY-SA examples require obligations or further review; a thumbnail is not authorization. Openverse returned a security challenge, so the app used its Commons fallback and reported partial results.
+Inspect the final photorealistic frog, with charcoal round glasses, a bright orange bow tie and navy shorts. The visual transformation retains the character of the real frog and its natural surroundings.
 
-Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved.
+Actual Google output from the final spectacles revision.
 
-![Read the License Advisor before selecting](screenshots/02-advisor-restrictions.jpg)
+![Inspect the evolved mascot](screenshots/frog-photoreal-edited.jpg)
 
-## 6. Choose the corroborated CC0 source
+## 6. Save as Brand Asset
 
-Select Red panda (9396927473).jpg. The row is Policy eligible with cc0 1.0. Eligibility applies to the source under current preferences; it does not guarantee ownership or trademark rights.
+Choose Save as Brand Asset and enter the proposed mark and actual owner. Click Check source terms. The service rechecks current evidence; this example returned Verified Wikimedia Commons CC0 1.0 (file revision 1006446852). The optional TM checkbox is a declaration for an adopted mark. For this example leave it unchecked.
 
-Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved.
 
-![Choose the corroborated CC0 source](screenshots/03-advisor-cc0-eligible.jpg)
 
-## 7. Inspect the original-source evidence
+## 7. Export and reserve the brand package
 
-Open Source evidence. The exact source is Commons page 55029483; the brand check later records revision 1263987709. Keep evidence with the exported artwork.
+Choose a new folder and save. The real example export contains original.jpg, edited.jpg, icon.ico, icon.png, TRADEMARKS.txt, ARTWORK_LICENSE.txt, source-evidence.json, provenance.json and SHA256SUMS.json. The FORUSPTO_TRADEMARK_FILING folder contains journey_demo_frog_01_dark_specs_logo.trademark-submission.jpg and two official guidance PDFs. IconEvolver confirmed brand reservation, which prevents Community export of this result.
 
-Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved.
 
-![Inspect the original-source evidence](screenshots/04-source-evidence.jpg)
 
-## 8. Open Edit & export
+## 8. Use Trademark Advisor before filing
 
-The verified original is on the left. Local styles are free. Select Google for the custom mascot transformation.
+Open Trademark Advisor for grounded USPTO filing guidance and source references. Open pre-filing checklist (PDF) to read the bundled official guide, or use Live USPTO version for the current published document. Search for potentially conflicting marks and assess the proposed name and design independently before filing. The source policy check and an AI edit alone do not establish trademark clearance.
 
-Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved.
+Actual IconEvolver 0.7.4 Trademark Advisor, 21 December 2026, with both the bundled official checklist and Live USPTO version.
 
-![Open Edit & export](screenshots/05-editor-original.jpg)
-
-## 9. Describe the change and run the paid edit
-
-Prompt: Create a square red panda mascot icon: large sunglasses, black leather jacket, colorful party hat, teal-purple rounded background. No words or trademark symbols. Click Edit with Google (paid).
-
-Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved.
-
-![Describe the change and run the paid edit](screenshots/06-brand-prompt.jpg)
-
-## 10. Review before, after and instructions together
-
-The paid call completed. The screenshot contains the original photograph, generated mascot, prompt, and requested/reported model. Review the result before export.
-
-Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved.
-
-![Review before, after and instructions together](screenshots/07-brand-before-after-prompt.jpg)
-
-## 11. Choose Save as Brand Asset
-
-Enter the actual brand and legal owner in real use. This documentation uses Journey Demo Panda and an explicitly labeled example owner. The optional TM claim is left unchecked; the filing JPG excludes an app-added TM either way.
-
-Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved.
-
-![Choose Save as Brand Asset](screenshots/10-brand-dialog.jpg)
-
-## 12. Check source terms
-
-Click Check source terms. The app freshly corroborates exact Commons CC0 1.0 and reports permission for commercial adaptation. Trademark conflicts remain a separate review. Only then is Choose folder and save enabled.
-
-Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved.
-
-![Check source terms](screenshots/11-brand-terms-verified.jpg)
-
-## 13. Save the brand package
-
-Select a permanent output location. The app writes the icon, full result, original, notices, evidence, provenance and manifest plus FORUSPTO_TRADEMARK_FILING. The exact artwork becomes a Brand asset and Community sharing is disabled on this PC.
-
-Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved.
-
-![Save the brand package](screenshots/12-brand-export-complete.jpg)
-
-## 14. Compare the owner's original IconPress example
-
-Owner-supplied reference: original red panda at left, leather-jacket mascot at right, and full modification instructions above. This is the supplied historical screenshot, not a claim that this exact image was regenerated during this walkthrough.
-
-Owner-supplied historical reference, preserved unchanged.
-
-![Compare the owner's original IconPress example](screenshots/00-owner-reference.jpg)
+![Use Trademark Advisor before filing](screenshots/current-074-trademark-checklist.jpg)
 
 ## Sources and capture notes
 
-Current native captures: IconEvolver 0.7.2 on Windows, 19 December 2026. All are real application screenshots; no image pixels or success states were fabricated. Prior PDFs and specification are archived in output/journey-history-2026-12-18/.
-Captured in the real IconPress 0.6.0 Windows preview on 2026-12-18. Screenshots are actual application or browser states, not mockups.
-Current implementation: src/iconevolver/clients/windows and src/iconevolver/services. Supporting source documents are in source/.
-Exact example source: https://commons.wikimedia.org/w/index.php?curid=55029483
-Official current filing requirements: https://www.uspto.gov/trademarks/apply/base-application-requirements
-Drawing guidance: https://www.uspto.gov/trademarks/basics/mark-drawings-trademarks
-File online: https://trademarkcenter.uspto.gov/
-Bundled unmodified PDFs: USPTO-Registration-Toolkit_2026-12-18.pdf (18 pages) and USPTO-Pre-filing-Checklist_2026-12-18.pdf (2 pages). The suffix is download date, not publication date. See source/uspto-sources.json for URLs and SHA-256.
-The complete example filing package is in build/Journey-Brand-Filing-Package. Its filing JPG is journey_demo_panda_logo.trademark-submission.jpg. Choose the drawing JPG when the filing form asks for a drawing; the whole export and guidance PDFs are not the drawing or a specimen of actual use.
+Source photograph: https://commons.wikimedia.org/w/index.php?curid=64163635
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Application edit evidence: source/frog-photoreal-edit-evidence.json.
+Actual local example package: build/journey-help-20261221/frog-candidates/01-dark-specs (documentation example).
+Official USPTO pre-filing checklist: https://www.uspto.gov/sites/default/files/documents/TM-Prefiling-Checklist-flyer.pdf
+Official application requirements: https://www.uspto.gov/trademarks/apply/base-application-requirements

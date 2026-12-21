@@ -82,7 +82,11 @@ def main():
     subprocess.run(command, cwd=ROOT, check=True)
     shutil.copy2(ROOT / "packaging" / "PORTABLE_README.txt", bundle / "README.txt")
     journeys = bundle / "DOCUMENTATION" / "customer-journeys"
-    shutil.copytree(ROOT / "docs" / "journeys", journeys)
+    journey_source = ROOT / "docs" / "journeys"
+    specs = json.loads((journey_source / "journeys.json").read_text(encoding="utf-8"))
+    current_images = {step["image"] for spec in specs for step in spec["steps"] if "image" in step}
+    shutil.copytree(journey_source, journeys, ignore=lambda folder, names:
+                    set(names) - current_images if Path(folder) == journey_source / "screenshots" else ())
     for pdf in journey_guides:
         shutil.copy2(pdf, journeys / pdf.name)
     explainer = ROOT / "output" / "pdf" / "IconEvolver-Pinecone-RAG-Explained.pdf"

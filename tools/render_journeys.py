@@ -28,7 +28,7 @@ def paragraph(c, text, y, size=14):
 def chrome(c, name, page):
     c.setFillColorRGB(1,1,1); c.rect(0,0,*PAGE,fill=1,stroke=0)
     c.setFillColorRGB(.08,.35,.39); c.setFont("Helvetica-Bold",11)
-    c.drawString(44,PAGE[1]-28,"ICONEVOLVER  /  CUSTOMER JOURNEY  /  UPDATED 19 DECEMBER 2026")
+    c.drawString(44,PAGE[1]-28,"ICONEVOLVER  /  CUSTOMER JOURNEY  /  UPDATED 21 DECEMBER 2026")
     c.setFillColorRGB(.3,.35,.4); c.setFont("Helvetica",10)
     c.drawString(44,24,name)
     c.drawRightString(PAGE[0]-44,24,str(page))
@@ -55,7 +55,20 @@ def render(spec):
     md=[f"# {spec['title']}","",spec['summary'],"","## Journey sequence",""]
     md += [f"{i}. {s['title']}" for i,s in enumerate(spec['steps'],1)]
     md += ["",*spec.get('notes',[]),""]
+    text_page = False
     for i,step in enumerate(spec['steps'],1):
+        md += [f"## {i}. {step['title']}","",step['text'],"",step.get('capture_note',''),""]
+        if not step.get('image'):
+            if not text_page or y < 210:
+                if text_page: c.showPage()
+                page+=1; chrome(c,spec['title'],page); y=PAGE[1]-60
+                text_page=True
+            y=paragraph(c,f"{i}. {step['title']}",y,22)
+            y=paragraph(c,step['text'],y)
+            y-=16
+            continue
+        if text_page:
+            c.showPage(); text_page=False
         picture=DOCS/'screenshots'/step['image']
         if not picture.is_file(): raise FileNotFoundError(picture)
         with Image.open(picture) as original:
@@ -71,7 +84,8 @@ def render(spec):
             width,height=im.width*scale,im.height*scale
             c.drawImage(ImageReader(im),(PAGE[0]-width)/2,bottom+(y-bottom-height)/2,width,height)
             c.showPage()
-        md += [f"## {i}. {step['title']}","",step['text'],"",step.get('capture_note',''),"",f"![{step['title']}](screenshots/{step['image']})",""]
+        md += [f"![{step['title']}](screenshots/{step['image']})",""]
+    if text_page: c.showPage()
     page+=1; chrome(c,spec['title'],page)
     y=paragraph(c,"Sources and capture notes",PAGE[1]-60,24)
     for line in spec['sources']:

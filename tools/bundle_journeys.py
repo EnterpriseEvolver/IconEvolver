@@ -8,20 +8,22 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    target = ROOT / "output/IconEvolver-Documentation-and-Sources_2026-12-19_Final.zip"
+    target = ROOT / "output/IconEvolver-Documentation-and-Sources_2026-12-21.zip"
     if target.exists():
         raise FileExistsError(target)
     entries = {}
+    guides = json.loads((ROOT / "docs/journeys/journeys.json").read_text(encoding="utf-8"))
+    current_images = {step["image"] for guide in guides for step in guide["steps"] if "image" in step}
     for folder, prefix in ((ROOT / "docs/journeys", "journeys"),
-                           (ROOT / "output/journey-history-2026-12-18", "history/2026-12-18"),
-                           (ROOT / "build/Journey-Brand-Filing-Package", "examples/brand-filing-package"),
+                           (ROOT / "build/journey-help-20261221/frog-candidates/01-dark-specs", "examples/brand-filing-package"),
                            (ROOT / "output/IconPress-20261218-151309-7bb0006a", "examples/holiday-card")):
         if not folder.is_dir():
             raise FileNotFoundError(folder)
         for path in sorted(folder.rglob("*")):
             if path.is_file():
+                if path.parent == ROOT / "docs/journeys/screenshots" and path.name not in current_images:
+                    continue
                 entries[f"{prefix}/{path.relative_to(folder).as_posix()}"] = path.read_bytes()
-    guides = json.loads((ROOT / "docs/journeys/journeys.json").read_text(encoding="utf-8"))
     for guide in guides:
         pdf = ROOT / "output/pdf" / (guide["slug"] + ".pdf")
         entries[f"journeys/{pdf.name}"] = pdf.read_bytes()
@@ -30,9 +32,9 @@ def main():
     explainer = ROOT / "output/pdf/IconEvolver-Pinecone-RAG-Explained.pdf"
     entries[f"journeys/{explainer.name}"] = explainer.read_bytes()
     entries["README.txt"] = (
-        "IconEvolver customer journeys â€” refreshed 19 December 2026; historical captures labeled.\n"
+        "IconEvolver customer journeys — refreshed 21 December 2026.\n"
         "Start with journeys/README.md. Each journey has its own PDF and Markdown.\n"
-        "Original screenshots, dated USPTO PDFs and project documentation are in journeys/.\n"
+        "Current guide images, dated USPTO PDFs and project documentation are in journeys/.\n"
         "examples/ contains the actual demo brand and holiday-card exports.\n"
         "No trademark application or new Community listing was submitted.\n"
     ).encode("utf-8")

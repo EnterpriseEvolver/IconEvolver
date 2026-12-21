@@ -6,7 +6,7 @@
          IgnorableNamespaces="uap uap10 rescap">
   <Identity Name="EnterpriseEvolver.ai.IconEvolver"
             Publisher="CN=68C2C832-29FA-4803-990A-5499DA102729"
-            Version="0.7.4.0" ProcessorArchitecture="x64" />
+            Version="0.7.5.0" ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>IconEvolver</DisplayName>
     <PublisherDisplayName>EnterpriseEvolver.ai</PublisherDisplayName>
@@ -19,7 +19,7 @@
                         MaxVersionTested="10.0.19041.0" />
   </Dependencies>
   <Applications>
-    <Application Id="IconEvolver" Executable="IconEvolver-0.7.4-M6.exe"
+    <Application Id="IconEvolver" Executable="IconEvolver-0.7.5-M6.exe"
                  uap10:RuntimeBehavior="packagedClassicApp" uap10:TrustLevel="mediumIL">
       <uap:VisualElements DisplayName="IconEvolver"
                           Description="License-aware image discovery, creation and export."

@@ -2,172 +2,107 @@
   {
     "slug": "01-brand-image-and-trademark-filing",
     "title": "Create a brand image and prepare trademark filing materials",
-    "summary": "Current IconEvolver screens are followed by the preserved original walkthrough. Find a corroborated CC0 photograph, understand the License Advisor, transform it into a mascot, and export a reserved brand asset with a separate USPTO drawing. This walkthrough uses a new demonstration panda equivalent to the owner's IconEvolver logo workflow. It does not submit a trademark application.",
+    "summary": "Turn a verified public-domain animal photograph into a playful photorealistic mascot with Google image editing, reserve it as a brand asset, and prepare a separate trademark filing drawing. The frog is a deliberately distinct documentation example.",
     "notes": [
-      "Updated 19 December 2026. Current IconEvolver 0.7.2 captures precede preserved historical screenshots. The account is IconEvolverUser; the catalog repository is IconEvolver-Community. The new HTTPS portal and existing OAuth client callback are live, and owner sign-in was verified. Historical screenshots retain their original hostname and branding.",
-      "CC0 is a public-domain dedication, not proof of ownership or trademark exclusivity. This journey does not imply that every public-domain assertion passes the current brand exporter.",
-      "The captured 0.6.0 dialog predates the added USPTO link. Updated source exports include two dated official PDFs; the captured bundle was re-exported through the current service with fresh source checks."
+      "Updated 21 December 2026. Native IconEvolver editor review captures show the actual source photograph and Google's live outputs. The selected design was revised twice from the saved image through IconEvolver.",
+      "Rob Mitchell's photograph is corroborated as CC0 1.0. The source terms permit adaptation and commercial use. Trademark conflicts, distinctiveness and protection for the resulting design need separate review.",
+      "The example owner is Documentation example only. TM was left unchecked. No trademark application or Community listing was submitted."
     ],
     "steps": [
       {
-        "title": "Open the renamed IconEvolver advisor",
-        "text": "Use Find & modify for ordinary source search and corroboration. The Privacy notice is available before a search. This is the current 0.7.2 application; the original paid transformation is preserved later in this guide.",
-        "image": "current-072-advisor.jpg",
-        "capture_note": "Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh."
+        "title": "Find a source in IconEvolver",
+        "text": "Start with Find & modify and choose Commercial / public software or the appropriate intended use. Use No attribution required if you want to focus on CC0 sources. Open Test license by URL to look up the exact frog file directly, or search for common frog. After the exact file has been looked up, decline the optional AI review when the deterministic CC0 check already reports Policy eligible.",
+        "image": "current-074-frog-eligible.jpg",
+        "capture_note": "Actual IconEvolver 0.7.4 capture, 21 December 2026. Exact Commons file returned one Policy eligible result; the optional AI review was declined."
       },
       {
-        "title": "Review privacy with all actions visible",
-        "text": "Privacy opens an offline, read-only notice. Open support page is an explicit external action; Close or Escape returns to the app. The resized dialog preserves both buttons.",
-        "image": "current-072-privacy.jpg",
-        "capture_note": "Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh."
+        "title": "Verify the exact original photograph",
+        "text": "Common frog (15833070000).jpg by Rob Mitchell, Commons page 64163635. IconEvolver's live evidence check corroborated CC0 1.0, revision 1006446852, and returned Policy eligible for commercial use. Source: https://commons.wikimedia.org/w/index.php?curid=64163635",
+        "image": "frog-cc0-original.jpg",
+        "capture_note": "Actual 2816 x 2112 source photograph retrieved and verified by the editing service on 21 December 2026."
       },
       {
-        "title": "Reopen saved brand artwork and apply a free local style",
-        "text": "The retained panda is a brand asset. The current editor shows the saved artwork and the Rounded square result side by side. This is a new local edit of existing generated artwork, not a second paid generation. Brand assets stay out of Community release.",
-        "image": "current-072-local-edit.jpg",
-        "capture_note": "Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh."
+        "title": "Open Edit & export and describe the evolution",
+        "text": "Choose Google as the editing provider and use your own configured API key. Select gemini-nano-banana-3. Ask for a photorealistic upright frog with miniature orange bow tie, navy shorts and spectacles, still standing in the person's palm. Click Edit with Google (paid) when ready. The exact prompt is recorded in source/frog-photoreal-edit-evidence.json.",
+        "image": "frog-photoreal-initial-editor.jpg",
+        "capture_note": "Actual IconEvolver editor with the initial saved live Google result reopened for review. The original source photograph and output are displayed side by side."
       },
       {
-        "title": "Start with Find & modify",
-        "text": "Enter red panda and click Find & modify. Ordinary image search and license checks do not require paid AI.",
-        "image": "01-advisor-start.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "title": "Refine the face and spectacles",
+        "text": "The first photorealistic edit succeeded. Save to My Images and reopen the saved edit for further refinement. Ask Google for a closer, more frontal camera angle while retaining the frog and clothing, then darken only the existing spectacles. The requested and reported model for all three edits was gemini-nano-banana-3.",
+        "image": "frog-photoreal-editor.jpg",
+        "capture_note": "Actual IconEvolver before-and-after view reopened with the verified saved final result. The export preserves the CC0 source and its lineage through both revisions."
       },
       {
-        "title": "Read the License Advisor before selecting",
-        "text": "The live search returned 20 evaluated records: one eligible and 19 blocked under the selected preferences. BY and BY-SA examples require obligations or further review; a thumbnail is not authorization. Openverse returned a security challenge, so the app used its Commons fallback and reported partial results.",
-        "image": "02-advisor-restrictions.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "title": "Inspect the evolved mascot",
+        "text": "Inspect the final photorealistic frog, with charcoal round glasses, a bright orange bow tie and navy shorts. The visual transformation retains the character of the real frog and its natural surroundings.",
+        "image": "frog-photoreal-edited.jpg",
+        "capture_note": "Actual Google output from the final spectacles revision."
       },
       {
-        "title": "Choose the corroborated CC0 source",
-        "text": "Select Red panda (9396927473).jpg. The row is Policy eligible with cc0 1.0. Eligibility applies to the source under current preferences; it does not guarantee ownership or trademark rights.",
-        "image": "03-advisor-cc0-eligible.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "title": "Save as Brand Asset",
+        "text": "Choose Save as Brand Asset and enter the proposed mark and actual owner. Click Check source terms. The service rechecks current evidence; this example returned Verified Wikimedia Commons CC0 1.0 (file revision 1006446852). The optional TM checkbox is a declaration for an adopted mark. For this example leave it unchecked."
       },
       {
-        "title": "Inspect the original-source evidence",
-        "text": "Open Source evidence. The exact source is Commons page 55029483; the brand check later records revision 1263987709. Keep evidence with the exported artwork.",
-        "image": "04-source-evidence.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "title": "Export and reserve the brand package",
+        "text": "Choose a new folder and save. The real example export contains original.jpg, edited.jpg, icon.ico, icon.png, TRADEMARKS.txt, ARTWORK_LICENSE.txt, source-evidence.json, provenance.json and SHA256SUMS.json. The FORUSPTO_TRADEMARK_FILING folder contains journey_demo_frog_01_dark_specs_logo.trademark-submission.jpg and two official guidance PDFs. IconEvolver confirmed brand reservation, which prevents Community export of this result."
       },
       {
-        "title": "Open Edit & export",
-        "text": "The verified original is on the left. Local styles are free. Select Google for the custom mascot transformation.",
-        "image": "05-editor-original.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
-        "title": "Describe the change and run the paid edit",
-        "text": "Prompt: Create a square red panda mascot icon: large sunglasses, black leather jacket, colorful party hat, teal-purple rounded background. No words or trademark symbols. Click Edit with Google (paid).",
-        "image": "06-brand-prompt.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
-        "title": "Review before, after and instructions together",
-        "text": "The paid call completed. The screenshot contains the original photograph, generated mascot, prompt, and requested/reported model. Review the result before export.",
-        "image": "07-brand-before-after-prompt.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
-        "title": "Choose Save as Brand Asset",
-        "text": "Enter the actual brand and legal owner in real use. This documentation uses Journey Demo Panda and an explicitly labeled example owner. The optional TM claim is left unchecked; the filing JPG excludes an app-added TM either way.",
-        "image": "10-brand-dialog.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
-        "title": "Check source terms",
-        "text": "Click Check source terms. The app freshly corroborates exact Commons CC0 1.0 and reports permission for commercial adaptation. Trademark conflicts remain a separate review. Only then is Choose folder and save enabled.",
-        "image": "11-brand-terms-verified.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
-        "title": "Save the brand package",
-        "text": "Select a permanent output location. The app writes the icon, full result, original, notices, evidence, provenance and manifest plus FORUSPTO_TRADEMARK_FILING. The exact artwork becomes a Brand asset and Community sharing is disabled on this PC.",
-        "image": "12-brand-export-complete.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
-        "title": "Compare the owner's original IconPress example",
-        "text": "Owner-supplied reference: original red panda at left, leather-jacket mascot at right, and full modification instructions above. This is the supplied historical screenshot, not a claim that this exact image was regenerated during this walkthrough.",
-        "image": "00-owner-reference.jpg",
-        "capture_note": "Owner-supplied historical reference, preserved unchanged."
+        "title": "Use Trademark Advisor before filing",
+        "text": "Open Trademark Advisor for grounded USPTO filing guidance and source references. Open pre-filing checklist (PDF) to read the bundled official guide, or use Live USPTO version for the current published document. Search for potentially conflicting marks and assess the proposed name and design independently before filing. The source policy check and an AI edit alone do not establish trademark clearance.",
+        "image": "current-074-trademark-checklist.jpg",
+        "capture_note": "Actual IconEvolver 0.7.4 Trademark Advisor, 21 December 2026, with both the bundled official checklist and Live USPTO version."
       }
     ],
     "sources": [
-      "Current native captures: IconEvolver 0.7.2 on Windows, 19 December 2026. All are real application screenshots; no image pixels or success states were fabricated. Prior PDFs and specification are archived in output/journey-history-2026-12-18/.",
-      "Captured in the real IconPress 0.6.0 Windows preview on 2026-12-18. Screenshots are actual application or browser states, not mockups.",
-      "Current implementation: src/iconevolver/clients/windows and src/iconevolver/services. Supporting source documents are in source/.",
-      "Exact example source: https://commons.wikimedia.org/w/index.php?curid=55029483",
-      "Official current filing requirements: https://www.uspto.gov/trademarks/apply/base-application-requirements",
-      "Drawing guidance: https://www.uspto.gov/trademarks/basics/mark-drawings-trademarks",
-      "File online: https://trademarkcenter.uspto.gov/",
-      "Bundled unmodified PDFs: USPTO-Registration-Toolkit_2026-12-18.pdf (18 pages) and USPTO-Pre-filing-Checklist_2026-12-18.pdf (2 pages). The suffix is download date, not publication date. See source/uspto-sources.json for URLs and SHA-256.",
-      "The complete example filing package is in build/Journey-Brand-Filing-Package. Its filing JPG is journey_demo_panda_logo.trademark-submission.jpg. Choose the drawing JPG when the filing form asks for a drawing; the whole export and guidance PDFs are not the drawing or a specimen of actual use."
+      "Source photograph: https://commons.wikimedia.org/w/index.php?curid=64163635",
+      "CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/",
+      "Application edit evidence: source/frog-photoreal-edit-evidence.json.",
+      "Actual local example package: build/journey-help-20261221/frog-candidates/01-dark-specs (documentation example).",
+      "Official USPTO pre-filing checklist: https://www.uspto.gov/sites/default/files/documents/TM-Prefiling-Checklist-flyer.pdf",
+      "Official application requirements: https://www.uspto.gov/trademarks/apply/base-application-requirements"
     ]
   },
   {
     "slug": "02-create-from-scratch-and-save",
     "title": "Create an original image and save it to My Images",
-    "summary": "Current IconEvolver screens are followed by the preserved original walkthrough. Open Create from scratch, provide a text prompt, generate an image with the selected provider, review it and save a named copy locally. Only text is sent; there is no third-party source photograph or corroborated source license.",
+    "summary": "Open Create from scratch, provide a text prompt, generate an image with the selected provider, review it and save a named copy locally. Only text is sent; there is no third-party source photograph or corroborated source license.",
     "notes": [
-      "Updated 19 December 2026. Current IconEvolver 0.7.2 captures precede preserved historical screenshots. The account is IconEvolverUser; the catalog repository is IconEvolver-Community. The new HTTPS portal and existing OAuth client callback are live, and owner sign-in was verified. Historical screenshots retain their original hostname and branding.",
-      "Paid generation was expressly authorized for this documentation. The actual requested and reported model in these captures is gemini-nano-banana-3.",
+      "Updated 21 December 2026. Screens showing IconEvolver 0.7.2 and actual third-party pages illustrate the workflow. Detailed steps without current captures are provided as text.",
+      "The earlier authorized winter cabin generation used gemini-nano-banana-3 as both its requested and reported model.",
       "My Images is local storage. The Type label Community artwork means eligible provenance for the Community export workflow; it does not mean the image has already been uploaded or published."
     ],
     "steps": [
       {
-        "title": "Open Create from scratch in IconEvolver",
-        "text": "Enter an original description. Text-only image generation uses the selected paid provider and your own account/key. Opening this screen or editing the prompt makes no paid request.",
+        "title": "Open Create from scratch",
+        "text": "From the main window choose Create from scratch. Choose Google or OpenAI and a supported image model. Reuse a securely stored key or use Set up key; never include the key in the prompt. Opening the editor and preparing your prompt does not send a paid request.",
         "image": "current-072-create.jpg",
         "capture_note": "Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh."
       },
       {
-        "title": "Find the retained generated image in My Images",
-        "text": "The existing Winter Cabin and supporting scenes remain in the same library after the rename. The successful paid generation and initial save sequence are preserved below as explicitly historical evidence.",
-        "image": "current-072-library.jpg",
-        "capture_note": "Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh."
-      },
-      {
-        "title": "Open Create from scratch",
-        "text": "From the main window choose Create from scratch. Choose Google or OpenAI and a supported image model. Reuse a securely stored key or use Set up key; never include the key in the prompt.",
-        "image": "20-create-start.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
         "title": "Write the original image prompt",
-        "text": "Original square winter holiday illustration: a cozy red cabin, snowy pine trees, warm glowing windows and northern lights. Beautiful photographic realism, no people, no text, no logos. Review the text, then click Generate with Google (paid).",
-        "image": "21-create-prompt.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "Original square winter holiday illustration: a cozy red cabin, snowy pine trees, warm glowing windows and northern lights. Beautiful photographic realism, no people, no text, no logos. Review the text, then click Generate with Google (paid)."
       },
       {
         "title": "Review the generated output",
-        "text": "The left pane explains that input is text only; the right pane shows the actual winter cabin result. Review provider terms and possible third-party rights. Generation itself does not establish exclusivity.",
-        "image": "22-create-result.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "The left pane identifies text-only input, and the right pane displays your result. Review the artwork, provider terms and potential third-party rights before using it."
       },
       {
         "title": "Save to My Images and name the image",
-        "text": "Click Save to My Images. Replace the suggested name with Journey Demo - Winter Cabin, then click OK. Naming the saved image does not publish it.",
-        "image": "23-create-save-name.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "Click Save to My Images. Replace the suggested name with Journey Demo - Winter Cabin, then click OK. Naming the saved image does not publish it."
       },
       {
         "title": "Check the save confirmation",
-        "text": "The status confirms Saved to My Images. You can now close the generation window without losing this named copy. Saving does not run another generation.",
-        "image": "24-create-saved.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "The status confirms Saved to My Images. You can now close the generation window without losing this named copy. Saving does not run another generation."
       },
       {
         "title": "Reopen My Images",
         "text": "Click My images on the main window. The new winter image is listed with its save time. Edit opens the saved artwork; Copy to Community starts a separate, explicit public-export workflow.",
-        "image": "25-my-images-saved.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "image": "current-072-library.jpg",
+        "capture_note": "Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh."
       }
     ],
     "sources": [
-      "Current native captures: IconEvolver 0.7.2 on Windows, 19 December 2026. All are real application screenshots; no image pixels or success states were fabricated. Prior PDFs and specification are archived in output/journey-history-2026-12-18/.",
-      "Captured in the real IconPress 0.6.0 Windows preview on 2026-12-18. Screenshots are actual application or browser states, not mockups.",
       "Current implementation: src/iconevolver/clients/windows and src/iconevolver/services. Supporting source documents are in source/.",
       "UI: src/iconevolver/clients/windows/edit_window.py and image_library.py",
       "Core: src/iconevolver/services/editing.py and image_library.py",
@@ -177,37 +112,61 @@
   {
     "slug": "03-my-images-to-community",
     "title": "From My Images to the public Community catalog",
-    "summary": "Current IconEvolver screens are followed by the preserved original walkthrough. This journey separates five states: saved locally, Community ZIP prepared, ZIP hosted on itch.io, listing posted to IconEvolver Community, and catalog refreshed in the desktop. Saving locally or uploading to itch.io alone does not create a Community listing.",
+    "summary": "This journey separates five states: saved locally, Community ZIP prepared, ZIP hosted on itch.io, listing posted to IconEvolver Community, and catalog refreshed in the desktop. Saving locally or uploading to itch.io alone does not create a Community listing.",
     "notes": [
-      "Updated 19 December 2026. Current IconEvolver 0.7.2 captures precede preserved historical screenshots. The account is IconEvolverUser; the catalog repository is IconEvolver-Community. The new HTTPS portal and existing OAuth client callback are live, and owner sign-in was verified. Historical screenshots retain their original hostname and branding.",
-      "The new Winter Cabin example was saved and exported locally during this capture. Hosting, upload settings, ZIP prefill and published-result screens use the existing Dogs playing Billards example, clearly identified at the handoff below. No new public listing was created for documentation.",
+      "Updated 21 December 2026. Screens showing IconEvolver 0.7.2 and actual third-party pages illustrate the workflow. Detailed steps without current captures are provided as text.",
+      "The Winter Cabin was previously saved and exported locally. The existing Dogs playing Billards listing linked below illustrates successful publication.",
       "Private drafts lack the required public provenance. Brand assets are blocked from Community. Text-only creations and exact reverified Commons CC0 1.0 remixes use the Community export path.",
       "The portal may suggest the last used itch.io project. In this capture it suggested the Dogs project for Winter Cabin. Verify the URL and choose the matching project; do not trust the suggestion blindly."
     ],
     "steps": [
       {
-        "title": "Choose a Community-eligible saved image",
-        "text": "Select the retained Winter Cabin in My Images and choose Copy to Community. Brand assets are excluded; private drafts without the required provenance cannot be published through this path.",
+        "title": "Select the saved image",
+        "text": "Open My Images and select the Winter Cabin Community artwork entry. This label means the export workflow is available, not that the artwork is public. Click Copy to Community.",
         "image": "current-072-community-selection.jpg",
         "capture_note": "Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh."
       },
       {
-        "title": "Review the public title and keywords in IconEvolver",
-        "text": "These labels will be public. Review title and keywords before saving; do not include private prompt details. This prepares a local export and does not publish anything.",
+        "title": "Review public title and keywords",
+        "text": "These fields will be placed in the ZIP as community-draft.json. Correct the title and comma-separated keywords before clicking OK. Do not include private information.",
         "image": "current-072-community-details.jpg",
         "capture_note": "Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh."
       },
       {
-        "title": "Review the separate CC0 dedication",
-        "text": "Only confirm rights you can grant. The dedication is permanent and separate from saving a private image. The portal also requires confirmation of the family-friendly Community rules. This refresh selected No: no new dedication, ZIP or listing was made. The completed export sequence below is historical.",
+        "title": "Read the CC0 dedication",
+        "text": "The dialog explains copying, modification and sharing, including commercial use without credit, while third-party rights may remain. Only accept when you have the rights and intend that release. Choose No to cancel. The documentation example proceeded to a local ZIP. The 19 December refresh stopped at this confirmation; the earlier example created a local ZIP.",
         "image": "current-072-community-consent.jpg",
         "capture_note": "Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh."
       },
       {
-        "title": "Sign in at the migrated IconEvolver portal",
-        "text": "The existing itch.io OAuth application returns to the new HTTPS hostname. The same account is recognized as owner. Uploading to itch.io, creating a listing and accepting the two posting confirmations remain separate steps. This refresh made no new post.",
+        "title": "Save the ZIP with its title and revision",
+        "text": "Keep the title slug and revision suffix in the filename. The actual file here is Journey-Demo-Winter-Cabin-d1ed611f.zip. Choose Save. A new revision should use a new filename."
+      },
+      {
+        "title": "Review the prefilled Community portal",
+        "text": "The app opens the portal with title, creator, filename and keywords. Sign in with itch.io if needed. The suggested project URL is an older Dogs project: replace it with the project that actually hosts your ZIP. This form is not a file upload screen. The portal pictured is the current IconEvolver hostname after OAuth sign-in.",
         "image": "current-072-portal-owner.jpg",
         "capture_note": "Current browser capture: 19 December 2026, after coordinated DNS/TLS/OAuth migration."
+      },
+      {
+        "title": "Set up the matching itch.io asset project",
+        "text": "From the portal upload link, open the itch.io dashboard and create or edit the matching project. Use a descriptive title, Game assets and Downloadable. The existing published Dogs example is available from the source links; the Winter Cabin was not publicly hosted."
+      },
+      {
+        "title": "Choose free access and upload the exact ZIP",
+        "text": "Use No payments for a free project. Click Upload files, select the Community ZIP on your PC, and verify the complete filename after upload. Keep Hide this file unchecked. The previously documented uploaded file belongs to the existing Dogs project. Its file-type dropdown was captured as Executable; for artwork, choose the appropriate graphical-assets classification when setting up your project."
+      },
+      {
+        "title": "Complete description, tags and AI disclosure",
+        "text": "Explain the artwork, rights and use. Disclose generative AI and select Graphics for AI-created artwork. The earlier documented example showed the existing project's Yes and Graphics settings. Do not claim human photography for generated images."
+      },
+      {
+        "title": "Save and publish the itch.io project",
+        "text": "Review as Draft first. When ready to release, choose Public and Save; ensure the uploaded ZIP is visible and freely downloadable. This captured project was already public. Publication on itch.io still does not create an IconEvolver catalog listing."
+      },
+      {
+        "title": "Return to the portal and fill from the hosted ZIP",
+        "text": "Enter the exact public project URL and full uploaded ZIP filename. Choose Fill from uploaded ZIP. The live Dogs example returned a success message and restored its title and keywords from community-draft.json. This reads hosted metadata; it does not post the listing."
       },
       {
         "title": "Read the Community rules and public report notice",
@@ -216,239 +175,92 @@
         "capture_note": "Current browser capture: 19 December 2026, new HTTPS hostname."
       },
       {
-        "title": "Select the saved image",
-        "text": "Open My Images and select the Winter Cabin Community artwork entry. This label means the export workflow is available, not that the artwork is public. Click Copy to Community.",
-        "image": "25-my-images-saved.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
-        "title": "Review public title and keywords",
-        "text": "These fields will be placed in the ZIP as community-draft.json. Correct the title and comma-separated keywords before clicking OK. Do not include private information.",
-        "image": "31-community-public-details.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
-        "title": "Read the CC0 dedication",
-        "text": "The dialog explains copying, modification and sharing, including commercial use without credit, while third-party rights may remain. Only accept when you have the rights and intend that release. Choose No to cancel. The documentation example proceeded to a local ZIP.",
-        "image": "32-community-cc0-consent.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
-        "title": "Save the ZIP with its title and revision",
-        "text": "Keep the title slug and revision suffix in the filename. The actual file here is Journey-Demo-Winter-Cabin-d1ed611f.zip. Choose Save. A new revision should use a new filename.",
-        "image": "33-community-save-zip.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
-        "title": "Review the prefilled Community portal",
-        "text": "The app opens the portal with title, creator, filename and keywords. Sign in with itch.io if needed. The suggested project URL is an older Dogs project: replace it with the project that actually hosts your ZIP. This form is not a file upload screen.",
-        "image": "34-community-prefilled.png",
-        "crop": [
-          0,
-          0,
-          982,
-          580
-        ],
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
-        "title": "Set up the matching itch.io asset project",
-        "text": "From the portal upload link, open the itch.io dashboard and create or edit the matching project. Use a descriptive title, Game assets and Downloadable. From this step onward the screenshot demonstrates the existing published Dogs example, not the unhosted Winter Cabin.",
-        "image": "35-itch-project-full.png",
-        "crop": [
-          0,
-          180,
-          982,
-          835
-        ],
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
-        "title": "Choose free access and upload the exact ZIP",
-        "text": "Use No payments for a free project. Click Upload files, select the Community ZIP on your PC, and verify the complete filename after upload. Keep Hide this file unchecked. The illustrated uploaded file belongs to the existing Dogs project. Its file-type dropdown was captured as Executable; for artwork, choose the appropriate graphical-assets classification when setting up your project.",
-        "image": "35-itch-project-full.png",
-        "crop": [
-          35,
-          840,
-          965,
-          1400
-        ],
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
-        "title": "Complete description, tags and AI disclosure",
-        "text": "Explain the artwork, rights and use. Disclose generative AI and select Graphics for AI-created artwork. The screenshot shows the existing project's Yes and Graphics settings. Do not claim human photography for generated images.",
-        "image": "35-itch-project-full.png",
-        "crop": [
-          35,
-          1430,
-          965,
-          2305
-        ],
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
-        "title": "Save and publish the itch.io project",
-        "text": "Review as Draft first. When ready to release, choose Public and Save; ensure the uploaded ZIP is visible and freely downloadable. This captured project was already public. Publication on itch.io still does not create an IconPress catalog listing.",
-        "image": "35-itch-project-full.png",
-        "crop": [
-          35,
-          2810,
-          965,
-          3240
-        ],
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
-        "title": "Return to the portal and fill from the hosted ZIP",
-        "text": "Enter the exact public project URL and full uploaded ZIP filename. Choose Fill from uploaded ZIP. The live Dogs example returned a success message and restored its title and keywords from community-draft.json. This reads hosted metadata; it does not post the listing.",
-        "image": "36-community-fill-from-zip.png",
-        "crop": [
-          0,
-          0,
-          982,
-          605
-        ],
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
         "title": "Confirm rights and choose Post to Community",
-        "text": "Review title, creator, URL, ZIP and keywords. Confirm the rights/CC0 checkbox, then choose Post to Community when you intend to publish. The screenshot leaves the checkbox unchecked because this capture did not create another listing. Existing visible listings below are the published end-state examples.",
-        "image": "36-community-fill-from-zip.png",
-        "crop": [
-          0,
-          430,
-          982,
-          1000
-        ],
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "Review title, creator, URL, ZIP and keywords. Confirm the rights/CC0 checkbox, then choose Post to Community when you intend to publish. The earlier documented example left the checkbox unchecked because this capture did not create another listing. The existing published example is linked in the sources."
       },
       {
         "title": "Check the public license record",
-        "text": "A visible listing links to a public record containing the creator, exact filename, ZIP SHA-256 and artwork SHA-256. This existing Dogs record demonstrates the result of a successful post. Keep the hashes to identify the downloaded revision.",
-        "image": "37-community-public-license.png",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "A visible listing links to a public record containing the creator, exact filename, ZIP SHA-256 and artwork SHA-256. This existing Dogs record demonstrates the result of a successful post. Keep the hashes to identify the downloaded revision."
       },
       {
         "title": "Handle browser security checks manually",
-        "text": "itch.io may show this security-verification page when opening a public page or a new-project form. Wait for it to finish or complete the human check yourself. This capture did not bypass the check. Browser checks and file-picker access are separate issues.",
-        "image": "38-itch-security-check.png",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "itch.io may show this security-verification page when opening a public page or a new-project form. Wait for it to finish or complete the human check yourself. This capture did not bypass the check. Browser checks and file-picker access are separate issues."
       }
     ],
     "sources": [
-      "Current native captures: IconEvolver 0.7.2 on Windows, 19 December 2026. All are real application screenshots; no image pixels or success states were fabricated. Prior PDFs and specification are archived in output/journey-history-2026-12-18/.",
-      "Captured in the real IconPress 0.6.0 Windows preview on 2026-12-18. Screenshots are actual application or browser states, not mockups.",
       "Current implementation: src/iconevolver/clients/windows and src/iconevolver/services. Supporting source documents are in source/.",
       "Workflow and eligibility: docs/COMMUNITY_CATALOG.md. Public exports contain artwork.png, community-provenance.json, LICENSE.txt and community-draft.json.",
       "Desktop export: src/iconevolver/clients/windows/export_options.py and services/community_pack.py. Hosted verification: src/iconevolver/community_server.",
       "Portal: https://enterpriseevolver-iconevolver-community.eastus.cloudapp.azure.com/",
       "Existing hosted example: https://iconevolveruser.itch.io/early-20th-century-dogs-playing-billards",
       "Existing public license record: https://enterpriseevolver-iconevolver-community.eastus.cloudapp.azure.com/license/c38eb2a587275768da9b02cf868f6eea5752bc951eb066e8fac74c4fd310ec2a",
-      "After posting, return to Search Community Creations in IconPress and Refresh. If the publisher and GitHub catalog generations differ, wait for synchronization and retry; a freshness error is not proof the post failed.",
-      "If browser automation cannot select a local file, manually choose it in the native picker. The ChatGPT Edge extension may require Allow access to file URLs for its automated file chooser; change that only if you choose to enable it. No Edge setting was changed during this capture."
+      "After posting, return to Search Community Creations in IconEvolver and Refresh. If the publisher and GitHub catalog generations differ, wait for synchronization and retry; a freshness error is not proof the post failed."
     ]
   },
   {
     "slug": "04-holiday-card-photo-collage",
     "title": "Create a holiday card photo collage",
-    "summary": "Current IconEvolver screens are followed by the preserved original walkthrough. Build a named list of four winter images, arrange their order, preview a 7 by 5 inch greeting card front, and export PNG and JPEG print files with provenance. The example uses newly generated photographic illustrations so no family photographs are needed.",
+    "summary": "Build a named list of four winter images, arrange their order, preview a 7 by 5 inch greeting card front, and export PNG and JPEG print files with provenance. The example uses newly generated photographic illustrations so no family photographs are needed.",
     "notes": [
-      "Updated 19 December 2026. Current IconEvolver 0.7.2 captures precede preserved historical screenshots. The account is IconEvolverUser; the catalog repository is IconEvolver-Community. The new HTTPS portal and existing OAuth client callback are live, and owner sign-in was verified. Historical screenshots retain their original hostname and branding.",
-      "Captured in the real IconPress 0.6.0-M6 Windows app on 18 December 2026. All screens are real session captures.",
+      "Updated 21 December 2026. Screens showing IconEvolver 0.7.2 and actual third-party pages illustrate the workflow. Detailed steps without current captures are provided as text.",
       "The three supporting generation calls used the source application service; list creation, ordering, preview and export were performed through the Windows UI."
     ],
     "steps": [
       {
-        "title": "Open the existing holiday image list in IconEvolver",
-        "text": "My Images retains the four-scene holiday list and its order. Select the list, review the sequence, then choose Create collage.",
+        "title": "Open My images",
+        "text": "Four winter scenes are saved in My Images. These are AI-generated photographic illustrations, not personal photographs. The cabin was created through the UI in journey 2; three supporting images were generated through the same application service with owner-authorized paid calls. Prompts and actual model records are included in source/supporting-generation-prompts.json.",
         "image": "current-072-library.jpg",
         "capture_note": "Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh."
       },
       {
-        "title": "Preview a holiday collage in the renamed app",
-        "text": "Choose a print target, dimensions, layout, fit and spacing. Confirm permission to combine the existing journey artwork and preview locally. This current capture uses the four-scene list; no AI call is required for composition.",
-        "image": "current-072-collage.jpg",
-        "capture_note": "Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh."
-      },
-      {
-        "title": "Open My images",
-        "text": "Four winter scenes are saved in My Images. These are AI-generated photographic illustrations, not personal photographs. The cabin was created through the UI in journey 2; three supporting images were generated through the same application service with owner-authorized paid calls. Prompts and actual model records are included in source/supporting-generation-prompts.json.",
-        "image": "40-collage-library.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
-      },
-      {
         "title": "Create a named image list",
-        "text": "Click New in Image lists and name the list Journey Demo - Holiday Card. The list keeps references to your saved images and their order.",
-        "image": "41-collage-list-name.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "Click New in Image lists and name the list Journey Demo - Holiday Card. The list keeps references to your saved images and their order."
       },
       {
         "title": "Add selected images",
-        "text": "Select a holiday image on the left, then click Add selected images. Repeat for the other three. This screenshot shows Holiday Lantern added as the first image.",
-        "image": "42-collage-add-photo.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "Select a holiday image on the left, then click Add selected images. Repeat for the other three. The earlier documented example showed Holiday Lantern added as the first image."
       },
       {
         "title": "Review the four-image sequence",
-        "text": "All four images now appear on the right: Lantern, Village, Pines, Cabin. The numbered list determines collage cell order.",
-        "image": "43-collage-four-photos.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "All four images now appear on the right: Lantern, Village, Pines, Cabin. The numbered list determines collage cell order."
       },
       {
         "title": "Change the order",
-        "text": "Select Cabin in the right-hand list and click Move up once. The final sequence is Lantern, Village, Cabin, Pines. Click Create collage.",
-        "image": "44-collage-reordered.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "Select Cabin in the right-hand list and click Move up once. The final sequence is Lantern, Village, Cabin, Pines. Click Create collage."
       },
       {
         "title": "Understand the collage editor",
-        "text": "The initial preview shows numbered placeholders. Choose print dimensions, layout, image fit and white spacing before rendering. These local layout operations do not make paid AI calls.",
-        "image": "45-collage-editor.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "The initial preview shows numbered placeholders. Choose print dimensions, layout, image fit and white spacing before rendering. These local layout operations do not make paid AI calls."
       },
       {
         "title": "Choose a greeting card print target",
-        "text": "Open Print target and select Greeting card A7 front. Photo/frame sizes and other print targets also appear in this menu.",
-        "image": "46-collage-print-target.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "Open Print target and select Greeting card A7 front. Photo/frame sizes and other print targets also appear in this menu."
       },
       {
         "title": "Review A7 dimensions and layout",
-        "text": "A7 front sets 7 by 5 inches, 2100 by 1500 pixels at 300 DPI. This example uses the four-image 2 by 2 grid, Fill cells (crop), and 0.1 inch white spacing. It creates front artwork, not a folded-card interior or envelope.",
-        "image": "47-collage-a7-settings.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "A7 front sets 7 by 5 inches, 2100 by 1500 pixels at 300 DPI. This example uses the four-image 2 by 2 grid, Fill cells (crop), and 0.1 inch white spacing. It creates front artwork, not a folded-card interior or envelope."
       },
       {
         "title": "Confirm permission and preview",
         "text": "Confirm you have permission to combine the images, then click Preview collage. Inspect all four cells for cropping and order. The bright aurora cabin appears third after the reorder. No greeting-text editor is present in this version; add typography later in your print-design tool if desired.",
-        "image": "48-collage-preview.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "image": "current-072-collage.jpg",
+        "capture_note": "Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh."
       },
       {
         "title": "Choose where to export",
-        "text": "Click Export PNG + JPEG, then select a parent folder. The app creates a new dated IconPress folder inside it. Here the parent is the project output folder.",
-        "image": "49-collage-export-location.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "Click Export PNG + JPEG, then select a parent folder. The app creates a new dated IconEvolver folder inside it. Here the parent is the project output folder."
       },
       {
         "title": "Confirm successful export",
-        "text": "The status reports collage.png, collage.jpg and provenance saved. Open export folder becomes available. The saved image is 2100 by 1500 pixels with 300 DPI metadata.",
-        "image": "50-collage-exported.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "The status reports collage.png, collage.jpg and provenance saved. Open export folder becomes available. The saved image is 2100 by 1500 pixels with 300 DPI metadata."
       },
       {
         "title": "Keep print files and provenance together",
-        "text": "Open export folder shows both images, PRINT_README.txt, provenance.json and SHA256SUMS.json. The provenance records dimensions, ordered sources, layout and generation origins. Check your printer bleed and safe-area requirements before ordering a card.",
-        "image": "51-collage-export-files.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "Open export folder shows both images, PRINT_README.txt, provenance.json and SHA256SUMS.json. The provenance records dimensions, ordered sources, layout and generation origins. Check your printer bleed and safe-area requirements before ordering a card."
       }
     ],
     "sources": [
-      "Current native captures: IconEvolver 0.7.2 on Windows, 19 December 2026. All are real application screenshots; no image pixels or success states were fabricated. Prior PDFs and specification are archived in output/journey-history-2026-12-18/.",
-      "App capture: IconPress 0.6.0-M6, Windows; 18 December 2026.",
       "Generated source prompts and actual model records: source/supporting-generation-prompts.json.",
-      "Live print export: output/IconPress-20261218-151309-7bb0006a.",
       "Implementation: src/iconevolver/clients/windows/collage_window.py and src/iconevolver/services/collage.py.",
       "Four generated scenes: Holiday Lantern, Winter Village, Winter Cabin and Snowy Pines.",
       "The documentation ZIP includes the real print export as examples/holiday-card."
@@ -457,19 +269,12 @@
   {
     "slug": "05-google-ai-account-and-settings",
     "title": "Set up a Google AI account and configure IconEvolver",
-    "summary": "Current IconEvolver screens are followed by the preserved original walkthrough. Follow two connected phases: create or reuse a Google account and prepare its Gemini API project, key and billing; then configure the Google provider, separate text/image models and private key storage in IconEvolver. Finish with separate text and image access checks.",
+    "summary": "Follow two connected phases: create or reuse a Google account and prepare its Gemini API project, key and billing; then configure the Google provider, separate text/image models and private key storage in IconEvolver. Finish with separate text and image access checks.",
     "notes": [
-      "Updated 19 December 2026. Current IconEvolver 0.7.2 captures precede preserved historical screenshots. The account is IconEvolverUser; the catalog repository is IconEvolver-Community. The new HTTPS portal and existing OAuth client callback are live, and owner sign-in was verified. Historical screenshots retain their original hostname and branding.",
-      "Capture date: 18 December 2026. Real Google browser pages and the IconPress 0.6.2 source app were used. Blank key fields are intentional. No account, API key or payment was created or changed.",
-      "The first signup form is captured; subsequent identity, verification and terms steps are described from Google's official instructions. Billing screenshots use public documentation. The final image is an explicitly reused successful capture from journey 2."
+      "Updated 21 December 2026. Screens showing IconEvolver 0.7.2 and actual third-party pages illustrate the workflow. Detailed steps without current captures are provided as text.",
+      "The first signup form is captured; subsequent identity, verification and terms steps are described from Google's official instructions. Billing screenshots use public documentation. Journey 2 describes a previously successful Google image generation."
     ],
     "steps": [
-      {
-        "title": "Open the current IconEvolver AI settings",
-        "text": "Reasoning and image-generation models are configured separately. Provider keys are masked; use session storage or explicitly choose the Windows credential vault. This refresh creates no account, key or billing arrangement.",
-        "image": "current-072-ai-settings.jpg",
-        "capture_note": "Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh."
-      },
       {
         "title": "Review privacy before configuring a provider",
         "text": "The offline notice explains what selected AI operations send. Viewing the notice makes no provider request. Account verification, terms, payments and new key entry remain owner-controlled steps.",
@@ -486,31 +291,23 @@
           1400,
           700
         ],
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "capture_note": "Actual Google page captured 18 December 2026."
       },
       {
         "title": "Finish account verification yourself",
-        "text": "Continue through Google's prompts: birthday and other basic information, a Gmail address or an existing email address, password creation and any requested email/phone verification. Review the terms yourself and complete signup. The picture repeats the entry page; later identity/password screens were not captured. Never put your Google password into IconPress.",
-        "image": "60-google-create-account.png",
-        "crop": [
-          300,
-          215,
-          1400,
-          700
-        ],
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "Continue through Google's prompts: birthday and other basic information, a Gmail address or an existing email address, password creation and any requested email/phone verification. Review the terms yourself and complete signup. Never put your Google password into IconEvolver."
       },
       {
         "title": "Open Google AI Studio with that account",
-        "text": "Visit https://aistudio.google.com/welcome and choose Get started or Get an API key. Sign in, check the intended Google account and review any AI Studio terms yourself. IconPress uses an API key rather than signing into your Google account inside the app.",
+        "text": "Visit https://aistudio.google.com/welcome and choose Get started or Get an API key. Sign in, check the intended Google account and review any AI Studio terms yourself. IconEvolver uses an API key rather than signing into your Google account inside the app.",
         "image": "61-google-ai-studio.png",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "capture_note": "Actual Google page captured 18 December 2026."
       },
       {
         "title": "Choose the API project",
-        "text": "Open https://aistudio.google.com/api-keys. New AI Studio users may receive a default project and key after accepting the terms. Existing Cloud users may need to use Projects and Import projects. The screenshot shows an existing account with two masked keys and a paid project; your new account may look different.",
+        "text": "Open https://aistudio.google.com/api-keys. New AI Studio users may receive a default project and key after accepting the terms. Existing Cloud users may need to use Projects and Import projects. The earlier documented example showed an existing account with two masked keys and a paid project; your new account may look different.",
         "image": "62-google-api-keys.png",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "capture_note": "Actual Google page captured 18 December 2026."
       },
       {
         "title": "Create or reuse the project API key",
@@ -522,65 +319,52 @@
           1130,
           620
         ],
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "capture_note": "Actual Google page captured 18 December 2026."
       },
       {
         "title": "Set up billing if your chosen model requires it",
-        "text": "In AI Studio API keys or Projects, find the intended project and choose Set up billing. Select/create its billing account, then complete Google's country, terms, contact and payment steps yourself. The screenshot shows Google's public instructions instead of private payment information. Free-tier availability depends on the chosen model; paid image generation is a separate choice.",
+        "text": "In AI Studio API keys or Projects, find the intended project and choose Set up billing. Select/create its billing account, then complete Google's country, terms, contact and payment steps yourself. The earlier documented example showed Google's public instructions instead of private payment information. Free-tier availability depends on the chosen model; paid image generation is a separate choice.",
         "image": "64-google-billing-instructions.png",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "capture_note": "Actual Google page captured 18 December 2026."
       },
       {
         "title": "Check credits and spending before generation",
         "text": "For a Prepay account, follow Google's displayed purchase requirements and confirm a usable balance. Review Spend and any project cap, plus auto-reload settings. Reporting delays can allow overages. Check eligibility of course/promotional credits with Google; OpenAI credits do not fund this Google key. No purchase or billing setting was changed for this guide.",
         "image": "65-google-prepay-guidance.png",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "capture_note": "Actual Google page captured 18 December 2026."
       },
       {
-        "title": "Open AI settings in IconPress",
-        "text": "Return to IconPress and click AI settings beside Search with AI. The settings cover optional AI keyword interpretation and a separate Google image model. Ordinary Find & modify keyword search and local image adjustments do not need an AI key.",
-        "image": "66-ai-settings-entry.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "title": "Open AI settings in IconEvolver",
+        "text": "Return to IconEvolver and click AI settings beside Search with AI. The settings cover optional AI keyword interpretation and a separate Google image model. Ordinary Find & modify keyword search and local image adjustments do not need an AI key.",
+        "image": "current-072-ai-settings.jpg",
+        "capture_note": "Current capture: IconEvolver 0.7.2, Windows, 19 December 2026. No paid request made during this refresh."
       },
       {
         "title": "Select Google and the intent model",
-        "text": "Set Provider to google. Intent model ID is for text interpretation used by Search with AI. Choose an exact available text model ID with function calling; the screenshot shows gemini-4-hydrogen as the app's suggestion, not a live account entitlement. Use the model guide and pricing links to check access. The right-hand guide has Back/Next step navigation.",
-        "image": "67-ai-settings-access.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "Set Provider to google. Intent model ID is for text interpretation used by Search with AI. Choose an exact available text model ID with function calling; the screenshot shows gemini-4-hydrogen as the app's suggestion, not a live account entitlement. Use the model guide and pricing links to check access. The right-hand guide has Back/Next step navigation."
       },
       {
         "title": "Paste the key and choose storage",
-        "text": "Paste your API key only into the masked API key field. Leave Save this key in Windows Credential Manager unchecked for session use; check it only if you want persistent storage on this Windows profile. Blank fields deliberately keep secrets out of these captures. A blank field on later visits can reuse a session, environment or saved Windows key.",
-        "image": "68-ai-settings-key-guide.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "Paste your API key only into the masked API key field. Leave Save this key in Windows Credential Manager unchecked for session use; check it only if you want persistent storage on this Windows profile. Blank fields deliberately keep secrets out of these captures. A blank field on later visits can reuse a session, environment or saved Windows key."
       },
       {
         "title": "Configure the separate Google image model",
-        "text": "Google image editing has its own model field. This captured build suggests gemini-nano-banana-3; the earlier creation journey used that exact model successfully. Its API model ID belongs here, not in Intent model ID. With Google as Provider, fill one Google key field or use the same key in both. If you use another text provider, the lower Google image API key field supplies the image credential separately.",
-        "image": "69-ai-settings-models.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "Google image editing has its own model field. IconEvolver suggests gemini-nano-banana-3; the earlier creation journey used that exact model successfully. Its API model ID belongs here, not in Intent model ID. With Google as Provider, fill one Google key field or use the same key in both. If you use another text provider, the lower Google image API key field supplies the image credential separately."
       },
       {
         "title": "Apply settings without sending a paid request",
-        "text": "Click Apply settings after entering your values. It configures the session and optional credential storage; it does not contact Google to prove model access. Reopen AI settings to inspect it. Forget saved key removes the selected provider's saved/session key; environment keys must be removed separately. This capture shows the pre-apply screen; no credential was entered or replaced.",
-        "image": "70-ai-settings-enter-verify.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "Click Apply settings after entering your values. It configures the session and optional credential storage; it does not contact Google to prove model access. Reopen AI settings to inspect it. Forget saved key removes the selected provider's saved/session key; environment keys must be removed separately. This capture shows the pre-apply screen; no credential was entered or replaced."
       },
       {
         "title": "Verify text access with a small request",
-        "text": "When ready, enable Review keywords first on the Advisor, type Find a red panda, and click Search with AI (Google). This sends the description to Google and may consume quota or credit. Inspect the proposed keywords before Find & modify. The screenshot identifies the controls; this guide did not run another request. Applying settings alone is not this access check.",
-        "image": "66-ai-settings-entry.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "When ready, enable Review keywords first on the Advisor, type Find a common frog, and click Search with AI (Google). This sends the description to Google and may consume quota or credit. Inspect the proposed keywords before Find & modify. This guide does not run another request. Applying settings alone is not this access check."
       },
       {
         "title": "Verify image access separately and troubleshoot",
-        "text": "Open Create from scratch, select Google and the exact image model, and check billing before a small paid generation. Journey 2 shows an actual successful generation and save. Text-model success does not prove image-model access. On failure, inspect Error details: check the project/key, exact model, region/access, quota and billing; a newly created Google auth key can take about a minute to activate. Never fix a failure by publishing the key.",
-        "image": "22-create-result.jpg",
-        "capture_note": "Historical capture: 18 December 2026, before the IconEvolver rename. Original UI and observed success states are preserved."
+        "text": "Open Create from scratch, select Google and the exact image model, and check billing before a small paid generation. Journey 2 shows an actual successful generation and save. Text-model success does not prove image-model access. On failure, inspect Error details: check the project/key, exact model, region/access, quota and billing; a newly created Google auth key can take about a minute to activate. Never fix a failure by publishing the key."
       }
     ],
     "sources": [
-      "Current native captures: IconEvolver 0.7.2 on Windows, 19 December 2026. All are real application screenshots; no image pixels or success states were fabricated. Prior PDFs and specification are archived in output/journey-history-2026-12-18/.",
       "Google account creation: https://support.google.com/accounts/answer/27441",
       "Google AI Studio welcome: https://aistudio.google.com/welcome",
       "API key and project instructions: https://aistudio.google.com/docs/api-key",

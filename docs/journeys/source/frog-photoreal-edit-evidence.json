@@ -1,0 +1,217 @@
+[
+  {
+    "asset": {
+      "discovery_id": "commons:64163635",
+      "canonical_source_id": "commons:pageid:64163635",
+      "source_page_url": "https://commons.wikimedia.org/w/index.php?curid=64163635",
+      "media_url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Common_frog_%2815833070000%29.jpg",
+      "thumbnail_url": null,
+      "provider": "wikimedia",
+      "source": "wikimedia",
+      "title": "Common frog (15833070000).jpg",
+      "creator": "Rob Mitchell",
+      "declared_license_uri": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "normalized_license_uri": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_code": "cc0",
+      "license_version": "1.0",
+      "width": 2816,
+      "height": 2112,
+      "attribution": null,
+      "indexed_on": "2017-11-18T20:09:09Z",
+      "restrictions": [],
+      "warnings": []
+    },
+    "source_sha256": "5a1305f009f7ba119cd7d5bf40bcd8b6025ce5c6b5bef0423fb4b2866c85535f",
+    "provider_output_sha256": "9eed4b04ffd7fd201083489bf18e7b1ed298c575fb33de2176c3560f6376160d",
+    "provider": "google",
+    "requested_model": "gemini-nano-banana-3",
+    "reported_model": "gemini-nano-banana-3",
+    "edit_prompt": "Edit this exact real photograph into a photorealistic whimsical evolved frog. Keep the original person's hand, grass background, camera angle, scale, realistic lighting, and recognizably the same common frog's wet textured olive-brown mottled skin, frog face and eyes. Have this tiny frog standing upright on two frog feet in the same palm, naturally balanced, with gently anthropomorphic posture and forelimbs. Dress it in a miniature orange bow tie, navy tailored shorts and round glasses. A charming scientifically impossible frog-human hybrid, silly and friendly, never creepy. It must look like a candid macro photograph of a real living frog in a real human hand. Preserve natural frog anatomy and lifelike texture. No cartoon, illustration, CGI, human face, teeth, text, logo or trademark symbol. One frog only.",
+    "edited_at_utc": "2026-12-21T15:46:58.292804+00:00",
+    "decision_at_edit": {
+      "status": "eligible",
+      "reason_codes": [
+        "ELIGIBLE"
+      ],
+      "obligations": [
+        "PRESERVE_PROVENANCE"
+      ],
+      "policy_version": "0.4.1",
+      "policy_sha256": "45afb461eb49426226c5fc8080595b50140cac73d83a593457d1037220f5bdfc",
+      "asset_fingerprint": "17b4f5771538c50d922e1899403cdd12008761c2782db5c72e7d266aaba479ea",
+      "evidence_fingerprint": "28b7aec5c9f5908a23c0a69a1059e33247e9169a3281b916738d2e8c1058c754",
+      "intent_fingerprint": "19a7de9538af2a2cb1721dbc146b7cdf3477b1ef66b079846c03e892c446cbad",
+      "screening_status": "not screened",
+      "explanations": [
+        "Source metadata and current preferences satisfy policy; ownership and trademark rights are not guaranteed."
+      ]
+    },
+    "decision_at_export": {
+      "status": "eligible",
+      "reason_codes": [
+        "ELIGIBLE"
+      ],
+      "obligations": [
+        "PRESERVE_PROVENANCE"
+      ],
+      "policy_version": "0.4.1",
+      "policy_sha256": "45afb461eb49426226c5fc8080595b50140cac73d83a593457d1037220f5bdfc",
+      "asset_fingerprint": "17b4f5771538c50d922e1899403cdd12008761c2782db5c72e7d266aaba479ea",
+      "evidence_fingerprint": "3718ea9cb845324f833422976819977f4b88e782e1169321a34adc42981ef65b",
+      "intent_fingerprint": "19a7de9538af2a2cb1721dbc146b7cdf3477b1ef66b079846c03e892c446cbad",
+      "screening_status": "not screened",
+      "explanations": [
+        "Source metadata and current preferences satisfy policy; ownership and trademark rights are not guaranteed."
+      ]
+    },
+    "brand_asset": {
+      "owner": "Documentation example only",
+      "mark": "Journey Demo Frog",
+      "tm": false
+    }
+  },
+  {
+    "asset": {
+      "discovery_id": "commons:64163635",
+      "canonical_source_id": "commons:pageid:64163635",
+      "source_page_url": "https://commons.wikimedia.org/w/index.php?curid=64163635",
+      "media_url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Common_frog_%2815833070000%29.jpg",
+      "thumbnail_url": null,
+      "provider": "wikimedia",
+      "source": "wikimedia",
+      "title": "Common frog (15833070000).jpg",
+      "creator": "Rob Mitchell",
+      "declared_license_uri": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "normalized_license_uri": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_code": "cc0",
+      "license_version": "1.0",
+      "width": 2816,
+      "height": 2112,
+      "attribution": null,
+      "indexed_on": "2017-11-18T20:09:09Z",
+      "restrictions": [],
+      "warnings": []
+    },
+    "source_sha256": "5a1305f009f7ba119cd7d5bf40bcd8b6025ce5c6b5bef0423fb4b2866c85535f",
+    "provider_output_sha256": "9cda62a008de9affacd3ebf44b4b01df3f0f5f63f5c87e609b3d44a5a42a18ac",
+    "provider": "google",
+    "requested_model": "gemini-nano-banana-3",
+    "reported_model": "gemini-nano-banana-3",
+    "edit_prompt": "Revise this exact realistic photo of the upright tiny frog in a person's palm. Keep the same frog, orange bow tie, navy shorts, glasses, real wet mottled olive-brown frog skin and webbed fingers, and the same supporting human hand. Change the camera angle to a near frontal three-quarter portrait at the frog's eye level so we clearly see both eyes and its charming face. Zoom the camera closer, framing from the top of its head through the shorts and webbed feet when possible, with the palm and green grass still clearly visible. Make the frog eyes and face the main focus, realistic macro photography with natural depth of field. Keep the image friendly, subtly silly and photorealistic. No cartoon, CGI, human skin or teeth, text or logos.",
+    "edited_at_utc": "2026-12-21T15:50:10.102775+00:00",
+    "decision_at_edit": {
+      "status": "eligible",
+      "reason_codes": [
+        "ELIGIBLE"
+      ],
+      "obligations": [
+        "PRESERVE_PROVENANCE"
+      ],
+      "policy_version": "0.4.1",
+      "policy_sha256": "45afb461eb49426226c5fc8080595b50140cac73d83a593457d1037220f5bdfc",
+      "asset_fingerprint": "17b4f5771538c50d922e1899403cdd12008761c2782db5c72e7d266aaba479ea",
+      "evidence_fingerprint": "3aa6c3e4c4edf80c7fe72ffb5774d7da4fc468ffd43d29577777e5ce7dde0fe0",
+      "intent_fingerprint": "19a7de9538af2a2cb1721dbc146b7cdf3477b1ef66b079846c03e892c446cbad",
+      "screening_status": "not screened",
+      "explanations": [
+        "Source metadata and current preferences satisfy policy; ownership and trademark rights are not guaranteed."
+      ]
+    },
+    "decision_at_export": {
+      "status": "eligible",
+      "reason_codes": [
+        "ELIGIBLE"
+      ],
+      "obligations": [
+        "PRESERVE_PROVENANCE"
+      ],
+      "policy_version": "0.4.1",
+      "policy_sha256": "45afb461eb49426226c5fc8080595b50140cac73d83a593457d1037220f5bdfc",
+      "asset_fingerprint": "17b4f5771538c50d922e1899403cdd12008761c2782db5c72e7d266aaba479ea",
+      "evidence_fingerprint": "9491f151b20f8d318503d052f4d37371cd3c8f21e12b9057f0d4e65f713cec90",
+      "intent_fingerprint": "19a7de9538af2a2cb1721dbc146b7cdf3477b1ef66b079846c03e892c446cbad",
+      "screening_status": "not screened",
+      "explanations": [
+        "Source metadata and current preferences satisfy policy; ownership and trademark rights are not guaranteed."
+      ]
+    },
+    "brand_asset": {
+      "owner": "Documentation example only",
+      "mark": "Journey Demo Frog 01 Refined",
+      "tm": false
+    },
+    "previous_image_sha256": "9eed4b04ffd7fd201083489bf18e7b1ed298c575fb33de2176c3560f6376160d"
+  },
+  {
+    "asset": {
+      "discovery_id": "commons:64163635",
+      "canonical_source_id": "commons:pageid:64163635",
+      "source_page_url": "https://commons.wikimedia.org/w/index.php?curid=64163635",
+      "media_url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Common_frog_%2815833070000%29.jpg",
+      "thumbnail_url": null,
+      "provider": "wikimedia",
+      "source": "wikimedia",
+      "title": "Common frog (15833070000).jpg",
+      "creator": "Rob Mitchell",
+      "declared_license_uri": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "normalized_license_uri": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_code": "cc0",
+      "license_version": "1.0",
+      "width": 2816,
+      "height": 2112,
+      "attribution": null,
+      "indexed_on": "2017-11-18T20:09:09Z",
+      "restrictions": [],
+      "warnings": []
+    },
+    "source_sha256": "5a1305f009f7ba119cd7d5bf40bcd8b6025ce5c6b5bef0423fb4b2866c85535f",
+    "provider_output_sha256": "f5d778d044e17d8516be2046b36097e299347823e36179512293c2fda1c37610",
+    "provider": "google",
+    "requested_model": "gemini-nano-banana-3",
+    "reported_model": "gemini-nano-banana-3",
+    "edit_prompt": "Edit only the existing round spectacles. Darken both thin metal frames to charcoal black and give the existing lenses a subtle smoky gray tint, still allowing the natural frog eyes to be seen. Preserve the exact shape, position, dimensions and reflections of the glasses. Keep every other visual detail unchanged: identical frog face, skin and anatomy, palm, grass, camera position, crop, photorealism, lighting, bow tie, shorts, expression and stance. No other changes.",
+    "edited_at_utc": "2026-12-21T18:07:40.653818+00:00",
+    "decision_at_edit": {
+      "status": "eligible",
+      "reason_codes": [
+        "ELIGIBLE"
+      ],
+      "obligations": [
+        "PRESERVE_PROVENANCE"
+      ],
+      "policy_version": "0.4.1",
+      "policy_sha256": "45afb461eb49426226c5fc8080595b50140cac73d83a593457d1037220f5bdfc",
+      "asset_fingerprint": "17b4f5771538c50d922e1899403cdd12008761c2782db5c72e7d266aaba479ea",
+      "evidence_fingerprint": "f9b4b3d3b07b89b1b5b30dcdb19074bc7be1239dafee41925938dd93e3a53407",
+      "intent_fingerprint": "19a7de9538af2a2cb1721dbc146b7cdf3477b1ef66b079846c03e892c446cbad",
+      "screening_status": "not screened",
+      "explanations": [
+        "Source metadata and current preferences satisfy policy; ownership and trademark rights are not guaranteed."
+      ]
+    },
+    "decision_at_export": {
+      "status": "eligible",
+      "reason_codes": [
+        "ELIGIBLE"
+      ],
+      "obligations": [
+        "PRESERVE_PROVENANCE"
+      ],
+      "policy_version": "0.4.1",
+      "policy_sha256": "45afb461eb49426226c5fc8080595b50140cac73d83a593457d1037220f5bdfc",
+      "asset_fingerprint": "17b4f5771538c50d922e1899403cdd12008761c2782db5c72e7d266aaba479ea",
+      "evidence_fingerprint": "1968cafd5b44c05640a02e4213169d609e963e0c02b0460bbed5762d6773a4bc",
+      "intent_fingerprint": "19a7de9538af2a2cb1721dbc146b7cdf3477b1ef66b079846c03e892c446cbad",
+      "screening_status": "not screened",
+      "explanations": [
+        "Source metadata and current preferences satisfy policy; ownership and trademark rights are not guaranteed."
+      ]
+    },
+    "brand_asset": {
+      "owner": "Documentation example only",
+      "mark": "Journey Demo Frog 01 Dark Specs",
+      "tm": false
+    },
+    "previous_image_sha256": "9cda62a008de9affacd3ebf44b4b01df3f0f5f63f5c87e609b3d44a5a42a18ac"
+  }
+]
