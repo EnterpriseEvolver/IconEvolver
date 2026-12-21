@@ -1,0 +1,27 @@
+{
+  "01-live-formatted-source.jpg": {
+    "description": "Live Pinecone retrieval, source section headings, URL and Step 2 bullet; 11 pt body.",
+    "bytes": 236066,
+    "sha256": "76f0616e0e91b74202aff5871201e2e7f7174c7edc86cb5d0c1643118c673dd9"
+  },
+  "02-live-step-formatting.jpg": {
+    "description": "Live retrieval of filing process; Step 4 rendered as an indented bullet.",
+    "bytes": 230245,
+    "sha256": "e59b625dceb5a83b3846cbb0eb3c96f51fbf9674ec68b7e0d420d20e1311607a"
+  },
+  "03-live-step-one.jpg": {
+    "description": "Live retrieval of Step 1; restored paragraphs and source hyperlink.",
+    "bytes": 223655,
+    "sha256": "c199ca16c843ecc08b61f523c79372c63742d34223621d8a214bfd4e1c763a5d"
+  },
+  "04-replayed-google-formatted.jpg": {
+    "description": "Recorded Google answer Q06 replayed in actual updated UI; bold labels, bullets, grouped citation links preserved; no live generation.",
+    "bytes": 193390,
+    "sha256": "8428aa7e6a0f75b95a623b08f6bb040de31bdabecf7f7ea2fe3e2e90acc20cec"
+  },
+  "05-replayed-citation-navigation.jpg": {
+    "description": "After clicking the number 2 in the replayed answer, the UI navigated to matching Source [2].",
+    "bytes": 223891,
+    "sha256": "227d276ea160c1754be28546c7a6e0b7cd8e7e49cba6f2b09b93a07cc25cff1e"
+  }
+}

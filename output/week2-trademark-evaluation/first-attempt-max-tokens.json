@@ -1,0 +1,72 @@
+[
+  {
+    "id": "Q01",
+    "type": "direct",
+    "question": "Why might a trademark office refuse a name that sounds similar to another company’s name?",
+    "expected_sources": [
+      "likelihood-confusion"
+    ],
+    "rubric": "Identify likelihood of confusion, similarity in sound, and related goods/services.",
+    "timestamp_utc": "2026-12-21T00:56:05.371540+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 1.344,
+    "hits": [
+      {
+        "_id": "c98099a990af7bd6-000000",
+        "_score": 0.61682963,
+        "source_url": "https://www.uspto.gov/trademarks/search/likelihood-confusion",
+        "retrieved_at": "2026-12-21T00:39:16.702585+00:00",
+        "chunk_text": "Likelihood of confusion Your trademark is how customers recognize your goods or services in the marketplace and distinguish your goods or services from your competitors. If your trademark is confusingly similar to another trademark and the goods and services are related, consumers are likely to mistakenly believe these goods or services come from the same source. This is known as a likelihood of confusion, and it’s the most common reason for refusing registration. The best way to avoid a likelihood of confusion refusal is to conduct a comprehensive clearance search and understand how to correctly assess your results before submitting your application. Similarity of trademarks Trademarks don’t have to be identical to be confusingly similar. Instead, they could just be similar in sound, appearance, or meaning, or could create a similar commercial impression. Here are examples of trademarks that were found to be confusingly similar. Sound These trademarks are confusingly similar because they could be pronounced the same way, even though they’re spelled differently. Appearance These trademarks are confusingly similar in appearance, even though the one on the left uses standard characters and the one on the right uses a stylized font. Using standard characters protects the wording itself, regardless of how it is displayed. Commercial impression These trademarks are confusingly similar because they convey the same overall visual commercial impression. This is because they include the same dominant design element, even though one includes words with the design. Related goods and services Even if we determine that two trademarks are confusingly similar, determining whether there is a likelihood between them also depends on whether the goods or services associated with each trademark are related. This is how identical trademarks"
+      },
+      {
+        "_id": "cdb4b8b589b76681-000000",
+        "_score": 0.5232872,
+        "source_url": "https://www.uspto.gov/trademarks/basics/why-search-similar-trademarks",
+        "retrieved_at": "2026-12-21T00:39:16.099864+00:00",
+        "chunk_text": "Why search for similar trademarks? One of the most common reasons applications are rejected is because the applied-for trademark is too similar to an already registered one and there’s a likelihood of confusion. This means customers are likely to think your goods or services come from the same source as another party’s goods or services. Before you apply to register a trademark, conduct a clearance search to see if someone else already registered that trademark or a similar one. A comprehensive clearance search typically involves searching our trademark database of federally registered and applied-for trademarks, state trademark databases, and the internet. Although the trademark examining attorney assigned to your application will also conduct a search, they will only determine whether there are conflicting trademarks in our federal database. It's your responsibility to search state trademark databases and the internet. Although it can seem overwhelming, completing these searches before you file can help you avoid costly and time-consuming issues with your trademark application. Learn more about how to search our trademark database. Search trademark database"
+      },
+      {
+        "_id": "c98099a990af7bd6-000480",
+        "_score": 0.4683149,
+        "source_url": "https://www.uspto.gov/trademarks/search/likelihood-confusion",
+        "retrieved_at": "2026-12-21T00:39:16.702585+00:00",
+        "chunk_text": "are commonly used with yours? For example, peanut butter and jelly, bread and butter, shoes and socks. What other goods or services are typically advertised with yours? For example, barbecue grills and bags of charcoal. Your answers will result in goods and services that travel in “similar channels of trade,” which means that they are related to yours. If there is a likelihood of confusion The assigned USPTO examining attorney will search the federal database for conflicting trademarks (registered or pending) when they examine your application regardless of whether you completed a comprehensive clearance search before filing the application. The examining attorney will issue a refusal to register your trademark if they determine there is a likelihood of confusion between your trademark for the specified goods or services and a registered trademark for related goods or services. If there is a likelihood of confusion between your trademark and one in a pending application for related goods and services with a filing date earlier than yours, the examining attorney will advise you that registration may be refused if that trademark registers. For information on responding to a likelihood of confusion refusal, see our responding to office actions page."
+      },
+      {
+        "_id": "04f2677c2f42a456-000000",
+        "_score": 0.46670574,
+        "source_url": "https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks",
+        "retrieved_at": "2026-12-21T00:39:17.216546+00:00",
+        "chunk_text": "Comprehensive clearance search for similar trademarks A comprehensive clearance search means checking a variety of resources to determine whether your trademark conflicts with other existing trademarks. You should search for trademarks that are confusingly similar to yours when used with goods and services that are the same as or related to yours. Doing this can help you avoid costly and time-consuming issues, such as: A refusal to register based on a likelihood of confusion with a registered trademark for goods or services related to yours An opposition proceeding to prevent registration of your United States Patent and Trademark Office (USPTO)-approved trademark or a cancellation proceeding against your trademark registration A trademark infringement lawsuit We strongly recommend you search for federally registered and pending trademarks that may conflict with yours before filing your federal trademark application. You can use our free resources to do so, which can help you avoid a likelihood of confusion refusal during the application process. We also recommend you search for common-law use of the trademark by others. Common-law rights are based solely on someone using their trademark in commerce within the United States with specific goods or services and may affect the rights provided by your federal registration if the common-law use was earlier than the use supporting your registration. Therefore, we encourage you to search the internet for third-party references to your trademark (and similar trademarks) used with goods or services that are related to your goods or services. A comprehensive clearance search includes: The USPTO trademark search system of federally registered and pending trademarks Trademark Official Gazette (TMOG): A USPTO weekly publication that includes Principal Register trademarks that received preliminary approval for registration U.S."
+      },
+      {
+        "_id": "c793959ffab6d594-000480",
+        "_score": 0.42793304,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "similar to yours and used on related goods and services. You can search for similar trademarks in the USPTO database and learn more about common problems in applications before you apply. How difficult it'll be to protect your trademark based on its legal strength. Read more information on our strong trademarks page. It's important to remember that we only register trademarks. You, as the owner, are solely responsible for enforcement. Once you've selected a strong trademark, you'll need to identify: Whether your trademark format is a standard character mark, a stylized/design mark (also called a \"special form\" mark), or a sound mark The goods and services you're using or will use with your trademark Your application filing basis Trademark attorney If you're foreign-domiciled, you must have an attorney who is licensed to practice law in the United States. If you live in the United States or its territories, you aren't required to have an attorney. However, we strongly encourage you to hire a U.S.-licensed attorney who specializes in trademark law to guide you through the application process. See more information about hiring an attorney. Step 3 Anchor Step 3: Prepare and submit your application Show popup How do I file a trademark application? How do I file a trademark application? File your application in Trademark Center To access Trademark Center, you need to log in to a USPTO.gov account with two-step authentication. Learn how to create a USPTO.gov account. For more information about the application filing fee, additional fees, and our refund policy, see our trademark fee information page. Monitoring your application status Throughout the entire process, you're responsible for monitoring the progress of your application and ensuring you meet"
+      }
+    ],
+    "hit_at_5": true,
+    "all_expected_sources_retrieved": true,
+    "status": "error",
+    "error_type": "ValueError",
+    "model_called": true,
+    "generation_seconds": 5.344,
+    "elapsed_seconds": 6.688,
+    "raw_model_content": [],
+    "usage_metadata": {
+      "input_tokens": 1634,
+      "output_tokens": 1024,
+      "total_tokens": 2658,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 1024
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "MAX_TOKENS"
+  }
+]

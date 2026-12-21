@@ -1,0 +1,50 @@
+{
+  "output/pdf/IconEvolver-Week2-RAG-Evaluation.pdf": {
+    "sha256": "0cbe88dc9ed1609a00b40f3769db1da754f7ae3f7c41533f8fdadafac393dc06",
+    "bytes": 330871
+  },
+  "output/week2-trademark-evaluation/build_report.py": {
+    "sha256": "6252e4651029942658f9e7462ead81f6960a78564a6b9bea5c8fbce23b422609",
+    "bytes": 11908
+  },
+  "output/week2-trademark-evaluation/evaluation-summary.csv": {
+    "sha256": "fe733d17ffb152d87df2fe15afc580c257f98fa47a2305bd366999c14c1a3fdb",
+    "bytes": 4278
+  },
+  "output/week2-trademark-evaluation/first-attempt-max-tokens.json": {
+    "sha256": "546affb79a060d2304b61df596b5e9178acdc16c3e5dce74926a5aae47f507c0",
+    "bytes": 10422
+  },
+  "output/week2-trademark-evaluation/full-answers-and-review.md": {
+    "sha256": "fce160abd66423869afa101d31736ee17599097d63b8fe55a7b78d6b9b54f291",
+    "bytes": 36672
+  },
+  "output/week2-trademark-evaluation/live-desktop-google-answer.jpg": {
+    "sha256": "c2a86eeb012c38fbbd43bd5b454c481a0667b94432cbb8e2199977fcf3949ab7",
+    "bytes": 254838
+  },
+  "output/week2-trademark-evaluation/live-results.json": {
+    "sha256": "90f935cc6d9fc9df2baac39c4212e8e50bbb46014801f7872151820df8b6c12f",
+    "bytes": 193293
+  },
+  "output/week2-trademark-evaluation/metrics.json": {
+    "sha256": "4a555523ffd46cd262fe8d15a503dea86055463125160e4739f1d2b3d69509cf",
+    "bytes": 737
+  },
+  "output/week2-trademark-evaluation/questions.json": {
+    "sha256": "92437174f6057cb7dd6c390828b293751eebcc076f03fb157942ec4b8dca8f35",
+    "bytes": 4107
+  },
+  "output/week2-trademark-evaluation/reviewer-assessment.json": {
+    "sha256": "9495a7c2b4138ffb8974e237636210bfd9574e3d1c217c94a2c089990198dad7",
+    "bytes": 5798
+  },
+  "output/week2-trademark-evaluation/run_evaluation.py": {
+    "sha256": "9cd20e796574ac56b86fd7c5dcc8bed671e9a3f79200f48379e67172c1da9147",
+    "bytes": 4275
+  },
+  "output/week2-trademark-evaluation/transport-failure-q05.json": {
+    "sha256": "ed00e5c7c6f9436c844e4780bf1df420613c9815d26fbc0b65eab4042313e4fe",
+    "bytes": 11079
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "completed": 15,
+  "citation_valid": 15,
+  "hit_at_5": 11,
+  "answerable_questions": 11,
+  "multi_source_full_coverage": 3,
+  "multi_source_questions": 3,
+  "claim_groups_supported": 64,
+  "claim_groups_total": 65,
+  "faithfulness_percent": 98.5,
+  "quality_pass": 13,
+  "quality_partial": 2,
+  "unsupported_abstentions": 2,
+  "p50_seconds": 7.219,
+  "p95_seconds": 12.422,
+  "under_10_seconds": 13,
+  "input_tokens_final": 27856,
+  "output_tokens_final": 17946,
+  "initial_model_attempts_without_visible_answer": 2,
+  "additional_desktop_live_example": 1,
+  "model": "gemini-4-hydrogen",
+  "settings": "Q01-Q04 provider-default thinking; Q05-Q15 low thinking; all successful responses 4096 max output tokens"
+}

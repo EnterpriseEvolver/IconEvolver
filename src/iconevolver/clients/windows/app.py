@@ -304,6 +304,7 @@ class AdvisorApp:
             self.filter_button.bind(event, self._hide_filter_tip, add="+")
         self.license_url_button = ttk.Button(tools, text="Test license by URL...", command=self.test_url)
         self.license_url_button.pack(side="right")
+        ttk.Button(tools, text="Trademark Advisor...", command=self.open_trademark_advisor).pack(side="right", padx=4)
         self.result_label = ttk.Label(tools, textvariable=self.result_message, width=1)
         self.result_label.pack(side="left", fill="x", expand=True, padx=(0, 8))
         self.result_label.bind("<Configure>", lambda event: self.result_label.configure(wraplength=event.width))
@@ -488,6 +489,10 @@ class AdvisorApp:
         if not self.busy and not self.editing_active:
             from iconevolver.clients.windows.license_url import LicenseDialog
             self.license_dialog = LicenseDialog(self)
+
+    def open_trademark_advisor(self):
+        from iconevolver.clients.windows.trademark_window import TrademarkDialog
+        TrademarkDialog(self)
 
     def open_license_file(self, results):
         self._reset_search()

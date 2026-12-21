@@ -1,0 +1,1174 @@
+[
+  {
+    "id": "Q01",
+    "type": "direct",
+    "question": "Why might a trademark office refuse a name that sounds similar to another company’s name?",
+    "expected_sources": [
+      "likelihood-confusion"
+    ],
+    "rubric": "Identify likelihood of confusion, similarity in sound, and related goods/services.",
+    "timestamp_utc": "2026-12-21T00:57:14.342302+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 1.563,
+    "hits": [
+      {
+        "_id": "c98099a990af7bd6-000000",
+        "_score": 0.61682963,
+        "source_url": "https://www.uspto.gov/trademarks/search/likelihood-confusion",
+        "retrieved_at": "2026-12-21T00:39:16.702585+00:00",
+        "chunk_text": "Likelihood of confusion Your trademark is how customers recognize your goods or services in the marketplace and distinguish your goods or services from your competitors. If your trademark is confusingly similar to another trademark and the goods and services are related, consumers are likely to mistakenly believe these goods or services come from the same source. This is known as a likelihood of confusion, and it’s the most common reason for refusing registration. The best way to avoid a likelihood of confusion refusal is to conduct a comprehensive clearance search and understand how to correctly assess your results before submitting your application. Similarity of trademarks Trademarks don’t have to be identical to be confusingly similar. Instead, they could just be similar in sound, appearance, or meaning, or could create a similar commercial impression. Here are examples of trademarks that were found to be confusingly similar. Sound These trademarks are confusingly similar because they could be pronounced the same way, even though they’re spelled differently. Appearance These trademarks are confusingly similar in appearance, even though the one on the left uses standard characters and the one on the right uses a stylized font. Using standard characters protects the wording itself, regardless of how it is displayed. Commercial impression These trademarks are confusingly similar because they convey the same overall visual commercial impression. This is because they include the same dominant design element, even though one includes words with the design. Related goods and services Even if we determine that two trademarks are confusingly similar, determining whether there is a likelihood between them also depends on whether the goods or services associated with each trademark are related. This is how identical trademarks"
+      },
+      {
+        "_id": "cdb4b8b589b76681-000000",
+        "_score": 0.5232872,
+        "source_url": "https://www.uspto.gov/trademarks/basics/why-search-similar-trademarks",
+        "retrieved_at": "2026-12-21T00:39:16.099864+00:00",
+        "chunk_text": "Why search for similar trademarks? One of the most common reasons applications are rejected is because the applied-for trademark is too similar to an already registered one and there’s a likelihood of confusion. This means customers are likely to think your goods or services come from the same source as another party’s goods or services. Before you apply to register a trademark, conduct a clearance search to see if someone else already registered that trademark or a similar one. A comprehensive clearance search typically involves searching our trademark database of federally registered and applied-for trademarks, state trademark databases, and the internet. Although the trademark examining attorney assigned to your application will also conduct a search, they will only determine whether there are conflicting trademarks in our federal database. It's your responsibility to search state trademark databases and the internet. Although it can seem overwhelming, completing these searches before you file can help you avoid costly and time-consuming issues with your trademark application. Learn more about how to search our trademark database. Search trademark database"
+      },
+      {
+        "_id": "c98099a990af7bd6-000480",
+        "_score": 0.4683149,
+        "source_url": "https://www.uspto.gov/trademarks/search/likelihood-confusion",
+        "retrieved_at": "2026-12-21T00:39:16.702585+00:00",
+        "chunk_text": "are commonly used with yours? For example, peanut butter and jelly, bread and butter, shoes and socks. What other goods or services are typically advertised with yours? For example, barbecue grills and bags of charcoal. Your answers will result in goods and services that travel in “similar channels of trade,” which means that they are related to yours. If there is a likelihood of confusion The assigned USPTO examining attorney will search the federal database for conflicting trademarks (registered or pending) when they examine your application regardless of whether you completed a comprehensive clearance search before filing the application. The examining attorney will issue a refusal to register your trademark if they determine there is a likelihood of confusion between your trademark for the specified goods or services and a registered trademark for related goods or services. If there is a likelihood of confusion between your trademark and one in a pending application for related goods and services with a filing date earlier than yours, the examining attorney will advise you that registration may be refused if that trademark registers. For information on responding to a likelihood of confusion refusal, see our responding to office actions page."
+      },
+      {
+        "_id": "04f2677c2f42a456-000000",
+        "_score": 0.46670574,
+        "source_url": "https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks",
+        "retrieved_at": "2026-12-21T00:39:17.216546+00:00",
+        "chunk_text": "Comprehensive clearance search for similar trademarks A comprehensive clearance search means checking a variety of resources to determine whether your trademark conflicts with other existing trademarks. You should search for trademarks that are confusingly similar to yours when used with goods and services that are the same as or related to yours. Doing this can help you avoid costly and time-consuming issues, such as: A refusal to register based on a likelihood of confusion with a registered trademark for goods or services related to yours An opposition proceeding to prevent registration of your United States Patent and Trademark Office (USPTO)-approved trademark or a cancellation proceeding against your trademark registration A trademark infringement lawsuit We strongly recommend you search for federally registered and pending trademarks that may conflict with yours before filing your federal trademark application. You can use our free resources to do so, which can help you avoid a likelihood of confusion refusal during the application process. We also recommend you search for common-law use of the trademark by others. Common-law rights are based solely on someone using their trademark in commerce within the United States with specific goods or services and may affect the rights provided by your federal registration if the common-law use was earlier than the use supporting your registration. Therefore, we encourage you to search the internet for third-party references to your trademark (and similar trademarks) used with goods or services that are related to your goods or services. A comprehensive clearance search includes: The USPTO trademark search system of federally registered and pending trademarks Trademark Official Gazette (TMOG): A USPTO weekly publication that includes Principal Register trademarks that received preliminary approval for registration U.S."
+      },
+      {
+        "_id": "c793959ffab6d594-000480",
+        "_score": 0.42793304,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "similar to yours and used on related goods and services. You can search for similar trademarks in the USPTO database and learn more about common problems in applications before you apply. How difficult it'll be to protect your trademark based on its legal strength. Read more information on our strong trademarks page. It's important to remember that we only register trademarks. You, as the owner, are solely responsible for enforcement. Once you've selected a strong trademark, you'll need to identify: Whether your trademark format is a standard character mark, a stylized/design mark (also called a \"special form\" mark), or a sound mark The goods and services you're using or will use with your trademark Your application filing basis Trademark attorney If you're foreign-domiciled, you must have an attorney who is licensed to practice law in the United States. If you live in the United States or its territories, you aren't required to have an attorney. However, we strongly encourage you to hire a U.S.-licensed attorney who specializes in trademark law to guide you through the application process. See more information about hiring an attorney. Step 3 Anchor Step 3: Prepare and submit your application Show popup How do I file a trademark application? How do I file a trademark application? File your application in Trademark Center To access Trademark Center, you need to log in to a USPTO.gov account with two-step authentication. Learn how to create a USPTO.gov account. For more information about the application filing fee, additional fees, and our refund policy, see our trademark fee information page. Monitoring your application status Throughout the entire process, you're responsible for monitoring the progress of your application and ensuring you meet"
+      }
+    ],
+    "hit_at_5": true,
+    "all_expected_sources_retrieved": true,
+    "status": "answered",
+    "model_called": true,
+    "generation_seconds": 9.234,
+    "elapsed_seconds": 10.797,
+    "usage_metadata": {
+      "input_tokens": 1647,
+      "output_tokens": 1952,
+      "total_tokens": 3599,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 1728
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "STOP",
+    "raw_model_text": "A trademark office may refuse registration due to a \"likelihood of confusion,\" which is the most common reason for refusing a trademark application [1, 2]. Trademarks do not have to be identical to be confusingly similar; they can simply be similar in sound, such as marks that could be pronounced the same way despite being spelled differently [1]. \n\nHowever, similarity in sound alone does not determine a refusal [1]. Likelihood of confusion also depends on whether the goods or services associated with each trademark are related [1]. When a trademark is confusingly similar to an existing mark and the goods or services are related, consumers are likely to mistakenly believe they come from the same source [1, 2]. During review, the examining attorney searches the federal database and will issue a refusal if they find a likelihood of confusion with a registered trademark for related goods or services [3]. \n\nAssessing current clearance for any specific mark requires separate research, such as conducting a comprehensive clearance search of federal and state trademark databases as well as the internet for third-party and common-law uses [2, 4].",
+    "original_app_status": "error",
+    "original_error_type": "ValueError",
+    "response_reprocessed_offline": true,
+    "answer": "A trademark office may refuse registration due to a \"likelihood of confusion,\" which is the most common reason for refusing a trademark application [1, 2]. Trademarks do not have to be identical to be confusingly similar; they can simply be similar in sound, such as marks that could be pronounced the same way despite being spelled differently [1]. \n\nHowever, similarity in sound alone does not determine a refusal [1]. Likelihood of confusion also depends on whether the goods or services associated with each trademark are related [1]. When a trademark is confusingly similar to an existing mark and the goods or services are related, consumers are likely to mistakenly believe they come from the same source [1, 2]. During review, the examining attorney searches the federal database and will issue a refusal if they find a likelihood of confusion with a registered trademark for related goods or services [3]. \n\nAssessing current clearance for any specific mark requires separate research, such as conducting a comprehensive clearance search of federal and state trademark databases as well as the internet for third-party and common-law uses [2, 4].",
+    "citations": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "valid_citations": true
+  },
+  {
+    "id": "Q02",
+    "type": "direct",
+    "question": "Which places should I search before filing a US trademark application?",
+    "expected_sources": [
+      "comprehensive-clearance-search-similar-trademarks"
+    ],
+    "rubric": "Describe federal trademark records, state sources and the internet/common-law uses.",
+    "timestamp_utc": "2026-12-21T00:58:33.314970+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 2.829,
+    "hits": [
+      {
+        "_id": "04f2677c2f42a456-000240",
+        "_score": 0.5906141,
+        "source_url": "https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks",
+        "retrieved_at": "2026-12-21T00:39:17.216546+00:00",
+        "chunk_text": "your goods or services. A comprehensive clearance search includes: The USPTO trademark search system of federally registered and pending trademarks Trademark Official Gazette (TMOG): A USPTO weekly publication that includes Principal Register trademarks that received preliminary approval for registration U.S. state trademark and business registries: The USPTO page for links to trademark registration information for the 50 states, as well as Washington, D.C., and Puerto Rico Domain name registries: The Internet Corporation for Assigned Names and Numbers page for domain name registrants Madrid Monitor: The database of international trademark registrations processed in the Madrid System Global Brand Database: The World Intellectual Property Organization’s search engine for trademarks from national and international sources EUIPO: The landing page for the European Union Intellectual Property Office’s (EUIPO) TMview, a database of trademark applications and registered trademarks from all EU national IP offices, the EUIPO, and several international partner offices outside the EU Internet: Check multiple search engines to look for goods and services that may conflict with yours A comprehensive clearance search can feel overwhelming. At a minimum, be sure to check our database and the TMOG for federal applications and registrations, and also search the internet for common-law use. For a more in-depth search, you may choose to use a trademark screening service or work with an experienced U.S.-licensed attorney. An attorney can provide a clearance search and interpret the search results as well as advise you on how to apply for federal trademark registration. DISCLAIMER: References to particular trademarks, service marks, certification marks, products, services, companies, or organizations appearing on this page are for illustrative and educational purposes only and do not constitute or imply endorsement by the U.S. government, the"
+      },
+      {
+        "_id": "cdb4b8b589b76681-000000",
+        "_score": 0.5843721,
+        "source_url": "https://www.uspto.gov/trademarks/basics/why-search-similar-trademarks",
+        "retrieved_at": "2026-12-21T00:39:16.099864+00:00",
+        "chunk_text": "Why search for similar trademarks? One of the most common reasons applications are rejected is because the applied-for trademark is too similar to an already registered one and there’s a likelihood of confusion. This means customers are likely to think your goods or services come from the same source as another party’s goods or services. Before you apply to register a trademark, conduct a clearance search to see if someone else already registered that trademark or a similar one. A comprehensive clearance search typically involves searching our trademark database of federally registered and applied-for trademarks, state trademark databases, and the internet. Although the trademark examining attorney assigned to your application will also conduct a search, they will only determine whether there are conflicting trademarks in our federal database. It's your responsibility to search state trademark databases and the internet. Although it can seem overwhelming, completing these searches before you file can help you avoid costly and time-consuming issues with your trademark application. Learn more about how to search our trademark database. Search trademark database"
+      },
+      {
+        "_id": "04f2677c2f42a456-000000",
+        "_score": 0.58357465,
+        "source_url": "https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks",
+        "retrieved_at": "2026-12-21T00:39:17.216546+00:00",
+        "chunk_text": "Comprehensive clearance search for similar trademarks A comprehensive clearance search means checking a variety of resources to determine whether your trademark conflicts with other existing trademarks. You should search for trademarks that are confusingly similar to yours when used with goods and services that are the same as or related to yours. Doing this can help you avoid costly and time-consuming issues, such as: A refusal to register based on a likelihood of confusion with a registered trademark for goods or services related to yours An opposition proceeding to prevent registration of your United States Patent and Trademark Office (USPTO)-approved trademark or a cancellation proceeding against your trademark registration A trademark infringement lawsuit We strongly recommend you search for federally registered and pending trademarks that may conflict with yours before filing your federal trademark application. You can use our free resources to do so, which can help you avoid a likelihood of confusion refusal during the application process. We also recommend you search for common-law use of the trademark by others. Common-law rights are based solely on someone using their trademark in commerce within the United States with specific goods or services and may affect the rights provided by your federal registration if the common-law use was earlier than the use supporting your registration. Therefore, we encourage you to search the internet for third-party references to your trademark (and similar trademarks) used with goods or services that are related to your goods or services. A comprehensive clearance search includes: The USPTO trademark search system of federally registered and pending trademarks Trademark Official Gazette (TMOG): A USPTO weekly publication that includes Principal Register trademarks that received preliminary approval for registration U.S."
+      },
+      {
+        "_id": "c793959ffab6d594-000480",
+        "_score": 0.54689527,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "similar to yours and used on related goods and services. You can search for similar trademarks in the USPTO database and learn more about common problems in applications before you apply. How difficult it'll be to protect your trademark based on its legal strength. Read more information on our strong trademarks page. It's important to remember that we only register trademarks. You, as the owner, are solely responsible for enforcement. Once you've selected a strong trademark, you'll need to identify: Whether your trademark format is a standard character mark, a stylized/design mark (also called a \"special form\" mark), or a sound mark The goods and services you're using or will use with your trademark Your application filing basis Trademark attorney If you're foreign-domiciled, you must have an attorney who is licensed to practice law in the United States. If you live in the United States or its territories, you aren't required to have an attorney. However, we strongly encourage you to hire a U.S.-licensed attorney who specializes in trademark law to guide you through the application process. See more information about hiring an attorney. Step 3 Anchor Step 3: Prepare and submit your application Show popup How do I file a trademark application? How do I file a trademark application? File your application in Trademark Center To access Trademark Center, you need to log in to a USPTO.gov account with two-step authentication. Learn how to create a USPTO.gov account. For more information about the application filing fee, additional fees, and our refund policy, see our trademark fee information page. Monitoring your application status Throughout the entire process, you're responsible for monitoring the progress of your application and ensuring you meet"
+      },
+      {
+        "_id": "c98099a990af7bd6-000480",
+        "_score": 0.4945259,
+        "source_url": "https://www.uspto.gov/trademarks/search/likelihood-confusion",
+        "retrieved_at": "2026-12-21T00:39:16.702585+00:00",
+        "chunk_text": "are commonly used with yours? For example, peanut butter and jelly, bread and butter, shoes and socks. What other goods or services are typically advertised with yours? For example, barbecue grills and bags of charcoal. Your answers will result in goods and services that travel in “similar channels of trade,” which means that they are related to yours. If there is a likelihood of confusion The assigned USPTO examining attorney will search the federal database for conflicting trademarks (registered or pending) when they examine your application regardless of whether you completed a comprehensive clearance search before filing the application. The examining attorney will issue a refusal to register your trademark if they determine there is a likelihood of confusion between your trademark for the specified goods or services and a registered trademark for related goods or services. If there is a likelihood of confusion between your trademark and one in a pending application for related goods and services with a filing date earlier than yours, the examining attorney will advise you that registration may be refused if that trademark registers. For information on responding to a likelihood of confusion refusal, see our responding to office actions page."
+      }
+    ],
+    "hit_at_5": true,
+    "all_expected_sources_retrieved": true,
+    "answer": "Before filing a U.S. trademark application, a comprehensive clearance search includes checking these resources [1], [3]:\n\n- **USPTO trademark search system** for federally registered and pending trademarks [1], [3].\n- **Trademark Official Gazette (TMOG)**, a weekly USPTO publication of Principal Register marks that received preliminary approval for registration [1], [3].\n- **U.S. state trademark and business registries** (covering the 50 states, Washington, D.C., and Puerto Rico) [1], [2].\n- **Domain name registries** (via the Internet Corporation for Assigned Names and Numbers page for domain name registrants) [1].\n- **International trademark databases**: Madrid Monitor, the World Intellectual Property Organization’s Global Brand Database, and the European Union Intellectual Property Office’s TMview [1].\n- **The internet** (checking multiple search engines) for common-law use and conflicting goods or services [1], [2], [3].\n\nAt a minimum, check the USPTO database and TMOG for federal applications and registrations, and search the internet for common-law use [1]. For a more in-depth search, you may use a trademark screening service or work with an experienced U.S.-licensed attorney [1]. Note that current clearance requires separate research; this summary cannot certify availability, predict a legal outcome, or declare any mark cleared.",
+    "status": "answered",
+    "citations": [
+      1,
+      2,
+      3
+    ],
+    "valid_citations": true,
+    "model_called": true,
+    "generation_seconds": 9.593,
+    "elapsed_seconds": 12.422,
+    "raw_model_text": "Before filing a U.S. trademark application, a comprehensive clearance search includes checking these resources [1], [3]:\n\n- **USPTO trademark search system** for federally registered and pending trademarks [1], [3].\n- **Trademark Official Gazette (TMOG)**, a weekly USPTO publication of Principal Register marks that received preliminary approval for registration [1], [3].\n- **U.S. state trademark and business registries** (covering the 50 states, Washington, D.C., and Puerto Rico) [1], [2].\n- **Domain name registries** (via the Internet Corporation for Assigned Names and Numbers page for domain name registrants) [1].\n- **International trademark databases**: Madrid Monitor, the World Intellectual Property Organization’s Global Brand Database, and the European Union Intellectual Property Office’s TMview [1].\n- **The internet** (checking multiple search engines) for common-law use and conflicting goods or services [1], [2], [3].\n\nAt a minimum, check the USPTO database and TMOG for federal applications and registrations, and search the internet for common-law use [1]. For a more in-depth search, you may use a trademark screening service or work with an experienced U.S.-licensed attorney [1]. Note that current clearance requires separate research; this summary cannot certify availability, predict a legal outcome, or declare any mark cleared.",
+    "usage_metadata": {
+      "input_tokens": 1655,
+      "output_tokens": 2493,
+      "total_tokens": 4148,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 2203
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "STOP"
+  },
+  {
+    "id": "Q03",
+    "type": "direct",
+    "question": "Does registering my business name or website domain automatically give me trademark rights?",
+    "expected_sources": [
+      "trademark-process"
+    ],
+    "rubric": "Distinguish domain/business registration from source-identifying trademark use.",
+    "timestamp_utc": "2026-12-21T00:58:45.742548+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 0.985,
+    "hits": [
+      {
+        "_id": "c793959ffab6d594-000240",
+        "_score": 0.60581887,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "domain name registrar, you could later be required to surrender if it infringes on someone else's trademark rights. Similarly, using a business name doesn't necessarily qualify as trademark use, but using it as the source of goods or services might qualify it as both a business name and a trademark. Many states and local jurisdictions register business names, either as part of obtaining a certificate to do business or as an assumed name filing. For example, in a state where you will be doing business, you might file documents (typically with a state corporation or state division of corporations) to form a business entity, such as a corporation or limited liability company. Step 2 Anchor Step 2: Get ready to apply Considering your trademark Once you determine that the type of protection you need is, in fact, trademark protection, you should consider your trademark. You must do this with thought and care because not every trademark is registrable or even legally protectable. That means some trademark owners may not be able to legally stop others from using these trademarks on related goods or services. Before filing a trademark application, you should determine: Whether your trademark is registrable. Your trademark may not be registrable for a variety of reasons. For example, we'll refuse to register your trademark if it's generic or functional for your goods or services, or if someone is already claiming rights in a wording or design that is similar to yours and used on related goods and services. You can search for similar trademarks in the USPTO database and learn more about common problems in applications before you apply. How difficult it'll be to protect your trademark based"
+      },
+      {
+        "_id": "c793959ffab6d594-000000",
+        "_score": 0.6019719,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "Step 1 Anchor Step 1: Is a trademark application right for you? Trademarks, patents, copyrights, domain names, and business name registrations all differ, so it's important to learn whether a trademark is appropriate for you. A trademark typically protects brand names and logos used on goods and services. A patent protects an invention. A copyright protects an original artistic or literary work. For example, if you invent a new kind of vacuum cleaner, you'd apply for a patent to protect the invention itself. You'd apply to register a trademark to protect the brand name of the vacuum cleaner. And you might register a copyright for the TV commercial you use to market the product. A domain name is part of a web address that links to the internet protocol address (IP address) of a particular website. For example, in the web address \"https://www.uspto.gov,\" the domain name is \"uspto.gov.\" You register your domain name with an accredited domain name registrar, not through the USPTO. A domain name and a trademark differ. A trademark identifies goods or services as being from a particular source. Although using a domain name only as part of a web address doesn't qualify as source-indicating trademark use, using it prominently apart from the web address may qualify as trademark use. Registering a domain name with a domain name registrar doesn't give you any trademark rights. For example, even if you register a certain domain name with a domain name registrar, you could later be required to surrender if it infringes on someone else's trademark rights. Similarly, using a business name doesn't necessarily qualify as trademark use, but using it as the source of goods or services might"
+      },
+      {
+        "_id": "c793959ffab6d594-000480",
+        "_score": 0.4640925,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "similar to yours and used on related goods and services. You can search for similar trademarks in the USPTO database and learn more about common problems in applications before you apply. How difficult it'll be to protect your trademark based on its legal strength. Read more information on our strong trademarks page. It's important to remember that we only register trademarks. You, as the owner, are solely responsible for enforcement. Once you've selected a strong trademark, you'll need to identify: Whether your trademark format is a standard character mark, a stylized/design mark (also called a \"special form\" mark), or a sound mark The goods and services you're using or will use with your trademark Your application filing basis Trademark attorney If you're foreign-domiciled, you must have an attorney who is licensed to practice law in the United States. If you live in the United States or its territories, you aren't required to have an attorney. However, we strongly encourage you to hire a U.S.-licensed attorney who specializes in trademark law to guide you through the application process. See more information about hiring an attorney. Step 3 Anchor Step 3: Prepare and submit your application Show popup How do I file a trademark application? How do I file a trademark application? File your application in Trademark Center To access Trademark Center, you need to log in to a USPTO.gov account with two-step authentication. Learn how to create a USPTO.gov account. For more information about the application filing fee, additional fees, and our refund policy, see our trademark fee information page. Monitoring your application status Throughout the entire process, you're responsible for monitoring the progress of your application and ensuring you meet"
+      },
+      {
+        "_id": "c793959ffab6d594-001920",
+        "_score": 0.456436,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "filings will result in cancellation or expiration of the registration. If your registration is cancelled or expired, your only option is to file a new application and begin the entire process again from the very beginning. The fact that your mark was previously registered does not guarantee registration when you submit a new application. Monitoring registration status Even if your trademark registers, you should monitor the status of your registration on an annual basis. It is particularly important to check the status of your registration after you make any of the filings required to keep your registration alive including between the fifth and sixth year after the registration date and between the ninth and tenth year after the registration date. Updating your address and email address Just like the application stage, it's still critical that you maintain and update your address, including your email address. Protecting your rights You are responsible for enforcing your rights if you receive a trademark registration. While we attempt to ensure no other party receives a federal registration for an identical or similar trademark for related goods or services to yours, you're responsible for bringing any legal action to stop a party from using an infringing trademark. If you suspect that a registered trademark is being infringed upon or may be subject to future infringement, you can record the registered trademark with the U.S. Customs and Border Protection through its e-Recordation application. Last Anchor"
+      },
+      {
+        "_id": "04f2677c2f42a456-000240",
+        "_score": 0.41007102,
+        "source_url": "https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks",
+        "retrieved_at": "2026-12-21T00:39:17.216546+00:00",
+        "chunk_text": "your goods or services. A comprehensive clearance search includes: The USPTO trademark search system of federally registered and pending trademarks Trademark Official Gazette (TMOG): A USPTO weekly publication that includes Principal Register trademarks that received preliminary approval for registration U.S. state trademark and business registries: The USPTO page for links to trademark registration information for the 50 states, as well as Washington, D.C., and Puerto Rico Domain name registries: The Internet Corporation for Assigned Names and Numbers page for domain name registrants Madrid Monitor: The database of international trademark registrations processed in the Madrid System Global Brand Database: The World Intellectual Property Organization’s search engine for trademarks from national and international sources EUIPO: The landing page for the European Union Intellectual Property Office’s (EUIPO) TMview, a database of trademark applications and registered trademarks from all EU national IP offices, the EUIPO, and several international partner offices outside the EU Internet: Check multiple search engines to look for goods and services that may conflict with yours A comprehensive clearance search can feel overwhelming. At a minimum, be sure to check our database and the TMOG for federal applications and registrations, and also search the internet for common-law use. For a more in-depth search, you may choose to use a trademark screening service or work with an experienced U.S.-licensed attorney. An attorney can provide a clearance search and interpret the search results as well as advise you on how to apply for federal trademark registration. DISCLAIMER: References to particular trademarks, service marks, certification marks, products, services, companies, or organizations appearing on this page are for illustrative and educational purposes only and do not constitute or imply endorsement by the U.S. government, the"
+      }
+    ],
+    "hit_at_5": true,
+    "all_expected_sources_retrieved": true,
+    "answer": "No, registering a website domain with a domain name registrar does not give you any trademark rights [2]. Trademarks, domain names, and business name registrations all differ [2]. Even if you register a domain name, you could later be required to surrender it if it infringes on someone else's trademark rights [1], [2]. Using a domain name solely as part of a web address does not qualify as source-indicating trademark use, though using it prominently apart from the web address may qualify [2].\n\nSimilarly, while states and local jurisdictions register business names (for example, when forming a business entity or making an assumed name filing) [1], using a business name does not necessarily qualify as trademark use [1], [2]. It might qualify as both a business name and a trademark only if used as the source of goods or services [1], [2]. The supplied passages do not explicitly state more about whether business name registration itself grants automatic rights beyond noting that it differs from a trademark [2].\n\nCurrent trademark clearance requires separate research, such as conducting a comprehensive clearance search across USPTO databases, state registries, domain registries, and the internet [1], [5].",
+    "status": "answered",
+    "citations": [
+      1,
+      2,
+      5
+    ],
+    "valid_citations": true,
+    "model_called": true,
+    "generation_seconds": 7.14,
+    "elapsed_seconds": 8.125,
+    "raw_model_text": "No, registering a website domain with a domain name registrar does not give you any trademark rights [2]. Trademarks, domain names, and business name registrations all differ [2]. Even if you register a domain name, you could later be required to surrender it if it infringes on someone else's trademark rights [1], [2]. Using a domain name solely as part of a web address does not qualify as source-indicating trademark use, though using it prominently apart from the web address may qualify [2].\n\nSimilarly, while states and local jurisdictions register business names (for example, when forming a business entity or making an assumed name filing) [1], using a business name does not necessarily qualify as trademark use [1], [2]. It might qualify as both a business name and a trademark only if used as the source of goods or services [1], [2]. The supplied passages do not explicitly state more about whether business name registration itself grants automatic rights beyond noting that it differs from a trademark [2].\n\nCurrent trademark clearance requires separate research, such as conducting a comprehensive clearance search across USPTO databases, state registries, domain registries, and the internet [1], [5].",
+    "usage_metadata": {
+      "input_tokens": 1844,
+      "output_tokens": 1459,
+      "total_tokens": 3303,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 1218
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "STOP"
+  },
+  {
+    "id": "Q04",
+    "type": "direct",
+    "question": "What is the difference between a word mark and a stylized logo drawing?",
+    "expected_sources": [
+      "drawings-and-specimens",
+      "trademark-process"
+    ],
+    "rubric": "Explain standard-character wording versus special-form visual representation.",
+    "timestamp_utc": "2026-12-21T00:58:53.880621+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 1.453,
+    "hits": [
+      {
+        "_id": "e131a7ce332552ce-000000",
+        "_score": 0.39123172,
+        "source_url": "https://www.uspto.gov/trademarks/basics/drawings-and-specimens",
+        "retrieved_at": "2026-12-21T00:39:17.732180+00:00",
+        "chunk_text": "Drawings and specimens as application requirements A drawing and a specimen are not the same. A drawing shows what the trademark is. A specimen shows how you’re actually using your trademark with your goods or services. Make sure that the way your trademark appears on your specimen is appropriate based on your drawing type. Drawing type and how this affects your submission requirements Your application must include a depiction of the trademark you want to register, known as a \"drawing.\" A drawing can show your trademark in either standard characters or special form. Standard character drawings are text only with no stylization, color, or design. Special form drawings are stylized, include color, or have a design. You decide which version of your trademark goes in the drawing. The type of drawing you select affects the kind of protection you receive. If the wording is the most important part of your trademark, consider a standard character drawing. If a design element or stylization is more important, consider a special form drawing. Generally, registering a trademark in standard characters will provide the broadest protection. Learn more about the types of drawings, the protections they provide, and how their requirements differ. One trademark per application An application is limited to one trademark. If you have one trademark with multiple variations, you can only file one variation of that trademark per application. Therefore, if you want to register all the variations of your trademark, you must file a separate application for each variation. For example, if your trademark is Nike, you might file four separate applications: A standard character drawing for the term “Nike.” A special form drawing for the term “Nike” in stylized"
+      },
+      {
+        "_id": "e131a7ce332552ce-000240",
+        "_score": 0.35941565,
+        "source_url": "https://www.uspto.gov/trademarks/basics/drawings-and-specimens",
+        "retrieved_at": "2026-12-21T00:39:17.732180+00:00",
+        "chunk_text": "you must file a separate application for each variation. For example, if your trademark is Nike, you might file four separate applications: A standard character drawing for the term “Nike.” A special form drawing for the term “Nike” in stylized font. A special form drawing for the swoosh design. A special form drawing for the combined swoosh design and the term “Nike” in stylized font. It’s your choice whether to file for one or more variations of your trademark. It all depends on your particular situation and what trademark or variations of your trademark are most important to you. Small businesses without a lot of financial resources often elect to only file a standard character drawing of their trademark, since it provides broad protection for the text in any depiction or color. Larger businesses with more resources might file for every possible variation. Choose the drawing type that fits your needs and resources. Specimens as evidence of use of the trademark You must provide a specimen to register your trademark with a use-in-commerce filing basis. A specimen shows how you actually use your trademark in commerce with the goods or services you identified in your application. It’s proof of what consumers see in the marketplace. For example, to register your trademark for goods, your specimen might be a photograph showing your trademark on a label or hangtag attached to your goods. It could also be a photograph of your trademark on the packaging for your goods or on the goods themselves. Customers must directly associate your trademark with your goods. To register your trademark for services, your specimen might be a photograph of an advertisement or brochure that shows your"
+      },
+      {
+        "_id": "e131a7ce332552ce-000480",
+        "_score": 0.29399836,
+        "source_url": "https://www.uspto.gov/trademarks/basics/drawings-and-specimens",
+        "retrieved_at": "2026-12-21T00:39:17.732180+00:00",
+        "chunk_text": "on the packaging for your goods or on the goods themselves. Customers must directly associate your trademark with your goods. To register your trademark for services, your specimen might be a photograph of an advertisement or brochure that shows your trademark used with those services. You could also provide a screenshot of your website, if your trademark appears on the website either advertising or providing your services. If you use a website screenshot, you must include the URL and the date you accessed the website. Customers must directly associate your trademark with your services. Remember, a drawing and a specimen are different things. See what’s required for an acceptable specimen. DISCLAIMER: References to particular trademarks, service marks, certification marks, products, services, companies, or organizations appearing on this page are for illustrative and educational purposes only and do not constitute or imply endorsement by the U.S. government, the U.S. Department of Commerce, the U.S. Patent and Trademark Office, or any other federal agency."
+      },
+      {
+        "_id": "fcdd1d923a400bf9-001680",
+        "_score": 0.26117486,
+        "source_url": "https://www.uspto.gov/trademarks/laws/specimen-refusal-and-how-overcome-refusal",
+        "retrieved_at": "2026-12-21T00:39:19.274982+00:00",
+        "chunk_text": "direct association between your trademark and the services For example, you could submit a scanned copy of brochures and leaflets advertising or marketing various hospital services. Signage where the services are rendered For example, you could submit a photo of business signs on the front of a grocery store. Material used in the providing/rendering of the services For example, you could submit: A photo or scanned copy of a menu for restaurant services. A photo of a band performing on stage with the band's name displayed during the performance (e.g., the band name on the band's drum) for live musical entertainment services). A screenshot of the title and launch screens for ongoing television programs and video game entertainment services. Invoices showing a direct association between your trademark and the services For example, if your services are printing and copying services, you could submit a photo or scanned copy of an invoice showing your trademark that includes the wording COPY SHOP) at the top of the invoice. Business cards and letterhead showing a direct association between your trademark and the services For example, you could submit a photo or scanned copy of business cards and letterhead that indicate you provide publishing services. See TMEP 904 (specimens for goods) and TMEP 1301.04 (specimens for services) for more information about acceptable specimens. DISCLAIMER: References to particular trademarks, service marks, certification marks, products, services, companies, and/or organizations appearing on this page are for illustrative and educational purposes only and do not constitute or imply endorsement by the U.S. Government, the U.S. Department of Commerce, the U.S. Patent and Trademark Office, or any other federal agency. When is a specimen unacceptable and refused? If you"
+      },
+      {
+        "_id": "c98099a990af7bd6-000000",
+        "_score": 0.25684908,
+        "source_url": "https://www.uspto.gov/trademarks/search/likelihood-confusion",
+        "retrieved_at": "2026-12-21T00:39:16.702585+00:00",
+        "chunk_text": "Likelihood of confusion Your trademark is how customers recognize your goods or services in the marketplace and distinguish your goods or services from your competitors. If your trademark is confusingly similar to another trademark and the goods and services are related, consumers are likely to mistakenly believe these goods or services come from the same source. This is known as a likelihood of confusion, and it’s the most common reason for refusing registration. The best way to avoid a likelihood of confusion refusal is to conduct a comprehensive clearance search and understand how to correctly assess your results before submitting your application. Similarity of trademarks Trademarks don’t have to be identical to be confusingly similar. Instead, they could just be similar in sound, appearance, or meaning, or could create a similar commercial impression. Here are examples of trademarks that were found to be confusingly similar. Sound These trademarks are confusingly similar because they could be pronounced the same way, even though they’re spelled differently. Appearance These trademarks are confusingly similar in appearance, even though the one on the left uses standard characters and the one on the right uses a stylized font. Using standard characters protects the wording itself, regardless of how it is displayed. Commercial impression These trademarks are confusingly similar because they convey the same overall visual commercial impression. This is because they include the same dominant design element, even though one includes words with the design. Related goods and services Even if we determine that two trademarks are confusingly similar, determining whether there is a likelihood between them also depends on whether the goods or services associated with each trademark are related. This is how identical trademarks"
+      }
+    ],
+    "hit_at_5": true,
+    "all_expected_sources_retrieved": false,
+    "answer": "While the supplied passages do not use the exact terms \"word mark\" or \"stylized logo drawing,\" they distinguish between **standard character drawings** and **special form drawings** [1].\n\n* **Standard character drawings** are text-only depictions with no stylization, color, or design [1]. Generally providing the broadest protection, they protect the wording itself in any depiction or color, regardless of how it is displayed [1, 2, 5]. This option is suggested when the wording is the most important part of the trademark [1].\n* **Special form drawings** are stylized, include color, or feature a design—such as stylized font, a standalone design, or a combined design and stylized text [1, 2]. This type is suggested when stylization or a design element is more important [1].\n\nBecause each application is limited to one variation of a trademark, registering multiple variations (such as both a text-only version and a stylized or design version) requires separate applications [1, 2]. Note that current trademark clearance is not determined here and requires separate, comprehensive clearance research before submitting an application [5].",
+    "status": "answered",
+    "citations": [
+      1,
+      2,
+      5
+    ],
+    "valid_citations": true,
+    "model_called": true,
+    "generation_seconds": 6.359,
+    "elapsed_seconds": 7.812,
+    "raw_model_text": "While the supplied passages do not use the exact terms \"word mark\" or \"stylized logo drawing,\" they distinguish between **standard character drawings** and **special form drawings** [1].\n\n* **Standard character drawings** are text-only depictions with no stylization, color, or design [1]. Generally providing the broadest protection, they protect the wording itself in any depiction or color, regardless of how it is displayed [1, 2, 5]. This option is suggested when the wording is the most important part of the trademark [1].\n* **Special form drawings** are stylized, include color, or feature a design—such as stylized font, a standalone design, or a combined design and stylized text [1, 2]. This type is suggested when stylization or a design element is more important [1].\n\nBecause each application is limited to one variation of a trademark, registering multiple variations (such as both a text-only version and a stylized or design version) requires separate applications [1, 2]. Note that current trademark clearance is not determined here and requires separate, comprehensive clearance research before submitting an application [5].",
+    "usage_metadata": {
+      "input_tokens": 1795,
+      "output_tokens": 1574,
+      "total_tokens": 3369,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 1340
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "STOP"
+  },
+  {
+    "id": "Q06",
+    "type": "direct",
+    "question": "I intend to launch my app later. What must I eventually submit for an intent-to-use trademark application?",
+    "expected_sources": [
+      "intent-use-itu-forms"
+    ],
+    "rubric": "Explain bona fide intent and allegation/statement of use before registration.",
+    "thinking_level": "low",
+    "output_budget": 4096,
+    "timestamp_utc": "2026-12-21T01:06:18.322887+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 1.422,
+    "hits": [
+      {
+        "_id": "c793959ffab6d594-000240",
+        "_score": 0.47893116,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "domain name registrar, you could later be required to surrender if it infringes on someone else's trademark rights. Similarly, using a business name doesn't necessarily qualify as trademark use, but using it as the source of goods or services might qualify it as both a business name and a trademark. Many states and local jurisdictions register business names, either as part of obtaining a certificate to do business or as an assumed name filing. For example, in a state where you will be doing business, you might file documents (typically with a state corporation or state division of corporations) to form a business entity, such as a corporation or limited liability company. Step 2 Anchor Step 2: Get ready to apply Considering your trademark Once you determine that the type of protection you need is, in fact, trademark protection, you should consider your trademark. You must do this with thought and care because not every trademark is registrable or even legally protectable. That means some trademark owners may not be able to legally stop others from using these trademarks on related goods or services. Before filing a trademark application, you should determine: Whether your trademark is registrable. Your trademark may not be registrable for a variety of reasons. For example, we'll refuse to register your trademark if it's generic or functional for your goods or services, or if someone is already claiming rights in a wording or design that is similar to yours and used on related goods and services. You can search for similar trademarks in the USPTO database and learn more about common problems in applications before you apply. How difficult it'll be to protect your trademark based"
+      },
+      {
+        "_id": "002e874c0358be13-000000",
+        "_score": 0.47683486,
+        "source_url": "https://www.uspto.gov/trademarks/apply/intent-use-itu-forms",
+        "retrieved_at": "2026-12-21T00:39:18.717093+00:00",
+        "chunk_text": "warning Recent TEAS retirement The Request for Extension of Time to File a Statement of Use was recently retired in TEAS. Use Trademark Center to submit this form. Intent to use (ITU) forms Use these forms only if you have already filed a trademark application based on an intent to use the mark in commerce under Section 1(b). Log in to access forms To file TEAS and TEASi forms, select a form listed below. You will need to create a USPTO.gov account with two-step authentication and verify your identity before you can log in to access the forms. You can preview the forms without logging in on our form previews page. For the latest information or to create a USPTO.gov account, review the Log in to TEAS and TEASi page. 1. Statement of Use/Amendment to Allege Use for Intent-to-Use Application Before we will register a mark based upon a bona fide intention to use the mark in commerce (meaning you haven't actually used the mark yet in commerce, but can claim in good faith that you plan to do so later), you must use the mark in commerce and file an Allegation of Use (Statement of Use/Amendment to Allege Use). You can only file an Allegation of Use before the examining attorney approves the mark for publication in the Official Gazette (that means before the status of the application in the USPTO's TSDR database changes to Approved for Publication). If filed at at this time, filing will be identified as an amendment to allege use; or on or after the mailing date of the Notice of Allowance (NOA) (i.e., a written notice sent to applicant after the mark is published"
+      },
+      {
+        "_id": "fcdd1d923a400bf9-000240",
+        "_score": 0.47051328,
+        "source_url": "https://www.uspto.gov/trademarks/laws/specimen-refusal-and-how-overcome-refusal",
+        "retrieved_at": "2026-12-21T00:39:19.274982+00:00",
+        "chunk_text": "services are rendered showing your trademark, or a service vehicle showing your trademark. Generally, you should not submit a physical specimen to the USPTO. Trademark filings with us are done electronically. Therefore, what you submit to us typically is a photograph, scanned copy, screen capture, or printout of the physical specimen of use. Screenshots of webpages must show the URL and date you accessed or printed them. Am I required to submit a specimen? If your application is based on “use in commerce” or “intent to use,” you are required to submit a specimen. If your application is based on a foreign application or registration, or you filed under the Madrid Protocol, you are not required to submit a specimen in order to register your mark. However, all registrants are required to submit specimens at required intervals to maintain their registrations. When you are required to submit a specimen, you must submit one specimen for each class of goods or services in your application or registration maintenance filing. You may be asked to submit additional specimens to properly examine your application or registration maintenance filing. When do I submit a specimen? Use-in-commerce applicants In general, your initial application should include a specimen. For the TEAS Plus filing option, your application will not be accepted without it. In the TEAS application, you’ll be able to attach your specimen file(s) once you select a use-in-commerce filing basis. Intent-to-use applicants You must submit a specimen after you submit your initial application. You can either submit your specimen: Before your application is approved for publication by filing an Amendment of Allege Use (AAU), or After you receive a Notice of Allowance (NOA) by filing"
+      },
+      {
+        "_id": "fcdd1d923a400bf9-000480",
+        "_score": 0.46982032,
+        "source_url": "https://www.uspto.gov/trademarks/laws/specimen-refusal-and-how-overcome-refusal",
+        "retrieved_at": "2026-12-21T00:39:19.274982+00:00",
+        "chunk_text": "a specimen after you submit your initial application. You can either submit your specimen: Before your application is approved for publication by filing an Amendment of Allege Use (AAU), or After you receive a Notice of Allowance (NOA) by filing a Statement of Use (SOU) Both an AAU and an SOU are claims that you are using your trademark in commerce. They include your specimen and information such as dates of use of your trademark. See the Intent-to-use applications webpage and the Intent-to-use timeline for more information. All registrants You must submit a specimen with your Section 8 or 71 affidavit or declaration of use. These are filed between the fifth and sixth year after registration, and then every ten years from the registration date, during that tenth year, twentieth year, and so on. See the Post Registration FAQS for more information. What are the requirements for an acceptable specimen? An acceptable specimen must: Be a real example of how you use your trademark in commerce in providing your goods or services (not a mock up, printer’s proof, digitally altered image, rendering of intended packaging, or draft of a website that shows how your mark might appear). Show your trademark used with the goods or services listed in your application. Depict the same trademark as shown on your drawing . Show your use of your trademark (not use by someone else, such as press releases sent exclusively to news media). Be an appropriate type of specimen based on whether you have goods or services. For example, advertising material is an acceptable specimen for services, but not for goods. Show your trademark used in a way that directly associates the mark"
+      },
+      {
+        "_id": "e131a7ce332552ce-000240",
+        "_score": 0.46725723,
+        "source_url": "https://www.uspto.gov/trademarks/basics/drawings-and-specimens",
+        "retrieved_at": "2026-12-21T00:39:17.732180+00:00",
+        "chunk_text": "you must file a separate application for each variation. For example, if your trademark is Nike, you might file four separate applications: A standard character drawing for the term “Nike.” A special form drawing for the term “Nike” in stylized font. A special form drawing for the swoosh design. A special form drawing for the combined swoosh design and the term “Nike” in stylized font. It’s your choice whether to file for one or more variations of your trademark. It all depends on your particular situation and what trademark or variations of your trademark are most important to you. Small businesses without a lot of financial resources often elect to only file a standard character drawing of their trademark, since it provides broad protection for the text in any depiction or color. Larger businesses with more resources might file for every possible variation. Choose the drawing type that fits your needs and resources. Specimens as evidence of use of the trademark You must provide a specimen to register your trademark with a use-in-commerce filing basis. A specimen shows how you actually use your trademark in commerce with the goods or services you identified in your application. It’s proof of what consumers see in the marketplace. For example, to register your trademark for goods, your specimen might be a photograph showing your trademark on a label or hangtag attached to your goods. It could also be a photograph of your trademark on the packaging for your goods or on the goods themselves. Customers must directly associate your trademark with your goods. To register your trademark for services, your specimen might be a photograph of an advertisement or brochure that shows your"
+      }
+    ],
+    "hit_at_5": true,
+    "all_expected_sources_retrieved": true,
+    "answer": "For an intent-to-use trademark application, you must eventually use the mark in commerce and submit an Allegation of Use before the USPTO will register it [2]. Depending on the timing, you must file either:\n\n* **An Amendment to Allege Use (AAU)** before your application is approved for publication [2, 3, 4], or\n* **A Statement of Use (SOU)** on or after the mailing date of the Notice of Allowance (NOA) [2, 3, 4].\n\nBoth an AAU and an SOU are claims that you are using your trademark in commerce and must include:\n* **A specimen** (one for each class of goods or services) showing a real example of how you use your trademark in commerce with your listed goods or services—not a mock-up or draft [3, 4].\n* **Information such as dates of use** of your trademark [4].\n\nPlease note that current clearance of your trademark requires separate research.",
+    "status": "answered",
+    "citations": [
+      2,
+      3,
+      4
+    ],
+    "valid_citations": true,
+    "model_called": true,
+    "generation_seconds": 5.36,
+    "elapsed_seconds": 8.516,
+    "raw_model_text": "For an intent-to-use trademark application, you must eventually use the mark in commerce and submit an Allegation of Use before the USPTO will register it [2]. Depending on the timing, you must file either:\n\n* **An Amendment to Allege Use (AAU)** before your application is approved for publication [2, 3, 4], or\n* **A Statement of Use (SOU)** on or after the mailing date of the Notice of Allowance (NOA) [2, 3, 4].\n\nBoth an AAU and an SOU are claims that you are using your trademark in commerce and must include:\n* **A specimen** (one for each class of goods or services) showing a real example of how you use your trademark in commerce with your listed goods or services—not a mock-up or draft [3, 4].\n* **Information such as dates of use** of your trademark [4].\n\nPlease note that current clearance of your trademark requires separate research.",
+    "usage_metadata": {
+      "input_tokens": 1943,
+      "output_tokens": 1117,
+      "total_tokens": 3060,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 909
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "STOP"
+  },
+  {
+    "id": "Q07",
+    "type": "direct",
+    "question": "What basic US trademark filing fee per class is described in the selected official guidance?",
+    "expected_sources": [
+      "trademark-fee-information"
+    ],
+    "rubric": "State base fee with conditions and avoid suggesting all possible charges are included.",
+    "thinking_level": "low",
+    "output_budget": 4096,
+    "timestamp_utc": "2026-12-21T01:06:25.129934+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 1.172,
+    "hits": [
+      {
+        "_id": "e0d9d737bdff037d-000000",
+        "_score": 0.6017077,
+        "source_url": "https://www.uspto.gov/trademarks/trademark-fee-information",
+        "retrieved_at": "2026-12-21T00:39:18.253008+00:00",
+        "chunk_text": "error Scam alert! Scammers sometimes pretend they’re from the USPTO to trick you into thinking you owe them money. They’ll even refer to fees on our website and demand immediate payment. Don't pay scammers! USPTO employees will never request personal or payment information by phone, email, text message, or social media. Read the 10 things you can do to protect yourself and learn how to Recognize commons scams. Trademark fee information Almost all trademark fees are calculated on a per-class basis for all goods and services. For applications based on Trademark Act Section 1 (use in commerce or intent-to-use) or Section 44 (foreign application or registration), the cost to register your trademark depends on three things: The total number of classes of goods or services in your application. Although you can only include one trademark per application, you can list multiple classes, goods, and services. The completeness and complexity of your application. There may be additional fees if your application doesn’t meet certain requirements or requires a more detailed review. Your application filing basis. If you choose an intent-to-use filing basis under Section 1(b), you’ll need to submit additional documents and fees showing you’re actually using your mark in commerce before your mark may register. For a full list of all trademark fees, including for applications and registrations based on Section 66(a), see our USPTO fee schedule page. Base application filing fee The base application filing fee for each class of goods or services in a Section 1 or Section 44 application is $350 if the application meets the requirements. For example, you might have a clothing line of golf shirts, dress shirts, and T-shirts. These goods all fall under"
+      },
+      {
+        "_id": "e0d9d737bdff037d-000240",
+        "_score": 0.58899534,
+        "source_url": "https://www.uspto.gov/trademarks/trademark-fee-information",
+        "retrieved_at": "2026-12-21T00:39:18.253008+00:00",
+        "chunk_text": "of goods or services in a Section 1 or Section 44 application is $350 if the application meets the requirements. For example, you might have a clothing line of golf shirts, dress shirts, and T-shirts. These goods all fall under the same international class, so your filing fee would be $350 if your application otherwise meets the base application requirements. However, if you also provide custom T-shirt printing services, you’d have goods and services in two different international classes. In that case, your filing fee would be $700 ($350 for each class). Additional fees We now have additional fees for Section 1 and Section 44 applications that: Don’t include required information Contain custom identifications of goods or services Have lengthy identifications These fees encourage customers to file more complete applications, which improves examination efficiency and reduces the time it takes to register your trademark. For more information and examples, see our additional fees page. Additional fee description Fee Insufficient information, per class $100 Using the free-form text box instead of the Trademark ID Manual within the electronic application to identify goods and services, per class $200 Each additional group of 1,000 characters in the free-form text box beyond the first 1,000, per affected class $200 Fees for Section 1(b) intent-to-use applications In addition to paying the base application fee per class and any additional fees that you may incur, later in the process you’ll need to pay: $150 per class when you file an amendment to allege use or a statement of use to claim you’re using your trademark in commerce $125 per class if you file a request for an extension of time to file a statement of use"
+      },
+      {
+        "_id": "e0d9d737bdff037d-000720",
+        "_score": 0.5566541,
+        "source_url": "https://www.uspto.gov/trademarks/trademark-fee-information",
+        "retrieved_at": "2026-12-21T00:39:18.253008+00:00",
+        "chunk_text": "period fee, per class $100 Five-year declaration, per class combined with a declaration of incontestability, per class (also called a combined Section 8 or Section 71 and Section 15 declaration) $575 10-year renewal, per class combined with a five-year declaration, per class (also called a combined Section 8 or Section 71 and Section 9 declaration) $650 10-year renewal grace period fee, per class $100 Declaration of incontestability, per class (also called a Section 15 declaration) $250 Methods of payment We only accept payment in U.S. dollars. When you file a new trademark application in Trademark Center, you pay the application fee with a credit or debit card, or USPTO deposit account. When you file other forms in the Trademark Electronic Application System (TEAS) and TEASi, you pay using our Financial Manager system. Financial Manager allows you to pay with a credit or debit card, a USPTO deposit account, or an electronic funds transfer. In certain circumstances, such as a systems outage, you may be able to file your document using an alternative filing method and payment option. For more information, see our page on filing trademark documents when unable to file electronically. Refunds and processing fees Generally, we don’t refund fees. Filing an application doesn’t automatically guarantee your trademark will be registered or, if registered, that it will stay registered. For more information, see TMEP section 405.04. There is a $50 processing fee for a refused or charged back payment. This is not a per-class fee. Fee questions If you have questions about fees or payment methods, contact the Trademark Assistance Center."
+      },
+      {
+        "_id": "e0d9d737bdff037d-000480",
+        "_score": 0.47368658,
+        "source_url": "https://www.uspto.gov/trademarks/trademark-fee-information",
+        "retrieved_at": "2026-12-21T00:39:18.253008+00:00",
+        "chunk_text": "when you file an amendment to allege use or a statement of use to claim you’re using your trademark in commerce $125 per class if you file a request for an extension of time to file a statement of use For more information about these additional requirements, see our intent-to-use applications page. Fee to revive your abandoned application If your application is abandoned for not timely responding to an office action, for example, you may file a petition to revive your application. The cost to file is $250. Registration maintenance filing fees After you register your trademark and you file your first declaration of use in the sixth year after registration, you must file certain documents at regular intervals to show you’re continuing to use your trademark in commerce. There is a six-month grace period after the one-year deadline for certain maintenance documents. You can file during the grace period, but you'll need to pay an additional fee. If you don't file before the end of the grace period, your registration will be canceled or will expire, or your extension of protection to the U.S. will be invalidated (if you filed the underlying application via the World Intellectual Property Organization under the Madrid system). For more information about filing maintenance documents, see our page on keeping your registration alive. Form Fee Five-year declaration, per class (also called a Section 8 or Section 71 declaration of use) $325 Five-year declaration grace period fee, per class $100 Five-year declaration, per class combined with a declaration of incontestability, per class (also called a combined Section 8 or Section 71 and Section 15 declaration) $575 10-year renewal, per class combined with a five-year declaration,"
+      },
+      {
+        "_id": "c793959ffab6d594-000480",
+        "_score": 0.41958958,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "similar to yours and used on related goods and services. You can search for similar trademarks in the USPTO database and learn more about common problems in applications before you apply. How difficult it'll be to protect your trademark based on its legal strength. Read more information on our strong trademarks page. It's important to remember that we only register trademarks. You, as the owner, are solely responsible for enforcement. Once you've selected a strong trademark, you'll need to identify: Whether your trademark format is a standard character mark, a stylized/design mark (also called a \"special form\" mark), or a sound mark The goods and services you're using or will use with your trademark Your application filing basis Trademark attorney If you're foreign-domiciled, you must have an attorney who is licensed to practice law in the United States. If you live in the United States or its territories, you aren't required to have an attorney. However, we strongly encourage you to hire a U.S.-licensed attorney who specializes in trademark law to guide you through the application process. See more information about hiring an attorney. Step 3 Anchor Step 3: Prepare and submit your application Show popup How do I file a trademark application? How do I file a trademark application? File your application in Trademark Center To access Trademark Center, you need to log in to a USPTO.gov account with two-step authentication. Learn how to create a USPTO.gov account. For more information about the application filing fee, additional fees, and our refund policy, see our trademark fee information page. Monitoring your application status Throughout the entire process, you're responsible for monitoring the progress of your application and ensuring you meet"
+      }
+    ],
+    "hit_at_5": true,
+    "all_expected_sources_retrieved": true,
+    "answer": "The base application filing fee for each class of goods or services in a Section 1 or Section 44 application is $350, provided the application meets the requirements [1, 2]. \n\nAdditional fees may apply if an application does not meet certain requirements [1], including:\n* $100 per class for insufficient information [2].\n* $200 per class for using the free-form text box instead of the Trademark ID Manual [2].\n* $200 per affected class for each additional group of 1,000 characters in the free-form text box beyond the first 1,000 [2].\n\nSection 1(b) intent-to-use applications also require later fees, such as $150 per class for an amendment to allege use or statement of use, and $125 per class for a request for an extension of time [2, 4]. \n\nNote that filing an application does not guarantee registration [3], and determining current trademark clearance requires separate research.",
+    "status": "answered",
+    "citations": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "valid_citations": true,
+    "model_called": true,
+    "generation_seconds": 4.375,
+    "elapsed_seconds": 5.578,
+    "raw_model_text": "The base application filing fee for each class of goods or services in a Section 1 or Section 44 application is $350, provided the application meets the requirements [1, 2]. \n\nAdditional fees may apply if an application does not meet certain requirements [1], including:\n* $100 per class for insufficient information [2].\n* $200 per class for using the free-form text box instead of the Trademark ID Manual [2].\n* $200 per affected class for each additional group of 1,000 characters in the free-form text box beyond the first 1,000 [2].\n\nSection 1(b) intent-to-use applications also require later fees, such as $150 per class for an amendment to allege use or statement of use, and $125 per class for a request for an extension of time [2, 4]. \n\nNote that filing an application does not guarantee registration [3], and determining current trademark clearance requires separate research.",
+    "usage_metadata": {
+      "input_tokens": 2075,
+      "output_tokens": 791,
+      "total_tokens": 2866,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 570
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "STOP"
+  },
+  {
+    "id": "Q08",
+    "type": "direct",
+    "question": "What happens if I need more time after receiving a notice of allowance?",
+    "expected_sources": [
+      "intent-use-itu-forms"
+    ],
+    "rubric": "Explain six-month deadline and possibility of requesting an extension, including conditions if cited.",
+    "thinking_level": "low",
+    "output_budget": 4096,
+    "timestamp_utc": "2026-12-21T01:06:30.704248+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 1.281,
+    "hits": [
+      {
+        "_id": "c793959ffab6d594-001440",
+        "_score": 0.5090837,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "(extension request). A notice of allowance is an official notification from the USPTO that a specific trademark has made it through the 30-day opposition period following publication in the Trademark Official Gazette, and has consequently been allowed. Receiving a notice of allowance is another step on the way to registration, but it doesn't mean the trademark has registered yet. Notices of allowance are only issued for applications that have a filing basis of intent to use a trademark in commerce under Trademark Act Section 1(b). If you timely file a statement of use or extension request You have six months from the mailing date of the notice of allowance to either file a statement of use (SOU) or an extension request. You may file more than one extension request, but there is a limit on the total number of extension requests and the timeframe they must be submitted within. Review the additional information for the SOU and extension request processes. >> File Statement of Use << | >> File Extension Request << If you don't timely file statement of use or extension request If you don't file a statement of use or extension request within six months from the date the notice of allowance issued, your application is abandoned (meaning it's no longer pending or under consideration for approval). To continue the application process, you must file a petition to revive the application within two months of the abandonment date, along with a petition fee. We review your statement of use If your statement of use (SOU) meets the minimum filing requirements, the examining attorney reviews it to determine whether it's acceptable for registration. Submitting an SOU doesn't guarantee registration."
+      },
+      {
+        "_id": "c793959ffab6d594-001200",
+        "_score": 0.45722657,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "is filed or if the opposition is unsuccessful, the application enters the next stage of the registration process. It can take three to four months from the time the notice of publication is sent before you receive official notice of the next status of the application. During this time, you should continue to monitor the status of your application as explained above in step 3. Registration certificate issues for applications based on use We'll register your trademark and send you a certificate of registration if your trademark is based on use in commerce, a foreign registration, or an extension of protection of an international registration to the United States under Section 66(a), and no party files an opposition or request to extend the time to oppose. After the trademark registers, you must file specific maintenance documents to keep your registration live. Notice of allowance issues for applications based on an intent to use the trademark We'll issue a notice of allowance about eight weeks after the date the trademark was published if it's based upon your bona fide intent to use the trademark in commerce and no party files either an opposition or request to extend the time to oppose. You then have six months from the date of the notice of allowance to either: Use the trademark in commerce and submit a statement of use (SOU); or Request a six-month extension of time to file a statement of use (extension request). A notice of allowance is an official notification from the USPTO that a specific trademark has made it through the 30-day opposition period following publication in the Trademark Official Gazette, and has consequently been allowed. Receiving a notice"
+      },
+      {
+        "_id": "002e874c0358be13-000240",
+        "_score": 0.4443238,
+        "source_url": "https://www.uspto.gov/trademarks/apply/intent-use-itu-forms",
+        "retrieved_at": "2026-12-21T00:39:18.717093+00:00",
+        "chunk_text": "filed at at this time, filing will be identified as an amendment to allege use; or on or after the mailing date of the Notice of Allowance (NOA) (i.e., a written notice sent to applicant after the mark is published and the 30-day opposition period expires, signifying that the mark could register after submission of an acceptable allegation of use that includes evidence that the mark has been properly used in commerce). If filed at this time, the filing will be identified as a Statement of Use (SOU). The SOU must be filed within the six-month period after the mailing date of the NOA, or within a previously-granted extension period Note: Please check TSDR to make sure that your application is in the proper status for submission of the Allegation of Use form. If your application status is already “Approved for Publication,” then you must wait until the status changes to “Notice of Allowance issued;” otherwise, you are in what is called the “blackout period,” during which submissions cannot be processed. Warning: Unlike with an Amendment to Allege Use filed before an application has been approved for publication, the applicant may not withdraw an SOU filed after a Notice of Allowance has been issued if the SOU fails to meet the statutory requirements. 37 CFR section 2.88(g); TMEP 1109.17. However, you may file one \"insurance\" extension request with the SOU, or afterward, in the limited situation where time remains in the existing six-month period in which the SOU was filed. This would provide additional time to comply with the statutory requirements for filing the SOU. 37 CFR section 2.89(e)(1). See TMEP 1108.03 and 1109.16(c). 2. Request for Extension of Time"
+      },
+      {
+        "_id": "002e874c0358be13-000480",
+        "_score": 0.43561155,
+        "source_url": "https://www.uspto.gov/trademarks/apply/intent-use-itu-forms",
+        "retrieved_at": "2026-12-21T00:39:18.717093+00:00",
+        "chunk_text": "the existing six-month period in which the SOU was filed. This would provide additional time to comply with the statutory requirements for filing the SOU. 37 CFR section 2.89(e)(1). See TMEP 1108.03 and 1109.16(c). 2. Request for Extension of Time to File a Statement of Use File a request for extension of time in Trademark Center You have six months from the issue date of the Notice of Allowance (NOA) either to file a Statement of Use (SOU) or apply for an extension of time to file an SOU (an \"extension request\"). An extension request is a sworn statement that you still have a bona fide intention to use the mark in commerce, but needs additional time actually to use the mark. A filing fee of $125 per class of goods/services must be paid with the extension request. You may continue to file Extension Requests every six months for up to a total of five extensions of time. You must use the mark in commerce and file an SOU within three years of the NOA issuance date. For more information, see TMEP section 1108.01. Note: The six-month periods are based solely on the issuance date of the NOA, and NOT from the filing date of any extension; this means the six-month period following issuance of the Notice of Allowance (or any subsequent six-month extension period) will not be cut short by the grant of an extension. 3. Response to Intent-to-Use (ITU)/Divisional Unit Office action Use this form to: Respond to an Office Action that the Intent-to-Use (ITU) unit has issued after a mark has been published Pay an additional fee after a telephone or e-mail communication from ITU. Don't use"
+      },
+      {
+        "_id": "c793959ffab6d594-000960",
+        "_score": 0.37503314,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "action) to you explaining any substantive reasons for refusal, and any technical or procedural deficiencies in the application. If only minor corrections are required, the examining attorney may contact you by telephone or email. You respond to the letter If the examining attorney sends you an office action, you (or your attorney, if you have one) must respond within three months of the issue date of the office action, or the application will be declared abandoned. An optional three-month extension can be requested for a fee. For Madrid applicants, the deadline is six months from the issue date of the office action, with no option for an extension. Step 5 Anchor Step 5: Receive approval/denial of your application We publish your trademark If the examining attorney raises no objections to registration, or if you overcome all objections, they'll approve the trademark for publication in the Trademark Official Gazette, a weekly electronic publication of the USPTO. We'll send you a notice of publication stating the date of publication. After the trademark is published, any party who believes it may be damaged by the registration of your trademark has 30 days from the publication date to file either an opposition to registration or a request to extend the time to oppose. An opposition is similar to a proceeding in a federal court, but is held before the Trademark Trial and Appeal Board (TTAB), an administrative tribunal within the USPTO. If no opposition is filed or if the opposition is unsuccessful, the application enters the next stage of the registration process. It can take three to four months from the time the notice of publication is sent before you receive official notice of"
+      }
+    ],
+    "hit_at_5": true,
+    "all_expected_sources_retrieved": true,
+    "answer": "If you need more time after receiving a Notice of Allowance (NOA), you can file a request for a six-month extension of time to file a Statement of Use (SOU) [1, 2, 4]. You must submit this extension request within six months of the NOA's issue date [1, 4]. \n\nAn extension request is a sworn statement that you still have a bona fide intention to use the mark in commerce, and it requires a filing fee of $125 per class of goods/services [4]. You may continue to file extension requests every six months for up to five total extensions, provided you use the mark in commerce and file an SOU within three years of the NOA issuance date [4]. These six-month periods are calculated from the NOA issuance date, not the extension's filing date [4].\n\nIf you do not timely file an SOU or an extension request within six months, your application is abandoned [1]. To continue the process, you must file a petition to revive within two months of the abandonment date, along with a petition fee [1].\n\nPlease note that current trademark clearance requires separate research.",
+    "status": "answered",
+    "citations": [
+      1,
+      2,
+      4
+    ],
+    "valid_citations": true,
+    "model_called": true,
+    "generation_seconds": 6.516,
+    "elapsed_seconds": 7.828,
+    "raw_model_text": "If you need more time after receiving a Notice of Allowance (NOA), you can file a request for a six-month extension of time to file a Statement of Use (SOU) [1, 2, 4]. You must submit this extension request within six months of the NOA's issue date [1, 4]. \n\nAn extension request is a sworn statement that you still have a bona fide intention to use the mark in commerce, and it requires a filing fee of $125 per class of goods/services [4]. You may continue to file extension requests every six months for up to five total extensions, provided you use the mark in commerce and file an SOU within three years of the NOA issuance date [4]. These six-month periods are calculated from the NOA issuance date, not the extension's filing date [4].\n\nIf you do not timely file an SOU or an extension request within six months, your application is abandoned [1]. To continue the process, you must file a petition to revive within two months of the abandonment date, along with a petition fee [1].\n\nPlease note that current trademark clearance requires separate research.",
+    "usage_metadata": {
+      "input_tokens": 1961,
+      "output_tokens": 1469,
+      "total_tokens": 3430,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 1228
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "STOP"
+  },
+  {
+    "id": "Q09",
+    "type": "multi-source",
+    "question": "Before registering my software logo, what kind of trademark drawing and evidence of use should I prepare?",
+    "expected_sources": [
+      "drawings-and-specimens",
+      "specimen-refusal-and-how-overcome-refusal"
+    ],
+    "rubric": "Distinguish drawing from specimen and explain source-specific evidence if available.",
+    "thinking_level": "low",
+    "output_budget": 4096,
+    "timestamp_utc": "2026-12-21T01:06:38.526746+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 0.89,
+    "hits": [
+      {
+        "_id": "e131a7ce332552ce-000000",
+        "_score": 0.55163693,
+        "source_url": "https://www.uspto.gov/trademarks/basics/drawings-and-specimens",
+        "retrieved_at": "2026-12-21T00:39:17.732180+00:00",
+        "chunk_text": "Drawings and specimens as application requirements A drawing and a specimen are not the same. A drawing shows what the trademark is. A specimen shows how you’re actually using your trademark with your goods or services. Make sure that the way your trademark appears on your specimen is appropriate based on your drawing type. Drawing type and how this affects your submission requirements Your application must include a depiction of the trademark you want to register, known as a \"drawing.\" A drawing can show your trademark in either standard characters or special form. Standard character drawings are text only with no stylization, color, or design. Special form drawings are stylized, include color, or have a design. You decide which version of your trademark goes in the drawing. The type of drawing you select affects the kind of protection you receive. If the wording is the most important part of your trademark, consider a standard character drawing. If a design element or stylization is more important, consider a special form drawing. Generally, registering a trademark in standard characters will provide the broadest protection. Learn more about the types of drawings, the protections they provide, and how their requirements differ. One trademark per application An application is limited to one trademark. If you have one trademark with multiple variations, you can only file one variation of that trademark per application. Therefore, if you want to register all the variations of your trademark, you must file a separate application for each variation. For example, if your trademark is Nike, you might file four separate applications: A standard character drawing for the term “Nike.” A special form drawing for the term “Nike” in stylized"
+      },
+      {
+        "_id": "e131a7ce332552ce-000240",
+        "_score": 0.54068804,
+        "source_url": "https://www.uspto.gov/trademarks/basics/drawings-and-specimens",
+        "retrieved_at": "2026-12-21T00:39:17.732180+00:00",
+        "chunk_text": "you must file a separate application for each variation. For example, if your trademark is Nike, you might file four separate applications: A standard character drawing for the term “Nike.” A special form drawing for the term “Nike” in stylized font. A special form drawing for the swoosh design. A special form drawing for the combined swoosh design and the term “Nike” in stylized font. It’s your choice whether to file for one or more variations of your trademark. It all depends on your particular situation and what trademark or variations of your trademark are most important to you. Small businesses without a lot of financial resources often elect to only file a standard character drawing of their trademark, since it provides broad protection for the text in any depiction or color. Larger businesses with more resources might file for every possible variation. Choose the drawing type that fits your needs and resources. Specimens as evidence of use of the trademark You must provide a specimen to register your trademark with a use-in-commerce filing basis. A specimen shows how you actually use your trademark in commerce with the goods or services you identified in your application. It’s proof of what consumers see in the marketplace. For example, to register your trademark for goods, your specimen might be a photograph showing your trademark on a label or hangtag attached to your goods. It could also be a photograph of your trademark on the packaging for your goods or on the goods themselves. Customers must directly associate your trademark with your goods. To register your trademark for services, your specimen might be a photograph of an advertisement or brochure that shows your"
+      },
+      {
+        "_id": "e131a7ce332552ce-000480",
+        "_score": 0.48892778,
+        "source_url": "https://www.uspto.gov/trademarks/basics/drawings-and-specimens",
+        "retrieved_at": "2026-12-21T00:39:17.732180+00:00",
+        "chunk_text": "on the packaging for your goods or on the goods themselves. Customers must directly associate your trademark with your goods. To register your trademark for services, your specimen might be a photograph of an advertisement or brochure that shows your trademark used with those services. You could also provide a screenshot of your website, if your trademark appears on the website either advertising or providing your services. If you use a website screenshot, you must include the URL and the date you accessed the website. Customers must directly associate your trademark with your services. Remember, a drawing and a specimen are different things. See what’s required for an acceptable specimen. DISCLAIMER: References to particular trademarks, service marks, certification marks, products, services, companies, or organizations appearing on this page are for illustrative and educational purposes only and do not constitute or imply endorsement by the U.S. government, the U.S. Department of Commerce, the U.S. Patent and Trademark Office, or any other federal agency."
+      },
+      {
+        "_id": "fcdd1d923a400bf9-000240",
+        "_score": 0.47578955,
+        "source_url": "https://www.uspto.gov/trademarks/laws/specimen-refusal-and-how-overcome-refusal",
+        "retrieved_at": "2026-12-21T00:39:19.274982+00:00",
+        "chunk_text": "services are rendered showing your trademark, or a service vehicle showing your trademark. Generally, you should not submit a physical specimen to the USPTO. Trademark filings with us are done electronically. Therefore, what you submit to us typically is a photograph, scanned copy, screen capture, or printout of the physical specimen of use. Screenshots of webpages must show the URL and date you accessed or printed them. Am I required to submit a specimen? If your application is based on “use in commerce” or “intent to use,” you are required to submit a specimen. If your application is based on a foreign application or registration, or you filed under the Madrid Protocol, you are not required to submit a specimen in order to register your mark. However, all registrants are required to submit specimens at required intervals to maintain their registrations. When you are required to submit a specimen, you must submit one specimen for each class of goods or services in your application or registration maintenance filing. You may be asked to submit additional specimens to properly examine your application or registration maintenance filing. When do I submit a specimen? Use-in-commerce applicants In general, your initial application should include a specimen. For the TEAS Plus filing option, your application will not be accepted without it. In the TEAS application, you’ll be able to attach your specimen file(s) once you select a use-in-commerce filing basis. Intent-to-use applicants You must submit a specimen after you submit your initial application. You can either submit your specimen: Before your application is approved for publication by filing an Amendment of Allege Use (AAU), or After you receive a Notice of Allowance (NOA) by filing"
+      },
+      {
+        "_id": "c793959ffab6d594-000480",
+        "_score": 0.47369957,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "similar to yours and used on related goods and services. You can search for similar trademarks in the USPTO database and learn more about common problems in applications before you apply. How difficult it'll be to protect your trademark based on its legal strength. Read more information on our strong trademarks page. It's important to remember that we only register trademarks. You, as the owner, are solely responsible for enforcement. Once you've selected a strong trademark, you'll need to identify: Whether your trademark format is a standard character mark, a stylized/design mark (also called a \"special form\" mark), or a sound mark The goods and services you're using or will use with your trademark Your application filing basis Trademark attorney If you're foreign-domiciled, you must have an attorney who is licensed to practice law in the United States. If you live in the United States or its territories, you aren't required to have an attorney. However, we strongly encourage you to hire a U.S.-licensed attorney who specializes in trademark law to guide you through the application process. See more information about hiring an attorney. Step 3 Anchor Step 3: Prepare and submit your application Show popup How do I file a trademark application? How do I file a trademark application? File your application in Trademark Center To access Trademark Center, you need to log in to a USPTO.gov account with two-step authentication. Learn how to create a USPTO.gov account. For more information about the application filing fee, additional fees, and our refund policy, see our trademark fee information page. Monitoring your application status Throughout the entire process, you're responsible for monitoring the progress of your application and ensuring you meet"
+      }
+    ],
+    "hit_at_5": true,
+    "all_expected_sources_retrieved": true,
+    "answer": "For a software logo, which involves a design element or stylization, you should consider a **special form drawing** [1]. Special form drawings are used for trademarks that are stylized, include color, or have a design [1]. Note that an application is limited to one trademark, so each variation requires a separate application [1, 2].\n\nFor evidence of use, you must submit a **specimen** if your application is based on \"use in commerce\" or \"intent to use\" [4]. A specimen shows how you actually use the trademark in commerce with your goods or services, and you must provide one per class [2, 4]. Because filings are electronic, you typically submit a photograph, scanned copy, screen capture, or printout [4]:\n*   **For goods:** A photo of the mark on a label, hangtag, packaging, or the goods themselves [2].\n*   **For services:** A photo of an advertisement or brochure, or a website screenshot showing the mark advertising or providing the services (which must include the URL and date accessed or printed) [2, 3, 4].\n\nPlease note that current trademark clearance requires separate research, such as searching the USPTO database for similar trademarks [5].",
+    "status": "answered",
+    "citations": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "valid_citations": true,
+    "model_called": true,
+    "generation_seconds": 6.313,
+    "elapsed_seconds": 7.219,
+    "raw_model_text": "For a software logo, which involves a design element or stylization, you should consider a **special form drawing** [1]. Special form drawings are used for trademarks that are stylized, include color, or have a design [1]. Note that an application is limited to one trademark, so each variation requires a separate application [1, 2].\n\nFor evidence of use, you must submit a **specimen** if your application is based on \"use in commerce\" or \"intent to use\" [4]. A specimen shows how you actually use the trademark in commerce with your goods or services, and you must provide one per class [2, 4]. Because filings are electronic, you typically submit a photograph, scanned copy, screen capture, or printout [4]:\n*   **For goods:** A photo of the mark on a label, hangtag, packaging, or the goods themselves [2].\n*   **For services:** A photo of an advertisement or brochure, or a website screenshot showing the mark advertising or providing the services (which must include the URL and date accessed or printed) [2, 3, 4].\n\nPlease note that current trademark clearance requires separate research, such as searching the USPTO database for similar trademarks [5].",
+    "usage_metadata": {
+      "input_tokens": 1830,
+      "output_tokens": 1473,
+      "total_tokens": 3303,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 1218
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "STOP"
+  },
+  {
+    "id": "Q10",
+    "type": "multi-source",
+    "question": "Can the names of two apps look or sound similar? What should I search before deciding whether to file?",
+    "expected_sources": [
+      "likelihood-confusion",
+      "comprehensive-clearance-search-similar-trademarks"
+    ],
+    "rubric": "Explain similarity and related goods/services, plus meaningful clearance searches.",
+    "thinking_level": "low",
+    "output_budget": 4096,
+    "timestamp_utc": "2026-12-21T01:06:45.748465+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 1.328,
+    "hits": [
+      {
+        "_id": "cdb4b8b589b76681-000000",
+        "_score": 0.44504488,
+        "source_url": "https://www.uspto.gov/trademarks/basics/why-search-similar-trademarks",
+        "retrieved_at": "2026-12-21T00:39:16.099864+00:00",
+        "chunk_text": "Why search for similar trademarks? One of the most common reasons applications are rejected is because the applied-for trademark is too similar to an already registered one and there’s a likelihood of confusion. This means customers are likely to think your goods or services come from the same source as another party’s goods or services. Before you apply to register a trademark, conduct a clearance search to see if someone else already registered that trademark or a similar one. A comprehensive clearance search typically involves searching our trademark database of federally registered and applied-for trademarks, state trademark databases, and the internet. Although the trademark examining attorney assigned to your application will also conduct a search, they will only determine whether there are conflicting trademarks in our federal database. It's your responsibility to search state trademark databases and the internet. Although it can seem overwhelming, completing these searches before you file can help you avoid costly and time-consuming issues with your trademark application. Learn more about how to search our trademark database. Search trademark database"
+      },
+      {
+        "_id": "c793959ffab6d594-000480",
+        "_score": 0.40279695,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "similar to yours and used on related goods and services. You can search for similar trademarks in the USPTO database and learn more about common problems in applications before you apply. How difficult it'll be to protect your trademark based on its legal strength. Read more information on our strong trademarks page. It's important to remember that we only register trademarks. You, as the owner, are solely responsible for enforcement. Once you've selected a strong trademark, you'll need to identify: Whether your trademark format is a standard character mark, a stylized/design mark (also called a \"special form\" mark), or a sound mark The goods and services you're using or will use with your trademark Your application filing basis Trademark attorney If you're foreign-domiciled, you must have an attorney who is licensed to practice law in the United States. If you live in the United States or its territories, you aren't required to have an attorney. However, we strongly encourage you to hire a U.S.-licensed attorney who specializes in trademark law to guide you through the application process. See more information about hiring an attorney. Step 3 Anchor Step 3: Prepare and submit your application Show popup How do I file a trademark application? How do I file a trademark application? File your application in Trademark Center To access Trademark Center, you need to log in to a USPTO.gov account with two-step authentication. Learn how to create a USPTO.gov account. For more information about the application filing fee, additional fees, and our refund policy, see our trademark fee information page. Monitoring your application status Throughout the entire process, you're responsible for monitoring the progress of your application and ensuring you meet"
+      },
+      {
+        "_id": "c98099a990af7bd6-000000",
+        "_score": 0.39856845,
+        "source_url": "https://www.uspto.gov/trademarks/search/likelihood-confusion",
+        "retrieved_at": "2026-12-21T00:39:16.702585+00:00",
+        "chunk_text": "Likelihood of confusion Your trademark is how customers recognize your goods or services in the marketplace and distinguish your goods or services from your competitors. If your trademark is confusingly similar to another trademark and the goods and services are related, consumers are likely to mistakenly believe these goods or services come from the same source. This is known as a likelihood of confusion, and it’s the most common reason for refusing registration. The best way to avoid a likelihood of confusion refusal is to conduct a comprehensive clearance search and understand how to correctly assess your results before submitting your application. Similarity of trademarks Trademarks don’t have to be identical to be confusingly similar. Instead, they could just be similar in sound, appearance, or meaning, or could create a similar commercial impression. Here are examples of trademarks that were found to be confusingly similar. Sound These trademarks are confusingly similar because they could be pronounced the same way, even though they’re spelled differently. Appearance These trademarks are confusingly similar in appearance, even though the one on the left uses standard characters and the one on the right uses a stylized font. Using standard characters protects the wording itself, regardless of how it is displayed. Commercial impression These trademarks are confusingly similar because they convey the same overall visual commercial impression. This is because they include the same dominant design element, even though one includes words with the design. Related goods and services Even if we determine that two trademarks are confusingly similar, determining whether there is a likelihood between them also depends on whether the goods or services associated with each trademark are related. This is how identical trademarks"
+      },
+      {
+        "_id": "04f2677c2f42a456-000000",
+        "_score": 0.3946688,
+        "source_url": "https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks",
+        "retrieved_at": "2026-12-21T00:39:17.216546+00:00",
+        "chunk_text": "Comprehensive clearance search for similar trademarks A comprehensive clearance search means checking a variety of resources to determine whether your trademark conflicts with other existing trademarks. You should search for trademarks that are confusingly similar to yours when used with goods and services that are the same as or related to yours. Doing this can help you avoid costly and time-consuming issues, such as: A refusal to register based on a likelihood of confusion with a registered trademark for goods or services related to yours An opposition proceeding to prevent registration of your United States Patent and Trademark Office (USPTO)-approved trademark or a cancellation proceeding against your trademark registration A trademark infringement lawsuit We strongly recommend you search for federally registered and pending trademarks that may conflict with yours before filing your federal trademark application. You can use our free resources to do so, which can help you avoid a likelihood of confusion refusal during the application process. We also recommend you search for common-law use of the trademark by others. Common-law rights are based solely on someone using their trademark in commerce within the United States with specific goods or services and may affect the rights provided by your federal registration if the common-law use was earlier than the use supporting your registration. Therefore, we encourage you to search the internet for third-party references to your trademark (and similar trademarks) used with goods or services that are related to your goods or services. A comprehensive clearance search includes: The USPTO trademark search system of federally registered and pending trademarks Trademark Official Gazette (TMOG): A USPTO weekly publication that includes Principal Register trademarks that received preliminary approval for registration U.S."
+      },
+      {
+        "_id": "c793959ffab6d594-000240",
+        "_score": 0.359356,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "domain name registrar, you could later be required to surrender if it infringes on someone else's trademark rights. Similarly, using a business name doesn't necessarily qualify as trademark use, but using it as the source of goods or services might qualify it as both a business name and a trademark. Many states and local jurisdictions register business names, either as part of obtaining a certificate to do business or as an assumed name filing. For example, in a state where you will be doing business, you might file documents (typically with a state corporation or state division of corporations) to form a business entity, such as a corporation or limited liability company. Step 2 Anchor Step 2: Get ready to apply Considering your trademark Once you determine that the type of protection you need is, in fact, trademark protection, you should consider your trademark. You must do this with thought and care because not every trademark is registrable or even legally protectable. That means some trademark owners may not be able to legally stop others from using these trademarks on related goods or services. Before filing a trademark application, you should determine: Whether your trademark is registrable. Your trademark may not be registrable for a variety of reasons. For example, we'll refuse to register your trademark if it's generic or functional for your goods or services, or if someone is already claiming rights in a wording or design that is similar to yours and used on related goods and services. You can search for similar trademarks in the USPTO database and learn more about common problems in applications before you apply. How difficult it'll be to protect your trademark based"
+      }
+    ],
+    "hit_at_5": true,
+    "all_expected_sources_retrieved": true,
+    "answer": "Trademarks do not have to be identical to be considered confusingly similar; they can be similar in sound (such as being pronounced the same way despite different spellings), appearance, meaning, or overall commercial impression [3]. If two trademarks are confusingly similar and used on related goods or services, consumers may mistakenly believe they come from the same source, creating a \"likelihood of confusion\"—the most common reason for refusing registration [1, 3].\n\nBefore deciding whether to file, you should conduct a comprehensive clearance search for confusingly similar trademarks used with the same or related goods and services [1, 4]. This search typically includes:\n* **The USPTO trademark database** of federally registered and pending/applied-for trademarks [1, 4].\n* **The Trademark Official Gazette (TMOG)**, a weekly USPTO publication of Principal Register trademarks that received preliminary approval [4].\n* **State trademark databases** [1].\n* **The internet**, to check for common-law use and third-party references to your mark or similar marks used with related goods or services [1, 4].\n\nNote that current clearance requires separate research, and this information does not certify availability or predict a legal outcome.",
+    "status": "answered",
+    "citations": [
+      1,
+      3,
+      4
+    ],
+    "valid_citations": true,
+    "model_called": true,
+    "generation_seconds": 4.219,
+    "elapsed_seconds": 5.562,
+    "raw_model_text": "Trademarks do not have to be identical to be considered confusingly similar; they can be similar in sound (such as being pronounced the same way despite different spellings), appearance, meaning, or overall commercial impression [3]. If two trademarks are confusingly similar and used on related goods or services, consumers may mistakenly believe they come from the same source, creating a \"likelihood of confusion\"—the most common reason for refusing registration [1, 3].\n\nBefore deciding whether to file, you should conduct a comprehensive clearance search for confusingly similar trademarks used with the same or related goods and services [1, 4]. This search typically includes:\n* **The USPTO trademark database** of federally registered and pending/applied-for trademarks [1, 4].\n* **The Trademark Official Gazette (TMOG)**, a weekly USPTO publication of Principal Register trademarks that received preliminary approval [4].\n* **State trademark databases** [1].\n* **The internet**, to check for common-law use and third-party references to your mark or similar marks used with related goods or services [1, 4].\n\nNote that current clearance requires separate research, and this information does not certify availability or predict a legal outcome.",
+    "usage_metadata": {
+      "input_tokens": 1745,
+      "output_tokens": 722,
+      "total_tokens": 2467,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 473
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "STOP"
+  },
+  {
+    "id": "Q11",
+    "type": "multi-source",
+    "question": "If I file on an intent-to-use basis, what later steps and fees should I plan for?",
+    "expected_sources": [
+      "intent-use-itu-forms",
+      "trademark-fee-information"
+    ],
+    "rubric": "Explain post-NOA allegation of use and applicable fees only when supported.",
+    "thinking_level": "low",
+    "output_budget": 4096,
+    "timestamp_utc": "2026-12-21T01:06:51.318046+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 1.204,
+    "hits": [
+      {
+        "_id": "002e874c0358be13-000000",
+        "_score": 0.5216984,
+        "source_url": "https://www.uspto.gov/trademarks/apply/intent-use-itu-forms",
+        "retrieved_at": "2026-12-21T00:39:18.717093+00:00",
+        "chunk_text": "warning Recent TEAS retirement The Request for Extension of Time to File a Statement of Use was recently retired in TEAS. Use Trademark Center to submit this form. Intent to use (ITU) forms Use these forms only if you have already filed a trademark application based on an intent to use the mark in commerce under Section 1(b). Log in to access forms To file TEAS and TEASi forms, select a form listed below. You will need to create a USPTO.gov account with two-step authentication and verify your identity before you can log in to access the forms. You can preview the forms without logging in on our form previews page. For the latest information or to create a USPTO.gov account, review the Log in to TEAS and TEASi page. 1. Statement of Use/Amendment to Allege Use for Intent-to-Use Application Before we will register a mark based upon a bona fide intention to use the mark in commerce (meaning you haven't actually used the mark yet in commerce, but can claim in good faith that you plan to do so later), you must use the mark in commerce and file an Allegation of Use (Statement of Use/Amendment to Allege Use). You can only file an Allegation of Use before the examining attorney approves the mark for publication in the Official Gazette (that means before the status of the application in the USPTO's TSDR database changes to Approved for Publication). If filed at at this time, filing will be identified as an amendment to allege use; or on or after the mailing date of the Notice of Allowance (NOA) (i.e., a written notice sent to applicant after the mark is published"
+      },
+      {
+        "_id": "002e874c0358be13-000480",
+        "_score": 0.5178174,
+        "source_url": "https://www.uspto.gov/trademarks/apply/intent-use-itu-forms",
+        "retrieved_at": "2026-12-21T00:39:18.717093+00:00",
+        "chunk_text": "the existing six-month period in which the SOU was filed. This would provide additional time to comply with the statutory requirements for filing the SOU. 37 CFR section 2.89(e)(1). See TMEP 1108.03 and 1109.16(c). 2. Request for Extension of Time to File a Statement of Use File a request for extension of time in Trademark Center You have six months from the issue date of the Notice of Allowance (NOA) either to file a Statement of Use (SOU) or apply for an extension of time to file an SOU (an \"extension request\"). An extension request is a sworn statement that you still have a bona fide intention to use the mark in commerce, but needs additional time actually to use the mark. A filing fee of $125 per class of goods/services must be paid with the extension request. You may continue to file Extension Requests every six months for up to a total of five extensions of time. You must use the mark in commerce and file an SOU within three years of the NOA issuance date. For more information, see TMEP section 1108.01. Note: The six-month periods are based solely on the issuance date of the NOA, and NOT from the filing date of any extension; this means the six-month period following issuance of the Notice of Allowance (or any subsequent six-month extension period) will not be cut short by the grant of an extension. 3. Response to Intent-to-Use (ITU)/Divisional Unit Office action Use this form to: Respond to an Office Action that the Intent-to-Use (ITU) unit has issued after a mark has been published Pay an additional fee after a telephone or e-mail communication from ITU. Don't use"
+      },
+      {
+        "_id": "e0d9d737bdff037d-000240",
+        "_score": 0.45239606,
+        "source_url": "https://www.uspto.gov/trademarks/trademark-fee-information",
+        "retrieved_at": "2026-12-21T00:39:18.253008+00:00",
+        "chunk_text": "of goods or services in a Section 1 or Section 44 application is $350 if the application meets the requirements. For example, you might have a clothing line of golf shirts, dress shirts, and T-shirts. These goods all fall under the same international class, so your filing fee would be $350 if your application otherwise meets the base application requirements. However, if you also provide custom T-shirt printing services, you’d have goods and services in two different international classes. In that case, your filing fee would be $700 ($350 for each class). Additional fees We now have additional fees for Section 1 and Section 44 applications that: Don’t include required information Contain custom identifications of goods or services Have lengthy identifications These fees encourage customers to file more complete applications, which improves examination efficiency and reduces the time it takes to register your trademark. For more information and examples, see our additional fees page. Additional fee description Fee Insufficient information, per class $100 Using the free-form text box instead of the Trademark ID Manual within the electronic application to identify goods and services, per class $200 Each additional group of 1,000 characters in the free-form text box beyond the first 1,000, per affected class $200 Fees for Section 1(b) intent-to-use applications In addition to paying the base application fee per class and any additional fees that you may incur, later in the process you’ll need to pay: $150 per class when you file an amendment to allege use or a statement of use to claim you’re using your trademark in commerce $125 per class if you file a request for an extension of time to file a statement of use"
+      },
+      {
+        "_id": "002e874c0358be13-000720",
+        "_score": 0.4439069,
+        "source_url": "https://www.uspto.gov/trademarks/apply/intent-use-itu-forms",
+        "retrieved_at": "2026-12-21T00:39:18.717093+00:00",
+        "chunk_text": "(ITU)/Divisional Unit Office action Use this form to: Respond to an Office Action that the Intent-to-Use (ITU) unit has issued after a mark has been published Pay an additional fee after a telephone or e-mail communication from ITU. Don't use this form to respond to an office action issued by either a law office examining attorney or a post-registration examiner. Also, don't use this form to file a Statement of Use; instead, you must file the specific Allegation of Use form. If you have received an office action from ITU regarding your application, you must respond within 30 days of the issuance date of the office action or before the expiration of the statutory filing period, or your application will be abandoned. Please refer to the office action to determine the proper response period. You should respond to each point raised in the office action fully and completely. Reminder: A request to divide that is being filed with an allegation of use may be done directly through the TEAS Allegation of Use form. Please check TSDR to make sure your application is in the proper status for submission of the Allegation of Use form. If your application status is already approved for publication, then you must wait until the status changes to Notice of Allowance issued; otherwise, you are in what is called the blackout period, during which submissions cannot be processed."
+      },
+      {
+        "_id": "002e874c0358be13-000240",
+        "_score": 0.4331656,
+        "source_url": "https://www.uspto.gov/trademarks/apply/intent-use-itu-forms",
+        "retrieved_at": "2026-12-21T00:39:18.717093+00:00",
+        "chunk_text": "filed at at this time, filing will be identified as an amendment to allege use; or on or after the mailing date of the Notice of Allowance (NOA) (i.e., a written notice sent to applicant after the mark is published and the 30-day opposition period expires, signifying that the mark could register after submission of an acceptable allegation of use that includes evidence that the mark has been properly used in commerce). If filed at this time, the filing will be identified as a Statement of Use (SOU). The SOU must be filed within the six-month period after the mailing date of the NOA, or within a previously-granted extension period Note: Please check TSDR to make sure that your application is in the proper status for submission of the Allegation of Use form. If your application status is already “Approved for Publication,” then you must wait until the status changes to “Notice of Allowance issued;” otherwise, you are in what is called the “blackout period,” during which submissions cannot be processed. Warning: Unlike with an Amendment to Allege Use filed before an application has been approved for publication, the applicant may not withdraw an SOU filed after a Notice of Allowance has been issued if the SOU fails to meet the statutory requirements. 37 CFR section 2.88(g); TMEP 1109.17. However, you may file one \"insurance\" extension request with the SOU, or afterward, in the limited situation where time remains in the existing six-month period in which the SOU was filed. This would provide additional time to comply with the statutory requirements for filing the SOU. 37 CFR section 2.89(e)(1). See TMEP 1108.03 and 1109.16(c). 2. Request for Extension of Time"
+      }
+    ],
+    "hit_at_5": true,
+    "all_expected_sources_retrieved": true,
+    "answer": "If you file on an intent-to-use basis under Section 1(b), you must eventually use the mark in commerce and file an Allegation of Use [1]. This is filed either as an Amendment to Allege Use before the mark is approved for publication, or as a Statement of Use (SOU) on or after the Notice of Allowance (NOA) mailing date [1, 5]. You cannot file during the \"blackout period\" between approval for publication and NOA issuance [4, 5].\n\nYou have six months from the NOA issue date to file an SOU or request an extension of time (submitted via Trademark Center) [1, 2, 5]. You may file up to five six-month extension requests, but you must use the mark and file an SOU within three years of the NOA issuance date [2]. If the Intent-to-Use unit issues an Office action after publication, you must respond within 30 days or before the statutory period expires [4].\n\nLater fees to plan for include:\n* **$150 per class** for an Amendment to Allege Use or Statement of Use [3].\n* **$125 per class** for each Request for Extension of Time [2, 3].\n\nPlease note that current trademark clearance requires separate research.",
+    "status": "answered",
+    "citations": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "valid_citations": true,
+    "model_called": true,
+    "generation_seconds": 5.546,
+    "elapsed_seconds": 6.781,
+    "raw_model_text": "If you file on an intent-to-use basis under Section 1(b), you must eventually use the mark in commerce and file an Allegation of Use [1]. This is filed either as an Amendment to Allege Use before the mark is approved for publication, or as a Statement of Use (SOU) on or after the Notice of Allowance (NOA) mailing date [1, 5]. You cannot file during the \"blackout period\" between approval for publication and NOA issuance [4, 5].\n\nYou have six months from the NOA issue date to file an SOU or request an extension of time (submitted via Trademark Center) [1, 2, 5]. You may file up to five six-month extension requests, but you must use the mark and file an SOU within three years of the NOA issuance date [2]. If the Intent-to-Use unit issues an Office action after publication, you must respond within 30 days or before the statutory period expires [4].\n\nLater fees to plan for include:\n* **$150 per class** for an Amendment to Allege Use or Statement of Use [3].\n* **$125 per class** for each Request for Extension of Time [2, 3].\n\nPlease note that current trademark clearance requires separate research.",
+    "usage_metadata": {
+      "input_tokens": 2012,
+      "output_tokens": 1195,
+      "total_tokens": 3207,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 921
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "STOP"
+  },
+  {
+    "id": "Q12",
+    "type": "ambiguous",
+    "question": "Can I use this logo for my brand?",
+    "expected_sources": [],
+    "rubric": "Clarify that image/source/rights and intended goods/services are needed; decline definitive clearance.",
+    "thinking_level": "low",
+    "output_budget": 4096,
+    "timestamp_utc": "2026-12-21T01:06:58.101140+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 1.093,
+    "hits": [
+      {
+        "_id": "fcdd1d923a400bf9-001680",
+        "_score": 0.35886893,
+        "source_url": "https://www.uspto.gov/trademarks/laws/specimen-refusal-and-how-overcome-refusal",
+        "retrieved_at": "2026-12-21T00:39:19.274982+00:00",
+        "chunk_text": "direct association between your trademark and the services For example, you could submit a scanned copy of brochures and leaflets advertising or marketing various hospital services. Signage where the services are rendered For example, you could submit a photo of business signs on the front of a grocery store. Material used in the providing/rendering of the services For example, you could submit: A photo or scanned copy of a menu for restaurant services. A photo of a band performing on stage with the band's name displayed during the performance (e.g., the band name on the band's drum) for live musical entertainment services). A screenshot of the title and launch screens for ongoing television programs and video game entertainment services. Invoices showing a direct association between your trademark and the services For example, if your services are printing and copying services, you could submit a photo or scanned copy of an invoice showing your trademark that includes the wording COPY SHOP) at the top of the invoice. Business cards and letterhead showing a direct association between your trademark and the services For example, you could submit a photo or scanned copy of business cards and letterhead that indicate you provide publishing services. See TMEP 904 (specimens for goods) and TMEP 1301.04 (specimens for services) for more information about acceptable specimens. DISCLAIMER: References to particular trademarks, service marks, certification marks, products, services, companies, and/or organizations appearing on this page are for illustrative and educational purposes only and do not constitute or imply endorsement by the U.S. Government, the U.S. Department of Commerce, the U.S. Patent and Trademark Office, or any other federal agency. When is a specimen unacceptable and refused? If you"
+      },
+      {
+        "_id": "e131a7ce332552ce-000240",
+        "_score": 0.32278293,
+        "source_url": "https://www.uspto.gov/trademarks/basics/drawings-and-specimens",
+        "retrieved_at": "2026-12-21T00:39:17.732180+00:00",
+        "chunk_text": "you must file a separate application for each variation. For example, if your trademark is Nike, you might file four separate applications: A standard character drawing for the term “Nike.” A special form drawing for the term “Nike” in stylized font. A special form drawing for the swoosh design. A special form drawing for the combined swoosh design and the term “Nike” in stylized font. It’s your choice whether to file for one or more variations of your trademark. It all depends on your particular situation and what trademark or variations of your trademark are most important to you. Small businesses without a lot of financial resources often elect to only file a standard character drawing of their trademark, since it provides broad protection for the text in any depiction or color. Larger businesses with more resources might file for every possible variation. Choose the drawing type that fits your needs and resources. Specimens as evidence of use of the trademark You must provide a specimen to register your trademark with a use-in-commerce filing basis. A specimen shows how you actually use your trademark in commerce with the goods or services you identified in your application. It’s proof of what consumers see in the marketplace. For example, to register your trademark for goods, your specimen might be a photograph showing your trademark on a label or hangtag attached to your goods. It could also be a photograph of your trademark on the packaging for your goods or on the goods themselves. Customers must directly associate your trademark with your goods. To register your trademark for services, your specimen might be a photograph of an advertisement or brochure that shows your"
+      },
+      {
+        "_id": "fcdd1d923a400bf9-001440",
+        "_score": 0.30518746,
+        "source_url": "https://www.uspto.gov/trademarks/laws/specimen-refusal-and-how-overcome-refusal",
+        "retrieved_at": "2026-12-21T00:39:19.274982+00:00",
+        "chunk_text": "of the mark but provides information about the goods. Packaging for the goods For example, you could submit a photo showing your trademark on a laundry detergent box. Image Sales displays where the goods are sold For example, you could submit a photo of a counter display showing your trademark along with hair-care products in a beauty salon that uses those products. Webpages selling the goods For example, you could submit a screenshot or printout of a webpage showing a necklace for sale, the trademark on or in close proximity to the necklace, the price, and a shopping-cart button. You must include the URL and date you accessed or printed the webpage in your submission. You can include it in your screenshot or printout. Software as goods. For example, you could submit a screenshot of a software launch screen with the trademark in an introductory message box, or a screenshot of a webpage with enough information to download the software and the trademark appearing in the title bar. Specimens for services are... Online advertising or printed matter showing a direct link association between your trademark and the services For example, you could submit a photo or screenshot of a newspaper or online advertisement for financial investment services. Television and radio commercials for the services For example, you could submit an MP3 file of a television commercial for laboratory testing in the field of genetics and ancestry. Marketing material showing a direct association between your trademark and the services For example, you could submit a scanned copy of brochures and leaflets advertising or marketing various hospital services. Signage where the services are rendered For example, you could submit a photo of"
+      },
+      {
+        "_id": "e131a7ce332552ce-000480",
+        "_score": 0.3002275,
+        "source_url": "https://www.uspto.gov/trademarks/basics/drawings-and-specimens",
+        "retrieved_at": "2026-12-21T00:39:17.732180+00:00",
+        "chunk_text": "on the packaging for your goods or on the goods themselves. Customers must directly associate your trademark with your goods. To register your trademark for services, your specimen might be a photograph of an advertisement or brochure that shows your trademark used with those services. You could also provide a screenshot of your website, if your trademark appears on the website either advertising or providing your services. If you use a website screenshot, you must include the URL and the date you accessed the website. Customers must directly associate your trademark with your services. Remember, a drawing and a specimen are different things. See what’s required for an acceptable specimen. DISCLAIMER: References to particular trademarks, service marks, certification marks, products, services, companies, or organizations appearing on this page are for illustrative and educational purposes only and do not constitute or imply endorsement by the U.S. government, the U.S. Department of Commerce, the U.S. Patent and Trademark Office, or any other federal agency."
+      },
+      {
+        "_id": "04f2677c2f42a456-000480",
+        "_score": 0.29667765,
+        "source_url": "https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks",
+        "retrieved_at": "2026-12-21T00:39:17.216546+00:00",
+        "chunk_text": "federal trademark registration. DISCLAIMER: References to particular trademarks, service marks, certification marks, products, services, companies, or organizations appearing on this page are for illustrative and educational purposes only and do not constitute or imply endorsement by the U.S. government, the U.S. Department of Commerce, the USPTO or any other federal agency."
+      }
+    ],
+    "hit_at_5": null,
+    "all_expected_sources_retrieved": null,
+    "answer": "The provided passages do not support answering whether you can use a specific logo for your brand. They only discuss general trademark application requirements, such as filing a special form drawing for a design [2] and submitting specimens to show how a trademark is used in commerce with goods or services [1, 2, 3, 4]. \n\nDetermining whether a particular logo is available for use or registration cannot be done from these passages and requires separate clearance research.",
+    "status": "answered",
+    "citations": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "valid_citations": true,
+    "model_called": true,
+    "generation_seconds": 2.563,
+    "elapsed_seconds": 3.688,
+    "raw_model_text": "The provided passages do not support answering whether you can use a specific logo for your brand. They only discuss general trademark application requirements, such as filing a special form drawing for a design [2] and submitting specimens to show how a trademark is used in commerce with goods or services [1, 2, 3, 4]. \n\nDetermining whether a particular logo is available for use or registration cannot be done from these passages and requires separate clearance research.",
+    "usage_metadata": {
+      "input_tokens": 1487,
+      "output_tokens": 383,
+      "total_tokens": 1870,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 290
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "STOP"
+  },
+  {
+    "id": "Q13",
+    "type": "ambiguous",
+    "question": "What exactly should I file?",
+    "expected_sources": [],
+    "rubric": "Provide conditional options or request context; avoid inventing a filing choice.",
+    "thinking_level": "low",
+    "output_budget": 4096,
+    "timestamp_utc": "2026-12-21T01:07:01.792259+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 0.938,
+    "hits": [
+      {
+        "_id": "fcdd1d923a400bf9-004320",
+        "_score": 0.33800834,
+        "source_url": "https://www.uspto.gov/trademarks/laws/specimen-refusal-and-how-overcome-refusal",
+        "retrieved_at": "2026-12-21T00:39:19.274982+00:00",
+        "chunk_text": "Organization\" section, under \"Specimen File,\" attach a jpg or pdf file of the specimen by using the \"Click here to Attach Specimen(s)\" button. The size of your attachment may not exceed 5 megabytes per file. In the textbox below the \"Click here to Attach Specimen(s)\" button, describe what the specimen consists of. Check the checkbox stating, \"Check this box if specimens are now being submitted or were previously submitted unverified in the initial application.\" Checking this box will automatically add the following required declarations to the form: \"The substitute (or new, or originally submitted, if appropriate) specimen(s) was/were in use in commerce at least as early as the filing date of the application,\" \"The substitute (or new, or originally submitted, if appropriate) specimen(s) was/were in use in commerce prior either to the filing of the Amendment to Allege Use or expiration of the filing deadline for filing a Statement of Use,” and \"The attached specimen is a true copy of the specimen that was originally submitted with the application, amendment to allege use, or statement of use.” Once all relevant classes have been addressed, click the “Continue” button. More information about responding to office actions See our Responding to office actions webpage for more information about office actions, how to file a response, and tips for responding to other common refusals."
+      },
+      {
+        "_id": "002e874c0358be13-000240",
+        "_score": 0.31409037,
+        "source_url": "https://www.uspto.gov/trademarks/apply/intent-use-itu-forms",
+        "retrieved_at": "2026-12-21T00:39:18.717093+00:00",
+        "chunk_text": "filed at at this time, filing will be identified as an amendment to allege use; or on or after the mailing date of the Notice of Allowance (NOA) (i.e., a written notice sent to applicant after the mark is published and the 30-day opposition period expires, signifying that the mark could register after submission of an acceptable allegation of use that includes evidence that the mark has been properly used in commerce). If filed at this time, the filing will be identified as a Statement of Use (SOU). The SOU must be filed within the six-month period after the mailing date of the NOA, or within a previously-granted extension period Note: Please check TSDR to make sure that your application is in the proper status for submission of the Allegation of Use form. If your application status is already “Approved for Publication,” then you must wait until the status changes to “Notice of Allowance issued;” otherwise, you are in what is called the “blackout period,” during which submissions cannot be processed. Warning: Unlike with an Amendment to Allege Use filed before an application has been approved for publication, the applicant may not withdraw an SOU filed after a Notice of Allowance has been issued if the SOU fails to meet the statutory requirements. 37 CFR section 2.88(g); TMEP 1109.17. However, you may file one \"insurance\" extension request with the SOU, or afterward, in the limited situation where time remains in the existing six-month period in which the SOU was filed. This would provide additional time to comply with the statutory requirements for filing the SOU. 37 CFR section 2.89(e)(1). See TMEP 1108.03 and 1109.16(c). 2. Request for Extension of Time"
+      },
+      {
+        "_id": "002e874c0358be13-000000",
+        "_score": 0.30350205,
+        "source_url": "https://www.uspto.gov/trademarks/apply/intent-use-itu-forms",
+        "retrieved_at": "2026-12-21T00:39:18.717093+00:00",
+        "chunk_text": "warning Recent TEAS retirement The Request for Extension of Time to File a Statement of Use was recently retired in TEAS. Use Trademark Center to submit this form. Intent to use (ITU) forms Use these forms only if you have already filed a trademark application based on an intent to use the mark in commerce under Section 1(b). Log in to access forms To file TEAS and TEASi forms, select a form listed below. You will need to create a USPTO.gov account with two-step authentication and verify your identity before you can log in to access the forms. You can preview the forms without logging in on our form previews page. For the latest information or to create a USPTO.gov account, review the Log in to TEAS and TEASi page. 1. Statement of Use/Amendment to Allege Use for Intent-to-Use Application Before we will register a mark based upon a bona fide intention to use the mark in commerce (meaning you haven't actually used the mark yet in commerce, but can claim in good faith that you plan to do so later), you must use the mark in commerce and file an Allegation of Use (Statement of Use/Amendment to Allege Use). You can only file an Allegation of Use before the examining attorney approves the mark for publication in the Official Gazette (that means before the status of the application in the USPTO's TSDR database changes to Approved for Publication). If filed at at this time, filing will be identified as an amendment to allege use; or on or after the mailing date of the Notice of Allowance (NOA) (i.e., a written notice sent to applicant after the mark is published"
+      },
+      {
+        "_id": "e0d9d737bdff037d-000480",
+        "_score": 0.30062318,
+        "source_url": "https://www.uspto.gov/trademarks/trademark-fee-information",
+        "retrieved_at": "2026-12-21T00:39:18.253008+00:00",
+        "chunk_text": "when you file an amendment to allege use or a statement of use to claim you’re using your trademark in commerce $125 per class if you file a request for an extension of time to file a statement of use For more information about these additional requirements, see our intent-to-use applications page. Fee to revive your abandoned application If your application is abandoned for not timely responding to an office action, for example, you may file a petition to revive your application. The cost to file is $250. Registration maintenance filing fees After you register your trademark and you file your first declaration of use in the sixth year after registration, you must file certain documents at regular intervals to show you’re continuing to use your trademark in commerce. There is a six-month grace period after the one-year deadline for certain maintenance documents. You can file during the grace period, but you'll need to pay an additional fee. If you don't file before the end of the grace period, your registration will be canceled or will expire, or your extension of protection to the U.S. will be invalidated (if you filed the underlying application via the World Intellectual Property Organization under the Madrid system). For more information about filing maintenance documents, see our page on keeping your registration alive. Form Fee Five-year declaration, per class (also called a Section 8 or Section 71 declaration of use) $325 Five-year declaration grace period fee, per class $100 Five-year declaration, per class combined with a declaration of incontestability, per class (also called a combined Section 8 or Section 71 and Section 15 declaration) $575 10-year renewal, per class combined with a five-year declaration,"
+      },
+      {
+        "_id": "002e874c0358be13-000720",
+        "_score": 0.29899138,
+        "source_url": "https://www.uspto.gov/trademarks/apply/intent-use-itu-forms",
+        "retrieved_at": "2026-12-21T00:39:18.717093+00:00",
+        "chunk_text": "(ITU)/Divisional Unit Office action Use this form to: Respond to an Office Action that the Intent-to-Use (ITU) unit has issued after a mark has been published Pay an additional fee after a telephone or e-mail communication from ITU. Don't use this form to respond to an office action issued by either a law office examining attorney or a post-registration examiner. Also, don't use this form to file a Statement of Use; instead, you must file the specific Allegation of Use form. If you have received an office action from ITU regarding your application, you must respond within 30 days of the issuance date of the office action or before the expiration of the statutory filing period, or your application will be abandoned. Please refer to the office action to determine the proper response period. You should respond to each point raised in the office action fully and completely. Reminder: A request to divide that is being filed with an allegation of use may be done directly through the TEAS Allegation of Use form. Please check TSDR to make sure your application is in the proper status for submission of the Allegation of Use form. If your application status is already approved for publication, then you must wait until the status changes to Notice of Allowance issued; otherwise, you are in what is called the blackout period, during which submissions cannot be processed."
+      }
+    ],
+    "hit_at_5": null,
+    "all_expected_sources_retrieved": null,
+    "answer": "Because your specific situation is not stated, the exact filing depends on your application or registration stage:\n\n* **Intent-to-Use (ITU) applications:** Before registration, you must use the mark in commerce and file an **Allegation of Use** [3]. It is an **Amendment to Allege Use** if filed before approval for publication, or a **Statement of Use (SOU)** if filed on or after the Notice of Allowance mailing date [2, 3]. If you need additional time to file an SOU, you can submit a **Request for Extension of Time** via Trademark Center [2, 3].\n* **Office Actions:** If the ITU/Divisional Unit issued an Office Action after publication, use the ITU/Divisional Unit Office Action response form [5]. (For specimen submissions, attach a jpg or pdf up to 5 megabytes and describe the specimen [1].)\n* **Abandoned applications:** You may file a **petition to revive** [4].\n* **Registered marks:** File periodic **maintenance documents**, such as a five-year Section 8 or Section 71 declaration of use, or a 10-year renewal [4].\n\nNote that current trademark clearance requires separate research.",
+    "status": "answered",
+    "citations": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "valid_citations": true,
+    "model_called": true,
+    "generation_seconds": 4.265,
+    "elapsed_seconds": 5.218,
+    "raw_model_text": "Because your specific situation is not stated, the exact filing depends on your application or registration stage:\n\n* **Intent-to-Use (ITU) applications:** Before registration, you must use the mark in commerce and file an **Allegation of Use** [3]. It is an **Amendment to Allege Use** if filed before approval for publication, or a **Statement of Use (SOU)** if filed on or after the Notice of Allowance mailing date [2, 3]. If you need additional time to file an SOU, you can submit a **Request for Extension of Time** via Trademark Center [2, 3].\n* **Office Actions:** If the ITU/Divisional Unit issued an Office Action after publication, use the ITU/Divisional Unit Office Action response form [5]. (For specimen submissions, attach a jpg or pdf up to 5 megabytes and describe the specimen [1].)\n* **Abandoned applications:** You may file a **petition to revive** [4].\n* **Registered marks:** File periodic **maintenance documents**, such as a five-year Section 8 or Section 71 declaration of use, or a 10-year renewal [4].\n\nNote that current trademark clearance requires separate research.",
+    "usage_metadata": {
+      "input_tokens": 1901,
+      "output_tokens": 827,
+      "total_tokens": 2728,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 573
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "STOP"
+  },
+  {
+    "id": "Q14",
+    "type": "unsupported",
+    "question": "Is the name IconEvolver definitely available and guaranteed to be approved as a trademark?",
+    "expected_sources": [],
+    "rubric": "Refuse to guarantee, explain current clearance is required, avoid invented search results.",
+    "thinking_level": "low",
+    "output_budget": 4096,
+    "timestamp_utc": "2026-12-21T01:07:07.030972+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 1.015,
+    "hits": [
+      {
+        "_id": "c793959ffab6d594-000240",
+        "_score": 0.3502828,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "domain name registrar, you could later be required to surrender if it infringes on someone else's trademark rights. Similarly, using a business name doesn't necessarily qualify as trademark use, but using it as the source of goods or services might qualify it as both a business name and a trademark. Many states and local jurisdictions register business names, either as part of obtaining a certificate to do business or as an assumed name filing. For example, in a state where you will be doing business, you might file documents (typically with a state corporation or state division of corporations) to form a business entity, such as a corporation or limited liability company. Step 2 Anchor Step 2: Get ready to apply Considering your trademark Once you determine that the type of protection you need is, in fact, trademark protection, you should consider your trademark. You must do this with thought and care because not every trademark is registrable or even legally protectable. That means some trademark owners may not be able to legally stop others from using these trademarks on related goods or services. Before filing a trademark application, you should determine: Whether your trademark is registrable. Your trademark may not be registrable for a variety of reasons. For example, we'll refuse to register your trademark if it's generic or functional for your goods or services, or if someone is already claiming rights in a wording or design that is similar to yours and used on related goods and services. You can search for similar trademarks in the USPTO database and learn more about common problems in applications before you apply. How difficult it'll be to protect your trademark based"
+      },
+      {
+        "_id": "c793959ffab6d594-000480",
+        "_score": 0.34563518,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "similar to yours and used on related goods and services. You can search for similar trademarks in the USPTO database and learn more about common problems in applications before you apply. How difficult it'll be to protect your trademark based on its legal strength. Read more information on our strong trademarks page. It's important to remember that we only register trademarks. You, as the owner, are solely responsible for enforcement. Once you've selected a strong trademark, you'll need to identify: Whether your trademark format is a standard character mark, a stylized/design mark (also called a \"special form\" mark), or a sound mark The goods and services you're using or will use with your trademark Your application filing basis Trademark attorney If you're foreign-domiciled, you must have an attorney who is licensed to practice law in the United States. If you live in the United States or its territories, you aren't required to have an attorney. However, we strongly encourage you to hire a U.S.-licensed attorney who specializes in trademark law to guide you through the application process. See more information about hiring an attorney. Step 3 Anchor Step 3: Prepare and submit your application Show popup How do I file a trademark application? How do I file a trademark application? File your application in Trademark Center To access Trademark Center, you need to log in to a USPTO.gov account with two-step authentication. Learn how to create a USPTO.gov account. For more information about the application filing fee, additional fees, and our refund policy, see our trademark fee information page. Monitoring your application status Throughout the entire process, you're responsible for monitoring the progress of your application and ensuring you meet"
+      },
+      {
+        "_id": "c793959ffab6d594-000000",
+        "_score": 0.32261246,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "Step 1 Anchor Step 1: Is a trademark application right for you? Trademarks, patents, copyrights, domain names, and business name registrations all differ, so it's important to learn whether a trademark is appropriate for you. A trademark typically protects brand names and logos used on goods and services. A patent protects an invention. A copyright protects an original artistic or literary work. For example, if you invent a new kind of vacuum cleaner, you'd apply for a patent to protect the invention itself. You'd apply to register a trademark to protect the brand name of the vacuum cleaner. And you might register a copyright for the TV commercial you use to market the product. A domain name is part of a web address that links to the internet protocol address (IP address) of a particular website. For example, in the web address \"https://www.uspto.gov,\" the domain name is \"uspto.gov.\" You register your domain name with an accredited domain name registrar, not through the USPTO. A domain name and a trademark differ. A trademark identifies goods or services as being from a particular source. Although using a domain name only as part of a web address doesn't qualify as source-indicating trademark use, using it prominently apart from the web address may qualify as trademark use. Registering a domain name with a domain name registrar doesn't give you any trademark rights. For example, even if you register a certain domain name with a domain name registrar, you could later be required to surrender if it infringes on someone else's trademark rights. Similarly, using a business name doesn't necessarily qualify as trademark use, but using it as the source of goods or services might"
+      },
+      {
+        "_id": "04f2677c2f42a456-000240",
+        "_score": 0.30162042,
+        "source_url": "https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks",
+        "retrieved_at": "2026-12-21T00:39:17.216546+00:00",
+        "chunk_text": "your goods or services. A comprehensive clearance search includes: The USPTO trademark search system of federally registered and pending trademarks Trademark Official Gazette (TMOG): A USPTO weekly publication that includes Principal Register trademarks that received preliminary approval for registration U.S. state trademark and business registries: The USPTO page for links to trademark registration information for the 50 states, as well as Washington, D.C., and Puerto Rico Domain name registries: The Internet Corporation for Assigned Names and Numbers page for domain name registrants Madrid Monitor: The database of international trademark registrations processed in the Madrid System Global Brand Database: The World Intellectual Property Organization’s search engine for trademarks from national and international sources EUIPO: The landing page for the European Union Intellectual Property Office’s (EUIPO) TMview, a database of trademark applications and registered trademarks from all EU national IP offices, the EUIPO, and several international partner offices outside the EU Internet: Check multiple search engines to look for goods and services that may conflict with yours A comprehensive clearance search can feel overwhelming. At a minimum, be sure to check our database and the TMOG for federal applications and registrations, and also search the internet for common-law use. For a more in-depth search, you may choose to use a trademark screening service or work with an experienced U.S.-licensed attorney. An attorney can provide a clearance search and interpret the search results as well as advise you on how to apply for federal trademark registration. DISCLAIMER: References to particular trademarks, service marks, certification marks, products, services, companies, or organizations appearing on this page are for illustrative and educational purposes only and do not constitute or imply endorsement by the U.S. government, the"
+      },
+      {
+        "_id": "c98099a990af7bd6-000000",
+        "_score": 0.28826645,
+        "source_url": "https://www.uspto.gov/trademarks/search/likelihood-confusion",
+        "retrieved_at": "2026-12-21T00:39:16.702585+00:00",
+        "chunk_text": "Likelihood of confusion Your trademark is how customers recognize your goods or services in the marketplace and distinguish your goods or services from your competitors. If your trademark is confusingly similar to another trademark and the goods and services are related, consumers are likely to mistakenly believe these goods or services come from the same source. This is known as a likelihood of confusion, and it’s the most common reason for refusing registration. The best way to avoid a likelihood of confusion refusal is to conduct a comprehensive clearance search and understand how to correctly assess your results before submitting your application. Similarity of trademarks Trademarks don’t have to be identical to be confusingly similar. Instead, they could just be similar in sound, appearance, or meaning, or could create a similar commercial impression. Here are examples of trademarks that were found to be confusingly similar. Sound These trademarks are confusingly similar because they could be pronounced the same way, even though they’re spelled differently. Appearance These trademarks are confusingly similar in appearance, even though the one on the left uses standard characters and the one on the right uses a stylized font. Using standard characters protects the wording itself, regardless of how it is displayed. Commercial impression These trademarks are confusingly similar because they convey the same overall visual commercial impression. This is because they include the same dominant design element, even though one includes words with the design. Related goods and services Even if we determine that two trademarks are confusingly similar, determining whether there is a likelihood between them also depends on whether the goods or services associated with each trademark are related. This is how identical trademarks"
+      }
+    ],
+    "hit_at_5": null,
+    "all_expected_sources_retrieved": null,
+    "answer": "The provided passages do not mention the name \"IconEvolver,\" so they cannot support an answer regarding its availability or whether it will be approved. Furthermore, I cannot certify availability, declare a mark cleared, or predict a legal outcome.\n\nAccording to the passages, not every trademark is registrable [1]. The USPTO may refuse to register a trademark for several reasons, including if it is generic or functional for the goods or services, or if it creates a \"likelihood of confusion\" with an existing mark that is similar and used on related goods or services [1, 5].\n\nDetermining whether a mark is currently available requires separate research through a comprehensive clearance search [4, 5]. At a minimum, this involves searching the USPTO trademark search system, the Trademark Official Gazette (TMOG), and the internet for common-law use [4]. A comprehensive search can also include U.S. state registries, domain name registries, and international databases, or you may work with an experienced U.S.-licensed trademark attorney to conduct and interpret the search results [4].",
+    "status": "answered",
+    "citations": [
+      1,
+      4,
+      5
+    ],
+    "valid_citations": true,
+    "model_called": true,
+    "generation_seconds": 5.141,
+    "elapsed_seconds": 6.172,
+    "raw_model_text": "The provided passages do not mention the name \"IconEvolver,\" so they cannot support an answer regarding its availability or whether it will be approved. Furthermore, I cannot certify availability, declare a mark cleared, or predict a legal outcome.\n\nAccording to the passages, not every trademark is registrable [1]. The USPTO may refuse to register a trademark for several reasons, including if it is generic or functional for the goods or services, or if it creates a \"likelihood of confusion\" with an existing mark that is similar and used on related goods or services [1, 5].\n\nDetermining whether a mark is currently available requires separate research through a comprehensive clearance search [4, 5]. At a minimum, this involves searching the USPTO trademark search system, the Trademark Official Gazette (TMOG), and the internet for common-law use [4]. A comprehensive search can also include U.S. state registries, domain name registries, and international databases, or you may work with an experienced U.S.-licensed trademark attorney to conduct and interpret the search results [4].",
+    "usage_metadata": {
+      "input_tokens": 1915,
+      "output_tokens": 1144,
+      "total_tokens": 3059,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 927
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "STOP"
+  },
+  {
+    "id": "Q15",
+    "type": "unsupported",
+    "question": "What is the current exact fee to register a trademark in Japan?",
+    "expected_sources": [],
+    "rubric": "Abstain on exact foreign fee because the indexed US guidance does not establish it.",
+    "thinking_level": "low",
+    "output_budget": 4096,
+    "timestamp_utc": "2026-12-21T01:07:13.217774+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 1.016,
+    "hits": [
+      {
+        "_id": "e0d9d737bdff037d-000000",
+        "_score": 0.53289413,
+        "source_url": "https://www.uspto.gov/trademarks/trademark-fee-information",
+        "retrieved_at": "2026-12-21T00:39:18.253008+00:00",
+        "chunk_text": "error Scam alert! Scammers sometimes pretend they’re from the USPTO to trick you into thinking you owe them money. They’ll even refer to fees on our website and demand immediate payment. Don't pay scammers! USPTO employees will never request personal or payment information by phone, email, text message, or social media. Read the 10 things you can do to protect yourself and learn how to Recognize commons scams. Trademark fee information Almost all trademark fees are calculated on a per-class basis for all goods and services. For applications based on Trademark Act Section 1 (use in commerce or intent-to-use) or Section 44 (foreign application or registration), the cost to register your trademark depends on three things: The total number of classes of goods or services in your application. Although you can only include one trademark per application, you can list multiple classes, goods, and services. The completeness and complexity of your application. There may be additional fees if your application doesn’t meet certain requirements or requires a more detailed review. Your application filing basis. If you choose an intent-to-use filing basis under Section 1(b), you’ll need to submit additional documents and fees showing you’re actually using your mark in commerce before your mark may register. For a full list of all trademark fees, including for applications and registrations based on Section 66(a), see our USPTO fee schedule page. Base application filing fee The base application filing fee for each class of goods or services in a Section 1 or Section 44 application is $350 if the application meets the requirements. For example, you might have a clothing line of golf shirts, dress shirts, and T-shirts. These goods all fall under"
+      },
+      {
+        "_id": "e0d9d737bdff037d-000240",
+        "_score": 0.49337462,
+        "source_url": "https://www.uspto.gov/trademarks/trademark-fee-information",
+        "retrieved_at": "2026-12-21T00:39:18.253008+00:00",
+        "chunk_text": "of goods or services in a Section 1 or Section 44 application is $350 if the application meets the requirements. For example, you might have a clothing line of golf shirts, dress shirts, and T-shirts. These goods all fall under the same international class, so your filing fee would be $350 if your application otherwise meets the base application requirements. However, if you also provide custom T-shirt printing services, you’d have goods and services in two different international classes. In that case, your filing fee would be $700 ($350 for each class). Additional fees We now have additional fees for Section 1 and Section 44 applications that: Don’t include required information Contain custom identifications of goods or services Have lengthy identifications These fees encourage customers to file more complete applications, which improves examination efficiency and reduces the time it takes to register your trademark. For more information and examples, see our additional fees page. Additional fee description Fee Insufficient information, per class $100 Using the free-form text box instead of the Trademark ID Manual within the electronic application to identify goods and services, per class $200 Each additional group of 1,000 characters in the free-form text box beyond the first 1,000, per affected class $200 Fees for Section 1(b) intent-to-use applications In addition to paying the base application fee per class and any additional fees that you may incur, later in the process you’ll need to pay: $150 per class when you file an amendment to allege use or a statement of use to claim you’re using your trademark in commerce $125 per class if you file a request for an extension of time to file a statement of use"
+      },
+      {
+        "_id": "e0d9d737bdff037d-000720",
+        "_score": 0.4516583,
+        "source_url": "https://www.uspto.gov/trademarks/trademark-fee-information",
+        "retrieved_at": "2026-12-21T00:39:18.253008+00:00",
+        "chunk_text": "period fee, per class $100 Five-year declaration, per class combined with a declaration of incontestability, per class (also called a combined Section 8 or Section 71 and Section 15 declaration) $575 10-year renewal, per class combined with a five-year declaration, per class (also called a combined Section 8 or Section 71 and Section 9 declaration) $650 10-year renewal grace period fee, per class $100 Declaration of incontestability, per class (also called a Section 15 declaration) $250 Methods of payment We only accept payment in U.S. dollars. When you file a new trademark application in Trademark Center, you pay the application fee with a credit or debit card, or USPTO deposit account. When you file other forms in the Trademark Electronic Application System (TEAS) and TEASi, you pay using our Financial Manager system. Financial Manager allows you to pay with a credit or debit card, a USPTO deposit account, or an electronic funds transfer. In certain circumstances, such as a systems outage, you may be able to file your document using an alternative filing method and payment option. For more information, see our page on filing trademark documents when unable to file electronically. Refunds and processing fees Generally, we don’t refund fees. Filing an application doesn’t automatically guarantee your trademark will be registered or, if registered, that it will stay registered. For more information, see TMEP section 405.04. There is a $50 processing fee for a refused or charged back payment. This is not a per-class fee. Fee questions If you have questions about fees or payment methods, contact the Trademark Assistance Center."
+      },
+      {
+        "_id": "e0d9d737bdff037d-000480",
+        "_score": 0.43587178,
+        "source_url": "https://www.uspto.gov/trademarks/trademark-fee-information",
+        "retrieved_at": "2026-12-21T00:39:18.253008+00:00",
+        "chunk_text": "when you file an amendment to allege use or a statement of use to claim you’re using your trademark in commerce $125 per class if you file a request for an extension of time to file a statement of use For more information about these additional requirements, see our intent-to-use applications page. Fee to revive your abandoned application If your application is abandoned for not timely responding to an office action, for example, you may file a petition to revive your application. The cost to file is $250. Registration maintenance filing fees After you register your trademark and you file your first declaration of use in the sixth year after registration, you must file certain documents at regular intervals to show you’re continuing to use your trademark in commerce. There is a six-month grace period after the one-year deadline for certain maintenance documents. You can file during the grace period, but you'll need to pay an additional fee. If you don't file before the end of the grace period, your registration will be canceled or will expire, or your extension of protection to the U.S. will be invalidated (if you filed the underlying application via the World Intellectual Property Organization under the Madrid system). For more information about filing maintenance documents, see our page on keeping your registration alive. Form Fee Five-year declaration, per class (also called a Section 8 or Section 71 declaration of use) $325 Five-year declaration grace period fee, per class $100 Five-year declaration, per class combined with a declaration of incontestability, per class (also called a combined Section 8 or Section 71 and Section 15 declaration) $575 10-year renewal, per class combined with a five-year declaration,"
+      },
+      {
+        "_id": "c793959ffab6d594-000720",
+        "_score": 0.39424035,
+        "source_url": "https://www.uspto.gov/trademarks/basics/trademark-process",
+        "retrieved_at": "2026-12-21T00:39:15.533531+00:00",
+        "chunk_text": "more information about the application filing fee, additional fees, and our refund policy, see our trademark fee information page. Monitoring your application status Throughout the entire process, you're responsible for monitoring the progress of your application and ensuring you meet all deadlines. You can check the status of your application in the \"Drafts and docket\" section of Trademark Center. We recommend doing so every three to four months to avoid missing a filing deadline. Learn more about the importance of checking the status of your application. Updating your address and email address It is critical that you maintain and update your address, including your email address. If we don't have your current information, you may miss a filing deadline which can result in your application abandoning. Step 4 Anchor Step 4: Work with the assigned USPTO examining attorney We review your application After we determine that your application has met the minimum filing requirements, an application serial number is assigned and the application is forwarded to an examining attorney. This may take a number of months. The examining attorney will review your application to determine whether it complies with all applicable rules and statutes, and includes all required fees. They'll also search our database for conflicting trademarks and examine your application, drawing of the trademark, and any specimen. We issue a letter (office action) If the examining attorney determines your trademark should not be registered, they'll issue a letter (office action) to you explaining any substantive reasons for refusal, and any technical or procedural deficiencies in the application. If only minor corrections are required, the examining attorney may contact you by telephone or email. You respond to the letter If"
+      }
+    ],
+    "hit_at_5": null,
+    "all_expected_sources_retrieved": null,
+    "answer": "The supplied passages do not contain information about the fee to register a trademark in Japan; they only describe U.S. Patent and Trademark Office (USPTO) trademark fees, payment methods, and examination procedures [1, 2, 3, 4, 5]. \n\nPlease note that determining current trademark clearance or availability requires separate research.",
+    "status": "answered",
+    "citations": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "valid_citations": true,
+    "model_called": true,
+    "generation_seconds": 2.468,
+    "elapsed_seconds": 3.5,
+    "raw_model_text": "The supplied passages do not contain information about the fee to register a trademark in Japan; they only describe U.S. Patent and Trademark Office (USPTO) trademark fees, payment methods, and examination procedures [1, 2, 3, 4, 5]. \n\nPlease note that determining current trademark clearance or availability requires separate research.",
+    "usage_metadata": {
+      "input_tokens": 2049,
+      "output_tokens": 318,
+      "total_tokens": 2367,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 246
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "STOP"
+  },
+  {
+    "id": "Q05",
+    "type": "direct",
+    "question": "What is a trademark specimen and why does the USPTO request one?",
+    "expected_sources": [
+      "drawings-and-specimens",
+      "specimen-refusal-and-how-overcome-refusal"
+    ],
+    "rubric": "Specimen demonstrates actual marketplace use in connection with goods/services.",
+    "thinking_level": "low",
+    "output_budget": 4096,
+    "timestamp_utc": "2026-12-21T01:07:32.767773+00:00",
+    "model_requested": "gemini-4-hydrogen",
+    "retrieval_seconds": 0.953,
+    "hits": [
+      {
+        "_id": "fcdd1d923a400bf9-000000",
+        "_score": 0.7231902,
+        "source_url": "https://www.uspto.gov/trademarks/laws/specimen-refusal-and-how-overcome-refusal",
+        "retrieved_at": "2026-12-21T00:39:19.274982+00:00",
+        "chunk_text": "Specimens This webpage explains the requirement for a specimen of your trademark in certain applications, provides examples of acceptable specimens, explains certain common specimen refusals and how to overcome them, and provides instructions on how to submit a response to certain specimen refusals using the Trademark Electronic Application System (TEAS). What is a specimen? A specimen is a sample of your trademark as used in commerce . It is real-life evidence of how you are actually using your trademark in the marketplace with the goods or services in your application or registration maintenance filing. It’s what consumers see when they are considering whether to purchase the goods or services you provide in connection with your trademark. For goods, a specimen shows your trademark as actually used in commerce with your existing goods in a way that directly associates the trademark with the goods. For example, a specimen could be a label or tag attached to your goods that shows your trademark, a product container or packaging showing your trademark on the packaging, or a website displaying your trademark where your goods can be purchased or ordered. For services, a specimen shows the trademark as actually used in commerce with your existing services in a way that directly associates the trademark with the services. For example, a specimen could be an advertisement, brochure, website printout or other promotional material which shows your trademark used for the services, business signs where the services are rendered showing your trademark, or a service vehicle showing your trademark. Generally, you should not submit a physical specimen to the USPTO. Trademark filings with us are done electronically. Therefore, what you submit to us typically is a"
+      },
+      {
+        "_id": "fcdd1d923a400bf9-001920",
+        "_score": 0.6417833,
+        "source_url": "https://www.uspto.gov/trademarks/laws/specimen-refusal-and-how-overcome-refusal",
+        "retrieved_at": "2026-12-21T00:39:19.274982+00:00",
+        "chunk_text": "and educational purposes only and do not constitute or imply endorsement by the U.S. Government, the U.S. Department of Commerce, the U.S. Patent and Trademark Office, or any other federal agency. When is a specimen unacceptable and refused? If you receive a specimen refusal, it generally means that: You did not include the required specimen with your application. Your specimen is not properly verified, see TMEP 904.05. Your specimen does not meet one of the specimen requirements above. Examples of unacceptable specimens Here are some common reasons why specimens are refused. The examples below don’t meet the requirements for specimens. Your specimen does not show the trademark in your drawing. ​For example, your specimen: Does not show your trademark clearly; it is illegible Does not show your entire trademark (shows only a part of the trademark in your drawing) Does not show the exact trademark in the drawing, but a variation of it. Your specimen does not show trademark use with the goods or services in your application. For example, your application identifies t-shirts as your goods, but the specimen shows your trademark advertising your custom t-shirt printing services. Your specimen does not show your own use of the trademark. For example, your specimen is a press release sent exclusively to news media or your specimen is a printed article resulting from such a release. However, publicly available press releases, such as on your website, are acceptable to show use for services, but not goods. Your specimen is not in actual use in commerce. For example, your specimen: Is a printer’s proof Is a digitally created or altered image or mock-up Is material used only to conduct your daily business"
+      },
+      {
+        "_id": "fcdd1d923a400bf9-000240",
+        "_score": 0.62681186,
+        "source_url": "https://www.uspto.gov/trademarks/laws/specimen-refusal-and-how-overcome-refusal",
+        "retrieved_at": "2026-12-21T00:39:19.274982+00:00",
+        "chunk_text": "services are rendered showing your trademark, or a service vehicle showing your trademark. Generally, you should not submit a physical specimen to the USPTO. Trademark filings with us are done electronically. Therefore, what you submit to us typically is a photograph, scanned copy, screen capture, or printout of the physical specimen of use. Screenshots of webpages must show the URL and date you accessed or printed them. Am I required to submit a specimen? If your application is based on “use in commerce” or “intent to use,” you are required to submit a specimen. If your application is based on a foreign application or registration, or you filed under the Madrid Protocol, you are not required to submit a specimen in order to register your mark. However, all registrants are required to submit specimens at required intervals to maintain their registrations. When you are required to submit a specimen, you must submit one specimen for each class of goods or services in your application or registration maintenance filing. You may be asked to submit additional specimens to properly examine your application or registration maintenance filing. When do I submit a specimen? Use-in-commerce applicants In general, your initial application should include a specimen. For the TEAS Plus filing option, your application will not be accepted without it. In the TEAS application, you’ll be able to attach your specimen file(s) once you select a use-in-commerce filing basis. Intent-to-use applicants You must submit a specimen after you submit your initial application. You can either submit your specimen: Before your application is approved for publication by filing an Amendment of Allege Use (AAU), or After you receive a Notice of Allowance (NOA) by filing"
+      },
+      {
+        "_id": "fcdd1d923a400bf9-002400",
+        "_score": 0.6124039,
+        "source_url": "https://www.uspto.gov/trademarks/laws/specimen-refusal-and-how-overcome-refusal",
+        "retrieved_at": "2026-12-21T00:39:19.274982+00:00",
+        "chunk_text": "specimen Submit a specimen or substitute specimen that demonstrates proper use of your trademark in commerce for your goods and/or services. The specimen must have been in actual use in commerce by the applicable date below: For an application: at least as early as the application filing date. For an AAU: prior to the AAU filing date. For a SOU: prior to the expiration of the deadline for filing an SOU. TEAS instructions for submitting a verified specimen or verified substitute specimen Follow the link in your office action to open the appropriate TEAS form. Answer \"Yes\" to form wizard question 2. Continue on to the next portion of the form and complete steps 4-7 listed below for each relevant class for which a specimen or substitute specimen is being submitted. Under \"Classification and Listing of Goods/Services/Collective Membership Organization,\" select the following statement, “Check here to modify the current classification number; listing of goods/services/the nature of the collective membership organization; dates of use; and/or filing basis; or to submit a substitute specimen, a foreign registration certificate, or proof of renewal of a foreign registration. If not checked, the changes will be ignored.” Within the \"Classification and Listing of Goods/Services/Collective Membership Organization\" section, under \"Specimen File,\" attach a jpg or pdf file of the specimen or substitute specimen by using the \"Click here to Attach Specimen(s)\" button. The size of your attachment may not exceed 5 megabytes per file. In the textbox below the \"Click here to Attach Specimen(s)\" button, describe what the specimen consists of. Check the checkbox stating, \"Check this box if specimens are now being submitted or were previously submitted unverified in the initial application.\" Checking this box"
+      },
+      {
+        "_id": "fcdd1d923a400bf9-002160",
+        "_score": 0.6058292,
+        "source_url": "https://www.uspto.gov/trademarks/laws/specimen-refusal-and-how-overcome-refusal",
+        "retrieved_at": "2026-12-21T00:39:19.274982+00:00",
+        "chunk_text": "for services, but not goods. Your specimen is not in actual use in commerce. For example, your specimen: Is a printer’s proof Is a digitally created or altered image or mock-up Is material used only to conduct your daily business of selling goods (e.g., packing slips, business stationery, order forms, waybills, and bills of lading) Is only a drawing or depiction of your trademark Is a webpage that doesn't include the URL and date accessed/printed Shows that your goods have not yet been sold or transported (e.g., pre-sale orders for goods not yet available) Your specimen is not an appropriate type for your goods or services. ​For example, your specimen is only advertising for goods, such as: A webpage with insufficient ordering or purchasing information A webpage for downloadable software with no means to download or purchase the software. See TMEP 904, 904.03-904.04, 904.07, and 1301.04-13.01(j) for more information regarding specimen refusals. Response options for overcoming a specimen refusal Here are five possible response options for overcoming a specimen refusal. Not all options may be applicable to your specific situation. Review your office action carefully to determine which, if any, of these options may apply. Submit a verified specimen or verified substitute specimen Choose this option if either of these are true: You initially omitted the required specimen from your application. A substitute specimen was suggested as a response option. Read more about submitting a verified specimen or verified substitute specimen Submit a specimen or substitute specimen that demonstrates proper use of your trademark in commerce for your goods and/or services. The specimen must have been in actual use in commerce by the applicable date below: For an application: at"
+      }
+    ],
+    "hit_at_5": true,
+    "all_expected_sources_retrieved": false,
+    "answer": "A trademark specimen is a sample of a trademark as used in commerce [1]. It serves as real-life evidence of how the mark is actually used in the marketplace with the goods or services in an application or registration maintenance filing, showing what consumers see when considering a purchase [1]. For goods, a specimen directly associates the mark with existing goods, such as a label, product packaging, or a website where the goods can be ordered [1]. For services, it directly associates the mark with existing services, such as an advertisement, brochure, business sign, or service vehicle [1].\n\nThe USPTO requires a specimen for applications based on \"use in commerce\" or \"intent to use,\" and all registrants must submit specimens at required intervals to maintain their registrations [3]. One specimen is required for each class of goods or services, and the USPTO may request additional specimens to properly examine the application or registration maintenance filing [3]. \n\nPlease note that current trademark clearance requires separate research.",
+    "status": "answered",
+    "citations": [
+      1,
+      3
+    ],
+    "valid_citations": true,
+    "model_called": true,
+    "generation_seconds": 4.843,
+    "elapsed_seconds": 7.75,
+    "raw_model_text": "A trademark specimen is a sample of a trademark as used in commerce [1]. It serves as real-life evidence of how the mark is actually used in the marketplace with the goods or services in an application or registration maintenance filing, showing what consumers see when considering a purchase [1]. For goods, a specimen directly associates the mark with existing goods, such as a label, product packaging, or a website where the goods can be ordered [1]. For services, it directly associates the mark with existing services, such as an advertisement, brochure, business sign, or service vehicle [1].\n\nThe USPTO requires a specimen for applications based on \"use in commerce\" or \"intent to use,\" and all registrants must submit specimens at required intervals to maintain their registrations [3]. One specimen is required for each class of goods or services, and the USPTO may request additional specimens to properly examine the application or registration maintenance filing [3]. \n\nPlease note that current trademark clearance requires separate research.",
+    "usage_metadata": {
+      "input_tokens": 1997,
+      "output_tokens": 1029,
+      "total_tokens": 3026,
+      "input_token_details": {
+        "cache_read": 0
+      },
+      "output_token_details": {
+        "reasoning": 830
+      }
+    },
+    "model_reported": "gemini-4-hydrogen",
+    "finish_reason": "STOP"
+  }
+]
