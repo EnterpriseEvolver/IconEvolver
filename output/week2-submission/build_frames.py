@@ -12,6 +12,9 @@ for index, scene in enumerate(scenes, 1):
     draw = ImageDraw.Draw(canvas)
     draw.text((54,27),scene['title'],font=font(49,True),fill='white')
     screenshot = Image.open(root/scene['image']).convert('RGB')
+    if scene['image'] == 'output/pinecone-explainer/render/page-5.png':
+        # Enlarge the comparison and source URLs for the video frame.
+        screenshot = screenshot.crop((0, 0, screenshot.width, round(screenshot.height * 0.595)))
     screenshot.thumbnail((1810,860),Image.Resampling.LANCZOS)
     canvas.paste(screenshot,((1920-screenshot.width)//2,100+(860-screenshot.height)//2))
     draw.rectangle((0,969,1920,1080),fill='#173e50')

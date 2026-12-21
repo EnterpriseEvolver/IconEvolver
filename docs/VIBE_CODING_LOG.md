@@ -1732,3 +1732,7 @@ E191 - User requested larger text and deterministic restoration of step bullets 
 ## E193 - Week 2 publication preparation
 
 - Master and origin/master verified at 54b4742 after approved push. No >100 MB blobs in outgoing commits and targeted credential pattern check returned no matches. Generated 3:03 narrated MP4 using actual evidence and an explicitly labeled recorded Q11 replay; checked audio/video metadata and full decode. Automated Google Drive file chooser timed out, no upload confirmed. Owner asked to enable file upload or select the two files manually. Coursework form is pending. Private filing materials and large ZIPs remain on disk.
+
+## E194 - Week 2 presentation revisions
+
+- Added exact official URLs to each of six comparison results in the explainer PDF and enlarged slide 3 for legibility. Added failure analysis with timings, observed errors and recovery, and an appendix from questions.json enumerating the 15 live questions. Rebuilt nine-slide narrated MP4; ffmpeg full decode and volume detection passed (3:54.49, mean -20.1 dB). PDF has seven pages, six URL annotations and 15 question IDs. No new API calls. User uploaded DOCX; revised MP4 pending upload and assignment submission.

@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor, white
 from reportlab.lib.utils import ImageReader
@@ -31,7 +32,7 @@ def header(n,title,sub):
     p(sub,28,H-98,W-56,12,color=gray)
     c.setStrokeColor(HexColor(line)); c.line(28,36,W-28,36)
     txt('Live prototype evidence | December 2026 | Jonathan Silber',28,20,9,color=gray)
-    txt(f'{n} / 5',730,20,9,True,gray)
+    txt(f'{n} / 7',730,20,9,True,gray)
 
 def image_box(name,x,y,w,h):
     img=ImageReader(str(base/name)); iw,ih=img.getSize(); s=min(w/iw,h/ih)
@@ -95,15 +96,63 @@ c.showPage()
 header(5,'Why semantic retrieval is useful','We tested keyword and semantic methods on the same live index and plain-language question.')
 q='Could another business complain that my app name sounds like theirs?'
 card(28,432,736,45,'#F5F8FA'); p(escape(q),42,461,705,13,bold=True)
-for x,title,subtitle,rows in [(28,'Keyword search','BM25 term matching',[('1','Trademark process'),('2','Trademark process'),('3','Specimen refusal')]),(404,'Semantic search','Vector similarity',[('1','Trademark process'),('2','Likelihood of confusion'),('3','Why search similar trademarks?')])]:
+uspto = 'https://www.uspto.gov/trademarks/'
+process = ('Trademark process', uspto + 'basics/trademark-process')
+specimen = ('Specimen refusal', uspto + 'laws/specimen-refusal-and-how-overcome-refusal')
+confusion = ('Likelihood of confusion', uspto + 'search/likelihood-confusion')
+similar = ('Why search similar trademarks?', uspto + 'basics/why-search-similar-trademarks')
+for x,title,subtitle,rows in [
+    (28,'Keyword search','BM25 term matching',[process,process,specimen]),
+    (404,'Semantic search','Vector similarity',[process,confusion,similar]),
+]:
     card(x,254,360,165,'#FFFFFF'); txt(title,x+14,397,15,True,teal); txt(subtitle,x+14,380,10,color=gray)
-    for i,(rank,label) in enumerate(rows):
+    for i,(label,url) in enumerate(rows):
         y=350-37*i
-        c.setFillColor(HexColor('#E9F3F2' if x==404 and i>0 else '#F5F8FA')); c.roundRect(x+12,y-9,336,29,4,fill=1,stroke=0)
-        txt(rank,x+20,y,12,True,teal); txt(label,x+45,y,12)
+        c.setFillColor(HexColor('#E9F3F2' if x==404 and i>0 else '#F5F8FA'))
+        c.roundRect(x+12,y-15,336,34,4,fill=1,stroke=0)
+        txt(str(i+1),x+20,y,12,True,teal); txt(label,x+45,y,12)
+        url_size = min(8.5, 296 / c.stringWidth(url,'Helvetica',1))
+        txt(url,x+45,y-11,url_size,color=teal)
+        c.linkURL(url,(x+45,y-14,x+45+c.stringWidth(url,'Helvetica',url_size),y-2),relative=0,thickness=0)
 txt('The practical benefit',28,229,15,True)
 p('Semantic search surfaced two relevant, distinct guidance pages in the top three that keyword search missed. For a different question about evidence of software availability, both methods found specimen guidance. This is why a later hybrid search may combine strengths of lexical and vector retrieval.',28,216,736,12)
 p('At 46 chunks, we could also search in memory. Pinecone becomes more valuable as guidance collections grow: managed persistent indexing, integrated embeddings, metadata filters and repeatable searches. Retrieval helps ground the model in selected sources; it does not guarantee an answer or trademark clearance.',28,150,736,12)
-p('Sources: Live Pinecone console and API, IconEvolver desktop, USPTO trademark guidance. Technical reference: docs.pinecone.io/guides/get-started/quickstart. Full 15-question evaluation is still pending.',28,79,736,9,color=gray)
+p('Sources: Live Pinecone console and API, IconEvolver desktop, USPTO trademark guidance. Technical reference: docs.pinecone.io/guides/get-started/quickstart. See the separate Week 2 RAG evaluation report for the completed 15-question results.',28,79,736,9,color=gray)
+c.showPage()
+
+header(6,'Two failed attempts and what we changed','Both questions were answered successfully after controlled recovery.')
+for x, title, failure, consequence, change in [
+    (28, 'Q01 | Output budget', 'MAX_TOKENS after 6.688 seconds', 'Google exhausted the initial 1,024-token output budget before producing a visible answer.', 'Raised the output budget to 4,096. Handled text content blocks and grouped citation numbers.'),
+    (404, 'Q05 | Connection failure', 'RemoteProtocolError after 342.078 seconds', 'The connection failed before a usable model response returned.', 'Retried with a fresh client, bounded HTTP timeout and low thinking setting.'),
+]:
+    card(x,233,360,244,'#FFFFFF')
+    txt(title,x+14,451,15,True,teal)
+    p(failure,x+14,430,332,12,bold=True,color=orange)
+    txt('Impact',x+14,384,12,True)
+    p(consequence,x+14,369,332,12)
+    txt('Recovery',x+14,310,12,True)
+    p(change,x+14,295,332,12)
+card(28,88,736,123,'#F5F8FA')
+txt('How to interpret the metrics',42,190,15,True)
+p('The initial failures are preserved in the evaluation evidence. All 15 final responses contained valid citations. The final-success latency calculation excludes the two failed attempts, and its p95 still exceeded our ten-second target. Model settings varied across the run. Future evaluation should use one consistent configuration and count all attempts.',42,174,708,12)
+p('Evidence: first-attempt-max-tokens.json and transport-failure-q05.json in output/week2-trademark-evaluation.',28,73,736,9,color=gray)
+c.showPage()
+
+header(7,'Appendix | All 15 evaluation questions','The exact question set used in the live evaluation, grouped by test type.')
+questions = json.loads(Path('output/week2-trademark-evaluation/questions.json').read_text(encoding='utf-8'))
+for x, group in [(28, questions[:8]), (404, questions[8:])]:
+    y = 474
+    prior = None
+    for question in group:
+        category = question['type']
+        if category != prior:
+            if prior is not None:
+                y -= 7
+            txt(category.upper(),x,y,10,True,teal)
+            y -= 15
+            prior = category
+        txt(question['id'],x,y-10,10,True,teal)
+        y = p(escape(question['question']),x+35,y,325,11,14) - 9
+p('Full answers, retrieval scores, and claim-level reviewer notes are retained in the Week 2 evaluation evidence.',28,54,736,9,color=gray)
 c.showPage(); c.save()
 print(out)
