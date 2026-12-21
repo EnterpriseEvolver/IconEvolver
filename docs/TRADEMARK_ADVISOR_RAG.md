@@ -41,6 +41,8 @@ The desktop uses a fixed server-side retrieval endpoint on the existing Azure Co
 
 The advisor displays the remaining shared daily retrieval allowance as a percentage and count, refreshed on opening, after retrieval, or with Refresh allowance. Health reports the allowance without spending a Pinecone search. The allowance resets at midnight UTC and represents the pilot gateway's own limit.
 
+The **Open USPTO pre-filing checklist (PDF)** button opens the official two-page checklist in [the existing journey source documentation](journeys/source/USPTO-Pre-filing-Checklist_2026-12-18.pdf), included in the packaged `DOCUMENTATION/customer-journeys/source` folder. It works offline and uses no retrieval allowance or AI request. The copy was retrieved December 18, 2026 ([original source](https://www.uspto.gov/sites/default/files/documents/TM-Prefiling-Checklist-flyer.pdf)).
+
 ```text
 IconEvolver desktop -- HTTPS query --> Azure retrieval endpoint
                                          | server-only search credential

@@ -9,7 +9,7 @@ import pytest
 
 from iconevolver.policy.engine import DEFAULT_POLICY, Policy
 from iconevolver.resources import resource_root
-from iconevolver.journeys import HELP_JOURNEYS, journey_pdf
+from iconevolver.journeys import HELP_JOURNEYS, journey_pdf, uspto_checklist_pdf
 from iconevolver.version import DISPLAY_NAME, MILESTONE, RELEASE_NAME, VERSION
 
 
@@ -76,3 +76,19 @@ def test_frozen_help_uses_documentation_beside_executable(tmp_path, monkeypatch)
     (folder / HELP_JOURNEYS[-1][1]).unlink()
     with pytest.raises(FileNotFoundError):
         journey_pdf(HELP_JOURNEYS[-1][1])
+
+
+def test_uspto_checklist_matches_source_and_resolves_in_frozen_app(tmp_path, monkeypatch):
+    source = resource_root() / "docs" / "journeys" / "source" / "USPTO-Pre-filing-Checklist_2026-12-18.pdf"
+    assert uspto_checklist_pdf() == source
+    assert source.read_bytes().startswith(b"%PDF-")
+    filename = source.name
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "IconEvolver.exe"))
+    with pytest.raises(FileNotFoundError):
+        uspto_checklist_pdf()
+    bundled = tmp_path / "DOCUMENTATION" / "customer-journeys" / "source" / filename
+    bundled.parent.mkdir(parents=True)
+    bundled.write_bytes(source.read_bytes())
+    assert uspto_checklist_pdf() == bundled

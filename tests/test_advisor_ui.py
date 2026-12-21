@@ -111,6 +111,27 @@ def test_help_menu_opens_each_local_pdf_and_reports_errors(app, monkeypatch):
     opened.assert_not_called()
 
 
+def test_trademark_checklist_opens_bundled_pdf(app, monkeypatch):
+    from iconevolver.clients.windows import trademark_window
+    from iconevolver.journeys import uspto_checklist_pdf
+
+    opened = MagicMock()
+    showerror = MagicMock()
+    monkeypatch.setattr(trademark_window.os, "startfile", opened, raising=False)
+    monkeypatch.setattr(trademark_window.messagebox, "showerror", showerror)
+    monkeypatch.setattr(trademark_window.TrademarkDialog, "refresh_allowance", lambda self: None)
+    dialog = trademark_window.TrademarkDialog(app)
+    try:
+        dialog.checklist_button.invoke()
+        opened.assert_called_once_with(str(uspto_checklist_pdf()))
+        showerror.assert_not_called()
+        opened.side_effect = OSError
+        dialog.checklist_button.invoke()
+        showerror.assert_called_once()
+    finally:
+        dialog.window.destroy()
+
+
 def test_image_terms_and_optional_export_context(app):
     assert app.terms_box.current() == 0
     assert str(app.terms_box["state"]) == "readonly"

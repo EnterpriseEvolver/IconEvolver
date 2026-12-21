@@ -15,6 +15,17 @@ HELP_JOURNEYS = (
 )
 
 
+def uspto_checklist_pdf():
+    if getattr(sys, "frozen", False):
+        folder = Path(sys.executable).resolve().parent / "DOCUMENTATION" / "customer-journeys" / "source"
+    else:
+        folder = resource_root() / "docs" / "journeys" / "source"
+    path = folder / "USPTO-Pre-filing-Checklist_2026-12-18.pdf"
+    if not path.is_file():
+        raise FileNotFoundError("The USPTO pre-filing checklist is missing.")
+    return path
+
+
 def journey_pdf(filename):
     if filename not in {name for _, name in HELP_JOURNEYS}:
         raise ValueError("Unknown IconEvolver help journey.")

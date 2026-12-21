@@ -1,5 +1,6 @@
 """Desktop research dialog for the curated USPTO trademark RAG index."""
 
+import os
 import re
 import tkinter as tk
 import webbrowser
@@ -7,6 +8,7 @@ from tkinter import messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
 from iconevolver.clients.windows.trademark_format import answer_lines, format_passage
 from iconevolver.domain.intent import bounded_text
+from iconevolver.journeys import uspto_checklist_pdf
 from iconevolver.providers.hosted_trademark import HostedTrademarkIndex
 from iconevolver.services.trademark_advisor import answer_question
 from iconevolver.services.trademark_corpus import SOURCE_URLS
@@ -22,7 +24,13 @@ class TrademarkDialog:
         window.transient(app.root)
         frame = ttk.Frame(window, padding=18)
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text="US Trademark Advisor", font=("Segoe UI", 18, "bold")).pack(anchor="w")
+        header = ttk.Frame(frame)
+        header.pack(fill="x")
+        ttk.Label(header, text="US Trademark Advisor", font=("Segoe UI", 18, "bold")).pack(side="left")
+        ttk.Style(window).configure("Trademark.TButton", font=("Segoe UI", 11))
+        self.checklist_button = ttk.Button(header, text="Open USPTO pre-filing checklist (PDF) ↗",
+                                           style="Trademark.TButton", command=self.open_checklist)
+        self.checklist_button.pack(side="right")
         ttk.Label(frame, text="Research filing and clearance guidance from official USPTO pages. Current trademark availability requires separate clearance research.", wraplength=860, font=("Segoe UI", 11)).pack(anchor="w", pady=(6, 14))
         ttk.Label(frame, text="Your trademark question", font=("Segoe UI", 11)).pack(anchor="w")
         self.question = ttk.Entry(frame, font=("Segoe UI", 11))
@@ -30,7 +38,6 @@ class TrademarkDialog:
         self.question.pack(fill="x", pady=6)
         row = ttk.Frame(frame)
         row.pack(fill="x", pady=6)
-        ttk.Style(window).configure("Trademark.TButton", font=("Segoe UI", 11))
         self.search = ttk.Button(row, text="Find official guidance", style="Trademark.TButton", command=lambda: self.start(False))
         self.search.pack(side="left")
         self.ask = ttk.Button(row, text="Ask AI (charges may apply)", style="Trademark.TButton", command=lambda: self.start(True))
@@ -49,6 +56,12 @@ class TrademarkDialog:
         self.output.tag_configure("bullet", lmargin1=12, lmargin2=25)
         self.output.tag_configure("source", font=("Segoe UI", 12, "bold"), foreground="#153246", spacing1=10)
         self.refresh_allowance()
+
+    def open_checklist(self):
+        try:
+            os.startfile(str(uspto_checklist_pdf()))
+        except (OSError, AttributeError):
+            messagebox.showerror("USPTO checklist", "Could not open the bundled checklist. Check the complete IconEvolver installation and your PDF viewer.", parent=self.window)
 
     def show_allowance(self, allowance):
         if allowance is None:
