@@ -81,6 +81,7 @@ def main():
                str(ROOT / "packaging" / "windows_entry.py")]
     subprocess.run(command, cwd=ROOT, check=True)
     shutil.copy2(ROOT / "packaging" / "PORTABLE_README.txt", bundle / "README.txt")
+    shutil.copy2(ROOT / "TRADEMARKS.md", bundle / "TRADEMARKS.md")
     journeys = bundle / "DOCUMENTATION" / "customer-journeys"
     journey_source = ROOT / "docs" / "journeys"
     specs = json.loads((journey_source / "journeys.json").read_text(encoding="utf-8"))
@@ -125,7 +126,7 @@ def main():
             "source_files_sha256": {str(p.relative_to(ROOT)).replace("\\", "/"): sha256(p.read_bytes()).hexdigest()
                                     for folder in ("src", "packaging") for p in (ROOT / folder).rglob("*")
                                     if p.is_file() and "__pycache__" not in p.parts}}
-    for relative in ("tools/build_portable.py", "pyproject.toml", "uv.lock"):
+    for relative in ("tools/build_portable.py", "pyproject.toml", "uv.lock", "TRADEMARKS.md"):
         info["source_files_sha256"][relative] = sha256((ROOT / relative).read_bytes()).hexdigest()
     (bundle / "BUILD-INFO.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
     hashes = {str(p.relative_to(bundle)).replace("\\", "/"): sha256(p.read_bytes()).hexdigest()

@@ -1,6 +1,6 @@
-IconEvolver 0.7.7 Community - M6 | Windows x64
+IconEvolver 0.7.8 Community - M6 | Windows x64
 
-Extract the entire ZIP to a new permanent folder. Run IconEvolver-0.7.7-M6.exe.
+Extract the entire ZIP to a new permanent folder. Run IconEvolver-0.7.8-M6.exe.
 No Python installation is required. Keep _internal next to the executable
 when present. The single-file edition unpacks its runtime at startup.
 Right-click the EXE and use Send to > Desktop (create shortcut).

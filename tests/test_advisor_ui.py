@@ -98,13 +98,25 @@ def test_help_menu_opens_each_local_pdf_and_reports_errors(app, monkeypatch):
         app.help_menu.invoke(index)
         opened.assert_called_with(str(journey_pdf(filename)))
     assert opened.call_count == len(HELP_JOURNEYS)
-    about = MagicMock()
-    monkeypatch.setattr(advisor.messagebox, "showinfo", about)
+    browse = MagicMock(return_value=True)
+    monkeypatch.setattr(advisor.webbrowser, "open", browse)
     assert app.help_menu.entrycget(len(HELP_JOURNEYS) + 1, "label") == "About IconEvolver"
     app.help_menu.invoke(len(HELP_JOURNEYS) + 1)
-    about.assert_called_once()
-    assert "IconEvolver™ by EnterpriseEvolver.ai™" in about.call_args.args[1]
-    assert "U.S. trademark applications are pending" in about.call_args.args[1]
+    about = next(child for child in app.root.winfo_children()
+                 if isinstance(child, advisor.tk.Toplevel) and child.title() == "About IconEvolver")
+    panel = about.winfo_children()[0]
+    header, links = panel.winfo_children()[:2]
+    assert about.logo.width() == 128
+    identity = header.winfo_children()[1]
+    assert "IconEvolver™" in [widget.cget("text") for widget in identity.winfo_children()]
+    assert "by EnterpriseEvolver.ai™" in [widget.cget("text") for widget in identity.winfo_children()]
+    assert any("U.S. trademark applications are pending" in widget.cget("text")
+               for widget in panel.winfo_children() if isinstance(widget, advisor.ttk.Label))
+    for button in links.winfo_children():
+        button.invoke()
+    assert [call.args[0] for call in browse.call_args_list] == [
+        "https://github.com/EnterpriseEvolver/IconEvolver", "https://apps.microsoft.com/detail/9n9jpv8gt3p3"]
+    about.destroy()
     app.busy = True
     app._busy_controls(True)
     assert app.help_button.instate(["!disabled"])

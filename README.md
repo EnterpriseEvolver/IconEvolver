@@ -3,7 +3,7 @@
 **IconEvolver™ by EnterpriseEvolver.ai™** helps you discover, modify and create
 images for your software and other projects.
 
-EnterpriseEvolver.ai™ — Small solutions, bigger results.
+EnterpriseEvolver.ai™ — Small solutions, big results.
 
 U.S. trademark applications are pending. See [trademark and logo usage](TRADEMARKS.md).
 

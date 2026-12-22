@@ -29,7 +29,7 @@ from iconevolver.policy.federal import STATUTE, verified_agency
 from iconevolver.services.intent import IntentError, IntentService, MissingIntentKey
 from iconevolver.clients.windows.provider_setup import TEXT_MODELS
 from iconevolver.services.editing import EditingError, EditingService
-from iconevolver.version import DISPLAY_NAME, TRADEMARK_NOTICE
+from iconevolver.version import DISPLAY_NAME, MILESTONE, VERSION, TRADEMARK_NOTICE
 
 USES = {"Private use": "private", "Noncommercial sharing": "noncommercial",
         "Commercial / public software": "commercial", "Brand identity": "brand"}
@@ -1408,12 +1408,45 @@ class AdvisorApp:
             self.footer_error("Could not open the help PDF. Open it with your PDF viewer.", "Journey help", detail=str(path))
 
     def show_about(self):
-        messagebox.showinfo(
-            "About IconEvolver",
-            f"{DISPLAY_NAME}\n\nIconEvolver™ by EnterpriseEvolver.ai™\n"
-            f"Small solutions, bigger results.\n\n{TRADEMARK_NOTICE}",
-            parent=self.root,
-        )
+        window = tk.Toplevel(self.root)
+        window.title("About IconEvolver")
+        window.transient(self.root)
+        window.configure(bg="#eef3f7")
+        window.resizable(False, False)
+
+        panel = ttk.Frame(window, padding=24)
+        panel.pack(fill="both", expand=True)
+        header = ttk.Frame(panel)
+        header.pack(fill="x")
+        with Image.open(resource_root() / "packaging" / "iconevolver.ico") as icon:
+            window.logo = ImageTk.PhotoImage(icon.ico.getimage((128, 128)), master=window)
+        ttk.Label(header, image=window.logo).pack(side="left", padx=(0, 20))
+        identity = ttk.Frame(header)
+        identity.pack(side="left", fill="x", expand=True)
+        ttk.Label(identity, text="IconEvolver™", font=("Segoe UI", 24, "bold")).pack(anchor="w")
+        ttk.Label(identity, text=f"Version {VERSION} · Community · {MILESTONE}").pack(anchor="w", pady=(3, 9))
+        ttk.Label(identity, text="by EnterpriseEvolver.ai™", font=("Segoe UI", 13, "bold")).pack(anchor="w")
+        ttk.Label(identity, text="Small solutions, big results.").pack(anchor="w", pady=(3, 0))
+
+        links = ttk.Frame(panel)
+        links.pack(fill="x", pady=(18, 20))
+        ttk.Button(links, text="GitHub repository ↗", command=lambda: webbrowser.open(
+            "https://github.com/EnterpriseEvolver/IconEvolver")).pack(side="left", padx=(0, 10))
+        ttk.Button(links, text="Microsoft Store ↗", style="Accent.TButton", command=lambda: webbrowser.open(
+            "https://apps.microsoft.com/detail/9n9jpv8gt3p3")).pack(side="left")
+
+        ttk.Separator(panel).pack(fill="x")
+        ttk.Label(panel, text="Trademark notice", font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(15, 6))
+        ttk.Label(panel, text=TRADEMARK_NOTICE, wraplength="5i", justify="left").pack(anchor="w")
+        close = ttk.Button(panel, text="Close", command=window.destroy)
+        close.pack(anchor="e", pady=(20, 0))
+        window.bind("<Escape>", lambda _: window.destroy())
+        window.update_idletasks()
+        x = self.root.winfo_rootx() + (self.root.winfo_width() - window.winfo_reqwidth()) // 2
+        y = self.root.winfo_rooty() + (self.root.winfo_height() - window.winfo_reqheight()) // 2
+        window.geometry(f"+{max(0, x)}+{max(0, y)}")
+        close.focus_set()
+        return window
 
     def import_image(self):
         from iconevolver.clients.windows.internal_window import choose_image
