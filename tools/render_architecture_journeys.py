@@ -1,4 +1,4 @@
-"""Render the architecture guide from Markdown and explicit technology flows."""
+"""Render the approved large-print, US Letter landscape architecture Help guide."""
 
 from html import escape
 from io import BytesIO
@@ -6,20 +6,21 @@ from pathlib import Path
 import re
 
 from pypdf import PdfReader, PdfWriter
+from pypdf.generic import RectangleObject
+from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor, white
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import (
-    Flowable, KeepTogether, LongTable, PageBreak, Paragraph, SimpleDocTemplate,
-    Spacer, TableStyle,
-)
+from reportlab.platypus import Paragraph, Table, TableStyle, Spacer, Flowable
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs/ICONEVOLVER_ARCHITECTURE_JOURNEYS.md"
 ARCHITECTURE = ROOT / "docs/diagrams/IconEvolver-logical-architecture.pdf"
 OUTPUT = ROOT / "output/pdf/06-understand-iconevolver-architecture.pdf"
-PAGE = (1560, 1000)
-MARGIN = 44
-WIDTH = PAGE[0] - MARGIN * 2 - 12
+W, H = 792, 612
+M = 19
+CONTENT_W = W - 2 * M
+TOP, BOTTOM = 574, 27
+
 INK, NAVY, TEAL = "#213A4C", "#16354B", "#176D74"
 PALETTE = {
     "local": ("#E8F1F4", "#31617A"),
@@ -142,19 +143,6 @@ FLOWS = {
 }
 
 
-def style(name, size, leading=None, bold=False, color=INK, **kw):
-    return ParagraphStyle(name, fontName="Helvetica-Bold" if bold else "Helvetica",
-                          fontSize=size, leading=leading or size*1.25,
-                          textColor=HexColor(color), **kw)
-
-
-BODY = style("body", 15, spaceAfter=6)
-SECTION = style("section", 28, bold=True, color=NAVY, spaceAfter=10)
-SUB = style("subsection", 20, bold=True, color=TEAL, spaceBefore=8, spaceAfter=6)
-CELL = style("cell", 14, 18)
-HEADER = style("column header", 14, 18, bold=True, color="#FFFFFF")
-NODE_TITLE = style("node title", 16, 19, bold=True, color=NAVY)
-NODE_BODY = style("node body", 13, 16)
 LINK_BASE = "https://github.com/EnterpriseEvolver/IconEvolver/blob/master/"
 
 
@@ -171,134 +159,187 @@ def markup(text):
     return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", link, text)
 
 
-class TechnologyFlow(Flowable):
-    """Draw the technology paths in horizontal rows, with color-coded boundaries."""
+def style(name, size, bold=False, color=INK, leading=None):
+    return ParagraphStyle(
+        name, fontName="Helvetica-Bold" if bold else "Helvetica",
+        fontSize=size, leading=leading or size * 1.14, textColor=HexColor(color),
+    )
 
-    def __init__(self, lanes):
+
+def para(text, size, bold=False, color=INK, leading=None):
+    return Paragraph(markup(text), style("text", size, bold, color, leading))
+
+
+class TechnologyFlow(Flowable):
+    """Measure each lane's text before drawing its boxes and arrows."""
+
+    def __init__(self, lanes, size):
         super().__init__()
-        self.lanes = lanes
-        self.height = len(lanes)*107 + 10
+        self.rows = []
+        self.gap = 13
+        self.label = style("flow label", size, True, TEAL)
+        node_title = style("node title", size + 0.1, True, NAVY)
+        node_body = style("node body", max(8.4, size - 0.65))
+        for label, nodes in lanes:
+            node_w = (CONTENT_W - self.gap * (len(nodes) - 1)) / len(nodes)
+            data = []
+            for kind, title, body in nodes:
+                title_p = Paragraph(escape(title), node_title)
+                body_p = Paragraph(escape(body).replace("→", " to "), node_body)
+                title_height = title_p.wrap(node_w - 12, 100)[1]
+                body_height = body_p.wrap(node_w - 12, 100)[1]
+                data.append((kind, title_p, body_p, title_height, body_height))
+            row_height = max(th + bh + 13 for _, _, _, th, bh in data)
+            self.rows.append((label, node_w, row_height, data))
+        self.height = sum(row_height + size + 8 for _, _, row_height, _ in self.rows)
 
     def wrap(self, avail_width, avail_height):
-        self.width = avail_width
-        return self.width, self.height
+        return CONTENT_W, self.height
 
     def draw(self):
         c = self.canv
-        for index, (title, nodes) in enumerate(self.lanes):
-            top = self.height-index*107
-            c.setFont("Helvetica-Bold", 13)
-            c.setFillColor(HexColor(TEAL))
-            c.drawString(0, top-12, title)
-            gap = 35
-            node_w = (self.width-gap*(len(nodes)-1))/len(nodes)
-            for k, (kind, name, text) in enumerate(nodes):
-                x, y, height = k*(node_w+gap), top-93, 70
-                background, border = PALETTE[kind]
-                c.setFillColor(HexColor(background))
+        top = self.height
+        for label, node_w, row_height, data in self.rows:
+            lp = Paragraph(escape(label), self.label)
+            lh = lp.wrap(CONTENT_W, 50)[1]
+            lp.drawOn(c, 0, top - lh)
+            rowtop = top - lh - 3
+            y = rowtop - row_height
+            for i, (kind, title, body, th, bh) in enumerate(data):
+                x = i * (node_w + self.gap)
+                fill, border = PALETTE[kind]
+                c.setFillColor(HexColor(fill))
                 c.setStrokeColor(HexColor(border))
-                c.roundRect(x, y, node_w, height, 7, fill=1, stroke=1)
-                for value, font, position in ((name, NODE_TITLE, top-30), (text, NODE_BODY, top-53)):
-                    para = Paragraph(escape(value).replace("→", " to "), font)
-                    _, h = para.wrap(node_w-22, height)
-                    para.drawOn(c, x+11, position-h)
-                if k < len(nodes)-1:
-                    start, end, mid = x+node_w+3, x+node_w+gap-4, y+height/2
+                c.roundRect(x, y, node_w, row_height, 4, fill=1, stroke=1)
+                title.drawOn(c, x + 6, rowtop - 5 - th)
+                body.drawOn(c, x + 6, rowtop - 7 - th - bh)
+                if i + 1 < len(data):
+                    mid = y + row_height / 2
+                    start, end = x + node_w + 2, x + node_w + self.gap - 2
                     c.setStrokeColor(HexColor(TEAL))
-                    c.setLineWidth(1.7)
+                    c.setLineWidth(0.8)
                     c.line(start, mid, end, mid)
-                    c.line(end-8, mid+5, end, mid)
-                    c.line(end-8, mid-5, end, mid)
+                    c.line(end - 4, mid + 3, end, mid)
+                    c.line(end - 4, mid - 3, end, mid)
+            top -= row_height + self.label.fontSize + 8
 
-
-def table(lines):
-    rows = [[x.strip() for x in line.strip().strip("|").split("|")]
-            for line in lines if not re.fullmatch(r"[| :\-]+", line)]
-    cells = [[Paragraph(markup(value), HEADER if i == 0 else CELL) for value in row]
-             for i, row in enumerate(rows)]
-    widths = [WIDTH*0.22, WIDTH*0.50, WIDTH*0.28] if len(rows[0]) == 3 else [WIDTH*0.27, WIDTH*0.73]
-    t = LongTable(cells, colWidths=widths, repeatRows=1, hAlign="LEFT")
+def make_table(lines, size):
+    rows = [[v.strip() for v in line.strip().strip('|').split('|')]
+            for line in lines if not re.fullmatch(r'[| :\-]+',line)]
+    cells = [[para(v,size,i==0,'#FFFFFF' if i==0 else INK) for v in row] for i,row in enumerate(rows)]
+    factors = (0.22,0.51,0.27) if len(rows[0]) == 3 else (0.27,0.73)
+    t = Table(cells,colWidths=[CONTENT_W*f for f in factors],hAlign='LEFT')
     t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), HexColor(NAVY)),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [white, HexColor("#F2F7F8")]),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 10),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-        ("LINEBELOW", (0, 0), (-1, 0), 1, HexColor(NAVY)),
-        ("LINEBELOW", (0, 1), (-1, -1), 0.4, HexColor("#D3E0E3")),
-    ]))
+        ('BACKGROUND',(0,0),(-1,0),HexColor(NAVY)),
+        ('ROWBACKGROUNDS',(0,1),(-1,-1),[white,HexColor('#F2F7F8')]),
+        ('VALIGN',(0,0),(-1,-1),'TOP'),
+        ('LEFTPADDING',(0,0),(-1,-1),4),('RIGHTPADDING',(0,0),(-1,-1),4),
+        ('TOPPADDING',(0,0),(-1,-1),2),('BOTTOMPADDING',(0,0),(-1,-1),2),
+        ('LINEBELOW',(0,1),(-1,-1),0.25,HexColor('#D3E0E3'))]))
     return t
 
-
-def chrome(c, doc):
-    c.setFillColor(HexColor(NAVY))
-    c.rect(0, PAGE[1]-45, PAGE[0], 45, fill=1, stroke=0)
-    c.setFillColor(white)
-    c.setFont("Helvetica-Bold", 15)
-    c.drawString(MARGIN, PAGE[1]-29, "ICONEVOLVER  /  UNDERSTAND THE ARCHITECTURE")
-    c.setFont("Helvetica", 12)
-    c.drawRightString(PAGE[0]-MARGIN, PAGE[1]-29, "0.7.7  |  Technical guide")
-    colors = [("local", "Local Windows"), ("public", "Public/API"), ("ai", "Optional paid AI"),
-              ("host", "Hosted service"), ("delivery", "Development / release")]
-    x = MARGIN
-    for kind, title in colors:
-        background, border = PALETTE[kind]
-        c.setFillColor(HexColor(background))
-        c.setStrokeColor(HexColor(border))
-        c.roundRect(x, 20, 16, 14, 3, fill=1, stroke=1)
-        c.setFillColor(HexColor(INK))
-        c.setFont("Helvetica", 11)
-        c.drawString(x+21, 22, title)
-        x += 165
-    c.setFillColor(HexColor(INK))
-    c.drawRightString(PAGE[0]-MARGIN, 22, f"{doc.page+1}")
-
-
-def build():
-    lines = SOURCE.read_text(encoding="utf-8").splitlines()
-    story = []
-    table_lines = []
-    main_section = 0
+def flowables(lines, size):
+    items = []
+    table = []
     for line in lines + [""]:
-        if line.startswith("|"):
-            table_lines.append(line)
+        if line.startswith('|'):
+            table.append(line)
             continue
-        if table_lines:
-            story.extend([table(table_lines), Spacer(1, 8)])
-            table_lines = []
-        if line.startswith("## "):
-            match = re.match(r"## (\d+)\. (.*)", line)
-            if main_section and line != "## Implementation references":
-                story.append(PageBreak())
-            elif line == "## Implementation references":
-                story.append(Spacer(1, 15))
+        if table:
+            items.extend([make_table(table, size), Spacer(1, 4)])
+            table = []
+        if line.startswith('## '):
+            heading = line[3:]
+            match = re.match(r'(\d+)\. ',heading)
+            items.extend([para(heading, max(15.2, size + 5), True, NAVY), Spacer(1, 5)])
             if match:
-                main_section = int(match[1])
-                story.append(KeepTogether([Paragraph(markup(line[3:]), SECTION), TechnologyFlow(FLOWS[main_section])]))
-            else:
-                story.append(Paragraph(markup(line[3:]), SECTION))
-        elif line.startswith("### "):
-            story.append(Paragraph(markup(line[4:]), SUB))
-        elif line.startswith("# "):
-            # The existing logical architecture diagram serves as the cover.
+                items.extend([TechnologyFlow(FLOWS[int(match[1])], size), Spacer(1, 3)])
+        elif line.startswith('### '):
+            items.extend([para(line[4:], size + 1.5, True, TEAL), Spacer(1, 3)])
+        elif line.startswith('# ') or not line:
             continue
-        elif line:
-            story.append(Paragraph(markup(line), BODY))
+        else:
+            items.extend([para(line, size), Spacer(1, 3)])
+    return items
 
-    assert main_section == len(FLOWS)
+
+def chrome(c, page_number, version):
+    c.setFillColor(HexColor(NAVY))
+    c.rect(0, H - 25, W, 25, fill=1, stroke=0)
+    c.setFillColor(white)
+    c.setFont("Helvetica-Bold", 9.5)
+    c.drawString(M, H - 16, "ICONEVOLVER  /  UNDERSTAND THE ARCHITECTURE")
+    c.setFont("Helvetica", 8)
+    c.drawRightString(W - M, H - 16, f"{version}  |  Technical guide")
+    x = M
+    legend = [("local", "Local Windows"), ("public", "Public/API"), ("ai", "Optional paid AI"),
+              ("host", "Hosted service"), ("delivery", "Development / release")]
+    for kind, title in legend:
+        fill, border = PALETTE[kind]
+        c.setFillColor(HexColor(fill))
+        c.setStrokeColor(HexColor(border))
+        c.roundRect(x, 8, 10, 9, 2, fill=1, stroke=1)
+        c.setFillColor(HexColor(INK))
+        c.setFont("Helvetica", 8)
+        c.drawString(x + 13, 9, title)
+        x += 105
+    c.drawRightString(W - M, 9, str(page_number))
+
+def add_landscape_cover(writer):
+    """Center the original system diagram on the same US Letter landscape page."""
+    cover = writer.add_page(PdfReader(ARCHITECTURE).pages[0])
+    cover.scale_by(min(780 / float(cover.mediabox.width), 600 / float(cover.mediabox.height)))
+    width, height = float(cover.mediabox.width), float(cover.mediabox.height)
+    left, bottom = -(W - width) / 2, -(H - height) / 2
+    for box in ("mediabox", "cropbox", "trimbox", "bleedbox", "artbox"):
+        setattr(cover, box, RectangleObject((left, bottom, left + W, bottom + H)))
+
+
+def build(output=OUTPUT):
+    lines = SOURCE.read_text(encoding="utf-8").splitlines()
+    version = re.search(r"^\*\*Version ([^|]+)\| Technical guide\*\*$", "\n".join(lines), re.MULTILINE).group(1).strip()
+    pages = []
+    current = []
+    # Keep the introduction with journey one and the references with the cost guide.
+    for line in lines:
+        if line.startswith("## ") and not line.startswith(("## 1.", "## Implementation references")):
+            pages.append(current)
+            current = []
+        current.append(line)
+    pages.append(current)
+    assert len(pages) == len(FLOWS) + 1
+
     body = BytesIO()
-    doc = SimpleDocTemplate(body, pagesize=PAGE, leftMargin=MARGIN, rightMargin=MARGIN,
-                            topMargin=63, bottomMargin=43, title="Understand the IconEvolver Architecture")
-    doc.build(story, onFirstPage=chrome, onLaterPages=chrome)
+    c = canvas.Canvas(body, pagesize=(W, H))
+    for page_number, page_lines in enumerate(pages, 2):
+        # Fit the largest readable quarter-point font that keeps this scenario on its page.
+        for quarter in range(48, 31, -1):
+            size = quarter / 4
+            items = flowables(page_lines, size)
+            dimensions = [item.wrap(CONTENT_W, TOP - BOTTOM) for item in items]
+            if sum(height for _, height in dimensions) <= TOP - BOTTOM:
+                break
+        else:
+            raise RuntimeError(f"Page {page_number} contents exceed available height")
+        chrome(c, page_number, version)
+        y = TOP
+        for item, (width, height) in zip(items, dimensions):
+            if width > CONTENT_W + 0.1:
+                raise RuntimeError(f"Page {page_number} oversized item {width}")
+            y -= height
+            item.drawOn(c, M, y)
+        assert y >= BOTTOM
+        print(f"Page {page_number}: {size:.2f} pt text, {y - BOTTOM:.1f} pt free")
+        c.showPage()
+    c.save()
+    body.seek(0)
     writer = PdfWriter()
-    writer.append(PdfReader(ARCHITECTURE), import_outline=False)
+    add_landscape_cover(writer)
     writer.append(PdfReader(body), import_outline=False)
-    writer.add_metadata({"/Title": "Understand the IconEvolver Architecture", "/Author": "EnterpriseEvolver.ai"})
-    with OUTPUT.open("wb") as stream:
+    writer.add_metadata({"/Title": "Understand the IconEvolver Architecture - Landscape Large Print", "/Author": "EnterpriseEvolver.ai"})
+    with output.open("wb") as stream:
         writer.write(stream)
-    print(f"{OUTPUT}: {len(writer.pages)} pages")
+    print(f"{output}: {len(writer.pages)} pages")
 
 
 if __name__ == "__main__":
