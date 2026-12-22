@@ -92,12 +92,19 @@ def test_help_menu_opens_each_local_pdf_and_reports_errors(app, monkeypatch):
     opened = MagicMock()
     monkeypatch.setattr(advisor.os, "startfile", opened, raising=False)
     assert app.help_button.cget("text") == "Help I Want To…"
-    assert app.help_menu.index("end") == len(HELP_JOURNEYS) - 1
+    assert app.help_menu.index("end") == len(HELP_JOURNEYS) + 1
     for index, (label, filename) in enumerate(HELP_JOURNEYS):
         assert app.help_menu.entrycget(index, "label") == label
         app.help_menu.invoke(index)
         opened.assert_called_with(str(journey_pdf(filename)))
     assert opened.call_count == len(HELP_JOURNEYS)
+    about = MagicMock()
+    monkeypatch.setattr(advisor.messagebox, "showinfo", about)
+    assert app.help_menu.entrycget(len(HELP_JOURNEYS) + 1, "label") == "About IconEvolver"
+    app.help_menu.invoke(len(HELP_JOURNEYS) + 1)
+    about.assert_called_once()
+    assert "IconEvolver™ by EnterpriseEvolver.ai™" in about.call_args.args[1]
+    assert "U.S. trademark applications are pending" in about.call_args.args[1]
     app.busy = True
     app._busy_controls(True)
     assert app.help_button.instate(["!disabled"])

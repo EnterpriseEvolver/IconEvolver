@@ -1,8 +1,14 @@
-# IconEvolver 0.7.1 Community (M6)
+# IconEvolver™ Community (M6)
 
-Microsoft Store product **9N9JPV8GT3P3** is reserved and in draft.
-The renamed Windows preview and MSIX are being prepared; no Store release is
-published yet. See [migration status](docs/ICONEVOLVER_STORE_MIGRATION.md).
+**IconEvolver™ by EnterpriseEvolver.ai™** helps you discover, modify and create
+images for your software and other projects.
+
+EnterpriseEvolver.ai™ — Small solutions, bigger results.
+
+U.S. trademark applications are pending. See [trademark and logo usage](TRADEMARKS.md).
+
+Download IconEvolver from the [Microsoft Store](https://apps.microsoft.com/detail/9n9jpv8gt3p3)
+or [GitHub releases](https://github.com/EnterpriseEvolver/IconEvolver/releases).
 Existing IconPress exports remain supported. Existing local profiles and saved
 API keys remain accessible through explicit compatibility handling.
 

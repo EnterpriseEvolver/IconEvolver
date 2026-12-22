@@ -1869,3 +1869,31 @@ E191 - User requested larger text and deterministic restoration of step bullets 
 ## E227 - Large-print architecture guide source publication
 
 - E227 - Owner authorized committing the approved large-print Help guide and reproducible renderer, merging into master and syncing GitHub. The verified guide is ready for the next requested application update. Build, version increment, signing and distribution are deferred by owner request.
+
+## E228 - Private trademark filing preparation
+
+- E228 - Owner resumed trademark filing preparation and completed the official TSDR document access verification. Downloaded and reviewed the ten-page final Office action for the earlier public application; preserved the original PDF and unchanged specimen candidate captures with URL/date and hashes in ignored `build/trademark-applications-2026-12-22/`. Prepared a private two-application worksheet. Actual USPTO online drafts await owner sign-in, drawing choice, ownership/citizenship, goods scope and truthful first-use/basis confirmation. No application submitted, declaration signed, fee paid, app change, commit or push.
+
+## E229 - Confirmed filing draft choices
+
+- E229 - Owner selected the IconEvolver standard-character mark and Section 1(b) intent-to-use, and confirmed personal individual ownership and US citizenship for both marks. Updated the private filing worksheet with confirmed choices. EnterpriseEvolver.ai goods functions and USPTO sign-in are pending. No application submission, signature, payment, commit or push.
+
+## E230 - Class 9 goods preparation
+
+- E230 - Owner described the intended additional downloadable software functions. Verified current Class 009 AI software fill-in ID Manual term 009-5713 (published, modified June 27, 2024); prepared specific proposed goods wording in the private worksheet for owner review. USPTO sign-in remains pending. No application submitted or payment made.
+
+## E231 - Refined software and agent resource scope
+
+- E231 - Owner clarified standalone software utilities and downloadable agent resources, and proposed a marketing tagline. Verified live ID Manual Class 009 terms 009-4018 (functional software fill-in), 009-5399 (software development tools), and 009-504 (downloadable electronic publications fill-in). Refined private worksheet to distinguish executable/functional packages from written guides; exact final goods wording remains for owner review. No filing, signature, payment or app changes.
+
+## E232 - Trademark Center drafts ready for review
+
+- E232 - Owner completed identity verification and authorized preparation of both US trademark applications. Trademark Center review pages and final draft docket confirmed two initial application drafts, IconEvolver and EnterpriseEvolver.ai, each standard characters, Class 009, Section 1(b) intent-to-use, $350 initial fee per application. Selected ID Manual goods entries 009-3527 for IconEvolver and 009-3527, 009-5399, 009-504, 009-4018 for EnterpriseEvolver.ai. Parked website omitted as evidence. Corrected duplicate address lines and saved both drafts. Private worksheet updated under ignored build/trademark-applications-2026-12-22/. Await owner review, declaration and payment approval; no serial numbers, filing, signature, payment, runtime change, commit or push.
+
+## E233 - Both trademark filings submitted
+
+- E233 - Owner personally signed and paid for both Class 009 Section 1(b) applications. Verified official Trademark Center success receipts dated 2026-12-22: IconEvolver serial 50284448, EnterpriseEvolver.ai serial 50284496; $350 each, $700 total. Both awaiting examination. Existing private specimen candidate retained; no specimen submitted at initial filing. Next check TSDR every two to three months and retain genuine use evidence for all claimed goods; after notice of allowance, six-month deadline for statement of use or extension. No runtime changes, commit or push.
+
+## E234 - Trademark branding and next-release notice
+
+- E234 - Owner approved trademark branding updates, branch codex/trademark-branding. README introduces IconEvolver by EnterpriseEvolver.ai with the trademark symbols and tagline; TRADEMARKS.md documents claimed marks, logo use and the separation from applicable copyright licenses and third-party image terms. Added About IconEvolver to the desktop Help menu with version, branding and notice. Recorded the Store trademark field and future website branding in docs/STORE_SUBMISSION.md. No website deployment exists in this repository. Actual Tk Help/About test passed (1 passed); full offline suite 520 passed/86 skipped with short repository-local pytest temporary root after initial Windows path-length failures (28 failed). No release version bump, build, signing, paid call, or Store submission; deferred to next release.

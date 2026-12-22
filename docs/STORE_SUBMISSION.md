@@ -1,5 +1,15 @@
 # IconEvolver Microsoft Store submission
 
+## Next release - trademark notice
+
+In the next authorized Store submission, add the following to the **Copyright and trademark information** field of the English listing and preserve any existing copyright notices:
+
+> IconEvolver™ and EnterpriseEvolver.ai™ are trademarks claimed by Jonathan Daniel Silber. U.S. trademark applications are pending. Use of the associated branding and logos as the identity of another product requires permission, subject to applicable law.
+
+Keep the existing Store product name, publisher display name and assigned package identity. The published product description may introduce IconEvolver™ by EnterpriseEvolver.ai™. Confirm the application status before each future release and update the notice as appropriate. The publisher's future website branding is EnterpriseEvolver.ai™ — Small solutions, bigger results. The currently parked domain has no site deployment in this repository.
+
+Reference: [Microsoft Store additional information](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/add-additional-information) and [project trademark policy](../TRADEMARKS.md). Store listing and build changes are deferred until the next authorized release.
+
 E181 - December 19, 2026: Owner explicitly authorized Microsoft Store certification submission of IconEvolver 0.7.2. Verified saved 0.7.2 Validated and all six sections Complete, then clicked Submit for certification. Partner Center confirms In certification: Submission Complete, Pre-processing In progress, Certification and Publishing Not started. Existing setting publishes automatically after certification passes. Site states a few hours, sometimes up to 3 business days; no approval or public availability claimed. Submission 1: 1152921505702763692, Store ID 9N9JPV8GT3P3. Actual screenshot docs/screenshots/store-072/submitted-certification.jpg. No new agreement checkbox or payment appeared. No runtime changes, tests, source commit or push. Next: inspect certification outcome and address any Microsoft feedback, then verify final Store acquisition after publication.
 
 ## E180 - Final Store draft saved

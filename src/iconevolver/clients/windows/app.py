@@ -29,7 +29,7 @@ from iconevolver.policy.federal import STATUTE, verified_agency
 from iconevolver.services.intent import IntentError, IntentService, MissingIntentKey
 from iconevolver.clients.windows.provider_setup import TEXT_MODELS
 from iconevolver.services.editing import EditingError, EditingService
-from iconevolver.version import DISPLAY_NAME
+from iconevolver.version import DISPLAY_NAME, TRADEMARK_NOTICE
 
 USES = {"Private use": "private", "Noncommercial sharing": "noncommercial",
         "Commercial / public software": "commercial", "Brand identity": "brand"}
@@ -168,6 +168,8 @@ class AdvisorApp:
         self.help_menu = tk.Menu(self.help_button, tearoff=False)
         for label, filename in HELP_JOURNEYS:
             self.help_menu.add_command(label=label, command=lambda name=filename: self.open_help_journey(name))
+        self.help_menu.add_separator()
+        self.help_menu.add_command(label="About IconEvolver", command=self.show_about)
         self.help_button.configure(menu=self.help_menu)
         self.help_button.pack(side="right", padx=(12, 0))
         from iconevolver.clients.windows.privacy_window import show_privacy
@@ -1404,6 +1406,14 @@ class AdvisorApp:
             os.startfile(str(path))
         except (OSError, AttributeError):
             self.footer_error("Could not open the help PDF. Open it with your PDF viewer.", "Journey help", detail=str(path))
+
+    def show_about(self):
+        messagebox.showinfo(
+            "About IconEvolver",
+            f"{DISPLAY_NAME}\n\nIconEvolver™ by EnterpriseEvolver.ai™\n"
+            f"Small solutions, bigger results.\n\n{TRADEMARK_NOTICE}",
+            parent=self.root,
+        )
 
     def import_image(self):
         from iconevolver.clients.windows.internal_window import choose_image
