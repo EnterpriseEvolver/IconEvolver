@@ -1845,3 +1845,11 @@ E191 - User requested larger text and deterministic restoration of step bullets 
 ## E221 - Consolidated technical documentation history
 
 - Owner authorized replacing the two recent documentation commits with one consolidated technical documentation commit. No runtime changes; release tags and earlier history retained. Verified no repository forks or pull requests at time of review.
+
+## E222 - Architecture journey explanation draft
+
+- Reviewed actual 0.7.6 UI and service implementations and documented the user journeys, including structured Search with AI handoff to ordinary catalog queries, deterministic license checks, private and paid image operations, library/collage/brand exports, hosted trademark retrieval and public Community publishing. Added action-level cost/data flow and cross-cutting technical reference. All 31 links resolve. Draft awaiting owner review before generating combined Help PDF or changing the menu.
+
+## E223 - Illustrated architecture Help guide
+
+- Owner approved journey content and requested technology flows. Generated a 14-page combined guide with the existing logical diagram first, twelve color-coded user journey diagrams (including separate paid/local/hosted lanes), cost table and implementation references. Preserved Markdown as the content source and added reproducible ReportLab/pypdf renderer. Added sixth Help menu destination and documentation-bundle inclusion; existing frozen builder iterates the same destination list. PDF was reopened with pypdf, all 12 headings and original architecture page confirmed, all pages rendered and inspected. Tests: 7 packaging passed, focused interactive Tk menu test passed. Workspace changes on codex/architecture-help-guide; no release or push.

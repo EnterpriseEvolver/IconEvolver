@@ -29,6 +29,8 @@ def main():
         entries[f"journeys/{pdf.name}"] = pdf.read_bytes()
     if sum(name.endswith(".pdf") and name.count("/") == 1 for name in entries) != len(guides):
         raise ValueError("All rendered journey PDFs are required.")
+    architecture = ROOT / "output/pdf/06-understand-iconevolver-architecture.pdf"
+    entries[f"journeys/{architecture.name}"] = architecture.read_bytes()
     explainer = ROOT / "output/pdf/IconEvolver-Pinecone-RAG-Explained.pdf"
     entries[f"journeys/{explainer.name}"] = explainer.read_bytes()
     entries["README.txt"] = (

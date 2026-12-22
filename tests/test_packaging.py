@@ -54,7 +54,8 @@ def test_windows_icon_sizes_and_decoding():
 def test_help_journeys_match_the_documented_pdfs(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     manifest = json.loads((resource_root() / "docs" / "journeys" / "journeys.json").read_text(encoding="utf-8"))
-    assert [filename for _, filename in HELP_JOURNEYS] == [row["slug"] + ".pdf" for row in manifest]
+    assert [filename for _, filename in HELP_JOURNEYS[:-1]] == [row["slug"] + ".pdf" for row in manifest]
+    assert HELP_JOURNEYS[-1] == ("Understand the IconEvolver Architecture", "06-understand-iconevolver-architecture.pdf")
     for _, filename in HELP_JOURNEYS:
         path = journey_pdf(filename)
         with path.open("rb") as pdf:

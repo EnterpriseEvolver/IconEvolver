@@ -12,6 +12,7 @@ HELP_JOURNEYS = (
     ("Share an image from My Images with the Community", "03-my-images-to-community.pdf"),
     ("Create a holiday card or photo collage", "04-holiday-card-photo-collage.pdf"),
     ("Set up Google AI and configure AI settings", "05-google-ai-account-and-settings.pdf"),
+    ("Understand the IconEvolver Architecture", "06-understand-iconevolver-architecture.pdf"),
 )
 
 USPTO_CHECKLIST_URL = "https://www.uspto.gov/sites/default/files/documents/TM-Prefiling-Checklist-flyer.pdf"

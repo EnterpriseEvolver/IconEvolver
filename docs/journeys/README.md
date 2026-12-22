@@ -1,6 +1,6 @@
 # IconEvolver picturebook journeys
 
-Updated 21 December 2026. All five Help journeys use IconEvolver branding and current branded screenshots. A new verified CC0 frog photograph was edited through the actual Google image API using IconEvolver 0.7.4. The result and provenance are in the brand journey. Earlier captures are retained as historical evidence in the repository.
+Updated 21 December 2026. The five illustrated workflow guides use IconEvolver branding and current branded screenshots. The sixth Help guide explains the architecture and technology flows. A new verified CC0 frog photograph was edited through the actual Google image API using IconEvolver 0.7.4. The result and provenance are in the brand journey. Earlier captures are retained as historical evidence in the repository.
 
 The catalog repository is now `EnterpriseEvolver/IconEvolver-Community`. The new HTTPS portal at https://enterpriseevolver-iconevolver-community.eastus.cloudapp.azure.com and the existing OAuth callback are live. Owner sign-in succeeded after the coordinated DNS/TLS/origin change. The Community journey includes current portal and rules screenshots.
 
@@ -11,6 +11,7 @@ Each guide combines a practical sequence of steps, relevant current screenshots,
 3. [My Images to Community](03-my-images-to-community.md) — detailed ZIP, itch.io and portal walkthrough. The new cabin remains local; the existing Dogs Playing Billards example is linked. A fresh upload was not completed because itch.io presented a security check.
 4. [Holiday card photo collage](04-holiday-card-photo-collage.md) — named list, order, A7 front, preview and print export.
 5. [Google AI account and IconEvolver settings](05-google-ai-account-and-settings.md) — signup, API project/key, billing, text/image models, private storage and access checks.
+6. **Understand the IconEvolver Architecture** — system diagram and technology flows for each user journey, available in Help I Want To as `06-understand-iconevolver-architecture.pdf`.
 
 PDFs live in `output/pdf` in the source checkout and beside this README in the portable package. The standalone documentation ZIP includes PDFs, Markdown, current guide images, source references, and actual sample brand/holiday exports. Screenshots preserve observed UI; no screens or success states were fabricated. Some long browser pages are cropped for readability in the PDF, with full captures retained.
 
