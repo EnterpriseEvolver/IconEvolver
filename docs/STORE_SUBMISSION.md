@@ -266,3 +266,7 @@ Partner Center confirmed 0.7.6 is live and accepted submission 5 (11529215057027
 ## December 22, 2026 - 0.7.8 certification
 
 Submission 6 (1152921505702804072) accepted, 0.7.8.0 sole validated package. Store listing copyright/trademark field limits input to 200 characters. Saved: IconEvolver™ and EnterpriseEvolver.ai™ are trademarks claimed by Jonathan Daniel Silber. U.S. applications pending. Brand and logo use requires permission, subject to applicable law. The new Small solutions, big results tagline and About release notes are saved. Automatic publishing after certification. Submission complete, pre-processing in progress.
+
+## December 22, 2026 - 0.7.9 superseding certification
+
+Owner authorized cancelling only pending 0.7.8 certification and resubmitting submission 6 with sole validated 0.7.9.0 package. Neutral trademark notice saved in the 200-character field, 0.7.9 release/testing notes saved, automatic publishing retained. Verified Submission Complete, Pre-processing In progress. Previous live Store 0.7.7 remains available during certification.
