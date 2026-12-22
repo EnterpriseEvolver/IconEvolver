@@ -4,7 +4,7 @@
 
 In the next authorized Store submission, add the following to the **Copyright and trademark information** field of the English listing and preserve any existing copyright notices:
 
-> IconEvolver™ and EnterpriseEvolver.ai™ are trademarks claimed by Jonathan Daniel Silber. U.S. trademark applications are pending. Use of the associated branding and logos as the identity of another product requires permission, subject to applicable law.
+> IconEvolver™ and EnterpriseEvolver.ai™ are claimed trademarks. U.S. trademark applications are pending. Brand and logo use as another product's identity requires permission, subject to applicable law.
 
 Keep the existing Store product name, publisher display name and assigned package identity. The published product description may introduce IconEvolver™ by EnterpriseEvolver.ai™. Confirm the application status before each future release and update the notice as appropriate. The publisher's future website branding is EnterpriseEvolver.ai™ — Small solutions, big results. The currently parked domain has no site deployment in this repository.
 

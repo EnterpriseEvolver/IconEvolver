@@ -110,8 +110,9 @@ def test_help_menu_opens_each_local_pdf_and_reports_errors(app, monkeypatch):
     identity = header.winfo_children()[1]
     assert "IconEvolver™" in [widget.cget("text") for widget in identity.winfo_children()]
     assert "by EnterpriseEvolver.ai™" in [widget.cget("text") for widget in identity.winfo_children()]
-    assert any("U.S. trademark applications are pending" in widget.cget("text")
+    assert any(widget.cget("text") == advisor.TRADEMARK_NOTICE
                for widget in panel.winfo_children() if isinstance(widget, advisor.ttk.Label))
+    assert advisor.TRADEMARK_NOTICE.startswith("IconEvolver™ and EnterpriseEvolver.ai™ are claimed trademarks.")
     for button in links.winfo_children():
         button.invoke()
     assert [call.args[0] for call in browse.call_args_list] == [
