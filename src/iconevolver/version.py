@@ -1,6 +1,6 @@
 """Product version and independently named milestone snapshot."""
 
-VERSION = "0.7.9"
+VERSION = "0.7.10"
 MILESTONE = "M6"
 RELEASE_NAME = f"IconEvolver-{VERSION}-{MILESTONE}"
 DISPLAY_NAME = f"IconEvolver {VERSION} Community · {MILESTONE}"

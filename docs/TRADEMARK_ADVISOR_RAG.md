@@ -56,3 +56,30 @@ The public `POST /api/trademark/v1/search` endpoint accepts only a JSON question
 The existing Azure Community VM and Nginx HTTPS service host a separate Gunicorn/WSGI process bound to `127.0.0.1:8082`. No new public port or paid Azure resource is required. APIM and Key Vault remain potential enhancements when the pilot needs stronger centralized authentication, quotas and managed secret rotation. See the [administrator guide](COMMUNITY_ADMIN_GUIDE.md) for deployment, checks, and recovery.
 
 References: [Microsoft APIM named values and Key Vault](https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-properties), [APIM rate limit by key](https://learn.microsoft.com/en-us/azure/api-management/rate-limit-by-key-policy), [Pinecone roles and permissions release notes](https://docs.pinecone.io/release-notes/2026).
+
+## Proposed trademark name research
+
+Open Trademark Advisor and select **Research a name…**. Enter a proposed word or
+phrase and its intended goods or services. Approve one optional BYOK text model
+request using the existing LangChain provider. The model classifies inherent
+distinctiveness using reviewed summaries of three official USPTO guidelines and
+returns a cited explanation. Fanciful, arbitrary or suggestive classifications
+trigger the second stage; other classifications and invalid responses pause for review.
+
+The second stage checks public GitHub repository search, exact SourceForge project
+identifiers, registry RDAP for `.com`, `.ai`, `.co`, `.gov`, and DNS nameserver
+evidence for `.edu`. Compact and hyphenated variants are used. Each observation
+includes its query, UTC time, status and source link. Unknown and incomplete
+responses remain explicit. SourceForge provides a broader manual directory search;
+EDUCAUSE provides a manual `.edu` registration lookup. Federal records, phonetic
+variants and related goods require the linked official USPTO search and review.
+These are preliminary research leads; they cannot establish clearance, abandonment,
+registration eligibility or domain availability. No Pinecone quota is consumed by
+this independent name-research workflow. See the privacy notice before disclosing
+an unpublished name.
+
+A later shortlist workflow can suggest alternatives from a lexical database or AI,
+then let the user select candidates and enter additional names. Reuse the same
+screening and source observations for each selected name, with an ordered comparison
+of distinctiveness, observed overlaps and unresolved checks. Keep the evidence
+visible and avoid assigning a numerical probability of legal success.

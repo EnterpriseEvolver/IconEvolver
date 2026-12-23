@@ -7,6 +7,10 @@ EnterpriseEvolver.ai™ — Small solutions, big results.
 
 U.S. trademark applications are pending. See [trademark and logo usage](TRADEMARKS.md).
 
+Trademark Advisor includes **Research a name…** for preliminary, cited USPTO-guided
+distinctiveness assessment and public GitHub, SourceForge and domain evidence.
+See [Trademark Advisor](docs/TRADEMARK_ADVISOR_RAG.md) for scope and use.
+
 Download IconEvolver from the [Microsoft Store](https://apps.microsoft.com/detail/9n9jpv8gt3p3)
 or [GitHub releases](https://github.com/EnterpriseEvolver/IconEvolver/releases).
 Existing IconPress exports remain supported. Existing local profiles and saved

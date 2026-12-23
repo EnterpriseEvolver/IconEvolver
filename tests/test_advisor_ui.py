@@ -160,6 +160,39 @@ def test_trademark_checklist_opens_bundled_pdf(app, monkeypatch):
         dialog.window.destroy()
 
 
+def test_trademark_name_research_gate(app, monkeypatch):
+    from iconevolver.clients.windows import name_research_window, trademark_window
+    from iconevolver.domain.intent import ReasoningConfig
+    from iconevolver.providers import reasoning
+    from iconevolver.services.name_research import Observation, Screening
+
+    monkeypatch.setattr(trademark_window.TrademarkDialog, "refresh_allowance", lambda self: None)
+    app.reasoning_config = ReasoningConfig("google", "synthetic")
+    monkeypatch.setattr(app.intent_service.credentials, "get", lambda provider: "synthetic-key")
+    monkeypatch.setattr(reasoning, "create_chat", MagicMock())
+    monkeypatch.setattr(name_research_window.messagebox, "askyesno", lambda *args, **kwargs: True)
+    assessment = MagicMock(side_effect=[Screening("suggestive", "Suggestive [1]."), Screening("generic", "Generic [1].")])
+    lookup = MagicMock(return_value=[Observation("GitHub", "example", "Matches found", "Example project", "https://github.com/", "2026-12-22")])
+    monkeypatch.setattr(name_research_window, "screen_candidate", assessment)
+    monkeypatch.setattr(name_research_window, "research_usage", lookup)
+    dialog = trademark_window.TrademarkDialog(app)
+    research = dialog.open_name_research()
+    try:
+        research.name.insert(0, "Example")
+        research.goods.insert(0, "Software")
+        research.start_button.invoke()
+        finish(app, lambda: research.start_button.instate(["!disabled"]))
+        assert "Matches found" in research.output.get("1.0", "end")
+        lookup.assert_called_once()
+        research.start_button.invoke()
+        finish(app, lambda: research.start_button.instate(["!disabled"]))
+        assert "Generic" in research.output.get("1.0", "end")
+        lookup.assert_called_once()
+    finally:
+        research.window.destroy()
+        dialog.window.destroy()
+
+
 def test_image_terms_and_optional_export_context(app):
     assert app.terms_box.current() == 0
     assert str(app.terms_box["state"]) == "readonly"

@@ -49,6 +49,8 @@ class TrademarkDialog:
         self.ask.pack(side="left", padx=6)
         self.refresh = ttk.Button(row, text="Refresh allowance", style="Trademark.TButton", command=self.refresh_allowance)
         self.refresh.pack(side="right")
+        self.name_research = ttk.Button(row, text="Research a name…", style="Trademark.TButton", command=self.open_name_research)
+        self.name_research.pack(side="left", padx=(0, 6))
         self.allowance_text = tk.StringVar(value="Checking shared daily trademark allowance…")
         ttk.Label(frame, textvariable=self.allowance_text, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(4, 0))
         self.status = tk.StringVar(value="Official guidance uses IconEvolver's hosted search service. AI answers also use your configured AI provider.")
@@ -67,6 +69,10 @@ class TrademarkDialog:
             os.startfile(str(uspto_checklist_pdf()))
         except (OSError, AttributeError):
             messagebox.showerror("USPTO checklist", "Could not open the bundled checklist. Check the complete IconEvolver installation and your PDF viewer.", parent=self.window)
+
+    def open_name_research(self):
+        from iconevolver.clients.windows.name_research_window import NameResearchWindow
+        return NameResearchWindow(self.app, self.window)
 
     def open_live_checklist(self):
         try:

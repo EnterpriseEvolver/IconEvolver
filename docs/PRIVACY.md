@@ -1,12 +1,11 @@
-# IconEvolver privacy notice — version 0.7.3
+# IconEvolver privacy notice — version 0.7.10
 
-The exact plain-text notice bundled with the published 0.7.3 portable release
-is [resources/privacy/PRIVACY.txt](../resources/privacy/PRIVACY.txt). The same
-December 21 notice was saved and verified in Microsoft Store submission 2,
-which is awaiting certification. The prose below describes the corresponding
-desktop and hosted data flows.
+The plain-text notice for the 0.7.10 portable release is
+[resources/privacy/PRIVACY.txt](../resources/privacy/PRIVACY.txt).
+The prose below describes the desktop and hosted data flows, including the new
+optional trademark name research workflow.
 
-Updated December 21, 2026 for version 0.7.3. Publisher display name:
+Updated for version 0.7.10. Publisher display name:
 EnterpriseEvolver.ai.
 
 ## Local images and settings
@@ -36,6 +35,14 @@ not store question text and keeps a daily aggregate request count. Hosting and
 retrieval providers process normal connection and service data. Avoid private
 details in questions. Optional AI answers also send your question and retrieved
 passages to your selected BYOK AI provider.
+
+The optional Trademark Advisor name research sends your proposed name, intended
+goods or services and public USPTO guidance to your chosen BYOK text AI provider.
+If the preliminary assessment permits further research, name variants are sent to
+GitHub, SourceForge, domain registries and Google Public DNS. These services receive
+ordinary connection information and handle requests under their own policies.
+Name research does not use the hosted Pinecone allowance or save a research record
+on disk. Avoid confidential proposed names unless you intend these services to receive them.
 
 When you choose an AI operation, the app sends the relevant description, license
 excerpt or image-editing instructions to your selected provider. An image-editing

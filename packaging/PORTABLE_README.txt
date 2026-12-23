@@ -1,6 +1,6 @@
-IconEvolver 0.7.9 Community - M6 | Windows x64
+IconEvolver 0.7.10 Community - M6 | Windows x64
 
-Extract the entire ZIP to a new permanent folder. Run IconEvolver-0.7.9-M6.exe.
+Extract the entire ZIP to a new permanent folder. Run IconEvolver-0.7.10-M6.exe.
 No Python installation is required. Keep _internal next to the executable
 when present. The single-file edition unpacks its runtime at startup.
 Right-click the EXE and use Send to > Desktop (create shortcut).
@@ -12,6 +12,9 @@ allowance is shown in the Advisor and resets at midnight UTC. Optional AI
 answers use your configured AI provider and may incur charges.
 Open pre-filing checklist in Trademark Advisor to read the bundled USPTO PDF,
 or choose Live USPTO version to view the official online document.
+Choose Research a name to evaluate a proposed trademark and its intended goods
+or services, then check public repository and domain evidence. A separate
+official trademark search and review are required for clearance.
 
 Community browsing starts off. To enable it, use the desktop opt-in file and the
 public endpoints supplied by your Community operator. The Community setup
