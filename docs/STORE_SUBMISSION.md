@@ -270,3 +270,7 @@ Submission 6 (1152921505702804072) accepted, 0.7.8.0 sole validated package. Sto
 ## December 22, 2026 - 0.7.9 superseding certification
 
 Owner authorized cancelling only pending 0.7.8 certification and resubmitting submission 6 with sole validated 0.7.9.0 package. Neutral trademark notice saved in the 200-character field, 0.7.9 release/testing notes saved, automatic publishing retained. Verified Submission Complete, Pre-processing In progress. Previous live Store 0.7.7 remains available during certification.
+
+## December 23, 2026 - 0.7.10 submission 7
+
+Partner Center confirmed submission 6 (0.7.9) live. Submission 7 (1152921505702806391) accepted the sole validated 0.7.10.0 MSIX with the updated release notes and certification instructions. Submission Complete, Pre-processing In progress, Certification and Publishing Not started; automatic publishing retained. The signed executable is embedded in the Store MSIX; Microsoft signs the outer package. See E244 for SHA-256 and smoke results.
