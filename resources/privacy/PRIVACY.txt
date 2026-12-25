@@ -1,5 +1,5 @@
 IconEvolver privacy notice
-Updated for version 0.7.10. Publisher display name: EnterpriseEvolver.ai.
+Updated for version 0.7.11. Publisher display name: EnterpriseEvolver.ai.
 
 LOCAL DATA AND KEYS
 IconEvolver stores saved images, thumbnails, editing settings, provenance, image lists and license-review notes on your PC. Drafts and review notes are not encrypted by the app. New installations use the IconEvolver application-data directory; existing installations may retain the original IconPress directory. Exports go to your chosen location and can contain prompts, image history and source information. Review them before sharing.
@@ -9,6 +9,9 @@ SEARCH AND OPTIONAL AI
 Image discovery sends search terms and related requests to services such as Openverse and Wikimedia Commons. Those services receive normal connection information, including your IP address. Source media is downloaded when needed for the selected workflow.
 Trademark Advisor sends your question to the IconEvolver-hosted Azure gateway, which forwards it to Pinecone to search public USPTO guidance. The gateway does not store question text and keeps a daily aggregate request count. Hosting and retrieval providers process normal connection and service data. Avoid private details in questions. Optional AI answers also send your question and retrieved passages to your selected BYOK AI provider.
 Optional trademark name research sends the proposed name, intended goods or services and public USPTO guidance to your chosen BYOK text AI provider. A favorable preliminary assessment triggers variant searches through GitHub, SourceForge, domain registries and Google Public DNS. Those services receive normal connection information and handle requests under their own policies. This workflow uses no hosted Pinecone allowance and saves no research record to disk. Avoid confidential proposed names unless you intend these services to receive them.
+The naming shortlist uses a bundled Open English WordNet database for local suggestions. Description, themes, preferences and names stay in session memory. Optional AI refinement sends these fields and the existing shortlist to your selected provider after confirmation. Only explicitly selected candidates undergo trademark checks after separate consent. Provider charges may apply.
+
+Visual suggestions run locally. The picker fills the image field with editable keywords and an optional style. A catalog search sends the reviewed search terms. The picker never appends your product brief or proposed name.
 When you choose an AI operation, the relevant description, license excerpt or editing instructions are sent to your selected provider. Image editing also sends its source image; text-only generation sends the prompt. The provider receives your API credentials and connection information and processes data under its own terms and privacy policy. Provider charges may apply. Local editing, collage composition and local export do not require an AI upload. Avoid sensitive inputs unless you intend that service to receive them.
 The app does not enable publisher advertising or analytics tracking. External links and your own development/tracing settings can involve additional services.
 

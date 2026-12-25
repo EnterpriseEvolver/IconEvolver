@@ -1,12 +1,14 @@
 # Architecture and portability
 
-## Current runtime architecture — hosted Trademark Advisor
+## Current runtime architecture — desktop naming and hosted guidance
 
 [Architecture PDF](diagrams/IconEvolver-hosted-architecture.pdf) | [PNG](diagrams/IconEvolver-hosted-architecture.png)
 
 ![IconEvolver desktop, Azure services and Pinecone trust boundaries](diagrams/IconEvolver-hosted-architecture.png)
 
-The Windows desktop sends trademark guidance questions over HTTPS to the existing Azure Community VM. Nginx routes `/api/trademark/v1/search` to a dedicated Python/Gunicorn service. That service performs semantic retrieval against the fixed USPTO Pinecone index using a server-held credential and returns up to five source passages. The desktop optionally uses LangChain and its existing BYOK AI provider to synthesize a cited answer. License enforcement and image editing retain their existing desktop flows. The gateway shares the VM but runs under a separate account, loopback port, and request budget from the Community publisher. See the [administrator guide](COMMUNITY_ADMIN_GUIDE.md#hosted-trademark-retrieval) and [RAG implementation](TRADEMARK_ADVISOR_RAG.md).
+**From product idea to image search.** The desktop naming shortlist reads the bundled Open English Wordnet archive offline. Optional refinement sends the product brief, themes, preferences and shortlist to the selected text provider after consent. The user selects one to five names before an AI assessment of each candidate. Favorable assessments start direct HTTPS queries for public project and domain evidence. For one selected name, local rules suggest three visual themes. Users can choose a style or supply their own terms. The desktop fills the image field and waits for the user to start discovery. See [the first architecture journey](ICONEVOLVER_ARCHITECTURE_JOURNEYS.md#1-describe-an-app-shortlist-names-and-find-a-visual-theme) and [the illustrated brand guide](journeys/01-brand-image-and-trademark-filing.md).
+
+**Guidance retrieval.** The Windows desktop sends trademark guidance questions over HTTPS to the existing Azure Community VM. Nginx routes `/api/trademark/v1/search` to a dedicated Python/Gunicorn service. That service performs semantic retrieval against the fixed USPTO Pinecone index using a server-held credential and returns up to five source passages. The desktop optionally uses LangChain and its existing BYOK AI provider to synthesize a cited answer. License enforcement and image editing retain their existing desktop flows. The gateway shares the VM but runs under a separate account, loopback port, and request budget from the Community publisher. See the [administrator guide](COMMUNITY_ADMIN_GUIDE.md#hosted-trademark-retrieval) and [RAG implementation](TRADEMARK_ADVISOR_RAG.md).
 
 ## Historical M6 runtime architecture
 

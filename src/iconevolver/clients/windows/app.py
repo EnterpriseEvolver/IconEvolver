@@ -183,6 +183,9 @@ class AdvisorApp:
         self.query_entry = ttk.Entry(description, textvariable=self.query, font=("Segoe UI", 12))
         self.query_entry.pack(side="left", fill="x", expand=True)
         self.query_entry.bind("<Return>", lambda _: self.search())
+        self.brand_shortlist = None
+        self.brand_button = ttk.Button(description, text="Name my app & find a logo…", command=self.open_brand_shortlist)
+        self.brand_button.pack(side="right", padx=(8, 0))
 
         paths = ttk.Frame(root, padding=(20, 0, 20, 10))
         paths.pack(fill="x")
@@ -492,6 +495,36 @@ class AdvisorApp:
             from iconevolver.clients.windows.license_url import LicenseDialog
             self.license_dialog = LicenseDialog(self)
 
+    def open_brand_shortlist(self):
+        if self.busy or self.editing_active:
+            return
+        if self.brand_shortlist is not None:
+            self.brand_shortlist.restore()
+        else:
+            from iconevolver.clients.windows.naming_shortlist_window import NamingShortlistWindow
+            self.brand_shortlist = NamingShortlistWindow(self, self.root)
+        return self.brand_shortlist
+
+    def prepare_visual_search(self, shortlist, keywords):
+        """Stage a literal query without starting discovery or changing the use policy."""
+        if self.busy or self.editing_active:
+            return False
+        self.brand_shortlist = shortlist
+        self.brand_button.configure(text="Return to shortlist…")
+        if self.query.get() != keywords:
+            self.original_description = self.query.get()
+        self.intent_result = None
+        self.intent_accepted_at = None
+        self.query.set(keywords)
+        self.restore_button.configure(state="normal" if self.original_description else "disabled")
+        self.intent_message.set("Review your keywords, then click Find & modify. Search with AI is optional and may cost money.")
+        self.status.set("Keywords ready. Current results belong to the previous search." if self.session.results is not None
+                        else "Keywords ready. Review or edit them before searching.")
+        self.root.lift()
+        self.query_entry.focus_set()
+        self.query_entry.icursor("end")
+        return True
+
     def open_trademark_advisor(self):
         from iconevolver.clients.windows.trademark_window import TrademarkDialog
         TrademarkDialog(self)
@@ -620,7 +653,7 @@ class AdvisorApp:
     def _busy_controls(self, busy):
         self.restore_button.configure(state="disabled" if busy or self.editing_active or not self.original_description else "normal")
         for button in (*self.more_buttons, self.license_url_button, self.library_button, self.import_menu_button,
-                       self.import_button, self.browser_button, self.retry_button, self.search_button,
+                       self.import_button, self.browser_button, self.retry_button, self.search_button, self.brand_button,
                        self.interpret_button, self.ai_settings_button, self.review_box, self.create_button):
             button.configure(state="disabled" if busy or self.editing_active else "normal")
 
@@ -1172,7 +1205,8 @@ class AdvisorApp:
             message = "No results loaded."
         elif total == 0:
             message = ("No matches on these pages. Load more to continue." if results.pages else
-                       "No results found. Try fewer keywords or another source.")
+                       "Try fewer keywords or return to the shortlist for a different visual idea." if self.brand_shortlist
+                       else "No results found. Try fewer keywords or another source.")
         elif not rows:
             message = "No matches here. Choose All images found for reasons or search again with different preferences."
         else:

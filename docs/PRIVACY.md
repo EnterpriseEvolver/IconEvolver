@@ -1,11 +1,11 @@
-# IconEvolver privacy notice — version 0.7.10
+# IconEvolver privacy notice — version 0.7.11
 
-The plain-text notice for the 0.7.10 portable release is
+The plain-text notice for the 0.7.11 portable release is
 [resources/privacy/PRIVACY.txt](../resources/privacy/PRIVACY.txt).
 The prose below describes the desktop and hosted data flows, including the new
 optional trademark name research workflow.
 
-Updated for version 0.7.10. Publisher display name:
+Updated for version 0.7.11. Publisher display name:
 EnterpriseEvolver.ai.
 
 ## Local images and settings
@@ -43,6 +43,15 @@ GitHub, SourceForge, domain registries and Google Public DNS. These services rec
 ordinary connection information and handle requests under their own policies.
 Name research does not use the hosted Pinecone allowance or save a research record
 on disk. Avoid confidential proposed names unless you intend these services to receive them.
+
+The naming shortlist uses a bundled Open English WordNet database for local
+suggestions. Its description, themes, preferences and candidate names stay in
+memory during the session. Optional AI refinement sends those fields and the
+existing shortlist to your selected text AI provider after confirmation. Selected
+candidate checks follow the name-research data flow above, after separate consent.
+AI refinement and candidate assessments may incur provider charges.
+
+Visual suggestions run locally. The picker fills the image field with editable keywords and an optional style. A catalog search sends the reviewed search terms. The picker never appends your product brief or proposed name.
 
 When you choose an AI operation, the app sends the relevant description, license
 excerpt or image-editing instructions to your selected provider. An image-editing

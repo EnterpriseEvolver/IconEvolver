@@ -57,6 +57,8 @@ def self_test(destination):
         result["checks"]["bundled_policy"] = Policy.load().validated() is not None
         from iconevolver.privacy import privacy_text
         result["checks"]["privacy_notice"] = bool(privacy_text())
+        from iconevolver.services.naming_shortlist import suggest_names
+        result["checks"]["local_wordnet"] = bool(suggest_names("Protect software from threats", "vigilance"))
         result["policy_file"] = DEFAULT_POLICY.name
         root = tk.Tk()
         root.withdraw()

@@ -46,3 +46,16 @@ Per candidate retain search term/variant, provider/query/URL, retrieval UTC time
 No LLM legal-clearance boolean. The app's existing copyright/source policy is not trademark clearance. An exact-name no-hit or registered mark in the same class must not determine the result alone. Domains and house names do not automatically solve conflicts. Registration does not erase surviving earlier common-law rights. Deleting a listing does not prove abandonment. Future trademark research stays distinct from source-license eligibility.
 
 Acceptance examples should reproduce this conversation's important corrections: no updates versus recent downloads; exact/no-hit versus live similar marks; software class versus actual function; historical WordPress closure versus active unrelated IconPress repository; domestic distribution evidence versus worldwide counts; and the difference between saved draft, signed filing, payment and registration.
+
+
+## M13.1 journey: from a product idea to a visual search
+
+**Entry point.** Offer “Name my app and find a logo” alongside image discovery. A person can start from a description, a name they already have, or a visual they already have in mind. Existing direct search remains available.
+
+**Decision point.** Let the user choose one working name, including an unchecked one. Keep preliminary evidence and unresolved questions visible. A check is optional during brainstorming. Changing the name keeps the original product description and shortlist available.
+
+**Visual choices.** For a tool that transforms images into icons, the illustrative name *LeapFrame* could suggest a jumping frog for motion, a folded paper frog for transformation, or a frog framed by a leaf for simplicity. Show what each motif conveys and offer editable catalog terms such as *jumping frog*, *origami frog* and *frog on leaf*. An alternative “I have my own idea” accepts a custom motif. Choose an optional style such as line art or watercolor. The picker uses local rules and curated terms.
+
+**Handoff and acceptance checks.** Use the selected motif to prefill **Describe your image**. Keep the working name and private description out of the public query by default. Let the user inspect, revise or abandon the query. Filling the field starts no web search, model call or image upload. **Find & modify** starts catalog discovery only after the click. Preserve existing intended-use settings, review outcomes and source verification. Let the user return to the shortlist and try a new visual direction without repeating paid assessments. An empty result should offer a simpler query or a different motif.
+
+**Separate research.** M14 covers visual similarity, ownership evidence and likeness review. A name-screening result alone cannot determine rights in a logo.

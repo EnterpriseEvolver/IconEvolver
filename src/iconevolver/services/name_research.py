@@ -31,6 +31,8 @@ GUIDELINES = (
 
 CATEGORIES = {"fanciful", "arbitrary", "suggestive", "descriptive", "generic", "review"}
 PROCEED = {"fanciful", "arbitrary", "suggestive"}
+MATCHES = {"Matches found", "Project found", "Registered", "DNS delegation found"}
+NO_HITS = {"No results in query", "Exact project not found", "Registry record not found"}
 RDAP = {
     "com": "https://rdap.verisign.com/com/v1/domain/",
     "ai": "https://rdap.identitydigital.services/rdap/domain/",

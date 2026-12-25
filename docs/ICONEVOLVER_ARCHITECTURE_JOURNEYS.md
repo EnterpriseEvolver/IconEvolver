@@ -1,12 +1,27 @@
 # Understand the IconEvolver Architecture
 
-**Version 0.7.7 | Technical guide**
+**Version 0.7.11 + M13.1 | Technical guide**
 
 IconEvolver combines a local Windows desktop application with public image sources, optional AI providers, and two small hosted Azure services. This guide follows the user's actions from the interface through the services, technologies, data transfers and cost controls involved.
 
 The [logical system diagram](diagrams/IconEvolver-logical-architecture.pdf) shows the physical and logical boundaries. The [technology inventory](ICONEVOLVER_TECHNOLOGY_STACK.md) provides a reference for the individual frameworks and tools. The [illustrated architecture guide (PDF)](../output/pdf/06-understand-iconevolver-architecture.pdf) begins with the system diagram and includes a technology flow diagram for each journey below.
 
-## 1. Configure AI access (Bring Your Own Key)
+## 1. Describe an app, shortlist names and find a visual theme
+
+A developer wants to help people turn reusable images into icons. In **Trademark Advisor > Build naming shortlist**, they enter the task, add **leap** as a theme and try **LeapFrame** as a working name. They select **LeapFrame**, choose **Pick a visual treatment** and try **Motion**. **Use these keywords** fills **Describe your image** with **jumping frog**. They can edit the words or return to the shortlist before searching.
+
+| User action | What happens behind the scenes | Cost and data exposure |
+|---|---|---|
+| **Suggest names (free, local)** | Python verifies the bundled Open English Wordnet 2026 archive. It looks up related words, combines concepts and excludes existing candidates. Users can add their own ideas. | Offline. The shortlist stays in session memory. |
+| **Refine with AI** if desired | After confirmation, the configured text model receives the description, themes, preferences and displayed names. The app validates suggestions and filters duplicates and common clichés. | One optional provider request per refinement. |
+| **Check selected names** | Select one to five rows. After confirmation, each name is assessed for the described goods using reviewed USPTO guidance. Only favorable assessments start public lookups. | Up to one AI request per selected candidate. No hosted retrieval attempt for naming. |
+| Inspect an individual result | The desktop compares public matches and evidence gaps. GitHub and SourceForge cover software. Registry lookups cover .com, .ai, .co and .gov. Google Public DNS supplies .edu delegation evidence. | Public queries expose name variants. Unknowns and manual checks remain visible. |
+| **Pick a visual treatment** | Python matches the chosen name, themes or brief to three local ideas. The user can edit the subject and select a style. | Offline. No name check is required. |
+| **Find & modify** | The user reviews the image keywords and starts discovery. Openverse and Commons return candidates. The policy engine checks the intended use, license and source evidence independently. | Public keyword search requires no AI key. |
+
+**How to read the results.** Green indicates a preliminary pass or a specific search with no hit. Look at matches and unknowns before relying on a rank. Follow the official federal search link to research related marks. Image reuse and brand rights require separate review.
+
+## 2. Configure AI access (Bring Your Own Key)
 
 The optional AI functions use the account and API key of the user. Standard image search, local image editing, and trademark guidance retrieval work without a user-supplied AI key.
 
@@ -19,7 +34,7 @@ The optional AI functions use the account and API key of the user. Standard imag
 
 This architecture lets the same desktop application use a customer's chosen provider account without requiring a central pool of AI credentials. Pydantic is installed indirectly through provider SDKs; IconEvolver's domain contracts use Python dataclasses and explicit validation.
 
-## 2. Find existing images with keyword search
+## 3. Find existing images with keyword search
 
 | User action | What happens behind the scenes | Cost and data exposure |
 |---|---|---|
@@ -34,7 +49,7 @@ This architecture lets the same desktop application use a customer's chosen prov
 
 **Recovery:** if Openverse rejects a request, the user can search Commons directly or open the Openverse results in a browser and manually import the catalog response. Copied results are evaluated as untrusted metadata, with independent source checks. This workflow uses no automated CAPTCHA bypass and no browser authentication material.
 
-## 3. Search with AI: turn natural language into catalog queries
+## 4. Search with AI: turn natural language into catalog queries
 
 This flow separates understanding a description from retrieving images. The selected text model interprets the description once for the request; Python and the image catalogs then perform the search work.
 
@@ -49,7 +64,7 @@ For example, the phrase **“I am looking for a cartoon printing press that make
 
 **Framework detail:** LangChain provider adapters select Google, OpenAI or Anthropic through a common reasoning interface. Python JSON Schema and dataclass validation limit the returned structure. Model retries are disabled by the common text-adapter configuration. LangSmith tracing is explicitly disabled for the interpretation operation. The subsequent search and the decision to enable editing are owned by Python services.
 
-## 4. Verify and interpret licensing terms
+## 5. Verify and interpret licensing terms
 
 | User action | What happens behind the scenes | Cost and control |
 |---|---|---|
@@ -60,7 +75,7 @@ For example, the phrase **“I am looking for a cartoon printing press that make
 
 The deterministic policy is a core architectural boundary. Evidence, exact licenses, intent and accepted obligations determine eligibility, and the same rules are consulted before editing and exporting. This is decision support; legal ownership and trademark clearance require separate investigation.
 
-## 5. Modify an eligible existing image and save it
+## 6. Modify an eligible existing image and save it
 
 | User action | What happens behind the scenes | Cost and control |
 |---|---|---|
@@ -73,7 +88,7 @@ The deterministic policy is a core architectural boundary. Evidence, exact licen
 
 The user sees before/after images and decides when a generation is satisfactory. Text reasoning providers do not automatically become image editors; only the configured image-capable adapters are offered here.
 
-## 6. Create an original image from scratch
+## 7. Create an original image from scratch
 
 | User action | What happens behind the scenes | Cost and data exposure |
 |---|---|---|
@@ -83,7 +98,7 @@ The user sees before/after images and decides when a generation is satisfactory.
 
 Generated work is marked as text-only creation, with its own provenance. The user reviews the provider terms, artwork and applicable third-party rights before sharing or adopting it as a brand.
 
-## 7. Import a personal photograph, edit privately and reuse it
+## 8. Import a personal photograph, edit privately and reuse it
 
 This journey is useful for family photos or images that the user has permission to edit. It uses a separate private-image workflow with its own explicit permission record.
 
@@ -94,7 +109,7 @@ This journey is useful for family photos or images that the user has permission 
 | Click **AI edit… > Review upload…**, then explicitly consent | The app requests one optional paid Google or OpenAI edit. It sends the edited preview and prompt, with hidden transparent pixels cleaned and unnecessary source metadata excluded. The provider result opens separately as a private image for further review. | One explicitly approved image API operation. No upload occurs on import or local apply. |
 | Click **Save draft**, **Update draft**, or **Save internal copy…** | SQLite can maintain the draft, the image snapshot and settings. The local export uses Pillow and JSON/SHA-256 provenance, including the private-use record. | Local storage/export. Private drafts are excluded from the public Community sharing flow. |
 
-## 8. Manage artwork and create a collage or card
+## 9. Manage artwork and create a collage or card
 
 | User action | What happens behind the scenes | Cost and control |
 |---|---|---|
@@ -104,7 +119,7 @@ This journey is useful for family photos or images that the user has permission 
 | Choose **Create collage**, select card/layout/print dimensions, confirm permission and preview | The Pillow compositor arranges the saved raster images in list order on the chosen page or artwork surface. The preview renders locally. | No AI request. |
 | Click **Export PNG + JPEG…** | Pillow writes printable output and the local export retains applicable metadata/permission information. | Local processing; printing or third-party production services are the user's choice. |
 
-## 9. Prepare a brand asset and trademark filing materials
+## 10. Prepare a brand asset and trademark filing materials
 
 | User action | What happens behind the scenes | Cost and control |
 |---|---|---|
@@ -113,9 +128,9 @@ This journey is useful for family photos or images that the user has permission 
 | Optionally check **I claim this mark. Add ™…** | The user makes the claim. Pillow applies the optional TM indication to the appropriate exported artwork, and the service writes the trademark notice. | Local formatting. The checkbox does not register the trademark or establish exclusive rights. |
 | Choose a destination and export | Python, Pillow and the local library prepare the artwork, Windows icon, source notice and provenance, plus a separate JPG drawing and supporting official references in the trademark filing folder. A hash-based brand reservation prevents the same artwork from being shared to Community through this Windows profile. | Local export; filing with USPTO remains a separate action. |
 
-Trademark Advisor, described next, provides accessible filing guidance as a complementary feature. It is not an automated clearance or legal-decision service.
+The filing guidance workflow, described next, provides accessible filing guidance as a complementary feature. It is not an automated clearance or legal-decision service.
 
-## 10. Use Trademark Advisor and understand retrieval-augmented generation
+## 11. Use Trademark Advisor and understand retrieval-augmented generation
 
 ### How the knowledge base is built
 
@@ -138,7 +153,7 @@ Trademark Advisor, described next, provides accessible filing guidance as a comp
 
 The hosted services run on an Azure Ubuntu VM, using Nginx, Gunicorn, systemd, SQLite and protected credentials. Pinecone is a managed vector service external to the VM. The free user-facing retrieval is a shared, metered hosted resource; the owner's Azure and Pinecone service costs are independent of the user's optional AI billing.
 
-## 11. Discover Community creations and publish an eligible image
+## 12. Discover Community creations and publish an eligible image
 
 ### Browse
 
@@ -158,7 +173,7 @@ The hosted services run on an Azure Ubuntu VM, using Nginx, Gunicorn, systemd, S
 
 The publisher and retrieval gateway share an Azure VM but use different services, local ports, users and credentials. HTTPS routes are exposed through Nginx; the Windows client has no server signing key or Pinecone credential.
 
-## 12. Technologies that support every journey
+## 13. Technologies that support every journey
 
 | Technology or practice | How it supports the app |
 |---|---|
@@ -185,6 +200,9 @@ The publisher and retrieval gateway share an Azure VM but use different services
 | AI license review | Optional explicit text operation | Public source recheck |
 | Local editing, local image import, collage, export, My Images | None | Local storage; source rechecks where applicable |
 | Paid image editing or creation | One selected image operation per user action | Source rechecks for verified images |
+| Local naming, manual additions and visual ideas | None | Bundled WordNet, session memory |
+| Refine with AI | One confirmed text request | Selected provider sees the brief, preferences and current shortlist |
+| Check selected names | Up to five text assessments per batch | Public usage queries for candidates that proceed |
 | Trademark Find official guidance | None | One shared Azure/Pinecone retrieval attempt |
 | Trademark Ask AI | Optional text operation | One shared retrieval attempt |
 | Refresh trademark allowance | None | Azure gateway health/allowance call |
@@ -193,6 +211,8 @@ The publisher and retrieval gateway share an Azure VM but use different services
 Actual provider charges depend on model, account and provider pricing. The app requires deliberate user action for optional AI workflows, and the user controls the provider account's billing. The project does not impose a universal spending cap across Google, OpenAI or Anthropic.
 
 ## Implementation references
+
+- [Local naming and comparison](../src/iconevolver/services/naming_shortlist.py), [visual ideas](../src/iconevolver/services/visual_treatments.py), [shortlist window](../src/iconevolver/clients/windows/naming_shortlist_window.py), [preliminary screening and usage evidence](../src/iconevolver/services/name_research.py)
 
 - [Search UI and AI intent handoff](../src/iconevolver/clients/windows/app.py), [structured LangChain intent](../src/iconevolver/orchestration/intent.py), [local search planning](../src/iconevolver/services/search_plan.py), [catalog and policy service](../src/iconevolver/services/advisor.py)
 - [Policy engine](../src/iconevolver/policy/engine.py), [source guard](../src/iconevolver/services/guard.py), [AI license review](../src/iconevolver/services/license_review.py), [license URL dialog](../src/iconevolver/clients/windows/license_url.py)

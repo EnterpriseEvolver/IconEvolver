@@ -183,13 +183,132 @@ def test_trademark_name_research_gate(app, monkeypatch):
         research.start_button.invoke()
         finish(app, lambda: research.start_button.instate(["!disabled"]))
         assert "Matches found" in research.output.get("1.0", "end")
+        assert research.output.tag_ranges("pass")
         lookup.assert_called_once()
         research.start_button.invoke()
         finish(app, lambda: research.start_button.instate(["!disabled"]))
         assert "Generic" in research.output.get("1.0", "end")
+        assert research.output.tag_ranges("review")
         lookup.assert_called_once()
     finally:
         research.window.destroy()
+        dialog.window.destroy()
+
+
+def test_local_visual_handoff_and_return(app, monkeypatch):
+    from iconevolver.clients.windows import naming_shortlist_window
+    check = MagicMock()
+    monkeypatch.setattr(naming_shortlist_window, "check_candidate", check)
+    original = app.query.get()
+    prefs = app.session.preferences
+    scope = app._scope()[1:]
+    app.intent_result = object()
+    shortlist = app.open_brand_shortlist()
+    shortlist.description.insert(0, "Private software for converting images to icons")
+    shortlist.manual.insert(0, "LeapFrame")
+    shortlist.add_button.invoke()
+    assert shortlist.open_visuals() is None
+    iid, = shortlist.tree.get_children()
+    shortlist.tree.selection_set(iid)
+    picker = shortlist.open_visuals()
+    picker.radios[1].invoke()
+    assert picker.keywords.get() == "origami frog"
+    picker.style.current(1)
+    picker.apply_button.invoke()
+    app.root.update()
+    assert app.query.get() == "origami frog line art"
+    assert app.intent_result is None
+    assert app.original_description == original
+    assert app.session.preferences == prefs and app._scope()[1:] == scope
+    assert shortlist.window.state() == "withdrawn"
+    assert app.open_brand_shortlist() is shortlist
+    assert shortlist.tree.selection() == (iid,)
+    assert shortlist.description.get().startswith("Private")
+    check.assert_not_called()
+    app.service.search.assert_not_called()
+    app.restore_button.invoke()
+    assert app.query.get() == original
+    shortlist.window.destroy()
+    assert app.brand_shortlist is None
+
+
+def test_custom_visual_from_advisor_can_be_cancelled_and_edited(app, monkeypatch):
+    from iconevolver.clients.windows import trademark_window
+    monkeypatch.setattr(trademark_window.TrademarkDialog, "refresh_allowance", lambda self: None)
+    advisor = trademark_window.TrademarkDialog(app)
+    shortlist = advisor.open_naming_shortlist()
+    shortlist.manual.insert(0, "MyOwnName")
+    shortlist.add_button.invoke()
+    shortlist.tree.selection_set(shortlist.tree.get_children()[0])
+    original = app.query.get()
+    first = shortlist.open_visuals()
+    first.window.destroy()
+    assert app.query.get() == original
+    picker = shortlist.open_visuals()
+    picker.radios[-1].invoke()
+    picker.apply_button.invoke()
+    assert app.query.get() == original
+    picker.keywords.insert(0, "  fox in glasses  ")
+    picker.radios[0].invoke()
+    picker.radios[-1].invoke()
+    app.busy = True
+    picker.apply_button.invoke()
+    assert app.query.get() == original
+    app.busy = False
+    picker.apply_button.invoke()
+    assert app.query.get() == "fox in glasses"
+    assert advisor.window.state() == "withdrawn"
+    app.service.search.assert_not_called()
+    assert app.open_brand_shortlist() is shortlist
+    assert shortlist.hidden_windows == []
+    shortlist.window.destroy()
+    advisor.window.destroy()
+
+
+def test_naming_shortlist_checks_only_selected_names(app, monkeypatch):
+    from iconevolver.clients.windows import naming_shortlist_window, trademark_window
+    from iconevolver.domain.intent import ReasoningConfig
+    from iconevolver.providers import reasoning
+    from iconevolver.services.name_research import Observation, Screening
+    from iconevolver.services.naming_shortlist import CandidateResearch, Suggestion
+
+    monkeypatch.setattr(trademark_window.TrademarkDialog, "refresh_allowance", lambda self: None)
+    app.reasoning_config = ReasoningConfig("google", "synthetic")
+    monkeypatch.setattr(app.intent_service.credentials, "get", lambda provider: "synthetic-key")
+    monkeypatch.setattr(reasoning, "create_chat", MagicMock())
+    monkeypatch.setattr(naming_shortlist_window.messagebox, "askyesno", lambda *args, **kwargs: True)
+    local = MagicMock(return_value=[Suggestion("Watchpost", "related to vigilance"), Suggestion("Shield", "related concept")])
+    monkeypatch.setattr(naming_shortlist_window, "suggest_names", local)
+    def check(candidate, chat):
+        status = "Matches found" if candidate.name == "ManualName" else "No results in query"
+        return CandidateResearch(candidate, Screening("suggestive", "Suggestive [1]"),
+                                 (Observation("GitHub", candidate.name, status, "Synthetic evidence", "https://github.com/", "2026-12-22"),))
+    checked = MagicMock(side_effect=check)
+    monkeypatch.setattr(naming_shortlist_window, "check_candidate", checked)
+    dialog = trademark_window.TrademarkDialog(app)
+    shortlist = dialog.open_naming_shortlist()
+    try:
+        shortlist.description.insert(0, "Threat modeling software")
+        shortlist.generate_button.invoke()
+        finish(app, lambda: shortlist.generate_button.instate(["!disabled"]))
+        checked.assert_not_called()
+        assert not shortlist.tree.selection()
+        first, second = shortlist.tree.get_children()
+        shortlist.manual.insert(0, "ManualName")
+        shortlist.add_button.invoke()
+        manual = shortlist.tree.get_children()[-1]
+        shortlist.tree.selection_set((first, manual))
+        shortlist.check_button.invoke()
+        finish(app, lambda: shortlist.check_button.instate(["!disabled"]))
+        assert [call.args[0].name for call in checked.call_args_list] == ["Watchpost", "ManualName"]
+        assert shortlist.tree.item(first, "tags") == ("pass",)
+        assert shortlist.tree.item(first, "values")[0] == "1"
+        assert shortlist.tree.item(second, "values")[3] == "Unchecked"
+        shortlist.tree.selection_set(first)
+        shortlist.show_details()
+        assert "No results in query" in shortlist.details.get("1.0", "end")
+    finally:
+        shortlist.window.destroy()
         dialog.window.destroy()
 
 

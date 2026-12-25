@@ -78,8 +78,51 @@ registration eligibility or domain availability. No Pinecone quota is consumed b
 this independent name-research workflow. See the privacy notice before disclosing
 an unpublished name.
 
-A later shortlist workflow can suggest alternatives from a lexical database or AI,
-then let the user select candidates and enter additional names. Reuse the same
-screening and source observations for each selected name, with an ordered comparison
-of distinctiveness, observed overlaps and unresolved checks. Keep the evidence
-visible and avoid assigning a numerical probability of legal success.
+## Interactive naming shortlist (M13)
+
+Select **Build naming shortlist…** in Trademark Advisor or the single-name research
+window. Describe the application and optionally provide naming themes or metaphors.
+**Suggest names (free, local)** uses the bundled Open English Wordnet 2026 dataset
+to find synonyms, related concepts and short combinations. Repeating the operation
+excludes existing suggestions. The underlying data is attributed in
+`resources/wordnet/ATTRIBUTION.txt` and bundled unchanged. No key, network or hosted
+Pinecone request is required for local suggestions. Sense selection and combinations
+are approximate, so the user chooses which ideas are worth pursuing.
+
+Optional **Refine with AI…** sends the description, themes, preferences and current
+shortlist to the configured BYOK text provider after confirmation. The response must
+contain bounded JSON suggestions, and duplicate names and several common tech-brand
+clichés are filtered. Repeat refinement with feedback to add fresh ideas.
+
+Add your own names, then explicitly select one to five rows using Ctrl/Shift-click
+and choose **Check selected names…**. Assessments reuse the existing two-stage service
+with one model call per candidate and public checks only after a favorable assessment.
+Green text indicates a preliminary distinctiveness pass or a particular confirmed
+no-hit observation. Amber indicates review, matches or unresolved evidence. The
+rank column compares completed favorable assessments by observed match count, unknown
+count and distinctiveness category; other candidates remain visible and unranked.
+Click a single row for its rationale, dated source observations and official links.
+The full federal trademark search still requires separate review. Ranking is a
+practical research order without a prediction of registration or legal availability.
+
+## From one name to a visual search (M13.1)
+
+Open **Name my app & find a logo…** on the main window or use the Advisor shortlist.
+Select one name, even an unchecked one, and choose **Pick a visual treatment…**.
+Local rules look for familiar words in the name, then naming themes, then the
+description. Three general ideas cover unmatched topics. Choose a subject and
+optional style or enter your own keywords. **Use these keywords** fills the main
+image field. **Find & modify** runs the reviewed search. **Return to shortlist…**
+restores the session and its evidence without repeating checks.
+
+## Future visual brand research (M14)
+
+The USPTO now offers a signed-in [image similarity search](https://www.uspto.gov/subscription-center/2026/image-searching-powerful-tool-finding-similar-trademarks)
+and [design codes](https://www.uspto.gov/trademarks/search/federal-trademark-searching).
+Investigate a guided handoff to these official tools for a user-selected brand asset.
+For marketplace evidence, evaluate user-directed [Google Lens](https://support.google.com/websearch/answer/1325808)
+or optional authenticated [Cloud Vision Web Detection](https://docs.cloud.google.com/vision/docs/detecting-web).
+Record exact/partial/similar matches and source links; distinguish trademark similarity,
+copyright provenance, and permission to use a recognizable person's likeness. Avoid
+identity inference from faces and require explicit consent before sending artwork to a
+third party. Image similarity results are leads for review.

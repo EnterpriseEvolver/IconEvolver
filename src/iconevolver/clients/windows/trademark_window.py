@@ -51,6 +51,7 @@ class TrademarkDialog:
         self.refresh.pack(side="right")
         self.name_research = ttk.Button(row, text="Research a name…", style="Trademark.TButton", command=self.open_name_research)
         self.name_research.pack(side="left", padx=(0, 6))
+        ttk.Button(frame, text="Build naming shortlist…", style="Trademark.TButton", command=self.open_naming_shortlist).pack(anchor="w", pady=(0, 4))
         self.allowance_text = tk.StringVar(value="Checking shared daily trademark allowance…")
         ttk.Label(frame, textvariable=self.allowance_text, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(4, 0))
         self.status = tk.StringVar(value="Official guidance uses IconEvolver's hosted search service. AI answers also use your configured AI provider.")
@@ -73,6 +74,10 @@ class TrademarkDialog:
     def open_name_research(self):
         from iconevolver.clients.windows.name_research_window import NameResearchWindow
         return NameResearchWindow(self.app, self.window)
+
+    def open_naming_shortlist(self):
+        from iconevolver.clients.windows.naming_shortlist_window import NamingShortlistWindow
+        return NamingShortlistWindow(self.app, self.window)
 
     def open_live_checklist(self):
         try:

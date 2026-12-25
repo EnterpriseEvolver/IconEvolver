@@ -7,7 +7,7 @@ import webbrowser
 from urllib.parse import urlencode
 
 from iconevolver.services.name_research import (
-    Candidate, DOMAIN_LOOKUPS, GUIDELINES, OFFICIAL_SEARCH, research_usage, screen_candidate,
+    Candidate, DOMAIN_LOOKUPS, GUIDELINES, NO_HITS, OFFICIAL_SEARCH, research_usage, screen_candidate,
 )
 
 
@@ -39,14 +39,21 @@ class NameResearchWindow:
         self.start_button = ttk.Button(actions, text="Evaluate & search (AI)", style="Accent.TButton", command=self.start)
         self.start_button.pack(side="left")
         ttk.Button(actions, text="Search official USPTO records ↗", command=lambda: webbrowser.open(OFFICIAL_SEARCH)).pack(side="left", padx=8)
+        ttk.Button(actions, text="Build naming shortlist…", command=self.open_shortlist).pack(side="left")
         self.status = tk.StringVar(value="Enter a candidate and its intended goods or services. The AI step uses your configured text provider and may incur charges.")
         ttk.Label(panel, textvariable=self.status, wraplength=850, font=("Segoe UI", 11)).pack(anchor="w", pady=(0, 8))
         self.output = ScrolledText(panel, font=("Segoe UI", 11), wrap="word", state="disabled", padx=12, pady=10, spacing3=5)
         self.output.pack(fill="both", expand=True)
         self.output.tag_configure("heading", font=("Segoe UI", 13, "bold"), foreground="#153246", spacing1=12)
         self.output.tag_configure("lead", font=("Segoe UI", 11, "bold"), foreground="#153246", spacing1=8)
+        self.output.tag_configure("pass", font=("Segoe UI", 11, "bold"), foreground="#166534", spacing1=8)
+        self.output.tag_configure("review", font=("Segoe UI", 11, "bold"), foreground="#9a4910", spacing1=8)
         self.link_count = 0
         self.name.focus_set()
+
+    def open_shortlist(self):
+        from iconevolver.clients.windows.naming_shortlist_window import NamingShortlistWindow
+        return NamingShortlistWindow(self.app, self.window, self.goods.get(), self.name.get())
 
     def _busy(self, busy):
         state = "disabled" if busy else "normal"
@@ -107,17 +114,17 @@ class NameResearchWindow:
         self.output.configure(state="normal")
         self.output.insert("end", f"1. USPTO-guided assessment · {candidate.name}\n", "heading")
         self.output.insert("end", f"Goods or services: {candidate.goods}\n")
-        self.output.insert("end", f"Preliminary category: {screen.category.capitalize()}\n", "lead")
+        self.output.insert("end", f"Preliminary category: {screen.category.capitalize()}\n", "pass" if screen.proceed else "review")
         self.output.insert("end", screen.explanation + "\n")
         for n, (url, _) in enumerate(GUIDELINES, 1):
             self._link(f"[{n}] {url}", url)
         self.output.insert("end", "This AI assessment addresses inherent distinctiveness only. It cannot establish legal eligibility or availability.\n")
         if screen.proceed:
-            self.output.insert("end", "Potentially distinctive — progressing to public usage research.\n", "lead")
+            self.output.insert("end", "PASS — preliminary distinctiveness assessment. Public usage checks follow.\n", "pass")
             self.status.set("Checking GitHub, SourceForge and domain sources…")
             self._poll(self.app.executor.submit(research_usage, candidate), lambda result: self._researched(candidate, result))
         else:
-            self.output.insert("end", "Review the suggested concerns before running marketplace research.\n", "lead")
+            self.output.insert("end", "REVIEW — consider the suggested concerns before marketplace research.\n", "review")
             self._final_links(candidate)
             self.status.set("Preliminary assessment needs review. Marketplace checks were not run.")
             self._busy(False)
@@ -144,7 +151,7 @@ class NameResearchWindow:
         self.output.configure(state="normal")
         self.output.insert("end", "2. Public usage and domain evidence\n", "heading")
         for observation in observations:
-            self.output.insert("end", f"{observation.source} · {observation.query} — {observation.status}\n", "lead")
+            self.output.insert("end", f"{observation.source} · {observation.query} — {observation.status}\n", "pass" if observation.status in NO_HITS else "review")
             self.output.insert("end", f"{observation.detail}\nChecked {observation.observed_at}\n")
             self._link("Open source evidence ↗", observation.url)
         self.output.insert("end", "Repository names, domain registrations and DNS records are leads for identifying possible existing use. A match or no-hit does not decide trademark rights. Unknown or incomplete sources need further review.\n")

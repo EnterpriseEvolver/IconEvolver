@@ -1,6 +1,6 @@
-# IconEvolver 0.7.6 | Technology stack and implementation
+# IconEvolver 0.7.11 + M13.1 | Technology stack and implementation
 
-Technical reference. IconEvolver is a Windows desktop utility for discovering reusable images, checking source terms, editing and generating artwork, preparing brand assets, and researching United States trademark filing requirements. It uses a Python desktop client and a small Azure-hosted backend for shared services. The inventory below is based on the 0.7.6 source and locked dependencies.
+Technical reference. IconEvolver is a Windows desktop utility for discovering reusable images, checking source terms, editing and generating artwork, preparing brand assets, and researching United States trademark filing requirements. It uses a Python desktop client and a small Azure-hosted backend for shared services. The inventory below is based on the M13.1 working tree and locked dependencies.
 
 ## AI, retrieval and data engineering
 
@@ -12,6 +12,9 @@ Technical reference. IconEvolver is a Windows desktop utility for discovering re
 | **Google Gemini / Google Gen AI SDK** | Gemini text reasoning and native `google-genai` multimodal APIs for image creation and image editing, including the Nano Banana model family. |
 | **OpenAI API** | Optional text reasoning through the LangChain integration and image creation/editing through the direct HTTPS Images API adapter. |
 | **Anthropic Claude API** | Optional text reasoning, search-intent extraction, license review and grounded trademark answers. |
+| **Open English Wordnet 2026** | Python reads the bundled lexical database locally, verifies the archive hash, finds synonyms and related concepts, and combines them into name ideas without a model or key. [Attribution and license](../resources/wordnet/ATTRIBUTION.txt). |
+| **Visual treatments** | [Local Python rules](../src/iconevolver/services/visual_treatments.py) match name, theme and description keywords to three concepts. Tkinter lets the user edit the subject and choose a style before starting a catalog search. |
+| **Name comparison and public evidence** | An optional text model refines the shortlist. The desktop separately screens selected candidates, then queries GitHub, SourceForge, RDAP registries and Google Public DNS when the assessment permits it. Python ranks results and keeps unresolved evidence visible. |
 | **Pinecone Documents API** | Managed vector retrieval for the Trademark Advisor. The integrated embedding service searches the curated USPTO corpus and returns up to five ranked passages with provenance. The production credential remains on Azure. |
 | **Retrieval-augmented generation (RAG)** | Parsed eight official USPTO guidance pages into 46 overlapping chunks, indexed them in Pinecone, retrieved relevant passages and sent them with an optional user question to the selected text model. The desktop checks citation references and handles unsupported answers. |
 | **HTMLParser, JSON Schema, dataclasses** | Standard-library HTML extraction and chunking, structured model-output contracts, immutable typed domain records, explicit validation of search intent, evidence and decisions. |

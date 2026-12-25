@@ -1,0 +1,8 @@
+Open English Wordnet 2026
+Copyright 2026 the Open English Wordnet team.
+Derived from Princeton WordNet (WordNet 3.1 Copyright 2011 Princeton University).
+Source: https://en-word.net/downloads
+Release: https://github.com/globalwordnet/english-wordnet/releases/tag/2026-edition
+License: Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/)
+Archive SHA-256: 8a53511788bc8c93192bb4abb27a9a0bc257cebe09bfece2a1f6b364d350fb20
+The upstream WNDB archive is distributed unchanged, including its copyright, license, and disclaimer headers. IconEvolver uses it for local lexical search and recombines words into naming suggestions.

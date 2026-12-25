@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/diagrams/IconEvolver-logical-architecture.pdf"
 W, H = 1560, 1000
 c = canvas.Canvas(str(OUT), pagesize=(W, H))
-c.setTitle("IconEvolver 0.7.6 | Logical system architecture")
+c.setTitle("IconEvolver | Logical system architecture with naming shortlist")
 NAVY, TEAL, INK, GREY = "#16354B", "#176D74", "#213A4C", "#526A79"
 
 
@@ -53,7 +53,7 @@ def arrow(x1, y1, x2, y2, text=None, text_x=None, text_y=None, double=False):
 c.setFillColor(HexColor(NAVY))
 c.rect(0, 911, W, 89, fill=1, stroke=0)
 label(34, 965, "ICONEVOLVER  /  LOGICAL SYSTEM ARCHITECTURE", 15, True, "#BBE7E5")
-label(34, 928, "License-aware image editing, Community sharing and trademark RAG", 29, True, "#FFFFFF")
+label(34, 928, "Product naming, image discovery and trademark research", 29, True, "#FFFFFF")
 
 # Desktop trust boundary and distinctly owned local components.
 boundary(28, 585, 1504, 306, "WINDOWS PC  |  Local trust boundary")
@@ -61,28 +61,30 @@ c.setFillColor(HexColor("#E2F0F1"))
 c.setStrokeColor(HexColor("#7CA9AE"))
 c.roundRect(47, 704, 1466, 135, 9, fill=1, stroke=1)
 label(65, 815, "IconEvolver desktop application  |  Python 3.12 · Tkinter / ttk · PyInstaller", 18, True, NAVY)
-box(64, 720, 340, 77, "Image discovery and policy", ["Search / corroborate / gate reuse", "Pillow local edit, export and preview"])
-box(421, 720, 338, 77, "Trademark Advisor", ["Five grounded USPTO passages", "Optional LangChain cited answer"])
-box(777, 720, 338, 77, "Community and browser", ["CC0 bundle, catalog, creator portal", "Optional itch.io Butler CLI"])
-box(1132, 720, 363, 77, "AI orchestration · BYOK", ["LangChain provider adapters", "Optional text and image requests"])
+box(64, 720, 272, 77, "Naming shortlist", ["Product brief + themes", "Local ideas / optional AI refinement"])
+box(353, 720, 272, 77, "Name research", ["Selected names + goods or services", "AI screening / public evidence"])
+box(642, 720, 272, 77, "Filing guidance", ["Up to five USPTO passages", "Optional cited AI answer"])
+box(931, 720, 272, 77, "Images and Community", ["License checks / Pillow / CC0 ZIP", "Catalog and creator portal"])
+box(1220, 720, 275, 77, "Optional AI · BYOK", ["LangChain provider adapters", "Text and image requests"])
 
-box(277, 603, 312, 71, "Local application data", ["SQLite · images · lists · ZIP exports"], "#FFFFFF")
+box(47, 603, 279, 71, "Open English Wordnet 2026", ["Bundled lexicon · offline lookup"], "#FFFFFF")
+box(351, 603, 292, 71, "Local application data", ["SQLite · images · lists · ZIP exports"], "#FFFFFF")
 box(1008, 603, 312, 71, "Windows Credential Manager", ["OS-managed user API keys · keyring"], "#FFF5DB", NAVY)
-label(613, 646, "Browser uploads directly to itch.io", 13, True, GREY)
-label(613, 626, "Desktop reads GitHub catalog directly", 13, True, GREY)
+label(664, 646, "Browser uploads directly to itch.io", 13, True, GREY)
+label(664, 626, "Desktop reads GitHub catalog directly", 13, True, GREY)
+arrow(185, 704, 185, 674, "local words", 194, 685, True)
 arrow(433, 704, 433, 674, "local files", 442, 685, True)
 arrow(1164, 704, 1164, 674, "BYOK keys", 1173, 685, True)
 
 # Direct outbound calls occupy their own routes, outside the Azure boundary.
-arrow(198, 585, 198, 492, "HTTPS: search + evidence", 208, 541, True)
+arrow(138, 585, 138, 492, "HTTPS: public queries", 148, 541, True)
 arrow(656, 585, 656, 492, "HTTPS: guide query", 664, 541, True)
 arrow(914, 585, 914, 492, "HTTPS: portal / freshness", 922, 541, True)
 arrow(1415, 585, 1415, 492, "HTTPS: BYOK", 1424, 541, True)
 
-boundary(28, 236, 360, 256, "IMAGE DISCOVERY SOURCES")
-box(43, 363, 330, 83, "Openverse API", ["Image search / license metadata", "Candidate records"])
-box(43, 264, 330, 84, "Wikimedia Commons", ["MediaWiki API · source revision", "Original media · corroboration"], "#FFFFFF")
-label(43, 246, "Creative Commons license references", 12, color=GREY)
+boundary(28, 236, 360, 256, "PUBLIC SOURCES  |  Direct HTTPS")
+box(43, 363, 330, 83, "Name variants after screening", ["GitHub / SourceForge · registry RDAP", "Google Public DNS for .edu delegation"])
+box(43, 250, 330, 100, "Image keywords and evidence", ["Openverse / Wikimedia Commons", "Source revision and license metadata", "Original media for verified reuse"])
 
 boundary(410, 236, 746, 256, "MICROSOFT AZURE VM  |  Ubuntu Linux · East US")
 box(429, 398, 708, 48, "Nginx · HTTPS/TLS · Certbot", [])

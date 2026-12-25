@@ -32,13 +32,28 @@ PALETTE = {
 
 # Each lane follows a distinct control/data path. Node order is the arrow order.
 FLOWS = {
-    1: [("Configure and authorize a provider", [
+    1: [("Build a shortlist on the desktop", [
+        ("local", "Describe the product", "Purpose, intended goods and themes"),
+        ("local", "Open English Wordnet", "Local lexicon and word combinations"),
+        ("ai", "Optional refinement", "Send brief and list after consent"),
+        ("local", "Choose candidates", "Add your ideas and select 1 to 5")]),
+        ("Check only selected names", [
+        ("ai", "Preliminary assessment", "Text model + USPTO summaries"),
+        ("local", "Check the response", "Validate category and references"),
+        ("public", "If favorable", "Repositories, registries and DNS"),
+        ("local", "Compare evidence", "Matches, unknowns and source links")]),
+        ("Pick a visual treatment locally, then review the search", [
+        ("local", "Pick one name", "LeapFrame: Motion, jumping frog"),
+        ("local", "Describe your image", "Review or edit prefilled keywords"),
+        ("public", "Find & modify", "Openverse / Wikimedia Commons"),
+        ("local", "Review reuse terms", "Source checks and policy engine")])],
+    2: [("Configure and authorize a provider", [
         ("local", "AI settings", "Tkinter: select provider and model"),
         ("public", "Provider portal", "Browser: API key and billing"),
         ("local", "Credential store", "Python key validation / session"),
         ("local", "Optional OS vault", "keyring / Windows Credential Manager"),
         ("ai", "Later AI operation", "Chosen provider; BYOK credential used")])],
-    2: [("Standard image search", [
+    3: [("Standard image search", [
         ("local", "Find & modify", "Tkinter: query, scope, license preference"),
         ("local", "Search plan", "Python: keywords, variants, bounds"),
         ("public", "Discovery APIs", "Openverse / MediaWiki over HTTPS"),
@@ -49,7 +64,7 @@ FLOWS = {
         ("local", "Load more", "Saved continuation / deduplication"),
         ("public", "Catalog API", "Next page and source checks"),
         ("local", "Updated results", "Python policy / Tkinter; no model request")])],
-    3: [("AI interprets the description once", [
+    4: [("AI interprets the description once", [
         ("local", "Search with AI", "Description; selected BYOK text provider"),
         ("ai", "LangChain prompt", "Gemini / OpenAI / Claude text operation"),
         ("local", "Structured response", "JSON Schema / dataclass validation"),
@@ -59,7 +74,7 @@ FLOWS = {
         ("local", "Search variants", "Python search planner"),
         ("public", "Openverse / Commons", "HTTPS keyword queries and pagination"),
         ("local", "Results", "Deterministic policy, ranking and Pillow")])],
-    4: [("Deterministic verification and acceptance", [
+    5: [("Deterministic verification and acceptance", [
         ("local", "Verify license", "Tkinter: selected image"),
         ("public", "Commons evidence", "HTTPS canonical file / terms"),
         ("local", "Policy engine", "Exact license, use and obligations"),
@@ -69,7 +84,7 @@ FLOWS = {
         ("ai", "LangChain text model", "Structured advisory assessment; BYOK"),
         ("local", "Validate grant / evidence", "Python compares supported exact rights text"),
         ("local", "Decision + saved report", "Policy engine and Tkinter")])],
-    5: [("Local edit", [
+    6: [("Local edit", [
         ("local", "Edit & export", "Selected eligible result"),
         ("public", "Source guard", "Fresh Commons evidence / original bytes"),
         ("local", "Pillow style", "Crop, shape and transform on PC"),
@@ -80,13 +95,13 @@ FLOWS = {
         ("local", "Validated result", "Pillow / model metadata / provenance"),
         ("public", "Recheck source", "HTTPS source authorization for export"),
         ("local", "Export", "Pillow / JSON / SHA-256; no new model call")])],
-    6: [("Text-to-image creation", [
+    7: [("Text-to-image creation", [
         ("local", "Create from scratch", "Tkinter: prompt and provider/model"),
         ("local", "User clicks Generate", "BYOK, request validation"),
         ("ai", "LangChain image runnable", "Google Gen AI or OpenAI Images API"),
         ("local", "Decode and review", "Pillow / model and image hashes"),
         ("local", "Save or My Images", "Pillow export / SQLite / provenance")])],
-    7: [("Private local image", [
+    8: [("Private local image", [
         ("local", "Import file", "Tkinter / local Windows file picker"),
         ("local", "Decode photo", "Pillow JPEG / MPO primary / EXIF"),
         ("local", "Permission + apply", "Python permission record / local edits"),
@@ -96,19 +111,19 @@ FLOWS = {
         ("local", "Prepare preview", "Pillow clears hidden pixels / metadata"),
         ("ai", "Image adapter", "LangChain → Google / OpenAI; BYOK"),
         ("local", "Separate private result", "Pillow / hashes / private record")])],
-    8: [("Library to printable collage", [
+    9: [("Library to printable collage", [
         ("local", "Save to My Images", "Tkinter / SQLite image records"),
         ("local", "Select and order", "SQLite named list and ordering"),
         ("local", "Create collage", "Python validates layout and permission"),
         ("local", "Preview", "Pillow raster compositor"),
         ("local", "Export PNG + JPEG", "Pillow / provenance / local files")])],
-    9: [("Brand asset and filing preparation", [
+    10: [("Brand asset and filing preparation", [
         ("local", "Save as Brand Asset", "Tkinter: artwork, brand name, owner"),
         ("public", "Check source terms", "Verified-source Commons CC0 check"),
         ("local", "Claim mark if chosen", "User-approved TM indication"),
         ("local", "Prepare filing package", "Pillow JPG / ICO / notice / provenance"),
         ("local", "Protect local artwork", "SQLite/hash reservation blocks sharing")])],
-    10: [("Administrator: build the official guidance corpus", [
+    11: [("Administrator: build the official guidance corpus", [
         ("public", "Official USPTO pages", "Eight curated source URLs"),
         ("local", "Extract and chunk", "Python HTMLParser / 280 words, overlap"),
         ("host", "Pinecone Documents API", "46 records / integrated embeddings")]),
@@ -118,7 +133,7 @@ FLOWS = {
         ("host", "Pinecone retrieval", "Hosted key / semantic top five passages"),
         ("local", "Validate passages", "Python validates source URLs and text"),
         ("ai", "If Ask AI selected", "LangChain BYOK: passages + cited answer")])],
-    11: [("Browse Community", [
+    12: [("Browse Community", [
         ("local", "Search Community", "Tkinter: public catalog query"),
         ("public", "GitHub catalog", "Anonymous read over HTTPS"),
         ("host", "Azure freshness check", "Publisher catalog generation"),
@@ -129,7 +144,7 @@ FLOWS = {
         ("host", "Azure publisher", "Nginx / Gunicorn / SQLite verification"),
         ("public", "Scoped GitHub App", "RSA JWT / catalog metadata sync"),
         ("local", "Other desktops", "Browse current public catalog")])],
-    12: [("Development and release delivery", [
+    13: [("Development and release delivery", [
         ("delivery", "Code and dependencies", "Git / Codex / VS Code / uv"),
         ("delivery", "Verification", "pytest / synthetic fixtures / smoke tests"),
         ("delivery", "Package", "PyInstaller / Python / Tcl-Tk"),

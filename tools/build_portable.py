@@ -72,6 +72,7 @@ def main():
                "--add-data", f"{ROOT / 'policy' / 'license_rules.v0.4.1.json'}:policy",
                "--add-data", f"{ROOT / 'resources' / 'uspto'}:resources/uspto",
                "--add-data", f"{ROOT / 'resources' / 'privacy'}:resources/privacy",
+               "--add-data", f"{ROOT / 'resources' / 'wordnet'}:resources/wordnet",
                "--hidden-import", "keyring.backends.Windows",
                "--collect-submodules", "tiktoken_ext",
                "--collect-data", "langchain_core",

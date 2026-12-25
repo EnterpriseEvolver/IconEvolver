@@ -7,7 +7,7 @@ from iconevolver.resources import resource_root
 
 
 HELP_JOURNEYS = (
-    ("Create a brand image and prepare trademark filing materials", "01-brand-image-and-trademark-filing.pdf"),
+    ("Name an app, create a logo and prepare trademark filing materials", "01-brand-image-and-trademark-filing.pdf"),
     ("Create an image from scratch and save it to My Images", "02-create-from-scratch-and-save.pdf"),
     ("Share an image from My Images with the Community", "03-my-images-to-community.pdf"),
     ("Create a holiday card or photo collage", "04-holiday-card-photo-collage.pdf"),
