@@ -1,0 +1,33 @@
+[Unit]
+Description=Verify and atomically publish USPTO daily wording updates
+Wants=network-online.target
+After=network-online.target
+[Service]
+Type=oneshot
+User=iconevolver-feed
+WorkingDirectory=/opt/iconevolver-feed
+Environment=PYTHONPATH=/opt/iconevolver-feed/src
+StateDirectory=iconevolver-feed
+StateDirectoryMode=0755
+LoadCredential=odp.key:/etc/iconevolver-uspto/odp.key
+ExecStart=/usr/bin/python3 -B -u -m deploy.community.uspto_daily
+TimeoutStartSec=55min
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+RestrictSUIDSGID=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+MemoryHigh=132M
+MemoryMax=184M
+CPUQuota=30%
+Nice=15
+IOSchedulingClass=idle
+TasksMax=12
+LimitCORE=0
+LimitFSIZE=3G

@@ -32,7 +32,7 @@ GUIDELINES = (
 CATEGORIES = {"fanciful", "arbitrary", "suggestive", "descriptive", "generic", "review"}
 PROCEED = {"fanciful", "arbitrary", "suggestive"}
 MATCHES = {"Matches found", "Project found", "Registered", "DNS delegation found"}
-NO_HITS = {"No results in query", "Exact project not found", "Registry record not found"}
+NO_HITS = {"No exact wording found", "No results in query", "Exact project not found", "Registry record not found"}
 RDAP = {
     "com": "https://rdap.verisign.com/com/v1/domain/",
     "ai": "https://rdap.identitydigital.services/rdap/domain/",
@@ -48,7 +48,13 @@ DOMAIN_LOOKUPS = {
     "edu": "https://net.educause.edu/whois.htm",
 }
 HOSTS = {"api.github.com", "sourceforge.net", "dns.google", *(urlsplit(url).hostname for url in RDAP.values())}
+HOSTS.add("itunes.apple.com")
 OFFICIAL_SEARCH = "https://tmsearch.uspto.gov/"
+USPTO_SEARCH_INFO = OFFICIAL_SEARCH + "search/search-information"
+LOOKUP_NOTICE = (
+    "If the AI recommends continuing, IconEvolver sends the normalized name to IconEvolver on Azure for an exact USPTO check and name variants to GitHub, SourceForge, "
+    "domain registries and Google Public DNS (for .edu)."
+)
 
 
 @dataclass(frozen=True)
@@ -147,7 +153,8 @@ def fetch_json(url):
         if response.getheader("Content-Encoding", "identity") != "identity":
             return response.status, None
         content_type = response.getheader("Content-Type", "").split(";", 1)[0].lower()
-        if content_type not in {"application/json", "application/rdap+json", "application/vnd.github+json"}:
+        apple_json = parsed.hostname == "itunes.apple.com" and content_type == "text/javascript"
+        if not apple_json and content_type not in {"application/json", "application/rdap+json", "application/vnd.github+json"}:
             return response.status, None
         body = bytearray()
         while True:
@@ -257,14 +264,24 @@ def domain_search(domain, transport=fetch_json):
     return _observation(f"Domain (.{suffix})", domain, "Unknown", _unavailable(status) + " Verify using the linked registry lookup." + restriction, fallback)
 
 
-def research_usage(candidate, transport=fetch_json):
+def research_usage(candidate, transport=None):
     """Run bounded independent lookups for the compact and hyphenated name variants."""
+    federal = transport is None
+    if federal:
+        transport = fetch_json
+    def selected_sources():
+        if federal:
+            from iconevolver.providers.federal_lookup import evidence
+            return [evidence(candidate.name)]
+        return []
+
     variants = candidate.variants()
     if not variants:
-        return [_observation("Marketplace and domains", candidate.name, "Manual review", "No supported ASCII search variant. Review the original name using official search tools.", OFFICIAL_SEARCH)]
+        return selected_sources() + [_observation("Marketplace and domains", candidate.name, "Manual review", "No supported ASCII search variant. Review the original name using official search tools.", OFFICIAL_SEARCH)]
     jobs = [(github_search, variant) for variant in variants]
     jobs += [(sourceforge_search, variant) for variant in variants]
     jobs += [(domain_search, f"{variant}.{suffix}") for variant in variants for suffix in DOMAIN_SUFFIXES]
     with ThreadPoolExecutor(max_workers=5) as pool:
         futures = [pool.submit(check, query, transport) for check, query in jobs]
-        return [future.result() for future in futures]
+        federal_results = selected_sources()
+        return federal_results + [future.result() for future in futures]

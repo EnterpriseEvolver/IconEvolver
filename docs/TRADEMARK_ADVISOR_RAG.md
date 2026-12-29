@@ -71,8 +71,9 @@ identifiers, registry RDAP for `.com`, `.ai`, `.co`, `.gov`, and DNS nameserver
 evidence for `.edu`. Compact and hyphenated variants are used. Each observation
 includes its query, UTC time, status and source link. Unknown and incomplete
 responses remain explicit. SourceForge provides a broader manual directory search;
-EDUCAUSE provides a manual `.edu` registration lookup. Federal records, phonetic
-variants and related goods require the linked official USPTO search and review.
+EDUCAUSE provides a manual `.edu` registration lookup. The hosted wording
+check covers federal records. Review phonetic variants and related goods
+using the linked official USPTO search.
 These are preliminary research leads; they cannot establish clearance, abandonment,
 registration eligibility or domain availability. No Pinecone quota is consumed by
 this independent name-research workflow. See the privacy notice before disclosing
@@ -115,6 +116,36 @@ count and distinctiveness category; other candidates remain visible and unranked
 Click a single row for its rationale, dated source observations and official links.
 The full federal trademark search still requires separate review. Ranking is a
 practical research order without a prediction of registration or legal availability.
+
+## Check a proposed name in 0.7.13
+
+For a free check of a particular word or phrase, use the
+[hosted wording search](https://enterpriseevolver-iconevolver-community.eastus.cloudapp.azure.com/trademark-check).
+This sends the wording to IconEvolver on Azure. It requires no sign-in or AI call.
+
+1. Open **Trademark Advisor**. Choose **Research a name** for one proposal or
+   **Build naming shortlist** to compare up to five selected names at a time.
+   **Suggest names for free** uses WordNet on your PC. Paid AI rounds are optional.
+2. Confirm the preliminary AI assessment and public lookups. If the assessment
+   recommends continuing, the app sends only the normalized wording to the
+   hosted federal search. The app also checks public repositories and domains.
+   You can review an earlier saved result without rerunning the check.
+3. Select a row and read **USPTO exact wording**. Compare the file date, serial
+   number, status and transaction date. An application can still be pending
+   when another source reports a registration. Inspect each serial separately at
+   [TSDR](https://tsdr.uspto.gov/). For example, an abandoned application is
+   a historical match. It does not rule out other current uses of the name.
+4. The index ignores spaces, punctuation and case. The app shows up to 15
+   records per name. If data is overdue, unavailable or flagged for review,
+   check current records manually. Use **Search USPTO trademarks** for similar
+   sounds, alternative spellings, designs and related goods or services.
+   The official search opens without sending your name in the URL.
+5. Select one name for **Search app stores**. Choose Microsoft or Apple explicitly.
+   Google Play opens a browser search. These extra checks are optional.
+
+An AI pass rates distinctiveness. A matching record is a research lead.
+An empty result cannot establish legal availability. The hosted lookup checks
+the index automatically updated on Azure. See the [update and rollback guide](../deploy/community/USPTO_PILOT.md).
 
 ## From one name to a visual search (M13.1)
 

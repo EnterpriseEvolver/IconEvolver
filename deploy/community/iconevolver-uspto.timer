@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily USPTO XML check with a second window for late publications
+[Timer]
+OnCalendar=*-*-* 10,19:15:00 UTC
+RandomizedDelaySec=12min
+Persistent=true
+Unit=iconevolver-uspto.service
+[Install]
+WantedBy=timers.target

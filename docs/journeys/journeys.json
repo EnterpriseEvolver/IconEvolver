@@ -11,23 +11,45 @@
     "steps": [
       {
         "title": "Describe your product in one sentence",
-        "text": "Choose Name my app & find a logo. In Describe, say who uses the app and what they gain. For example, students finish their assignments to unlock screen time for games and videos. Start an AI round, try free local ideas or type a name yourself."
+        "text": "Open Name my app & find a logo or Trademark Advisor > Build naming shortlist. Describe the benefit in one sentence. Try Suggest names for free with the local WordNet dictionary. Pasted lines are joined automatically. Add naming themes to steer the next suggestions."
       },
       {
         "title": "Build on your favorite names",
-        "text": "Review the draft and choose Generate names to add ideas. One confirmation covers up to two paid requests per round. Cancel at review to stop after the draft. Check Favorite, add your own names, then try another round. Choose Show all controls to run each AI step separately. A moving bar indicates work in progress."
+        "text": "To try paid AI, select Start an AI round. Review the draft before generating names. Check Favorite or add your own idea, then repeat. Choose names to check takes you to Research. Select up to five names. Read the data-sharing and cost prompt before continuing."
       },
       {
         "title": "Select LearnLoot and read its saved results",
-        "text": "Use Open project to revisit a saved shortlist offline. Click the LearnLoot row to read the evidence for free. Recheck selected names runs a fresh check for up to five names after you confirm the cost warning. To explore artwork, select just LearnLoot and click Pick a visual treatment.",
+        "text": "Choose a row to review saved checks at no charge. New checks start with a preliminary AI assessment. When it recommends proceeding, IconEvolver checks wording in federal filings along with repositories and domains. Select a name and choose Pick a visual treatment to start the logo search.",
         "image": "learnloot-research.jpg",
-        "capture_note": "The name passed the preliminary distinctiveness check. The two red matches still need investigation and two sources remain unresolved. This crop shows the grid and actions."
+        "capture_note": "Earlier LearnLoot project. Open a saved result offline or run a new check to get the current federal evidence. Each approved recheck may incur AI charges."
+      },
+      {
+        "title": "Read the federal results",
+        "text": "Look for USPTO exact wording and the file date. IconEvolver checks a copy of U.S. applications and registrations on Azure. It ignores spacing, punctuation and case. A preliminary pass concerns the wording itself. A red match means there is a record to inspect."
+      },
+      {
+        "title": "Verify a serial number",
+        "text": "Copy the serial number into https://tsdr.uspto.gov/ to review the current status, goods and services. Verify status means the record needs a closer look. If the check is unavailable or overdue, use the official search. An exact search can miss similar names, artwork and unregistered use."
+      },
+      {
+        "title": "Broaden the search",
+        "text": "Open Search USPTO trademarks in Trademark Advisor. Try spelling variations, similar sounds and related goods. For storefronts, select one candidate and click Search app stores. Each store search is optional. Return to your shortlist to compare the evidence.",
+        "flow": [
+          "Exact wording",
+          "Check status",
+          "Search variants",
+          "Review use"
+        ]
       },
       {
         "title": "Why an owl for LearnLoot?",
         "text": "Say LearnLoot aloud. Loot rhymes with hoot, so an owl ties the name to learning and gives it a playful sound. Select I have my own idea, type owl under Editable image search keywords, leave Any style selected and click Use these keywords.",
         "image": "learnloot-visual.jpg",
         "capture_note": "You can replace all three suggestions with a keyword of your own. The app waits for you to start the search."
+      },
+      {
+        "title": "Sort images without losing your place",
+        "text": "Click Image, Source, License or Policy status to sort the visible rows. Preview puts loaded thumbnails first. Click the heading again to reverse the order. The selected image stays selected. Review its license and obligations before editing."
       },
       {
         "title": "Find the owl and inspect its source",
@@ -112,7 +134,7 @@
       "Federal trademark search: https://tmsearch.uspto.gov/",
       "Related Help guides: 02 for original generation, 05 for Google AI setup and 06 for data flows and costs."
     ],
-    "edition": "M13  /  LEARNLOOT   +   THE OWL"
+    "edition": "0.7.13  /  TRADEMARK ADVISOR  /  29 DECEMBER 2026"
   },
   {
     "slug": "02-create-from-scratch-and-save",

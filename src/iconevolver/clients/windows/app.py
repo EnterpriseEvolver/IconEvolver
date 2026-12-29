@@ -333,10 +333,13 @@ class AdvisorApp:
             button.pack(side="left", padx=(6, 0))
             self.more_buttons.append(button)
         self.tree = ttk.Treeview(left, columns=("title", "source", "license", "status"), selectmode="browse", height=6)
-        self.tree.heading("#0", text="Preview")
-        self.tree.column("#0", width=72, minwidth=65, stretch=False)
+        self.result_sort = None
+        self.result_headings = {"#0": "Preview"}
+        self.tree.heading("#0", text="Preview", command=lambda: self._sort_results("#0"))
+        self.tree.column("#0", width=95, minwidth=78, stretch=False)
         for name, title, width in (("title", "Image", 235), ("source", "Source", 95), ("license", "License", 105), ("status", "Policy status", 120)):
-            self.tree.heading(name, text=title)
+            self.result_headings[name] = title
+            self.tree.heading(name, text=title, command=lambda column=name: self._sort_results(column))
             self.tree.column(name, width=width, minwidth=70)
         scroll = ttk.Scrollbar(left, command=self.tree.yview)
         self.tree.configure(yscrollcommand=scroll.set)
@@ -1118,6 +1121,8 @@ class AdvisorApp:
                 # Update only the completed row. Rebuilding the table here would reset scrolling.
                 if kind != "preview_error" and self.tree.exists(str(index)):
                     self.tree.item(str(index), image=self.thumbnails[index])
+                    if self.result_sort and self.result_sort[0] == "#0":
+                        self._order_results()
                 self._refresh_decisions()
                 self.inspect()
         if not self.closed:
@@ -1163,6 +1168,32 @@ class AdvisorApp:
         items = self.tree.selection()
         return int(items[0]) if items else None
 
+    def _sort_results(self, column):
+        reverse = self.result_sort == (column, False)
+        self.result_sort = column, reverse
+        for key, title in self.result_headings.items():
+            arrow = (" ▼" if reverse else " ▲") if key == column else ""
+            self.tree.heading(key, text=title + arrow)
+        self._order_results()
+        if self.tree.selection():
+            self.tree.see(self.tree.selection()[0])
+
+    def _order_results(self):
+        if not self.result_sort:
+            return
+        column, reverse = self.result_sort
+
+        def key(iid):
+            if column == "#0":
+                return int(iid) not in self.thumbnails
+            return self.tree.set(iid, column).casefold()
+
+        # Keep record IDs intact for verification, preview delivery and export.
+        children = self.tree.get_children()
+        ordered = sorted(children, key=key, reverse=reverse)
+        if tuple(ordered) != children:
+            self.tree.set_children("", *ordered)
+
     def render(self, keep_selection=True, keep_preview_message=False):
         selected = self.selected() if keep_selection else None
         policy = self.service.policy_loader().validated()
@@ -1207,6 +1238,7 @@ class AdvisorApp:
             if "VERIFIED_TEXT_GRANT" in decision.obligations:
                 label, license_text = "Policy eligible", "No credit"
             self.tree.insert("", "end", iid=str(index), text="—", values=(display(a.title, 120), display(a.source, 30), license_text, label), tags=(decision.status,), **kwargs)
+        self._order_results()
         results = self.session.results
         if not self.busy:
             if results and results.pages:
@@ -1239,7 +1271,7 @@ class AdvisorApp:
             if not self.busy:
                 self.tree.see(str(selected))
         elif rows:
-            self.tree.selection_set(str(rows[0][0]))
+            self.tree.selection_set(self.tree.get_children()[0])
         self.inspect(keep_message=keep_preview_message)
 
     def _schedule_validation_expiry(self, rows):

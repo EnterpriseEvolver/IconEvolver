@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USPTO exact wording search · IconEvolver</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef5f7;color:#17344b;font:17px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:48rem;margin:7vh auto;padding:clamp(18px,4vw,38px)}
+header{color:#10676e;font-weight:700;letter-spacing:.015em}
+h1{font-size:clamp(1.75rem,5vw,2.6rem);line-height:1.16;letter-spacing:-.035em;margin:.45em 0}
+form{margin:2rem 0 1rem;background:white;border:1px solid #c4d6dc;padding:1.25rem;border-radius:.7rem}
+label{font-weight:650}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;margin:.5em 0}
+input,button{font:inherit;padding:.65rem .8rem;border:1px solid #76939d;border-radius:.35rem}
+input{flex:1 1 15rem;min-width:0;width:100%}
+button{background:#10676e;color:white;font-weight:600;cursor:pointer}
+button:disabled{opacity:.7}
+:focus-visible{outline:3px solid #ba5a19;outline-offset:2px}
+small,footer{color:#42596a;font-size:.92rem}
+a{color:#075e67;text-underline-offset:3px}
+h2{font-size:1.2rem}
+article{border-top:1px solid #bacdd4;padding:1rem 0}
+article a{display:block}
+footer{margin-top:1.6rem}
+</style>
+<main>
+<header>IconEvolver &nbsp; / &nbsp; Trademark Advisor</header>
+<h1>Check a name in USPTO records</h1>
+<p>Find U.S. applications and registrations with the same wording. The search ignores case, spaces and punctuation.</p>
+<form method="post" action="/api/trademark/v1/exact">
+<label for="word">Proposed name</label>
+<div class="row"><input id="word" name="word" maxlength="120" required autocomplete="off" spellcheck="false" placeholder="Enter a name or phrase"><button>Check name</button></div>
+<small>IconEvolver checks the name on Azure. No AI key or sign-in required.</small>
+</form>
+<section aria-live="polite"></section>
+<footer>Similar names, designs and unrecorded uses can still matter. A search cannot establish availability.
+<p><a href="https://tmsearch.uspto.gov/search/search-information" rel="noreferrer" target="_blank">Search the official USPTO database ↗</a></p></footer>
+</main>
+<script src="/trademark-check.js"></script>
+</html>

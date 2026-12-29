@@ -183,6 +183,28 @@ def test_help_menu_opens_each_local_pdf_and_reports_errors(app, monkeypatch):
     opened.assert_not_called()
 
 
+def test_official_trademark_search_uses_fixed_url_without_query(app, monkeypatch):
+    from iconevolver.clients.windows import trademark_window
+
+    monkeypatch.setattr(trademark_window.TrademarkDialog, "refresh_allowance", lambda self: None)
+    browser = MagicMock(return_value=True)
+    alert = MagicMock()
+    monkeypatch.setattr(trademark_window.webbrowser, "open", browser)
+    monkeypatch.setattr(trademark_window.messagebox, "showerror", alert)
+    panel = trademark_window.TrademarkDialog(app)
+    try:
+        panel.question.insert(0, "Private test name")
+        panel.official_search.invoke()
+        url = "https://tmsearch.uspto.gov/search/search-information"
+        browser.assert_called_once_with(url)
+        alert.assert_not_called()
+        browser.return_value = False
+        panel.official_search.invoke()
+        assert url in alert.call_args.args[1]
+    finally:
+        panel.window.destroy()
+
+
 def test_trademark_checklist_opens_bundled_pdf(app, monkeypatch):
     from iconevolver.clients.windows import trademark_window
     from iconevolver.journeys import USPTO_CHECKLIST_URL, uspto_checklist_pdf
@@ -212,6 +234,49 @@ def test_trademark_checklist_opens_bundled_pdf(app, monkeypatch):
         dialog.window.destroy()
 
 
+def test_store_opt_in_on_both_naming_screens(app, monkeypatch):
+    from iconevolver.clients.windows import store_research_window as ui
+    from iconevolver.clients.windows import trademark_window
+    from iconevolver.services.naming_shortlist import Suggestion
+
+    apple = MagicMock(return_value=(ui.stores.Listing("Example game", "Synthetic Ltd",
+                                                     "https://apps.apple.com/us/app/id123"),))
+    microsoft = MagicMock(side_effect=TimeoutError)
+    browser = MagicMock(return_value=True)
+    monkeypatch.setattr(ui.stores, "apple", apple)
+    monkeypatch.setattr(ui.stores, "microsoft", microsoft)
+    monkeypatch.setattr(ui.webbrowser, "open", browser)
+    monkeypatch.setattr(trademark_window.TrademarkDialog, "refresh_allowance", lambda self: None)
+    dialog = trademark_window.TrademarkDialog(app)
+    research = dialog.open_name_research()
+    try:
+        research.name.insert(0, "Example")
+        research.goods.insert(0, "Synthetic private notes")
+        review = ui.open_stores(research, research.name.get())
+        apple.assert_not_called()
+        microsoft.assert_not_called()
+        browser.assert_not_called()
+        review.buttons[1].invoke()
+        finish(app, lambda: review.buttons[1].instate(["!disabled"]))
+        apple.assert_called_once_with("Example")
+        assert "Synthetic Ltd" in review.results.get("1.0", "end")
+        browser.assert_not_called()
+        review.window.destroy()
+        shortlist = research.open_shortlist()
+        shortlist._add([Suggestion("Chosen", "test"), Suggestion("Other", "test")])
+        chosen = next(iid for iid, row in shortlist.suggestions.items() if row.name == "Chosen")
+        shortlist.tree.selection_set(chosen)
+        review = shortlist.open_stores()
+        review.buttons[0].invoke()
+        finish(app, lambda: review.buttons[0].instate(["!disabled"]))
+        microsoft.assert_called_once_with("Chosen")
+        assert "WinGet" in review.results.get("1.0", "end")
+        assert not shortlist.checks
+        browser.assert_not_called()
+    finally:
+        dialog.window.destroy()
+
+
 def test_trademark_name_research_gate(app, monkeypatch):
     from iconevolver.clients.windows import name_research_window, trademark_window
     from iconevolver.domain.intent import ReasoningConfig
@@ -222,7 +287,8 @@ def test_trademark_name_research_gate(app, monkeypatch):
     app.reasoning_config = ReasoningConfig("google", "synthetic")
     monkeypatch.setattr(app.intent_service.credentials, "get", lambda provider: "synthetic-key")
     monkeypatch.setattr(reasoning, "create_chat", MagicMock())
-    monkeypatch.setattr(name_research_window.messagebox, "askyesno", lambda *args, **kwargs: True)
+    consent = MagicMock(return_value=True)
+    monkeypatch.setattr(name_research_window.messagebox, "askyesno", consent)
     assessment = MagicMock(side_effect=[Screening("suggestive", "Suggestive [1]."), Screening("generic", "Generic [1].")])
     lookup = MagicMock(return_value=[Observation("GitHub", "example", "Matches found", "Example project", "https://github.com/", "2026-12-22")])
     monkeypatch.setattr(name_research_window, "screen_candidate", assessment)
@@ -233,6 +299,9 @@ def test_trademark_name_research_gate(app, monkeypatch):
         research.name.insert(0, "Example")
         research.goods.insert(0, "Software")
         research.start_button.invoke()
+        assert all(service in consent.call_args.args[1] for service in (
+            "GitHub", "SourceForge", "domain registries", "Google Public DNS", ".edu"
+        ))
         finish(app, lambda: research.start_button.instate(["!disabled"]))
         assert "Matches found" in research.output.get("1.0", "end")
         assert research.output.tag_ranges("pass")
@@ -302,6 +371,32 @@ def test_favorite_preference_draft_requires_review_and_separate_enrichment(app, 
     assert shortlist.feedback.get().endswith("Keep it playful.")
     assert "300" in shortlist.status.get()
     shortlist.window.destroy()
+
+
+def test_free_names_with_pasted_description(app):
+    """Exercise the guided button and real bundled dictionary without a provider."""
+    dialog = app.open_brand_shortlist()
+    try:
+        dialog.description.insert(0, "It locks down screen time / entertainment\r\nuntil a student finishes assignments in Google Classroom.\n")
+        dialog.themes.insert(0, "reward\tplay")
+        dialog.local_start.invoke()
+        finish(app, lambda: not dialog.working)
+        assert dialog.step == 2, dialog.status.get()
+        assert dialog.tree.get_children()
+        assert dialog.description.get().endswith("Google Classroom.")
+        assert "entertainment until" in dialog.description.get()
+        assert dialog.themes.get() == "reward play"
+        dialog.description.delete(0, "end")
+        dialog.description.insert(0, "a" * 501)
+        dialog.generate_button.invoke()
+        assert "501" in dialog.status.get() and "500" in dialog.status.get()
+        dialog.description.delete(0, "end")
+        dialog.description.insert(0, "hidden\u202econtrol")
+        dialog.generate_button.invoke()
+        assert "unsupported" in dialog.status.get().lower()
+        assert not dialog.working
+    finally:
+        dialog.window.destroy()
 
 
 def test_guided_round_reviews_then_repeats_and_limits_research(app, monkeypatch):
@@ -565,6 +660,9 @@ def test_full_shortlist_checks_visible_favorites_and_previews_exact_batch(app, m
         dialog.check_button.invoke()
         prompt = confirm.call_args.args[1]
         assert all(name in prompt for name in ("MeritPass", "TaskMint", "ScholarLeap"))
+        assert all(recipient in prompt for recipient in (
+            "google", "GitHub", "SourceForge", "domain registries", "Google Public DNS", ".edu"
+        ))
         assert "ClearPlay" not in prompt and not dialog.results
         dialog.tree.selection_set(other)
         dialog.check_button.invoke()
@@ -756,6 +854,26 @@ def test_privacy_actions_remain_visible_in_small_high_dpi_window(app, scaling):
         if window is not None:
             window.destroy()
         app.root.tk.call("tk", "scaling", previous)
+
+
+def test_image_advisor_heading_sort_preserves_selected_record(app):
+    # Synthetic rows with opposite column orders. Use actual Tk heading commands.
+    tree = app.tree
+    tree.insert("", "end", iid="0", values=("zulu", "Alpha", "CC0", "Blocked"))
+    tree.insert("", "end", iid="1", values=("Alpha", "Zulu", "BY", "Review required"))
+    app.thumbnails[1] = object()
+    tree.selection_set("0")
+    for column, first in (("#0", "1"), ("title", "1"), ("source", "0"),
+                          ("license", "1"), ("status", "0")):
+        for direction in ("▲", "▼"):
+            tree.tk.call(tree.heading(column, "command"))
+            assert tree.get_children()[0 if direction == "▲" else -1] == first
+            assert tree.heading(column, "text").endswith(direction)
+            assert app.selected() == 0
+    assert tree.set("0", "title") == "zulu"
+    assert not app.thumbnails.get(0)
+    tree.delete("0", "1")
+    app.thumbnails.clear()
 
 
 def test_preferences_filters_preview_and_evidence(app):

@@ -7,9 +7,17 @@ EnterpriseEvolver.ai™ — Small solutions, big results.
 
 U.S. trademark applications are pending. See [trademark and logo usage](TRADEMARKS.md).
 
-Trademark Advisor includes **Research a name…** for preliminary, cited USPTO-guided
-distinctiveness assessment and public GitHub, SourceForge and domain evidence.
+**Trademark Advisor** helps you build a shortlist, screen selected names and
+inspect U.S. trademark applications and registrations. When a preliminary
+assessment recommends continuing, the app automatically checks exact wording
+against the dated USPTO index hosted on Azure. No personal USPTO key is needed.
+Use [the browser lookup](https://enterpriseevolver-iconevolver-community.eastus.cloudapp.azure.com/trademark-check)
+for a free check without AI. Similar marks and related goods need separate review.
 See [Trademark Advisor](docs/TRADEMARK_ADVISOR_RAG.md) for scope and use.
+
+In the image License Advisor, click **Preview**, **Image**, **Source**, **License**
+or **Policy status** to sort. Click again to reverse. Preview groups loaded
+thumbnails first. Sorting keeps your selection and preserves the license decision.
 
 Download IconEvolver from the [Microsoft Store](https://apps.microsoft.com/detail/9n9jpv8gt3p3)
 or [GitHub releases](https://github.com/EnterpriseEvolver/IconEvolver/releases).

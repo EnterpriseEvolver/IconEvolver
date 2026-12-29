@@ -38,10 +38,18 @@ passages to your selected BYOK AI provider.
 
 The optional Trademark Advisor name research sends your proposed name, intended
 goods or services and public USPTO guidance to your chosen BYOK text AI provider.
-If the preliminary assessment permits further research, name variants are sent to
+If the preliminary assessment permits further research, the normalized name goes to
+IconEvolver's Azure VM for a federal exact-wording search. This check excludes your
+description and AI key. The search endpoint disables access logging. Name variants go to
 GitHub, SourceForge, domain registries and Google Public DNS. These services receive
 ordinary connection information and handle requests under their own policies.
 Name research does not use the hosted Pinecone allowance. Avoid confidential proposed names unless you intend these services to receive them.
+
+Search app stores opens a local review window. Each store button sends only the
+displayed name as the search term to the chosen store. Apple searches US software
+listings, Microsoft uses Windows Package Manager and Google Play opens in your
+browser. Store policies apply to requests, including normal connection details and
+any signed-in browser activity. Store listings stay out of shortlist history.
 
 The naming shortlist uses a bundled Open English WordNet database for local
 suggestions. New shortlists stay in memory unless you opt in. Save project, accepting local autosave or opening a saved project enables automatic updates to a readable JSON file. It contains the brief, themes, preferences, ideas, favorites, assessment history, public evidence, links and dates. The default folder is naming-projects in the local app profile. Choose a private folder and delete the file there to remove it. Opening a project works offline. A recheck requires confirmation and may incur charges. Suggest preferences with AI sends your description, themes, current preferences and checked favorites to your chosen text provider after confirmation. You can edit or discard the draft. Each AI request may incur charges. In guided mode you can approve up to two requests together for one round. The first drafts preferences. Choosing Generate names sends the reviewed draft and shortlist for the second request. Each new round and research batch asks again. Optional AI enrichment sends those fields and the

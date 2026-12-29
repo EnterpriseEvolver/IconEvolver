@@ -70,7 +70,7 @@ def evidence_url(source, query, status):
         if status == "Project found" and query.isascii() and query.replace("-", "").isalnum():
             return f"https://sourceforge.net/projects/{query}/"
         return "https://sourceforge.net/directory/?" + urlencode({"q": query})
-    if source == "Marketplace and domains":
+    if source in {"Marketplace and domains", "USPTO exact wording"}:
         return OFFICIAL_SEARCH
     suffix = query.rsplit(".", 1)[-1]
     if source != f"Domain (.{suffix})" or suffix not in DOMAIN_LOOKUPS:
@@ -94,7 +94,7 @@ def _timestamp(value):
 def _read_check(data, name):
     item = data["result"]
     candidate = Candidate(item["candidate"]["name"], item["candidate"]["goods"])
-    if candidate.name != name or not isinstance(item["observations"], list) or len(item["observations"]) > 14:
+    if candidate.name != name or not isinstance(item["observations"], list) or len(item["observations"]) > 15:
         raise ValueError("Invalid candidate evidence.")
     screening = None
     if item["screening"] is not None:

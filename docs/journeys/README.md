@@ -1,6 +1,8 @@
 # IconEvolver picturebook journeys
 
-Updated for the M13.1 visual picker. The five illustrated workflow guides use IconEvolver branding and current branded screenshots. The sixth Help guide explains the architecture and technology flows. A new verified CC0 frog photograph was edited through the actual Google image API using IconEvolver 0.7.4. The result and provenance are in the brand journey. Earlier captures are retained as historical evidence in the repository.
+Updated for 0.7.13. Guide 01 covers the automatic federal wording check, optional app-store research, inspecting serial numbers, and sorting image results. Screenshots from earlier sessions show the original projects.
+
+The five illustrated workflow guides use IconEvolver branding and current branded screenshots. The sixth Help guide explains the architecture and technology flows. A new verified CC0 frog photograph was edited through the actual Google image API using IconEvolver 0.7.4. The result and provenance are in the brand journey. Earlier captures are retained as historical evidence in the repository.
 
 The catalog repository is now `EnterpriseEvolver/IconEvolver-Community`. The new HTTPS portal at https://enterpriseevolver-iconevolver-community.eastus.cloudapp.azure.com and the existing OAuth callback are live. Owner sign-in succeeded after the coordinated DNS/TLS/origin change. The Community journey includes current portal and rules screenshots.
 

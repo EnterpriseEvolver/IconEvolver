@@ -8,7 +8,7 @@ import webbrowser
 from urllib.parse import urlencode
 
 from iconevolver.services.name_research import (
-    Candidate, DOMAIN_LOOKUPS, GUIDELINES, NO_HITS, OFFICIAL_SEARCH, research_usage, screen_candidate,
+    Candidate, DOMAIN_LOOKUPS, GUIDELINES, LOOKUP_NOTICE, NO_HITS, OFFICIAL_SEARCH, research_usage, screen_candidate,
 )
 
 
@@ -24,7 +24,8 @@ class NameResearchWindow:
         panel = ttk.Frame(window, padding=18)
         panel.pack(fill="both", expand=True)
         ttk.Label(panel, text="Research a proposed trademark", font=("Segoe UI", 18, "bold")).pack(anchor="w")
-        ttk.Label(panel, text="First assess the name against USPTO distinctiveness guidance. If it appears distinctive, check public repositories and domain names. A federal trademark search is still required.",
+        ttk.Label(panel, text="Your AI provider receives the name and goods or services. " + LOOKUP_NOTICE
+                  + " You still need a federal trademark search.",
                   wraplength=850, font=("Segoe UI", 11)).pack(anchor="w", pady=(6, 12))
         fields = ttk.Frame(panel)
         fields.pack(fill="x")
@@ -37,7 +38,11 @@ class NameResearchWindow:
         self.goods.grid(row=1, column=1, sticky="ew", pady=4)
         ttk.Label(fields, text="Example: downloadable software for creating and editing images", font=("Segoe UI", 10)).grid(row=2, column=1, sticky="w")
         actions = ttk.Frame(panel)
-        actions.pack(fill="x", pady=12)
+        actions.pack(fill="x", pady=8)
+        from iconevolver.clients.windows.store_research_window import open_stores
+        self.store_button = ttk.Button(panel, text="Search app stores…",
+                                       command=lambda: open_stores(self, self.name.get()))
+        self.store_button.pack(anchor="w", pady=(0, 6))
         self.start_button = ttk.Button(actions, text="Evaluate & search (AI)", style="Accent.TButton", command=self.start)
         self.start_button.pack(side="left")
         ttk.Button(actions, text="Search official USPTO records ↗", command=lambda: webbrowser.open(OFFICIAL_SEARCH)).pack(side="left", padx=8)
@@ -91,7 +96,7 @@ class NameResearchWindow:
             return
         if not messagebox.askyesno("Evaluate proposed trademark",
                                    f"Send the proposed name, intended goods or services and public USPTO guidance to {config.provider} ({config.model})? AI charges may apply. "
-                                   "If the assessment suggests continuing, the app will send name variants to GitHub, SourceForge, domain registries and Google Public DNS for .edu checks.",
+                                   + LOOKUP_NOTICE,
                                    parent=self.window, default="no"):
             return
 
@@ -137,6 +142,8 @@ class NameResearchWindow:
         self.output.see("1.0")
 
     def _final_links(self, candidate):
+        from iconevolver.clients.windows.federal_evidence import show_local_records
+        show_local_records(self.output, self._link, candidate.name)
         self.output.insert("end", "Official and manual checks\n", "heading")
         self.output.insert("end", f"Search federal records for {candidate.name!r}, spelling and phonetic variants, and related goods/services. Review any live or earlier mark and actual marketplace use.\n")
         self._link("USPTO trademark search ↗", OFFICIAL_SEARCH)

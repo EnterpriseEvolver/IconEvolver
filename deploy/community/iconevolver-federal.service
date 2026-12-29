@@ -1,0 +1,17 @@
+[Unit]
+Description=IconEvolver USPTO wording check
+After=network.target
+[Service]
+WorkingDirectory=/var/lib/iconevolver-federal
+ExecStart=/usr/bin/python3 -B -m iconevolver.federal_server
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+MemoryMax=72M
+CPUQuota=25%
+Restart=on-failure
+RestartSec=10
+[Install]
+WantedBy=multi-user.target

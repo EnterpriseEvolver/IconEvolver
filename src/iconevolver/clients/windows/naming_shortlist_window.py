@@ -2,6 +2,7 @@
 
 from datetime import datetime, timezone
 from pathlib import Path
+import re
 import threading
 from tkinter import filedialog
 
@@ -13,7 +14,7 @@ import webbrowser
 
 from iconevolver.domain.intent import bounded_text
 from iconevolver.services.visual_treatments import visual_treatments
-from iconevolver.services.name_research import Candidate, GUIDELINES, MATCHES, NO_HITS, OFFICIAL_SEARCH
+from iconevolver.services.name_research import Candidate, GUIDELINES, LOOKUP_NOTICE, MATCHES, NO_HITS, OFFICIAL_SEARCH
 from iconevolver.services.naming_projects import Check, NamingProject, ProjectRow, load_project, project_folder, save_project
 from iconevolver.services.naming_shortlist import (
     MAX_BATCH, MAX_SHORTLIST, WORDNET_SOURCE, Suggestion, check_candidate, refine_names, suggest_names, suggest_preferences,
@@ -176,8 +177,14 @@ class NamingShortlistWindow:
         self.visual_button.pack(side="left")
         self.check_button = ttk.Button(selection, text="Check selected names…", style="Accent.TButton", command=self.check_selected)
         self.check_button.pack(side="left", padx=6)
+        self.store_button = ttk.Button(selection, text="Search app stores…", command=self.open_stores)
+        self.store_button.pack(side="left")
         self.remove_button = ttk.Button(selection, text="Remove selected", command=self.remove_selected)
         self.remove_button.pack(side="right")
+        disclosure = ttk.Label(frame, wraplength=930, text=(
+            "WordNet runs locally. Checking names sends them and your app description to your AI provider. "
+            + LOOKUP_NOTICE))
+        disclosure.pack(fill="x", pady=(4, 0))
         selection_help = ttk.Label(frame, wraplength=730)
         self.selection_help = selection_help
         selection_help.pack(anchor="w", pady=(4, 0))
@@ -201,7 +208,7 @@ class NamingShortlistWindow:
             first: (0, 1), fields: (0, 1), intro: (1,),
             second: (0, 2), actions: (0, 2), add_row: (0, 2), preferences: (0, 2),
             hint: (0, 2), rounds: (2,), table: (0, 2, 3),
-            third: (0, 3), selection: (0, 3), selection_help: (0,), research: (3,),
+            third: (0, 3), selection: (0, 3), disclosure: (0, 3), selection_help: (0,), research: (3,),
             self.details.frame: (0, 2, 3), legend: (0, 3),
         }
         for widget in frame.pack_slaves():
@@ -310,12 +317,17 @@ class NamingShortlistWindow:
         ttk.Label(frame, text=label, font=("Segoe UI", 11)).grid(row=row, column=0, sticky="w", padx=(0, 8), pady=3)
         variable = tk.StringVar(value=value)
         self.fields.append(variable)
-        variable.trace_add("write", self._field_changed)
+        variable.trace_add("write", lambda *_: self._field_changed(variable))
         entry = ttk.Entry(frame, font=("Segoe UI", 11), textvariable=variable)
         entry.grid(row=row, column=1, sticky="ew", pady=3)
         return entry
 
-    def _field_changed(self, *_):
+    def _field_changed(self, variable):
+        # Pasting a paragraph into a single-line Tk entry can leave invisible
+        # line breaks. Keep the displayed brief, saved project and checks aligned.
+        raw = variable.get()
+        if any(c in raw for c in "\r\n\t"):
+            variable.set(re.sub(r"[ \t\r\n]+", " ", raw).strip(" "))
         if self.loading:
             return
         if self.checks and self.fields[0].get().strip() != self.current_brief:
@@ -436,8 +448,16 @@ class NamingShortlistWindow:
         for button in (*self.steps, self.open_button, self.save_button, self.mode_button, self.round_button, self.repeat_button, self.local_start, self.next_button):
             button.configure(state="disabled" if busy else "normal")
         for widget in (self.generate_button, self.preferences_button, self.refine_button, self.check_button, self.add_button, self.visual_button,
-                       self.remove_button, self.description, self.themes, self.feedback, self.manual):
+                       self.remove_button, self.store_button, self.description, self.themes, self.feedback, self.manual):
             widget.configure(state="disabled" if busy else "normal")
+
+    def open_stores(self):
+        from iconevolver.clients.windows.store_research_window import open_stores
+        selected = self.tree.selection()
+        if len(selected) != 1:
+            self.status.set("Highlight one name to search app stores.")
+            return
+        return open_stores(self, self.suggestions[selected[0]].name)
 
     def open_visuals(self):
         selected = self.tree.selection()
@@ -540,12 +560,26 @@ class NamingShortlistWindow:
         self._poll(self.app.executor.submit(function), lambda future: self._suggested(future, source))
 
     def generate(self):
-        try:
-            description = bounded_text(self.description.get(), 500)
-            themes = bounded_text(self.themes.get(), 200, empty=True)
-        except ValueError:
-            self.status.set("Describe the application (up to 500 characters) and optional themes (up to 200).")
-            return
+        values = []
+        for field, label, limit, optional in (
+            (self.description, "App description", 500, False),
+            (self.themes, "Naming themes", 200, True),
+        ):
+            value = field.get()
+            try:
+                values.append(bounded_text(value, limit, empty=optional))
+            except ValueError:
+                if not value.strip() and not optional:
+                    self.status.set("Describe what your app does before requesting free suggestions.")
+                elif len(value) > limit:
+                    self.status.set(f"{label} has {len(value)} characters. Shorten it to {limit} or fewer.")
+                    field.selection_range(limit, "end")
+                    field.xview(limit)
+                else:
+                    self.status.set(f"{label} contains an unsupported character. Try retyping it as plain text.")
+                field.focus_set()
+                return
+        description, themes = values
         names = self._names()
         self._start_suggestions(lambda: suggest_names(description, themes, names), "Exploring WordNet locally…")
 
@@ -751,8 +785,8 @@ class NamingShortlistWindow:
                             for iid, candidate in candidates)
         if not messagebox.askyesno("Check selected candidates",
                 f"{preview}\n\nRun up to {len(candidates)} AI assessments using {config.provider} ({config.model}) "
-                "for these names and your application description? Charges may apply. Favorable assessments trigger "
-                "public repository and domain checks. Reviewing saved results is free. Rechecks add a dated entry.",
+                f"for these names and your application description? Charges may apply.\n\n{LOOKUP_NOTICE}\n\n"
+                "Reviewing saved results is free. Rechecks add a dated entry.",
                 parent=self.window, default="no"):
             return
         if not self.save_offered:
@@ -974,6 +1008,8 @@ class NamingShortlistWindow:
             item = self.suggestions[iid]
             self.details.insert("end", item.name + "\n", "heading")
             self.details.insert("end", item.basis + "\n")
+            from iconevolver.clients.windows.federal_evidence import show_local_records
+            show_local_records(self.details, self._link, item.name)
             history = self.checks.get(iid, ())
             if history and self._previous_brief(self.results[iid]):
                 self.details.insert("end", "Previous description. Review the original brief below before relying on this evidence.\n", "review")
