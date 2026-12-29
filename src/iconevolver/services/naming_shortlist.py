@@ -219,7 +219,8 @@ class CandidateResearch:
     @property
     def counts(self):
         matches = sum(item.status in MATCHES for item in self.observations)
-        unknown = sum(item.status not in MATCHES | NO_HITS for item in self.observations)
+        unknown = sum(item.status not in MATCHES | NO_HITS and item.status != "DEAD records only"
+                      for item in self.observations)
         return matches, unknown
 
     @property
@@ -230,15 +231,21 @@ class CandidateResearch:
         return (0, *self.counts, int(self.screening.category == "suggestive"))
 
 
-def check_candidate(candidate, chat, screen=screen_candidate, lookup=research_usage):
+def check_candidate(candidate, chat, screen=screen_candidate, lookup=None, federal_lookup=None):
     try:
         assessment = screen(candidate, chat)
     except Exception:
         return CandidateResearch(candidate, None, error="AI assessment unavailable.")
-    if not assessment.proceed:
-        return CandidateResearch(candidate, assessment)
     try:
-        observations = tuple(lookup(candidate))
+        if assessment.proceed:
+            observations = tuple((lookup or research_usage)(candidate))
+        else:
+            if federal_lookup is None:
+                if lookup is not None:  # Offline adapters must not start real network checks.
+                    return CandidateResearch(candidate, assessment)
+                from iconevolver.services.name_research import federal_check
+                federal_lookup = federal_check
+            observations = (federal_lookup(candidate.name),)
         return CandidateResearch(candidate, assessment, observations, "Public usage checks returned no evidence." if not observations else "")
     except Exception:
         return CandidateResearch(candidate, assessment, error="Public usage checks unavailable.")

@@ -31,7 +31,7 @@ GUIDELINES = (
 
 CATEGORIES = {"fanciful", "arbitrary", "suggestive", "descriptive", "generic", "review"}
 PROCEED = {"fanciful", "arbitrary", "suggestive"}
-MATCHES = {"Matches found", "Project found", "Registered", "DNS delegation found"}
+MATCHES = {"LIVE wording match", "Matches found", "Project found", "Registered", "DNS delegation found"}
 NO_HITS = {"No exact wording found", "No results in query", "Exact project not found", "Registry record not found"}
 RDAP = {
     "com": "https://rdap.verisign.com/com/v1/domain/",
@@ -52,8 +52,9 @@ HOSTS.add("itunes.apple.com")
 OFFICIAL_SEARCH = "https://tmsearch.uspto.gov/"
 USPTO_SEARCH_INFO = OFFICIAL_SEARCH + "search/search-information"
 LOOKUP_NOTICE = (
-    "If the AI recommends continuing, IconEvolver sends the normalized name to IconEvolver on Azure for an exact USPTO check and name variants to GitHub, SourceForge, "
-    "domain registries and Google Public DNS (for .edu)."
+    "After a completed assessment, including Review, IconEvolver sends only the normalized name "
+    "to IconEvolver on Azure for a USPTO wording check. Only a preliminary pass sends variants "
+    "to GitHub, SourceForge, domain registries and Google Public DNS (for .edu)."
 )
 
 
@@ -264,16 +265,19 @@ def domain_search(domain, transport=fetch_json):
     return _observation(f"Domain (.{suffix})", domain, "Unknown", _unavailable(status) + " Verify using the linked registry lookup." + restriction, fallback)
 
 
+def federal_check(name):
+    """One federal check without any marketplace requests."""
+    from iconevolver.providers.federal_lookup import evidence
+    return evidence(name)
+
+
 def research_usage(candidate, transport=None):
     """Run bounded independent lookups for the compact and hyphenated name variants."""
     federal = transport is None
     if federal:
         transport = fetch_json
     def selected_sources():
-        if federal:
-            from iconevolver.providers.federal_lookup import evidence
-            return [evidence(candidate.name)]
-        return []
+        return [federal_check(candidate.name)] if federal else []
 
     variants = candidate.variants()
     if not variants:

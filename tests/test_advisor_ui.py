@@ -277,6 +277,41 @@ def test_store_opt_in_on_both_naming_screens(app, monkeypatch):
         dialog.window.destroy()
 
 
+def test_direct_trademark_enter_checks_only_name(app, monkeypatch, tmp_path):
+    from iconevolver.clients.windows import journey_picker, name_research_window
+    from iconevolver.services import name_research
+    monkeypatch.setattr(journey_picker, "profile_root", lambda: tmp_path)
+    lookup = MagicMock(return_value=name_research.Observation(
+        "USPTO exact wording", "Example", "DEAD records only", "DEAD · code 602 · serial 12345678",
+        name_research.OFFICIAL_SEARCH, "2026-12-22"))
+    monkeypatch.setattr(name_research, "federal_check", lookup)
+    prompt = MagicMock(return_value=False)
+    monkeypatch.setattr(name_research_window.messagebox, "askyesno", prompt)
+    app.root.deiconify()
+    app.root.update()
+    opened = []
+    original = app.open_name_research
+    monkeypatch.setattr(app, "open_name_research", lambda: opened.append(original()))
+    app.choose_journey().buttons[4].invoke()
+    research, = opened
+    try:
+        app.root.update()
+        research.name.focus_force()
+        app.root.update()
+        research.name.insert(0, "Example")
+        research.goods.insert(0, "Private notes")
+        lookup.assert_not_called()
+        research.name.event_generate("<Return>")
+        finish(app, lambda: research.federal_button.instate(["!disabled"]))
+        lookup.assert_called_once_with("Example")
+        prompt.assert_not_called()
+        assert research.name.selection_present()
+        assert "DEAD" in research.output.get("1.0", "end")
+        assert research.output.get(*research.output.tag_ranges("link-1")) == "12345678 ↗"
+    finally:
+        research.window.destroy()
+
+
 def test_trademark_name_research_gate(app, monkeypatch):
     from iconevolver.clients.windows import name_research_window, trademark_window
     from iconevolver.domain.intent import ReasoningConfig
@@ -293,6 +328,12 @@ def test_trademark_name_research_gate(app, monkeypatch):
     lookup = MagicMock(return_value=[Observation("GitHub", "example", "Matches found", "Example project", "https://github.com/", "2026-12-22")])
     monkeypatch.setattr(name_research_window, "screen_candidate", assessment)
     monkeypatch.setattr(name_research_window, "research_usage", lookup)
+    from iconevolver.services import name_research
+    federal = MagicMock(return_value=Observation(
+        "USPTO exact wording", "Example", "DEAD records only",
+        "DEAD · code 602 · Abandoned application · serial 12345678",
+        name_research.OFFICIAL_SEARCH, "2026-12-22"))
+    monkeypatch.setattr(name_research, "federal_check", federal)
     dialog = trademark_window.TrademarkDialog(app)
     research = dialog.open_name_research()
     try:
@@ -309,7 +350,15 @@ def test_trademark_name_research_gate(app, monkeypatch):
         research.start_button.invoke()
         finish(app, lambda: research.start_button.instate(["!disabled"]))
         assert "Generic" in research.output.get("1.0", "end")
+        assert "DEAD · code 602" in research.output.get("1.0", "end")
+        assert research.output.tag_ranges("dead") and not research.output.tag_ranges("match")
+        federal.assert_called_once_with("Example")
         assert research.output.tag_ranges("review")
+        research.goods.delete(0, "end")
+        research.federal_button.invoke()
+        finish(app, lambda: research.federal_button.instate(["!disabled"]))
+        assert "DEAD · code 602" in research.output.get("1.0", "end")
+        assert assessment.call_count == 2 and federal.call_count == 2
         lookup.assert_called_once()
     finally:
         research.window.destroy()

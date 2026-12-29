@@ -22,6 +22,9 @@ def normalize(word):
     return "".join(c for c in unicodedata.normalize("NFKC", word).casefold() if c.isalnum())
 
 
+INACTIVE = frozenset("710 711 712 713 714 709 900 626".split())
+
+
 def category(code, number):
     if code in REGISTERED and re.fullmatch(r"[0-9]{7,8}", number) and number.strip("0"):
         return "Registered"
@@ -29,9 +32,34 @@ def category(code, number):
         return "Abandoned application"
     if code in PENDING and not number.strip("0"):
         return "Pending application"
-    if code in {"710", "711", "712", "713", "714", "709", "900", "626"}:
+    if code in INACTIVE:
         return "Cancelled or expired"
     return "Verify status"
+
+
+def status_label(state, code):
+    """Derive the display label only when both the code and reviewed state agree."""
+    if ((state == "Abandoned application" and code in ABANDONED)
+            or (state == "Cancelled or expired" and code in INACTIVE)):
+        label = "DEAD"
+    elif ((state == "Registered" and code in REGISTERED)
+          or (state == "Pending application" and code in PENDING)):
+        label = "LIVE"
+    else:
+        return f"Verify status · code {code}"
+    # USPTO daily XML Table 1. These are status reasons, not transaction dates.
+    reason = {
+        "602": "No response or late response",
+        "606": "No statement of use filed",
+    }.get(code)
+    detail = f"{state} — {reason}" if reason else state
+    return f"{label} · code {code} · {detail}"
+
+
+def record_url(serial):
+    if not re.fullmatch("[0-9]{8}", serial):
+        raise ValueError("Invalid USPTO serial")
+    return f"https://tsdr.uspto.gov/#caseNumber={serial}&caseSearchType=US_APPLICATION&caseType=DEFAULT&searchType=statusSearch"
 
 
 def lookup(path, name):
@@ -51,9 +79,9 @@ def lookup(path, name):
                 re.fullmatch("[0-9]{8}", serial) and re.fullmatch("[0-9]{8}", txn)):
             raise ValueError("invalid mark evidence")
         code = status if re.fullmatch("[0-9]{3}", status) else "unknown"
-        lines.append((f"{category(status, number)} · serial {serial} · status {code} · "
+        lines.append((f"{status_label(category(status, number), code)} · serial {serial} · "
                       f"transaction {txn[:4]}-{txn[4:6]}-{txn[6:]}",
-                      f"https://tsdr.uspto.gov/#caseNumber={serial}&caseSearchType=US_APPLICATION&caseType=DEFAULT&searchType=statusSearch"))
+                      record_url(serial)))
     if len(rows) > 20:
         lines.append("Additional results omitted. Review USPTO.")
     return lines or ["No exact match in this sample. Federal coverage is incomplete."]

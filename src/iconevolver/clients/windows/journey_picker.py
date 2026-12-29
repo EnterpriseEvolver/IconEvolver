@@ -40,6 +40,7 @@ class JourneyPicker:
             ("Find an image I can reuse or modify", "Search public collections and review the license.", self.find_image),
             ("Create an image from scratch", "Describe a new image. AI generation may incur charges.", app.open_creator),
             ("Edit or export one of my images", "Open a file on this PC or choose saved artwork.", self.choose_image),
+            ("Check a trademark", "Search USPTO records by name for free. No AI key needed.", app.open_name_research),
         ):
             button = ttk.Button(frame, text=title, style="Accent.TButton",
                                 command=lambda action=command: self.choose(action))

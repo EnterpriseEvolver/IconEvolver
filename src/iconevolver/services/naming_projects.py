@@ -110,7 +110,13 @@ def _read_check(data, name):
         url = evidence_url(source, query, status)
         if row["url"] != url:
             raise ValueError("Unexpected evidence destination.")
-        observations.append(Observation(source, query, status, bounded_text(row["detail"], 4096),
+        detail = row["detail"]
+        if source == "USPTO exact wording" and isinstance(detail, str) and len(detail) <= 4096:
+            # Federal evidence has one line per serial. Permit only LF between validated lines.
+            detail = "\n".join(bounded_text(line, 4096) for line in detail.split("\n"))
+        else:
+            detail = bounded_text(detail, 4096)
+        observations.append(Observation(source, query, status, detail,
                                         url, _timestamp(row["observed_at"])))
     error = bounded_text(item["error"], 300, empty=True)
     if not screening and not error:

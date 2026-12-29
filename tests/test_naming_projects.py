@@ -26,6 +26,24 @@ def example_project():
     ))
 
 
+def test_federal_multiline_shortlist_evidence_survives_reopen(tmp_path):
+    project = example_project()
+    row = project.rows[0]
+    check = row.checks[0]
+    source = "USPTO exact wording"
+    status = "DEAD records only"
+    item = Observation(source, row.suggestion.name, status,
+                       "Synthetic date line\nDEAD · code 602 · serial 10000001",
+                       projects.evidence_url(source, row.suggestion.name, status), check.checked_at)
+    check = replace(check, result=replace(check.result, observations=(item,)))
+    project = replace(project, rows=(replace(row, checks=(check,)),))
+    path = tmp_path / "federal.json"
+    save_project(path, project)
+    restored = load_project(path).rows[0].checks[0].result
+    assert restored.observations == (item,)
+    assert restored.counts == (0, 0)
+
+
 def test_local_project_roundtrip_and_failed_refresh(tmp_path):
     project = example_project()
     path = tmp_path / "private" / "study.json"

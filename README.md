@@ -8,9 +8,10 @@ EnterpriseEvolver.ai™ — Small solutions, big results.
 U.S. trademark applications are pending. See [trademark and logo usage](TRADEMARKS.md).
 
 **Trademark Advisor** helps you build a shortlist, screen selected names and
-inspect U.S. trademark applications and registrations. When a preliminary
-assessment recommends continuing, the app automatically checks exact wording
-against the dated USPTO index hosted on Azure. No personal USPTO key is needed.
+inspect U.S. trademark applications and registrations. Choose **Check a trademark**,
+type a name and press Enter for a free search of the dated USPTO index on Azure.
+Only the normalized name is sent. Click a serial number to inspect its record.
+AI research also checks federal records after a Review assessment.
 Use [the browser lookup](https://enterpriseevolver-iconevolver-community.eastus.cloudapp.azure.com/trademark-check)
 for a free check without AI. Similar marks and related goods need separate review.
 See [Trademark Advisor](docs/TRADEMARK_ADVISOR_RAG.md) for scope and use.

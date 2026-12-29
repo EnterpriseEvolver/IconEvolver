@@ -1,11 +1,11 @@
-IconEvolver 0.7.13 Community - M6 | Windows x64
+IconEvolver 0.7.14 Community - M6 | Windows x64
 
 About > Third-party licenses opens the bundled THIRD_PARTY_NOTICES folder.
 WordNet-NOTICE.txt includes attribution and the full upstream notice/disclaimer.
 SBOM.cdx.json is the CycloneDX 1.6 inventory for this build. Its coverage statement
 identifies build tools and incomplete native-library license/version attribution.
 
-Extract the entire ZIP to a new permanent folder. Run IconEvolver-0.7.13-M6.exe.
+Extract the entire ZIP to a new permanent folder. Run IconEvolver-0.7.14-M6.exe.
 No Python installation is required. Keep _internal next to the executable
 when present. The single-file edition unpacks its runtime at startup.
 Right-click the EXE and use Send to > Desktop (create shortcut).

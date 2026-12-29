@@ -126,13 +126,18 @@ This sends the wording to IconEvolver on Azure. It requires no sign-in or AI cal
 1. Open **Trademark Advisor**. Choose **Research a name** for one proposal or
    **Build naming shortlist** to compare up to five selected names at a time.
    **Suggest names for free** uses WordNet on your PC. Paid AI rounds are optional.
-2. Confirm the preliminary AI assessment and public lookups. If the assessment
-   recommends continuing, the app sends only the normalized wording to the
-   hosted federal search. The app also checks public repositories and domains.
+2. For a free search, choose **Check a trademark** at startup or on the main screen.
+   Type a name and press Enter or click **Check USPTO (free)**. No description or AI key is needed. The combined check also sends the
+   normalized wording to Azure after an AI assessment returns **Review**.
+   Only a preliminary pass triggers repository and domain checks.
    You can review an earlier saved result without rerunning the check.
 3. Select a row and read **USPTO exact wording**. Compare the file date, serial
-   number, status and transaction date. An application can still be pending
-   when another source reports a registration. Inspect each serial separately at
+   number, status and transaction date. Each newly checked record shows **LIVE**
+   (pending or registered), **DEAD** (abandoned, cancelled or expired) or
+   **Verify status** next to its code. These labels reflect the dated index.
+   The search ignores spaces and punctuation, so different spellings can appear
+   together. Fresh, complete DEAD-only results are gray and add zero to Matches.
+   Click an underlined serial to open that record directly at
    [TSDR](https://tsdr.uspto.gov/). For example, an abandoned application is
    a historical match. It does not rule out other current uses of the name.
 4. The index ignores spaces, punctuation and case. The app shows up to 15

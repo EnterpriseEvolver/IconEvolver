@@ -988,12 +988,12 @@ class NamingShortlistWindow:
             options["delta"] = event.delta
         self.tree.event_generate(sequence, **options)
 
-    def _link(self, label, url):
+    def _link(self, label, url, *, at="end", suffix="\n"):
         self.link_count += 1
         tag = f"link-{self.link_count}"
         self.details.tag_configure(tag, underline=True, foreground="#116f77")
         self.details.tag_bind(tag, "<Button-1>", lambda _, url=url: webbrowser.open(url))
-        self.details.insert("end", label + "\n", tag)
+        self.details.insert(at, label + suffix, tag)
 
     def show_details(self, _event=None):
         self._refresh_matches()
@@ -1030,13 +1030,9 @@ class NamingShortlistWindow:
                         self._link(f"[{number}] USPTO guidance ↗", url)
                 if result.error:
                     self.details.insert("end", result.error + "\n", "review")
+                from iconevolver.clients.windows.federal_evidence import show_evidence
                 for observation in result.observations:
-                    evidence_tag = "pass" if observation.status in NO_HITS else "review"
-                    if observation.status in MATCHES:
-                        evidence_tag = "match"
-                    self.details.insert("end", f"{observation.source} · {observation.query} — {observation.status}\n", evidence_tag)
-                    self.details.insert("end", f"{observation.detail}\nChecked {observation.observed_at}\n")
-                    self._link("Open source evidence ↗", observation.url)
+                    show_evidence(self.details, self._link, observation)
                 self._link("Search official federal trademark records ↗", OFFICIAL_SEARCH)
         else:
             self.details.insert("end", "Select a single candidate to inspect its naming rationale and check evidence. Use Ctrl/Shift for a research batch.")

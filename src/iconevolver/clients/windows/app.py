@@ -180,6 +180,9 @@ class AdvisorApp:
         from iconevolver.clients.windows.privacy_window import show_privacy
         self.privacy_button = ttk.Button(top, text="Privacy", command=lambda: show_privacy(self.root))
         self.privacy_button.pack(side="right", padx=(12, 0))
+        self.check_name_button = ttk.Button(top, text="Check a trademark…", style="Accent.TButton",
+                                            command=self.open_name_research)
+        self.check_name_button.pack(side="right", padx=(12, 0))
         self.policy_label = ttk.Label(top, text="Policy 0.4.1 · Draft")
         self.policy_label.pack(side="right")
         description = ttk.Frame(root, padding=(20, 0, 20, 8))
@@ -543,6 +546,10 @@ class AdvisorApp:
         self.query_entry.focus_set()
         self.query_entry.icursor("end")
         return True
+
+    def open_name_research(self):
+        from iconevolver.clients.windows.name_research_window import NameResearchWindow
+        return NameResearchWindow(self, self.root)
 
     def open_trademark_advisor(self):
         from iconevolver.clients.windows.trademark_window import TrademarkDialog

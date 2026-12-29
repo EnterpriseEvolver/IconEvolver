@@ -4,7 +4,8 @@ import json
 import re
 
 from iconevolver.discovery.network import PinnedHTTPS, public_address, USER_AGENT
-from iconevolver.services.federal_snapshot import LIMIT, PRIORITY, normalize
+from iconevolver.services.federal_names import normalize, status_label
+from iconevolver.services.federal_snapshot import LIMIT, PRIORITY
 from iconevolver.services.trademark_retrieval import HOST
 
 EXACT = "/api/trademark/v1/exact"
@@ -44,18 +45,28 @@ def evidence(name, transport=request):
                 or not isinstance(rows, list) or len(rows) > LIMIT or data["more"] and len(rows) != LIMIT):
             raise ValueError
         stale = (date.today() - day).days > 3
-        lines = [f"USPTO files through {day.isoformat()} · exact text only. Similar marks require review."]
+        lines = [f"USPTO files through {day.isoformat()} · Matching ignores spaces, punctuation and case. Check similar marks separately."]
         if stale:
             lines.append("Updates overdue. Recheck current USPTO records.")
+        labels = set()
         for serial, code, txn, state in rows:
             if (not re.fullmatch("[0-9]{8}", serial) or not re.fullmatch("[0-9]{3}", code)
                     or not re.fullmatch("[0-9]{8}", txn) or date.fromisoformat(txn) > day or state not in PRIORITY):
                 raise ValueError
-            lines.append(f"{state} · serial {serial} · code {code} · transaction {date.fromisoformat(txn)}")
+            label = status_label(state, code)
+            labels.add(label.partition(" · ")[0])
+            lines.append(f"{label} · serial {serial} · transaction {date.fromisoformat(txn)}")
         if data["more"]:
             lines.append("More records exist. Search USPTO for all results.")
         if rows:
-            return result("Matches found", "\n".join(lines))
+            if "LIVE" in labels:
+                status = "LIVE wording match"
+            elif labels == {"DEAD"} and not stale and not data["more"]:
+                status = "DEAD records only"
+                lines.append("Earlier use may still matter. Check current USPTO records.")
+            else:
+                status = "Records need review"
+            return result(status, "\n".join(lines))
         return result("Manual review" if stale else "No exact wording found", "\n".join(lines))
     except Exception:
         return result("Check unavailable", "Check official USPTO records manually. No conclusion about availability.")

@@ -1,11 +1,11 @@
-# IconEvolver privacy notice — version 0.7.12
+# IconEvolver privacy notice — version 0.7.14
 
-The plain-text notice for the 0.7.12 portable release is
+The plain-text notice for the 0.7.14 portable release is
 [resources/privacy/PRIVACY.txt](../resources/privacy/PRIVACY.txt).
 The prose below describes the desktop and hosted data flows, including the new
 optional trademark name research workflow.
 
-Updated for version 0.7.12. Publisher display name:
+Updated for version 0.7.14. Publisher display name:
 EnterpriseEvolver.ai.
 
 ## Local images and settings
@@ -38,9 +38,11 @@ passages to your selected BYOK AI provider.
 
 The optional Trademark Advisor name research sends your proposed name, intended
 goods or services and public USPTO guidance to your chosen BYOK text AI provider.
-If the preliminary assessment permits further research, the normalized name goes to
+After an approved assessment, including Review, or when you choose **Check USPTO**
+or press Enter in the name field, the normalized name goes to
 IconEvolver's Azure VM for a federal exact-wording search. This check excludes your
-description and AI key. The search endpoint disables access logging. Name variants go to
+description and AI key. The search endpoint disables access logging. Only a
+preliminary pass in the combined workflow sends name variants to
 GitHub, SourceForge, domain registries and Google Public DNS. These services receive
 ordinary connection information and handle requests under their own policies.
 Name research does not use the hosted Pinecone allowance. Avoid confidential proposed names unless you intend these services to receive them.

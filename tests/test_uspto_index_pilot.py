@@ -127,7 +127,8 @@ def test_federal_word_evidence_stays_partial(db, tmp_path):
         db.backup(target)
     target.close()
     hits = federal_names.lookup(path, "mark test")
-    assert [label.split(" ·")[0] for label, link in hits] == ["Pending application", "Registered", "Verify status"]
+    assert [label.split(" ·")[0] for label, link in hits] == ["LIVE", "LIVE", "Verify status"]
+    assert "Pending application" in hits[0][0] and "Registered" in hits[1][0]
     assert all(url.startswith("https://tsdr.uspto.gov/") for _, url in hits)
     assert "incomplete" in federal_names.lookup(path, "Missing")[0]
     assert federal_names.category("700", "0000000") == "Verify status"

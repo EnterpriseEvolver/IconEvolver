@@ -10,6 +10,64 @@ from iconevolver.services.federal_names import category
 from iconevolver.services.federal_snapshot import search
 
 
+def test_status_labels_follow_individual_records():
+    day = date.today()
+    txn = day.strftime("%Y%m%d")
+    result = evidence("Synthetic", lambda _: {
+        "through": day.isoformat(), "more": False,
+        "records": [
+            ["10000001", "602", txn, "Abandoned application"],
+            ["10000002", "606", txn, "Abandoned application"],
+            ["10000003", "710", txn, "Cancelled or expired"],
+            ["10000004", "700", txn, "Registered"],
+            ["10000005", "630", txn, "Pending application"],
+            ["10000006", "602", txn, "Verify status"],
+            ["10000007", "999", txn, "Registered"],
+        ],
+    })
+    assert result.status == "LIVE wording match"
+    assert "ignores spaces" in result.detail
+    rows = result.detail.splitlines()[1:]
+    assert [line.split(" · ")[0] for line in rows] == [
+        "DEAD", "DEAD", "DEAD", "LIVE", "LIVE", "Verify status", "Verify status"]
+    assert "code 602" in rows[0] and "late response" in rows[0]
+    assert "code 606" in rows[1] and "statement of use" in rows[1]
+    assert all(f"serial {10000001+i}" in row and day.isoformat() in row
+               for i, row in enumerate(rows))
+
+
+@pytest.mark.parametrize("additional,expected,counts", [
+    ([], "DEAD records only", (0, 0)),
+    ([("700", "Registered")], "LIVE wording match", (1, 0)),
+    ([("630", "Pending application")], "LIVE wording match", (1, 0)),
+    ([("641", "Verify status")], "Records need review", (0, 1)),
+])
+def test_review_checks_federal_without_marketplace(additional, expected, counts):
+    from unittest.mock import Mock
+    from iconevolver.services.name_research import Candidate, Screening
+    from iconevolver.services.naming_shortlist import check_candidate
+
+    day = date.today()
+    records = [("602", "Abandoned application"), ("606", "Abandoned application")] + additional
+    data = {"through": day.isoformat(), "more": False, "records": [
+        [str(10000001+i), code, day.strftime("%Y%m%d"), state]
+        for i, (code, state) in enumerate(records)]}
+    federal = Mock(side_effect=lambda name: evidence(name, lambda _: data))
+    market = Mock()
+    result = check_candidate(Candidate("Example", "Synthetic software"), None,
+                             lambda *_: Screening("review", "Review [1]."), market, federal)
+    market.assert_not_called()
+    federal.assert_called_once_with("Example")
+    assert result.observations[0].status == expected
+    assert result.counts == counts
+    assert not result.screening.proceed
+    data["through"] = (day - timedelta(days=7)).isoformat()
+    for row in data["records"]:
+        row[2] = data["through"].replace("-", "")
+    if not additional:
+        assert evidence("Example", lambda _: data).status == "Records need review"
+
+
 def test_lookup(tmp_path):
     file = tmp_path / "snapshot.db"
     day = date.today().strftime("%Y%m%d")
@@ -27,7 +85,7 @@ def test_lookup(tmp_path):
     assert [r[3] for r in result["records"]] == ["Registered","Pending application","Verify status",
                                                   "Abandoned application","Cancelled or expired"]
     obs = evidence("Ex-ample", lambda k: search(file,k))
-    assert "12000003" in obs.detail and obs.status == "Matches found"
+    assert "12000003" in obs.detail and obs.status == "LIVE wording match"
     assert evidence("Blank", lambda k: search(file,k)).status == "No exact wording found"
     assert evidence("Blank", lambda k: search(tmp_path/"missing",k)).status == "Check unavailable"
     result.update(through=(date.today()-timedelta(days=5)).isoformat(), records=[])
