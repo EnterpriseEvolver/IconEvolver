@@ -1,7 +1,7 @@
 """Lazy LangChain chat construction; one provider, no automatic fallback."""
 
 
-def create_chat(config, key, *, max_tokens=1024, low_latency=False):
+def create_chat(config, key, *, max_tokens=1024, low_latency=False, naming=False):
     common = dict(model=config.model, api_key=key, timeout=30, max_retries=0,
                   max_tokens=max_tokens, cache=False, callbacks=[], verbose=False)
     if config.provider == "openai":
@@ -12,6 +12,13 @@ def create_chat(config, key, *, max_tokens=1024, low_latency=False):
         return ChatAnthropic(**common, base_url="https://api.anthropic.com")
     if config.provider == "google":
         from langchain_google_genai import ChatGoogleGenerativeAI
+        if naming:
+            common["response_mime_type"] = "application/json"
+            common["response_schema"] = {
+                "type": "array", "maxItems": 12,
+                "items": {"type": "object", "required": ["name", "basis"],
+                          "properties": {"name": {"type": "string"}, "basis": {"type": "string"}}},
+            }
         if low_latency:
             common["client_args"] = {"timeout": 30}
             if config.model.startswith(("gemini-3", "gemini-4")):

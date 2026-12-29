@@ -1,0 +1,24 @@
+{
+  "provider": "google",
+  "requested_model": "gemini-nano-banana-3",
+  "reported_model": "gemini-nano-banana-3",
+  "edit_prompt": "Give this owl dark sunglasses, a jaunty gold bow tie and a confident head tilt. Keep the real feathers and branch. Photorealistic square portrait.",
+  "edited_at_utc": "2026-12-28T18:48:07.173353+00:00",
+  "policy_version": "0.4.1",
+  "source_sha256": "4f6ccc9f043bbfbd3918a970ee2bb4da428c81b172e0f57bf4e0068469108e81",
+  "provider_output_sha256": "23a3089ce866dcb02cb2f6c27da1f606c7ce8fd65dcf2a03591322f5652eb28d",
+  "asset": {
+    "title": "Montane Forest Screech-Owl iNaturalist",
+    "source_page_url": "https://commons.wikimedia.org/w/index.php?curid=136072677",
+    "canonical_source_id": "commons:pageid:136072677",
+    "normalized_license_uri": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "revision": 1110034429,
+  "exported_images": {
+    "original.jpg": "4f6ccc9f043bbfbd3918a970ee2bb4da428c81b172e0f57bf4e0068469108e81",
+    "edited.jpg": "23a3089ce866dcb02cb2f6c27da1f606c7ce8fd65dcf2a03591322f5652eb28d"
+  },
+  "edit_status": "eligible",
+  "export_status": "eligible",
+  "capture": "One approved Google edit through the Windows app. No brand reservation or federal filing for the owl."
+}

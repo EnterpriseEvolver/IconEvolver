@@ -6,6 +6,7 @@ import re
 import queue
 import threading
 import webbrowser
+from iconevolver.clients.windows.activity import Activity
 import tkinter as tk
 from tkinter import messagebox, simpledialog, ttk
 from tkinter.scrolledtext import ScrolledText
@@ -33,6 +34,7 @@ class EditWindow:
         self.creating = record is None and draft is None
         self.service = parent.edit_service
         self.window = tk.Toplevel(parent.root)
+        self.activity = Activity(self.window)
         self.window.title("IconEvolver - Create from scratch" if self.creating else "IconEvolver - Edit and export")
         self.window.geometry("1020x740")
         self.window.minsize(900, 660)
@@ -248,6 +250,7 @@ class EditWindow:
             self.message.set("Prompt or model changed. Run again to apply changes or restore the previous values to export.")
 
     def _set_busy(self, busy):
+        self.activity.set(busy)
         self.busy = busy
         self.parent.editing_active = busy
         self.parent._busy_controls(self.parent.busy)
@@ -308,6 +311,8 @@ class EditWindow:
         self.image_labels[1].configure(image="", text="Generating image..." if self.creating else "Waiting for a verified result")
         self.metadata.set("No generated result yet.")
         self._set_busy(True)
+        if config.provider != "local":
+            self.activity.set(True, "Waiting for AI image…")
         self.message.set("Requesting one image from text..." if self.creating else "Verifying the original and applying the style on this PC..." if config.provider == "local" else "Rechecking source and eligibility, then requesting one image from the selected provider. Closing or changing preferences blocks later export.")
         def work():
             try:

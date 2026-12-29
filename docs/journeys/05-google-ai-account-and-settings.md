@@ -20,7 +20,7 @@ Follow two connected phases: create or reuse a Google account and prepare its Ge
 14. Verify text access with a small request
 15. Verify image access separately and troubleshoot
 
-Naming shortlist: Suggest names runs locally without a key. Refine with AI and Check selected names use the configured text model and may incur charges. An image model is only needed for image generation or paid editing.
+Naming shortlist: Suggest names runs locally without a key. Enrich with AI and Check selected names use the configured text model and may incur charges. An image model is only needed for image generation or paid editing.
 Updated 21 December 2026. Screens showing IconEvolver 0.7.2 and actual third-party pages illustrate the workflow. Detailed steps without current captures are provided as text.
 The first signup form is captured; subsequent identity, verification and terms steps are described from Google's official instructions. Billing screenshots use public documentation. Journey 2 describes a previously successful Google image generation.
 

@@ -1,4 +1,4 @@
-# IconEvolver 0.7.11 + M13.1 | Technology stack and implementation
+# IconEvolver 0.7.12 + M13.1 | Technology stack and implementation
 
 Technical reference. IconEvolver is a Windows desktop utility for discovering reusable images, checking source terms, editing and generating artwork, preparing brand assets, and researching United States trademark filing requirements. It uses a Python desktop client and a small Azure-hosted backend for shared services. The inventory below is based on the M13.1 working tree and locked dependencies.
 

@@ -1,5 +1,6 @@
 """Two-stage candidate research within Trademark Advisor."""
 
+from iconevolver.clients.windows.activity import Activity
 import tkinter as tk
 from tkinter import messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
@@ -15,6 +16,7 @@ class NameResearchWindow:
     def __init__(self, app, parent):
         self.app = app
         self.window = window = tk.Toplevel(parent)
+        self.activity = Activity(window)
         window.title("IconEvolver – Trademark name research")
         window.transient(parent)
         window.geometry("940x720")
@@ -56,6 +58,7 @@ class NameResearchWindow:
         return NamingShortlistWindow(self.app, self.window, self.goods.get(), self.name.get())
 
     def _busy(self, busy):
+        self.activity.set(busy)
         state = "disabled" if busy else "normal"
         for widget in (self.name, self.goods, self.start_button):
             widget.configure(state=state)
@@ -96,6 +99,7 @@ class NameResearchWindow:
         self.output.configure(state="normal")
         self.output.delete("1.0", "end")
         self.output.configure(state="disabled")
+        self.activity.set(True, "Waiting for AI assessment…")
         self.status.set("Evaluating distinctiveness against USPTO guidance…")
 
         def assess():
@@ -121,6 +125,7 @@ class NameResearchWindow:
         self.output.insert("end", "This AI assessment addresses inherent distinctiveness only. It cannot establish legal eligibility or availability.\n")
         if screen.proceed:
             self.output.insert("end", "PASS — preliminary distinctiveness assessment. Public usage checks follow.\n", "pass")
+            self.activity.set(True, "Checking public sources…")
             self.status.set("Checking GitHub, SourceForge and domain sources…")
             self._poll(self.app.executor.submit(research_usage, candidate), lambda result: self._researched(candidate, result))
         else:

@@ -1,6 +1,6 @@
 # Understand the IconEvolver Architecture
 
-**Version 0.7.11 + M13.1 | Technical guide**
+**Version 0.7.12 + M13.1 | Technical guide**
 
 IconEvolver combines a local Windows desktop application with public image sources, optional AI providers, and two small hosted Azure services. This guide follows the user's actions from the interface through the services, technologies, data transfers and cost controls involved.
 
@@ -12,9 +12,10 @@ A developer wants to help people turn reusable images into icons. In **Trademark
 
 | User action | What happens behind the scenes | Cost and data exposure |
 |---|---|---|
-| **Suggest names (free, local)** | Python verifies the bundled Open English Wordnet 2026 archive. It looks up related words, combines concepts and excludes existing candidates. Users can add their own ideas. | Offline. The shortlist stays in session memory. |
-| **Refine with AI** if desired | After confirmation, the configured text model receives the description, themes, preferences and displayed names. The app validates suggestions and filters duplicates and common clichés. | One optional provider request per refinement. |
-| **Check selected names** | Select one to five rows. After confirmation, each name is assessed for the described goods using reviewed USPTO guidance. Only favorable assessments start public lookups. | Up to one AI request per selected candidate. No hosted retrieval attempt for naming. |
+| **Suggest names (free, local)** | Python verifies the bundled Open English Wordnet 2026 archive. It looks up related words, combines concepts and excludes existing candidates. Users can add their own ideas. | Offline. Save project enables local JSON autosave. |
+| **Start an AI round** | The model drafts preferences from the brief and any favorites. Review and choose Generate names to send the revised draft and list. | One approval for up to two requests per round. |
+| **Enrich with AI** if desired | After confirmation, the configured text model receives the description, themes, preferences and displayed names and favorite choices. The app validates suggestions and filters duplicates and common clichés. | One optional provider request per enrichment. |
+| **Check selected names** | Select one to five rows. After confirmation, each name is assessed for the described goods using reviewed USPTO guidance. Only favorable assessments start public lookups. | Up to one AI request per selected candidate. Open project restores dated evidence offline. |
 | Inspect an individual result | The desktop compares public matches and evidence gaps. GitHub and SourceForge cover software. Registry lookups cover .com, .ai, .co and .gov. Google Public DNS supplies .edu delegation evidence. | Public queries expose name variants. Unknowns and manual checks remain visible. |
 | **Pick a visual treatment** | Python matches the chosen name, themes or brief to three local ideas. The user can edit the subject and select a style. | Offline. No name check is required. |
 | **Find & modify** | The user reviews the image keywords and starts discovery. Openverse and Commons return candidates. The policy engine checks the intended use, license and source evidence independently. | Public keyword search requires no AI key. |
@@ -201,7 +202,8 @@ The publisher and retrieval gateway share an Azure VM but use different services
 | Local editing, local image import, collage, export, My Images | None | Local storage; source rechecks where applicable |
 | Paid image editing or creation | One selected image operation per user action | Source rechecks for verified images |
 | Local naming, manual additions and visual ideas | None | Bundled WordNet, session memory |
-| Refine with AI | One confirmed text request | Selected provider sees the brief, preferences and current shortlist |
+| Suggest preferences with AI | One confirmed text request | Brief, themes, current preferences and any checked names. Review the draft locally. |
+| Enrich with AI | One confirmed text request | Selected provider sees the brief, preferences and shortlist and favorite choices |
 | Check selected names | Up to five text assessments per batch | Public usage queries for candidates that proceed |
 | Trademark Find official guidance | None | One shared Azure/Pinecone retrieval attempt |
 | Trademark Ask AI | Optional text operation | One shared retrieval attempt |

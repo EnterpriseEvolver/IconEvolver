@@ -1,0 +1,39 @@
+{
+  "provider": "google",
+  "requested_model": "gemini-nano-banana-3",
+  "reported_model": "gemini-nano-banana-3",
+  "edit_prompt": "Give this owl dark opaque sunglasses, a jaunty gold bow tie and a confident head tilt. It should not look entirely like a cartoon - but it needs to look less threatening then a real owl and change the background so that the owl \"pops\" and is clear for a small icon",
+  "edited_at_utc": "2026-12-28T19:05:06.796225+00:00",
+  "policy_version": "0.4.1",
+  "source_sha256": "4f6ccc9f043bbfbd3918a970ee2bb4da428c81b172e0f57bf4e0068469108e81",
+  "provider_output_sha256": "8127dc95454c80aeac07c07f963fe5dea572ecc1a642a73390bb8a0145e2b8dc",
+  "asset": {
+    "title": "Montane Forest Screech-Owl iNaturalist",
+    "source_page_url": "https://commons.wikimedia.org/w/index.php?curid=136072677",
+    "canonical_source_id": "commons:pageid:136072677",
+    "normalized_license_uri": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "revision": 1110034429,
+  "capture": "Existing image edit and CC0 source check in the Windows app. The owner completed Save as Brand Asset locally. Two File Explorer captures show the resulting folders. Owner details and absolute paths excluded.",
+  "exported_images": {
+    "original.jpg": "4f6ccc9f043bbfbd3918a970ee2bb4da428c81b172e0f57bf4e0068469108e81",
+    "edited.jpg": "8127dc95454c80aeac07c07f963fe5dea572ecc1a642a73390bb8a0145e2b8dc",
+    "icon.png": "60066b2de48cf37f19bab7c03e41c942b296af71e11b4fc7ab00cf114b0f7813",
+    "icon.ico": "a88a7fbb6d03423cb5a75623fe7ebfad2e0e1aaa29e39e96efda727f29dcfba1"
+  },
+  "brand_export": {
+    "mark": "LearnLoot",
+    "tm": true,
+    "checked_manifest_entries": 15,
+    "status": "eligible",
+    "brand_reserved_on_pc": true,
+    "source_revision": 1110034429,
+    "image_hashes": {
+      "FORUSPTO_TRADEMARK_FILING/learnloot_logo.trademark-submission.jpg": "50e6c15c92727c8af2b0d17a334f8cb5c4137904bcfd418f666b398cc9a448f8",
+      "icon.png": "83ebc72cadfd561534218ba02d5f84c243f189a92a67c5bc7bd7c28d4cb1e63b",
+      "icon.ico": "7cca85293e074c17dfb30f1b7aa5ea8c556d315b380c6fc8365389c55af0401f",
+      "original.jpg": "4f6ccc9f043bbfbd3918a970ee2bb4da428c81b172e0f57bf4e0068469108e81",
+      "edited.jpg": "8127dc95454c80aeac07c07f963fe5dea572ecc1a642a73390bb8a0145e2b8dc"
+    }
+  }
+}

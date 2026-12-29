@@ -2,6 +2,7 @@
 
 import os
 import re
+from iconevolver.clients.windows.activity import Activity
 import tkinter as tk
 import webbrowser
 from tkinter import messagebox, ttk
@@ -19,6 +20,7 @@ class TrademarkDialog:
     def __init__(self, app):
         self.app = app
         self.window = window = tk.Toplevel(app.root)
+        self.activity = Activity(window)
         window.title("IconEvolver - Trademark Advisor")
         window.geometry("940x700")
         window.transient(app.root)
@@ -95,6 +97,7 @@ class TrademarkDialog:
         self.allowance_text.set(f"Shared daily trademark allowance: {remaining * 100 // limit}% left ({remaining}/{limit} searches) · resets midnight UTC")
 
     def set_busy(self, busy):
+        self.activity.set(busy)
         state = "disabled" if busy else "normal"
         for button in (self.search, self.ask, self.refresh):
             button.configure(state=state)
@@ -189,6 +192,7 @@ class TrademarkDialog:
 
         self.set_busy(True)
         self.allowance_text.set("Updating shared daily trademark allowance…")
+        self.activity.set(True, "Retrieving guidance and waiting for AI…" if use_ai else "Retrieving guidance…")
         self.status.set("Retrieving official guidance...")
         future = self.app.executor.submit(work)
 

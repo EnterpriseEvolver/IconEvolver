@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from iconevolver.version import MILESTONE, RELEASE_NAME, VERSION
 from iconevolver.journeys import HELP_JOURNEYS, journey_pdf
+from release_sbom import write_sbom
 
 
 def git(*args):
@@ -107,6 +108,7 @@ def main():
     if tcl_license.is_file():
         shutil.copy2(tcl_license, notices / "Tcl-license.terms")
     shutil.copytree(ROOT / "packaging" / "third_party", notices / "supplemental")
+    shutil.copy2(ROOT / "packaging/third_party/WordNet-NOTICE.txt", notices / "WordNet-NOTICE.txt")
     for distribution in metadata.distributions():
         package = distribution.metadata["Name"]
         for item in distribution.files or ():
@@ -127,9 +129,10 @@ def main():
             "source_files_sha256": {str(p.relative_to(ROOT)).replace("\\", "/"): sha256(p.read_bytes()).hexdigest()
                                     for folder in ("src", "packaging") for p in (ROOT / folder).rglob("*")
                                     if p.is_file() and "__pycache__" not in p.parts}}
-    for relative in ("tools/build_portable.py", "pyproject.toml", "uv.lock", "TRADEMARKS.md"):
+    for relative in ("tools/build_portable.py", "tools/release_sbom.py", "pyproject.toml", "uv.lock", "TRADEMARKS.md"):
         info["source_files_sha256"][relative] = sha256((ROOT / relative).read_bytes()).hexdigest()
     (bundle / "BUILD-INFO.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
+    write_sbom(bundle, VERSION, info["source_commit"], ROOT / "resources/wordnet/english-wordnet-2026.zip")
     hashes = {str(p.relative_to(bundle)).replace("\\", "/"): sha256(p.read_bytes()).hexdigest()
               for p in sorted(bundle.rglob("*")) if p.is_file()}
     (bundle / "FILES.sha256.json").write_text(json.dumps(hashes, indent=2), encoding="utf-8")

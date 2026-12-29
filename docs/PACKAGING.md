@@ -357,3 +357,26 @@ References: [Microsoft signing options](https://learn.microsoft.com/windows/apps
 ## 0.7.10 final signed release (E244)
 
 - E244 - Owner confirmed the live Google BYOK name research worked and authorized 0.7.10 release. Bumped runtime, project/lock, portable README, MSIX and privacy version; merged codex/trademark-name-research into master at 07b3912 and pushed. uv lock --check --offline passed, all 617 tests passed including Tk (ICONEVOLVER_TEST_TK=1). Built original unsigned preview with 1485 verified file hashes and 18/18 frozen checks. Signed a separate staged executable with Azure Artifact Signing SHA-256 and Microsoft timestamp 2026-12-22 22:47:47 Eastern; SignTool zero warnings/errors, Authenticode Valid. Signed ZIP dist/final-0710/IconEvolver-0.7.10-M6-windows-x64-signed.zip, SHA-256 b7a08696736b431ef27d623d9ad9303a03d1f21574080b20f4a05117bb12d7bb (89990531 bytes); extracted 1486 hashes, signature and all 18 frozen checks passed without Python on child PATH. MSIX dist/store/IconEvolver-0.7.10-M6-x64.msix, SHA-256 c99391c0a45e1adf6eed220879a8ef71e54b7486103889f372cbea776b11ca75 (92499961 bytes); initial SDK MakeAppx path missing, recovered using verified staged data and SDK 10.0.28000.0 MakeAppx, package validation, CRC, manifest/version and 1486 signed payload hashes passed. Published annotated v0.7.10 and public GitHub release https://github.com/EnterpriseEvolver/IconEvolver/releases/tag/v0.7.10; verified remote ZIP and checksum asset uploaded and digest. Partner Center confirmed 0.7.9 live (submission 6); created submission 7 ID 1152921505702806391, updated English release notes and tester instructions, uploaded and saved sole 0.7.10.0 validated package, retained runFullTrust warning and automatic publication. Clicked Submit for certification; Partner Center confirms Submission Complete, Pre-processing In progress, Certification/Publishing Not started. Prior 0.7.9 remains live. No additional paid AI call or Store installation test.
+
+## Third-party notices and release SBOM
+
+About > Third-party licenses opens the release's THIRD_PARTY_NOTICES directory.
+In source sessions it opens packaging/third_party. The build copies
+WordNet-NOTICE.txt to the top of the notices directory. It contains the unchanged
+archive attribution and the full upstream notice, including the Princeton
+disclaimer and name-use restriction.
+
+tools/release_sbom.py generates SBOM.cdx.json before FILES.sha256.json and ZIP
+creation. The ordinary portable and Store packaging workflows carry this file
+with the payload. Signature finalization preserves it and recalculates the file
+manifest. Include the SBOM-containing ZIP and its checksum in release uploads.
+
+The CycloneDX 1.6 inventory records installed build-environment distributions,
+declared license metadata, hashes of available license files, CPython, the
+WordNet dataset and its archive checksum, and hashes of bundled native files.
+WordNet has explicit CC-BY-4.0 identification and embedded notice evidence.
+The coverage statement includes build tools and marks the composition incomplete
+because native file hashes do not establish complete upstream versions/licenses.
+A release publisher should inspect that coverage before claiming a complete SBOM.
+
+Reference https://cyclonedx.org/docs/1.6/json/.

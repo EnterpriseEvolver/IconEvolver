@@ -35,7 +35,7 @@ FLOWS = {
     1: [("Build a shortlist on the desktop", [
         ("local", "Describe the product", "Purpose, intended goods and themes"),
         ("local", "Open English Wordnet", "Local lexicon and word combinations"),
-        ("ai", "Optional refinement", "Send brief and list after consent"),
+        ("ai", "Optional enrichment", "Share favorites after consent"),
         ("local", "Choose candidates", "Add your ideas and select 1 to 5")]),
         ("Check only selected names", [
         ("ai", "Preliminary assessment", "Text model + USPTO summaries"),

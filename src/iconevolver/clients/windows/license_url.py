@@ -1,5 +1,6 @@
 """Modal license reference entry. Network and model work run in the app executor."""
 
+from iconevolver.clients.windows.activity import Activity
 import tkinter as tk
 from tkinter import messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
@@ -13,6 +14,7 @@ class LicenseDialog:
         self.app = app
         self.closed = False
         window = self.window = tk.Toplevel(app.root)
+        self.activity = Activity(window)
         window.title("Test license with AI")
         window.transient(app.root)
         window.protocol("WM_DELETE_WINDOW", self.close)
@@ -84,12 +86,14 @@ class LicenseDialog:
                                        uri=identity, pasted=pasted, confirmed=True, context_valid=valid)
         for widget in (self.run, self.entry, self.text):
             widget.configure(state="disabled")
+        self.activity.set(True, "Verifying source…" if commons else "Waiting for AI…")
         self.status.configure(text="Verifying Commons file..." if commons else "Checking license terms...")
 
         def finish():
             if not task.done():
                 self.window.after(80, finish)
                 return
+            self.activity.set(False)
             for widget in (self.run, self.entry, self.text):
                 widget.configure(state="normal")
             try:

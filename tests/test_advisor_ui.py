@@ -85,6 +85,48 @@ def test_import_menu_opens_the_corresponding_picker(app, tmp_path, monkeypatch):
     folder_picker.assert_called_once()
 
 
+def test_journey_picker_startup_preference_and_routes(app, monkeypatch, tmp_path):
+    from iconevolver.clients.windows import journey_picker
+    monkeypatch.setattr(journey_picker, "profile_root", lambda: tmp_path)
+    app.root.deiconify()
+    app.root.update()
+    picker = app.choose_journey(startup=True)
+    picker.skip.set(True)
+    picker.off_trail.invoke()
+    assert app.choose_journey(startup=True) is None
+    app.help_menu.invoke(0)
+    app.root.update()
+    dialog = app.root.grab_current()
+    assert dialog.title().endswith("Choose a journey")
+    dialog.event_generate("<Escape>")
+    app.root.update()
+    picker = app.choose_journey()
+    assert picker.skip.get()
+    picker.skip.set(False)
+    picker.buttons[0].invoke()
+    shortlist = app.brand_shortlist
+    assert shortlist and not journey_picker.skip_on_startup()
+    shortlist._toggle_favorite("missing")
+    assert "Check Favorite" in shortlist.favorite_hint.get()
+    shortlist.window.destroy()
+    app.query.set("forest")
+    app.choose_journey(startup=True).buttons[1].invoke()
+    assert app.query.get() == "forest" and app.query_entry.selection_present()
+    app.service.search.assert_not_called()
+    creator = MagicMock()
+    monkeypatch.setattr(app, "open_creator", creator)
+    app.choose_journey().buttons[2].invoke()
+    creator.assert_called_once_with()
+    for index, method in enumerate(("import_image", "open_library", "choose_saved")):
+        action = MagicMock()
+        monkeypatch.setattr(app, method, action)
+        app.choose_journey().buttons[3].invoke()
+        app.root.update()
+        panel = app.root.grab_current().winfo_children()[0]
+        panel.winfo_children()[index + 1].invoke()
+        action.assert_called_once_with()
+
+
 def test_help_menu_opens_each_local_pdf_and_reports_errors(app, monkeypatch):
     from iconevolver.clients.windows import app as advisor
     from iconevolver.journeys import HELP_JOURNEYS, journey_pdf
@@ -92,16 +134,16 @@ def test_help_menu_opens_each_local_pdf_and_reports_errors(app, monkeypatch):
     opened = MagicMock()
     monkeypatch.setattr(advisor.os, "startfile", opened, raising=False)
     assert app.help_button.cget("text") == "Help I Want To…"
-    assert app.help_menu.index("end") == len(HELP_JOURNEYS) + 1
-    for index, (label, filename) in enumerate(HELP_JOURNEYS):
+    assert app.help_menu.index("end") == len(HELP_JOURNEYS) + 3
+    for index, (label, filename) in enumerate(HELP_JOURNEYS, start=2):
         assert app.help_menu.entrycget(index, "label") == label
         app.help_menu.invoke(index)
         opened.assert_called_with(str(journey_pdf(filename)))
     assert opened.call_count == len(HELP_JOURNEYS)
     browse = MagicMock(return_value=True)
     monkeypatch.setattr(advisor.webbrowser, "open", browse)
-    assert app.help_menu.entrycget(len(HELP_JOURNEYS) + 1, "label") == "About IconEvolver"
-    app.help_menu.invoke(len(HELP_JOURNEYS) + 1)
+    assert app.help_menu.entrycget(len(HELP_JOURNEYS) + 3, "label") == "About IconEvolver"
+    app.help_menu.invoke(len(HELP_JOURNEYS) + 3)
     about = next(child for child in app.root.winfo_children()
                  if isinstance(child, advisor.tk.Toplevel) and child.title() == "About IconEvolver")
     panel = about.winfo_children()[0]
@@ -117,16 +159,26 @@ def test_help_menu_opens_each_local_pdf_and_reports_errors(app, monkeypatch):
         button.invoke()
     assert [call.args[0] for call in browse.call_args_list] == [
         "https://github.com/EnterpriseEvolver/IconEvolver", "https://apps.microsoft.com/detail/9n9jpv8gt3p3"]
+    opened.reset_mock()
+    next(button for button in panel.winfo_children()
+         if isinstance(button, advisor.ttk.Button) and button.cget("text") == "Third-party licenses").invoke()
+    opened.assert_called_once_with(str(advisor.resource_root().parent / "packaging" / "third_party"))
+    opened.reset_mock()
+    with monkeypatch.context() as frozen:
+        frozen.setattr(advisor.sys, "frozen", True, raising=False)
+        frozen.setattr(advisor.sys, "executable", str(advisor.Path("C:/synthetic-release/IconEvolver.exe")))
+        app.open_third_party_licenses()
+        opened.assert_called_once_with(str(advisor.Path("C:/synthetic-release/THIRD_PARTY_NOTICES")))
     about.destroy()
     app.busy = True
     app._busy_controls(True)
     assert app.help_button.instate(["!disabled"])
     opened.side_effect = OSError
-    app.help_menu.invoke(0)
+    app.help_menu.invoke(2)
     assert "Could not open the help PDF" in app.status.get()
     opened.reset_mock()
     monkeypatch.setattr(advisor, "journey_pdf", MagicMock(side_effect=FileNotFoundError))
-    app.help_menu.invoke(0)
+    app.help_menu.invoke(2)
     assert "Help guide unavailable" in app.status.get()
     opened.assert_not_called()
 
@@ -193,6 +245,194 @@ def test_trademark_name_research_gate(app, monkeypatch):
     finally:
         research.window.destroy()
         dialog.window.destroy()
+
+
+@pytest.mark.parametrize("with_favorite", [False, True])
+def test_favorite_preference_draft_requires_review_and_separate_enrichment(app, monkeypatch, with_favorite):
+    import json
+    from types import SimpleNamespace
+    from iconevolver.clients.windows import naming_shortlist_window as naming
+    from iconevolver.domain.intent import ReasoningConfig
+    from iconevolver.providers import reasoning
+    from iconevolver.services.naming_shortlist import Suggestion
+
+    app.reasoning_config = ReasoningConfig("google", "synthetic")
+    monkeypatch.setattr(app.intent_service.credentials, "get", lambda provider: "synthetic-key")
+    chat = MagicMock()
+    chat.invoke.return_value = SimpleNamespace(content="Pair achievement with a reward.")
+    monkeypatch.setattr(reasoning, "create_chat", MagicMock(return_value=chat))
+    consent = MagicMock(return_value=False)
+    monkeypatch.setattr(naming.messagebox, "askyesno", consent)
+    shortlist = app.open_brand_shortlist()
+    button = shortlist.preferences_button
+    button.invoke()
+    consent.assert_not_called()
+    assert "step 1" in shortlist.favorite_hint.get()
+    shortlist.description.insert(0, "Earn screen time by completing assignments")
+    if with_favorite:
+        shortlist.feedback.insert(0, "Short words")
+        shortlist._add([Suggestion("MeritPass", "manual"), Suggestion("OtherName", "manual")])
+        favorite, other = shortlist.tree.get_children()
+        shortlist.tree.selection_set(other)
+        shortlist._toggle_favorite(favorite)
+    button.invoke()
+    chat.invoke.assert_not_called()
+    consent.return_value = True
+    button.invoke()
+    finish(app, lambda: button.instate(["!disabled"]))
+    payload = json.loads(chat.invoke.call_args.args[0][1].content)
+    assert payload["favorites"] == (["MeritPass"] if with_favorite else [])
+    assert "OtherName" not in str(payload)
+    assert payload["description"] == shortlist.description.get()
+    assert shortlist.feedback.get() == ("Short words" if with_favorite else "")
+    dialog = shortlist.window.grab_current()
+    panel, = dialog.winfo_children()
+    editor = next(child for widget in panel.winfo_children() for child in widget.winfo_children()
+                  if isinstance(child, naming.ScrolledText))
+    assert "achievement" in editor.get("1.0", "end")
+    editor.insert("end", " Keep it playful.")
+    next(w for w in panel.winfo_children() if isinstance(w, naming.ttk.Button)
+         and w.cget("text") == "Use these preferences").invoke()
+    assert shortlist.feedback.get().endswith("Keep it playful.")
+    assert chat.invoke.call_count == 1
+    assert shortlist._names() == (("MeritPass", "OtherName") if with_favorite else ())
+    chat.invoke.return_value = SimpleNamespace(content="x" * 301)
+    button.invoke()
+    finish(app, lambda: button.instate(["!disabled"]))
+    assert shortlist.feedback.get().endswith("Keep it playful.")
+    assert "300" in shortlist.status.get()
+    shortlist.window.destroy()
+
+
+def test_guided_round_reviews_then_repeats_and_limits_research(app, monkeypatch):
+    import json
+    from types import SimpleNamespace
+    from iconevolver.clients.windows import naming_shortlist_window as naming
+    from iconevolver.domain.intent import ReasoningConfig
+    from iconevolver.providers import reasoning
+    from iconevolver.services.naming_shortlist import Suggestion, MAX_BATCH
+
+    app.reasoning_config = ReasoningConfig("google", "synthetic")
+    monkeypatch.setattr(app.intent_service.credentials, "get", lambda provider: "synthetic-key")
+    chat = MagicMock()
+    ready = threading.Event()
+    responses = iter([
+        SimpleNamespace(content="Pair achievement with a reward."),
+        SimpleNamespace(content=json.dumps([{"name": "MeritPlay", "basis": "Earn a reward"}])),
+        SimpleNamespace(content="Explore shorter names."),
+    ])
+
+    def respond(messages):
+        assert ready.wait(4)
+        return next(responses)
+
+    chat.invoke.side_effect = respond
+    monkeypatch.setattr(reasoning, "create_chat", MagicMock(return_value=chat))
+    confirm = MagicMock(return_value=False)
+    monkeypatch.setattr(naming.messagebox, "askyesno", confirm)
+    dialog = app.open_brand_shortlist()
+    dialog.window.transient("")
+    dialog.window.deiconify()
+    dialog.window.update()
+    assert dialog.step == 1 and not dialog.tree.winfo_ismapped()
+    dialog.description.insert(0, "Complete assignments to unlock games")
+    dialog.round_button.invoke()
+    chat.invoke.assert_not_called()
+    confirm.return_value = True
+    dialog.round_button.invoke()
+    assert dialog.activity.bar.winfo_manager() == "place"
+    ready.set()
+    finish(app, lambda: dialog.window.grab_current() is not None)
+    review = dialog.window.grab_current()
+    assert chat.invoke.call_count == 1
+    assert dialog.activity.title is None
+    panel, = review.winfo_children()
+    editor = next(child for widget in panel.winfo_children() for child in widget.winfo_children()
+                  if isinstance(child, naming.ScrolledText))
+    editor.insert("end", " Use playful language.")
+    next(w for w in panel.winfo_children() if isinstance(w, naming.ttk.Button)
+         and w.cget("text") == "Generate names").invoke()
+    finish(app, lambda: not dialog.working)
+    assert dialog.step == 2 and dialog._names() == ("MeritPlay",)
+    assert dialog.activity.title is None and confirm.call_count == 2
+    assert "playful" in chat.invoke.call_args.args[0][1].content
+    first, = dialog.tree.get_children()
+    dialog._toggle_favorite(first)
+    dialog.manual.insert(0, "EarnedIt")
+    dialog.add_button.invoke()
+    dialog.repeat_button.invoke()
+    finish(app, lambda: dialog.window.grab_current() is not None)
+    assert json.loads(chat.invoke.call_args.args[0][1].content)["favorites"] == ["MeritPlay"]
+    dialog.window.grab_current().destroy()
+    app.root.update()
+    assert chat.invoke.call_count == 3
+    dialog._add([Suggestion(f"Other{i}", "test") for i in range(MAX_BATCH)])
+    dialog.next_button.invoke()
+    assert dialog.step == 3 and dialog.tree.selection() == (first,)
+    for iid in dialog.tree.get_children()[1:]:
+        dialog._toggle_favorite(iid)
+    assert len(dialog.tree.selection()) == MAX_BATCH
+    assert dialog.favorites == {first}
+    dialog._go(2)
+    assert dialog.tree.set(first, "favorite") == "☑"
+    dialog.mode_button.invoke()
+    assert dialog.step == 0 and dialog.description.winfo_manager()
+    assert dialog._names()[:2] == ("MeritPlay", "EarnedIt")
+    dialog.window.destroy()
+
+
+def test_ai_naming_completion_and_failures_are_visible(app, monkeypatch):
+    import json
+    from types import SimpleNamespace
+    from iconevolver.clients.windows import naming_shortlist_window as naming
+    from iconevolver.domain.intent import ReasoningConfig
+    from iconevolver.providers import reasoning
+    from iconevolver.services.naming_shortlist import MAX_SHORTLIST, Suggestion
+
+    app.reasoning_config = ReasoningConfig("google", "synthetic")
+    monkeypatch.setattr(app.intent_service.credentials, "get", lambda provider: "synthetic-key")
+    chat = MagicMock()
+    chat.invoke.return_value = SimpleNamespace(content=json.dumps([
+        {"name": "MeritPlay", "basis": "Entertainment earned by completing assignments."}]))
+    factory = MagicMock(return_value=chat)
+    monkeypatch.setattr(reasoning, "create_chat", factory)
+    monkeypatch.setattr(naming.messagebox, "askyesno", lambda *args, **kwargs: True)
+    shortlist = app.open_brand_shortlist()
+    shortlist.description.insert(0, "Lock screen time until Google Classroom assignments are completed.")
+    shortlist._add([Suggestion("Lock", "Local idea")])
+    see = MagicMock(wraps=shortlist.tree.see)
+    monkeypatch.setattr(shortlist.tree, "see", see)
+    shortlist.refine_button.invoke()
+    finish(app, lambda: shortlist.refine_button.instate(["!disabled"]))
+    assert "google (synthetic) completed. Added 1" in shortlist.status.get()
+    iid = shortlist.tree.get_children()[-1]
+    assert shortlist.suggestions[iid].name == "MeritPlay"
+    assert shortlist.suggestions[iid].origin == "AI refinement"
+    see.assert_called_with(iid)
+    assert not shortlist.results
+    payload = json.loads(chat.invoke.call_args.args[0][1].content)
+    assert payload["existing_names"] == ["Lock"]
+    assert payload["favorites"] == []
+    assert "Classroom" in payload["description"]
+    shortlist._toggle_favorite(iid)
+    shortlist.refine_button.invoke()
+    finish(app, lambda: shortlist.refine_button.instate(["!disabled"]))
+    assert json.loads(chat.invoke.call_args.args[0][1].content)["favorites"] == ["MeritPlay"]
+    assert shortlist._names() == ("Lock", "MeritPlay")
+    assert "completed, but added no new names" in shortlist.status.get()
+    chat.invoke.return_value = SimpleNamespace(content="invalid JSON")
+    shortlist.refine_button.invoke()
+    finish(app, lambda: shortlist.refine_button.instate(["!disabled"]))
+    assert "did not return a usable" in shortlist.status.get()
+    chat.invoke.side_effect = RuntimeError("synthetic-key sensitive provider error")
+    shortlist.refine_button.invoke()
+    finish(app, lambda: shortlist.refine_button.instate(["!disabled"]))
+    assert "failed" in shortlist.status.get() and "synthetic-key" not in shortlist.status.get()
+    shortlist._add([Suggestion(f"Name{i}", "test") for i in range(MAX_SHORTLIST)])
+    calls = factory.call_count
+    shortlist.refine_button.invoke()
+    assert "full" in shortlist.status.get() and factory.call_count == calls
+    shortlist.window.destroy()
 
 
 def test_local_visual_handoff_and_return(app, monkeypatch):
@@ -265,7 +505,90 @@ def test_custom_visual_from_advisor_can_be_cancelled_and_edited(app, monkeypatch
     advisor.window.destroy()
 
 
-def test_naming_shortlist_checks_only_selected_names(app, monkeypatch):
+def test_sort_and_favorite_preserve_research_selection(app):
+    from iconevolver.services.naming_shortlist import Suggestion
+    dialog = app.open_brand_shortlist()
+    try:
+        dialog.window.transient("")
+        dialog.window.deiconify()
+        dialog._add([Suggestion(name, "test") for name in ("Zulu", "alpha", "Beta")])
+        tree = dialog.tree
+        dialog.window.update()
+        a, b, c = tree.get_children()
+        tree.selection_set((b, c))
+        x, y, width, height = tree.bbox(a, "favorite")
+        for event in ("<Button-1>", "<ButtonRelease-1>"):
+            tree.event_generate(event, x=x + width // 2, y=y + height // 2)
+        assert dialog.favorites == {a}
+        assert set(tree.selection()) == {b, c}
+        dialog._sort_by("name")
+        assert tree.get_children() == (b, c, a)
+        dialog._sort_by("name")
+        assert tree.get_children() == (a, c, b)
+        tree.set(a, "matches", 10)
+        tree.set(b, "matches", 2)
+        dialog._sort_by("matches")
+        assert tree.get_children() == (b, a, c)
+        dialog._sort_by("matches")
+        assert tree.get_children() == (a, b, c)
+        dialog._sort_by("favorite")
+        dialog._add([Suggestion("Fresh", "added later")])
+        dialog._rank()
+        assert tree.get_children()[0] == a
+        assert set(tree.selection()) == {b, c}
+        tree.selection_set(a)
+        dialog.remove_selected()
+        assert not dialog.favorites
+    finally:
+        dialog.window.destroy()
+
+
+def test_full_shortlist_checks_visible_favorites_and_previews_exact_batch(app, monkeypatch):
+    from iconevolver.clients.windows import naming_shortlist_window as naming
+    from iconevolver.domain.intent import ReasoningConfig
+    from iconevolver.services.naming_shortlist import MAX_BATCH, Suggestion
+
+    app.reasoning_config = ReasoningConfig("google", "synthetic")
+    monkeypatch.setattr(app.intent_service.credentials, "get", lambda provider: "synthetic-key")
+    confirm = MagicMock(return_value=False)
+    monkeypatch.setattr(naming.messagebox, "askyesno", confirm)
+    dialog = app.open_brand_shortlist()
+    try:
+        dialog.description.insert(0, "Earn entertainment by finishing schoolwork")
+        dialog._add([Suggestion(name, "test") for name in ("MeritPass", "ClearPlay", "TaskMint", "ScholarLeap")])
+        dialog.mode_button.invoke()
+        first, other, third, fourth = dialog.tree.get_children()
+        for iid in (first, third, fourth):
+            dialog._toggle_favorite(iid)
+        assert not dialog.tree.selection()
+        assert "favorites (3)" in dialog.check_button.cget("text").lower()
+        dialog.check_button.invoke()
+        prompt = confirm.call_args.args[1]
+        assert all(name in prompt for name in ("MeritPass", "TaskMint", "ScholarLeap"))
+        assert "ClearPlay" not in prompt and not dialog.results
+        dialog.tree.selection_set(other)
+        dialog.check_button.invoke()
+        assert confirm.call_args.args[1] == prompt
+        dialog._add([Suggestion(f"Extra{i}", "test") for i in range(MAX_BATCH)])
+        for iid in dialog.tree.get_children()[4:]:
+            dialog._toggle_favorite(iid)
+        dialog.check_button.invoke()
+        assert dialog.step == 3 and not dialog.tree.selection()
+        assert confirm.call_count == 2
+        dialog._toggle_favorite(other)
+        dialog.check_button.invoke()
+        assert "ClearPlay" in confirm.call_args.args[1] and "MeritPass" not in confirm.call_args.args[1]
+        dialog._go(0)
+        for iid in tuple(dialog.favorites):
+            dialog._toggle_favorite(iid)
+        dialog.tree.selection_set(first)
+        dialog.check_button.invoke()
+        assert "MeritPass" in confirm.call_args.args[1] and "ClearPlay" not in confirm.call_args.args[1]
+    finally:
+        dialog.window.destroy()
+
+
+def test_naming_shortlist_checks_only_selected_names(app, monkeypatch, tmp_path):
     from iconevolver.clients.windows import naming_shortlist_window, trademark_window
     from iconevolver.domain.intent import ReasoningConfig
     from iconevolver.providers import reasoning
@@ -277,17 +600,22 @@ def test_naming_shortlist_checks_only_selected_names(app, monkeypatch):
     monkeypatch.setattr(app.intent_service.credentials, "get", lambda provider: "synthetic-key")
     monkeypatch.setattr(reasoning, "create_chat", MagicMock())
     monkeypatch.setattr(naming_shortlist_window.messagebox, "askyesno", lambda *args, **kwargs: True)
+    monkeypatch.setattr(naming_shortlist_window, "project_folder", lambda: tmp_path)
     local = MagicMock(return_value=[Suggestion("Watchpost", "related to vigilance"), Suggestion("Shield", "related concept")])
     monkeypatch.setattr(naming_shortlist_window, "suggest_names", local)
     def check(candidate, chat):
         status = "Matches found" if candidate.name == "ManualName" else "No results in query"
         return CandidateResearch(candidate, Screening("suggestive", "Suggestive [1]"),
-                                 (Observation("GitHub", candidate.name, status, "Synthetic evidence", "https://github.com/", "2026-12-22"),))
+                                 (Observation("GitHub", candidate.name, status, "Synthetic evidence",
+                                              "https://github.com/search?q=" + candidate.name + "&type=repositories",
+                                              "2026-12-22T10:15:00+00:00"),))
     checked = MagicMock(side_effect=check)
     monkeypatch.setattr(naming_shortlist_window, "check_candidate", checked)
     dialog = trademark_window.TrademarkDialog(app)
     shortlist = dialog.open_naming_shortlist()
     try:
+        shortlist.window.transient("")
+        shortlist.window.deiconify()
         shortlist.description.insert(0, "Threat modeling software")
         shortlist.generate_button.invoke()
         finish(app, lambda: shortlist.generate_button.instate(["!disabled"]))
@@ -297,16 +625,48 @@ def test_naming_shortlist_checks_only_selected_names(app, monkeypatch):
         shortlist.manual.insert(0, "ManualName")
         shortlist.add_button.invoke()
         manual = shortlist.tree.get_children()[-1]
-        shortlist.tree.selection_set((first, manual))
+        shortlist._toggle_favorite(second)
+        shortlist.next_button.invoke()
+        assert shortlist.step == 3 and shortlist.tree.selection() == (second,)
+        shortlist._toggle_favorite(second)
+        shortlist._toggle_favorite(first)
+        shortlist._toggle_favorite(manual)
+        assert set(shortlist.tree.selection()) == {first, manual}
+        assert shortlist.favorites == {second}
         shortlist.check_button.invoke()
         finish(app, lambda: shortlist.check_button.instate(["!disabled"]))
         assert [call.args[0].name for call in checked.call_args_list] == ["Watchpost", "ManualName"]
+        saved, = tmp_path.glob("*.json")
+        assert len(naming_shortlist_window.load_project(saved).rows) == 3
         assert shortlist.tree.item(first, "tags") == ("pass",)
         assert shortlist.tree.item(first, "values")[0] == "1"
         assert shortlist.tree.item(second, "values")[3] == "Unchecked"
+        shortlist.window.update()
+        assert shortlist.tree.item(manual, "tags") == ("pass",)
+        assert set(shortlist.match_labels) == {manual}
+        count = shortlist.match_labels[manual]
+        assert count.cget("text") == "1" and count.cget("foreground") == "#b91c1c"
+        assert count.cget("background") == "#dbeafe"
         shortlist.tree.selection_set(first)
         shortlist.show_details()
+        assert count.cget("background") == "white"
         assert "No results in query" in shortlist.details.get("1.0", "end")
+        count.event_generate("<Button-1>", x=5, y=10)
+        count.event_generate("<ButtonRelease-1>", x=5, y=10)
+        shortlist.window.update()
+        assert shortlist.tree.selection() == (manual,)
+        assert shortlist.details.tag_ranges("match")
+        for i in range(30):
+            shortlist.manual.insert(0, f"Other{i}")
+            shortlist.add_button.invoke()
+        shortlist.tree.yview_moveto(1)
+        shortlist.window.update()
+        assert not shortlist.match_labels
+        shortlist.tree.see(manual)
+        shortlist.window.update()
+        assert shortlist.match_labels[manual].winfo_ismapped()
+        shortlist.remove_selected()
+        assert not shortlist.match_labels
     finally:
         shortlist.window.destroy()
         dialog.window.destroy()
@@ -1085,3 +1445,100 @@ def test_verify_does_not_accept_terms_or_bypass_provider(app, record):
     assert app.verify_license.instate(["disabled"])
     app.verify_source()
     app.service.verifier.verify.assert_called_once_with(row.asset)
+
+
+def test_open_naming_project_offline_and_decline_recheck(app, monkeypatch, tmp_path):
+    from test_naming_projects import example_project
+    from iconevolver.clients.windows import naming_shortlist_window as naming
+    from iconevolver.domain.intent import ReasoningConfig
+    from iconevolver.providers import reasoning
+    from iconevolver.services.name_research import Screening
+    from iconevolver.services.naming_shortlist import CandidateResearch
+
+    path = tmp_path / "test.json"
+    project = example_project()
+    naming.save_project(path, project)
+    previous = path.read_bytes()
+    monkeypatch.setattr(naming.filedialog, "askopenfilename", lambda **kw: str(path))
+    monkeypatch.setattr(naming, "project_folder", lambda: tmp_path)
+    monkeypatch.setattr(naming.messagebox, "showwarning", MagicMock(side_effect=AssertionError))
+    confirm = MagicMock(return_value=False)
+    monkeypatch.setattr(naming.messagebox, "askyesno", confirm)
+    chat = MagicMock()
+    monkeypatch.setattr(reasoning, "create_chat", chat)
+    check = MagicMock()
+    monkeypatch.setattr(naming, "check_candidate", check)
+    key = MagicMock(return_value="synthetic-key")
+    app.reasoning_config = ReasoningConfig("google", "synthetic")
+    monkeypatch.setattr(app.intent_service.credentials, "get", key)
+    window = app.open_brand_shortlist()
+    try:
+        window.open_button.invoke()
+        window.window.update()
+        first, other = window.suggestions
+        assert window._project() == project
+        assert window.favorites == {first}
+        assert window.step == 3 and window.tree.selection() == (first,)
+        assert "Prior" in window.tree.set(first, "checked")
+        assert "failed" in window.tree.set(first, "status")
+        assert window.tree.set(first, "matches") == "0"
+        assert window.tree.set(first, "unknown") == "1"
+        details = window.details.get("1.0", "end")
+        assert "Last checked" in details and "Earlier check" in details and "Synthetic result" in details
+        assert "Recheck" in window.check_button.cget("text")
+        assert path.read_bytes() == previous
+        key.assert_not_called()
+        chat.assert_not_called()
+        check.assert_not_called()
+        window.check_button.invoke()
+        assert "BlueGate (recheck)" in confirm.call_args.args[1]
+        assert "Free idea" not in confirm.call_args.args[1] and "Charges" in confirm.call_args.args[1]
+        chat.assert_not_called()
+        check.assert_not_called()
+        assert path.read_bytes() == previous
+        window._go(1)
+        window.description.insert("end", " with graphics")
+        assert "Previous description" in window.tree.set(first, "status")
+        window._go(3)
+        check.return_value = CandidateResearch(naming.Candidate("BlueGate", window.description.get()),
+                                               Screening("descriptive", "Synthetic review [1]"))
+        confirm.return_value = True
+        window.check_button.invoke()
+        finish(app, lambda: not window.working)
+        assert check.call_count == 1
+        assert "Complete" in window.tree.set(first, "checked")
+        assert "Review" in window.tree.set(first, "status")
+        assert len(naming.load_project(path).rows[0].checks) == 4
+        assert window.results[first].candidate.goods.endswith("with graphics")
+        assert "Synthetic result" in window.details.get("1.0", "end")
+        assert "synthetic-key" not in path.read_text(encoding="utf8")
+        window._go(2)
+        window._toggle_favorite(other)
+        window.feedback.insert("end", "!")
+    finally:
+        window.window.destroy()
+    reopened = naming.load_project(path)
+    assert reopened.rows[1].favorite and reopened.preferences.endswith("!")
+
+
+def test_naming_session_stays_in_memory_until_saved(app, monkeypatch, tmp_path):
+    from iconevolver.clients.windows import naming_shortlist_window as naming
+    from iconevolver.services.naming_shortlist import Suggestion
+    path = tmp_path / "draft.json"
+    monkeypatch.setattr(naming, "project_folder", lambda: tmp_path)
+    monkeypatch.setattr(naming.filedialog, "asksaveasfilename", lambda **kw: str(path))
+    dialog = app.open_brand_shortlist()
+    try:
+        dialog._add([Suggestion("Private", "typed by hand")])
+        assert not path.exists() and dialog.project_path is None
+        dialog.save_button.invoke()
+        assert naming.load_project(path).rows[0].suggestion.name == "Private"
+        dialog._add([Suggestion("Other", "typed by hand")])
+        assert len(naming.load_project(path).rows) == 2
+        invalid = tmp_path / "broken.json"
+        invalid.write_text("{}", encoding="utf8")
+        with pytest.raises(ValueError):
+            dialog._load_project(invalid)
+        assert dialog.project_path == path and len(dialog.suggestions) == 2
+    finally:
+        dialog.window.destroy()

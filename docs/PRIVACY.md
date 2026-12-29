@@ -1,11 +1,11 @@
-# IconEvolver privacy notice — version 0.7.11
+# IconEvolver privacy notice — version 0.7.12
 
-The plain-text notice for the 0.7.11 portable release is
+The plain-text notice for the 0.7.12 portable release is
 [resources/privacy/PRIVACY.txt](../resources/privacy/PRIVACY.txt).
 The prose below describes the desktop and hosted data flows, including the new
 optional trademark name research workflow.
 
-Updated for version 0.7.11. Publisher display name:
+Updated for version 0.7.12. Publisher display name:
 EnterpriseEvolver.ai.
 
 ## Local images and settings
@@ -41,15 +41,13 @@ goods or services and public USPTO guidance to your chosen BYOK text AI provider
 If the preliminary assessment permits further research, name variants are sent to
 GitHub, SourceForge, domain registries and Google Public DNS. These services receive
 ordinary connection information and handle requests under their own policies.
-Name research does not use the hosted Pinecone allowance or save a research record
-on disk. Avoid confidential proposed names unless you intend these services to receive them.
+Name research does not use the hosted Pinecone allowance. Avoid confidential proposed names unless you intend these services to receive them.
 
 The naming shortlist uses a bundled Open English WordNet database for local
-suggestions. Its description, themes, preferences and candidate names stay in
-memory during the session. Optional AI refinement sends those fields and the
-existing shortlist to your selected text AI provider after confirmation. Selected
+suggestions. New shortlists stay in memory unless you opt in. Save project, accepting local autosave or opening a saved project enables automatic updates to a readable JSON file. It contains the brief, themes, preferences, ideas, favorites, assessment history, public evidence, links and dates. The default folder is naming-projects in the local app profile. Choose a private folder and delete the file there to remove it. Opening a project works offline. A recheck requires confirmation and may incur charges. Suggest preferences with AI sends your description, themes, current preferences and checked favorites to your chosen text provider after confirmation. You can edit or discard the draft. Each AI request may incur charges. In guided mode you can approve up to two requests together for one round. The first drafts preferences. Choosing Generate names sends the reviewed draft and shortlist for the second request. Each new round and research batch asks again. Optional AI enrichment sends those fields and the
+existing shortlist and favorite choices to your selected text AI provider after confirmation. Selected
 candidate checks follow the name-research data flow above, after separate consent.
-AI refinement and candidate assessments may incur provider charges.
+AI enrichment and candidate assessments may incur provider charges.
 
 Visual suggestions run locally. The picker fills the image field with editable keywords and an optional style. A catalog search sends the reviewed search terms. The picker never appends your product brief or proposed name.
 

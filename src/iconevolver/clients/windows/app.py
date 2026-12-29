@@ -6,10 +6,13 @@ from datetime import datetime, timezone
 from io import BytesIO
 import json
 import os
+import sys
+from pathlib import Path
 
 from iconevolver.compatibility import environment
 import queue
 from uuid import UUID
+from iconevolver.clients.windows.activity import Activity
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from iconevolver.resources import resource_root
@@ -166,6 +169,8 @@ class AdvisorApp:
         ttk.Label(top, text=DISPLAY_NAME, font=("Segoe UI", 23, "bold")).pack(side="left")
         self.help_button = ttk.Menubutton(top, text="Help I Want To…")
         self.help_menu = tk.Menu(self.help_button, tearoff=False)
+        self.help_menu.add_command(label="Choose a journey…", command=self.choose_journey)
+        self.help_menu.add_separator()
         for label, filename in HELP_JOURNEYS:
             self.help_menu.add_command(label=label, command=lambda name=filename: self.open_help_journey(name))
         self.help_menu.add_separator()
@@ -184,7 +189,8 @@ class AdvisorApp:
         self.query_entry.pack(side="left", fill="x", expand=True)
         self.query_entry.bind("<Return>", lambda _: self.search())
         self.brand_shortlist = None
-        self.brand_button = ttk.Button(description, text="Name my app & find a logo…", command=self.open_brand_shortlist)
+        self.brand_button = ttk.Button(description, text="Name my app & find a logo…", style="Accent.TButton",
+                                       command=self.open_brand_shortlist)
         self.brand_button.pack(side="right", padx=(8, 0))
 
         paths = ttk.Frame(root, padding=(20, 0, 20, 10))
@@ -280,6 +286,7 @@ class AdvisorApp:
             self.error_link.bind(event, self.show_error_details)
         self.status.trace_add("write", self._clear_error)
         self.status_label = ttk.Label(feedback, textvariable=self.status, wraplength=740, padding=(0, 5))
+        self.activity = Activity(self.root)
         self.status_label.pack(side="left", fill="x", expand=True)
         split = ttk.Panedwindow(root, orient="horizontal", style="Advisor.TPanedwindow")
         split.pack(fill="both", expand=True, padx=20, pady=(0, 10))
@@ -495,6 +502,15 @@ class AdvisorApp:
             from iconevolver.clients.windows.license_url import LicenseDialog
             self.license_dialog = LicenseDialog(self)
 
+    def choose_journey(self, *, startup=False):
+        from iconevolver.clients.windows.journey_picker import JourneyPicker, skip_on_startup
+        if self.closed or (startup and skip_on_startup()):
+            return
+        if self.busy or self.editing_active:
+            self.status.set("Finish your current task before choosing a journey.")
+            return
+        return JourneyPicker(self)
+
     def open_brand_shortlist(self):
         if self.busy or self.editing_active:
             return
@@ -651,6 +667,7 @@ class AdvisorApp:
             return show_settings(self)
 
     def _busy_controls(self, busy):
+        self.activity.set(busy)
         self.restore_button.configure(state="disabled" if busy or self.editing_active or not self.original_description else "normal")
         for button in (*self.more_buttons, self.license_url_button, self.library_button, self.import_menu_button,
                        self.import_button, self.browser_button, self.retry_button, self.search_button, self.brand_button,
@@ -691,6 +708,7 @@ class AdvisorApp:
         self.preview_busy = False
         self._busy_controls(True)
         self.result_message.set("Finding search keywords...")
+        self.activity.set(True, "Waiting for AI search…")
         self.status.set(f"Interpreting with {config.provider} / {config.model}...")
         def work():
             try:
@@ -1468,6 +1486,7 @@ class AdvisorApp:
             "https://github.com/EnterpriseEvolver/IconEvolver")).pack(side="left", padx=(0, 10))
         ttk.Button(links, text="Microsoft Store ↗", style="Accent.TButton", command=lambda: webbrowser.open(
             "https://apps.microsoft.com/detail/9n9jpv8gt3p3")).pack(side="left")
+        ttk.Button(panel, text="Third-party licenses", command=self.open_third_party_licenses).pack(anchor="w", pady=(0, 12))
 
         ttk.Separator(panel).pack(fill="x")
         ttk.Label(panel, text="Trademark notice", font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(15, 6))
@@ -1481,6 +1500,16 @@ class AdvisorApp:
         window.geometry(f"+{max(0, x)}+{max(0, y)}")
         close.focus_set()
         return window
+
+    def open_third_party_licenses(self):
+        if getattr(sys, "frozen", False):
+            path = Path(sys.executable).parent / "THIRD_PARTY_NOTICES"
+        else:
+            path = resource_root().parent / "packaging" / "third_party"
+        try:
+            os.startfile(str(path))
+        except OSError:
+            messagebox.showerror("Third-party licenses", "Could not open the license folder.", parent=self.root)
 
     def import_image(self):
         from iconevolver.clients.windows.internal_window import choose_image
@@ -1617,7 +1646,8 @@ class AdvisorApp:
 
 def main():
     root = tk.Tk()
-    AdvisorApp(root)
+    app = AdvisorApp(root)
+    root.after_idle(lambda: app.choose_journey(startup=True))
     root.mainloop()
 
 

@@ -1,4 +1,5 @@
 import json
+import pytest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -26,6 +27,19 @@ def test_refinement_removes_repeated_and_cliched_names():
     assert [item.name for item in results] == ["Watchpost"]
     assert results[0].origin == "AI refinement"
     chat.invoke.assert_called_once()
+
+
+def test_naming_json_wrappers_and_truncated_responses():
+    chat = Mock()
+    entry = {"name": "MeritPlay", "basis": "Play earned through effort"}
+    chat.invoke.return_value = SimpleNamespace(content="\ufeff" + json.dumps({"suggestions": [entry]}))
+    assert [item.name for item in refine_names("Earn screen time", "", [], "", chat)] == ["MeritPlay"]
+    for invalid in ('[{"name":"MeritPlay","basis":"Earned', '{"suggestions":[],"extra":true}',
+                    json.dumps([entry] * 13), json.dumps([dict(entry, extra="unexpected")])):
+        chat.invoke.return_value = SimpleNamespace(content=invalid)
+        with pytest.raises(ValueError):
+            refine_names("Earn screen time", "", [], "", chat)
+    assert chat.invoke.call_count == 5
 
 
 def test_batch_reuses_screening_gate_and_ranks_evidence():

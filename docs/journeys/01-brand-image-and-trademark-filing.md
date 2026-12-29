@@ -1,93 +1,143 @@
 # Name an app, create a logo and prepare trademark filing materials
 
-Start with what your application does. Build a shortlist, research your favorites, then choose a visual idea and search for reusable images. The worked example uses a real CC0 frog photograph to create a mascot and prepare filing materials.
+LearnLoot  /  It’s a hoot. Follow the owl from a saved shortlist to a Windows icon. Then open the actual brand package and compare the icon with the drawing prepared for trademark review.
 
 ## Journey sequence
 
 1. Describe your product in one sentence
-2. Explore names locally and refine the ones you like
-3. Optional: check only the candidates you select
-4. Turn a theme into a picture people will remember
-5. Find a source in IconEvolver
-6. Verify the exact original photograph
-7. Open Edit & export and describe the evolution
-8. Refine the face and spectacles
-9. Inspect the evolved mascot
-10. Save as Brand Asset
-11. Export and reserve the brand package
-12. Use Trademark Advisor before filing
+2. Build on your favorite names
+3. Select LearnLoot and read its saved results
+4. Why an owl for LearnLoot?
+5. Find the owl and inspect its source
+6. Look closely at the original
+7. Give the owl some attitude
+8. Try the first draft at icon size
+9. Choose the final owl for LearnLoot
+10. Inspect the icon at a smaller size
+11. Check the source terms for LearnLoot
+12. Save LearnLoot as a brand asset
+13. Spot the TM on the app icon
+14. Find the separate LearnLoot drawing
+15. Review the drawing before you file
+16. Use Trademark Advisor before filing
 
-LeapFrame is an illustrative name. No availability search was run for it here. The new steps describe the M13.1 source workflow. Screenshots show the earlier frog edit and export.
-Rob Mitchell's photograph is corroborated as CC0 1.0. The source terms permit adaptation and commercial use. Trademark conflicts, distinctiveness and protection for the resulting design need separate review.
-The example owner is Documentation example only. TM was left unchecked. No trademark application or Community listing was submitted.
+LearnLoot is a working name for a study app. The research screen shows two matches and two unresolved sources. Click the row to read the evidence without paying for another check.
+An owl suggests learning, and loot rhymes with hoot. Sunglasses and a gold bow tie give the studious bird a playful side.
+Use Save all for everyday files. Save as Brand Asset records the owner and blocks Community sharing of this artwork on this PC. This guide shows the local package the owner saved.
 
 ## 1. Describe your product in one sentence
 
-Click Name my app & find a logo beside Describe your image. You can also open Trademark Advisor > Build naming shortlist. Under What does the application do? describe the audience and task. Try this example: A Windows tool that helps developers find reusable images and turn them into app icons. Enter transformation, curiosity, leap under Naming themes. To compare your own idea, type LeapFrame in Add your own name and click Add.
+Choose Name my app & find a logo. In Describe, say who uses the app and what they gain. For example, students finish their assignments to unlock screen time for games and videos. Start an AI round, try free local ideas or type a name yourself.
 
-## 2. Explore names locally and refine the ones you like
+## 2. Build on your favorite names
 
-Click Suggest names (free, local). WordNet runs on your PC without an API key. Select a row to see why the word appeared. Remove ideas you dislike, then suggest again. For optional AI refinement, try short, friendly, easy to spell, avoid tech jargon. Refine with AI sends your description, themes, preferences and the current list to the chosen text provider after confirmation. Charges may apply.
+Review the draft and choose Generate names to add ideas. One confirmation covers up to two paid requests per round. Cancel at review to stop after the draft. Check Favorite, add your own names, then try another round. Choose Show all controls to run each AI step separately. A moving bar indicates work in progress.
 
-## 3. Optional: check only the candidates you select
+## 3. Select LearnLoot and read its saved results
 
-Ctrl-click or Shift-click one to five rows and choose Check selected names. Review the request count and provider before confirming. Each selected name gets a preliminary AI assessment. Favorable results trigger public project and domain lookups. Click one row for the rationale, sources and dates. Green Pass applies to the preliminary assessment only. Compare Matches and Unknown, then follow the federal search link to investigate similar marks for related goods.
+Use Open project to revisit a saved shortlist offline. Click the LearnLoot row to read the evidence for free. Recheck selected names runs a fresh check for up to five names after you confirm the cost warning. To explore artwork, select just LearnLoot and click Pick a visual treatment.
 
-## 4. Turn a theme into a picture people will remember
+The name passed the preliminary distinctiveness check. The two red matches still need investigation and two sources remain unresolved. This crop shows the grid and actions.
 
-Select LeapFrame alone and click Pick a visual treatment. Try Motion for a jumping frog, Transformation for an origami frog or Natural frame for a frog on a leaf. Choose a style or write your own idea. Click Use these keywords to fill Describe your image. Review the words, then click Find & modify. For more results, try common frog. Return to shortlist keeps your research so you can try another idea.
+![Select LearnLoot and read its saved results](screenshots/learnloot-research.jpg)
 
-Describe the app → LeapFrame (example) → Motion: jumping frog → Review and search
+## 4. Why an owl for LearnLoot?
 
-## 5. Find a source in IconEvolver
+Say LearnLoot aloud. Loot rhymes with hoot, so an owl ties the name to learning and gives it a playful sound. Select I have my own idea, type owl under Editable image search keywords, leave Any style selected and click Use these keywords.
 
-Select the intended use that describes your project. Brand identity requires separate review and disables editing. Inspect the original image and source terms. Pause if the policy requires review. The captured example used the URL lookup to verify a particular frog photograph for commercial use. The next pages show the evidence, optional paid editing and separate brand export from that session.
+You can replace all three suggestions with a keyword of your own. The app waits for you to start the search.
 
-Actual IconEvolver 0.7.4 capture, 21 December 2026. Exact Commons file returned one Policy eligible result; the optional AI review was declined.
+![Why an owl for LearnLoot?](screenshots/learnloot-visual.jpg)
 
-![Find a source in IconEvolver](screenshots/current-074-frog-eligible.jpg)
+## 5. Find the owl and inspect its source
 
-## 6. Verify the exact original photograph
+Check that owl appears in Describe your image. Set the license preference to No attribution required (CC0 only) and click Find & modify. Select the eligible photograph, then click Source evidence to see where it came from.
 
-Common frog (15833070000).jpg by Rob Mitchell, Commons page 64163635. IconEvolver's live evidence check corroborated CC0 1.0, revision 1006446852, and returned Policy eligible for commercial use. Source: https://commons.wikimedia.org/w/index.php?curid=64163635
+In this search, one of 20 results was eligible under Commercial / public software. Eleven needed review and eight were blocked. Results can change.
 
-Actual 2816 x 2112 source photograph retrieved and verified by the editing service on 21 December 2026.
+![Find the owl and inspect its source](screenshots/learnloot-search.jpg)
 
-![Verify the exact original photograph](screenshots/frog-cc0-original.jpg)
+## 6. Look closely at the original
 
-## 7. Open Edit & export and describe the evolution
+Look at the owl’s yellow eyes, mottled chest and the branch crossing its feet. Keep the bird and the perch recognizable. A head tilt and two accessories will give this photograph a human expression.
 
-Choose Google as the editing provider and use your own configured API key. Select gemini-nano-banana-3. Ask for a photorealistic upright frog with miniature orange bow tie, navy shorts and spectacles, still standing in the person's palm. Click Edit with Google (paid) when ready. The exact prompt is recorded in source/frog-photoreal-edit-evidence.json.
+Owl photograph from Wikimedia Commons, CC0 1.0. Source page 136072677, revision 1110034429.
 
-Actual IconEvolver editor with the initial saved live Google result reopened for review. The original source photograph and output are displayed side by side.
+![Look closely at the original](screenshots/learnloot-original.jpg)
 
-![Open Edit & export and describe the evolution](screenshots/frog-photoreal-initial-editor.jpg)
+## 7. Give the owl some attitude
 
-## 8. Refine the face and spectacles
+Choose Edit & export and select Google. Check your billing first. Edit with Google (paid) sends the verified original and your instructions to Google. Here is the exact prompt we used. “Give this owl dark sunglasses, a jaunty gold bow tie and a confident head tilt. Keep the real feathers and branch. Photorealistic square portrait.”
 
-The first photorealistic edit succeeded. Save to My Images and reopen the saved edit for further refinement. Ask Google for a closer, more frontal camera angle while retaining the frog and clothing, then darken only the existing spectacles. The requested and reported model for all three edits was gemini-nano-banana-3.
+Actual before and after in IconEvolver. Google reported gemini-nano-banana-3. Save to My Images keeps the result on this PC. Each new paid edit starts from the verified original.
 
-Actual IconEvolver before-and-after view reopened with the verified saved final result. The export preserves the CC0 source and its lineage through both revisions.
+![Give the owl some attitude](screenshots/learnloot-saved.jpg)
 
-![Refine the face and spectacles](screenshots/frog-photoreal-editor.jpg)
+## 8. Try the first draft at icon size
 
-## 9. Inspect the evolved mascot
+The dark lenses in the first draft merge with the night sky when the picture is small. The next step shows the owner’s revision, which sets the owl against a brighter background.
 
-Inspect the final photorealistic frog, with charcoal round glasses, a bright orange bow tie and navy shorts. The visual transformation retains the character of the real frog and its natural surroundings.
+First Google edit. Reopen a saved draft to compare versions without generating another image.
 
-Actual Google output from the final spectacles revision.
+![Try the first draft at icon size](screenshots/learnloot-edited.jpg)
 
-![Inspect the evolved mascot](screenshots/frog-photoreal-edited.jpg)
+## 9. Choose the final owl for LearnLoot
 
-## 10. Save as Brand Asset
+Compare the original on the left with the choice on the right. The lighter background sets off the sunglasses and gold bow tie. The new prompt asked for a friendlier owl that would stand out at small sizes. Click Save as Brand Asset beside Save all.
 
-Choose Save as Brand Asset and enter the proposed mark and actual owner. Click Check source terms. The service rechecks current evidence; this example returned Verified Wikimedia Commons CC0 1.0 (file revision 1006446852). The optional TM checkbox is a declaration for an adopted mark. For this example leave it unchecked.
+The owner revised the background and expression using the verified original. This result was already open in the editor. Saving it required no new paid edit.
 
-## 11. Export and reserve the brand package
+![Choose the final owl for LearnLoot](screenshots/learnloot-final-editor.jpg)
 
-Choose a new folder and save. The real example export contains original.jpg, edited.jpg, icon.ico, icon.png, TRADEMARKS.txt, ARTWORK_LICENSE.txt, source-evidence.json, provenance.json and SHA256SUMS.json. The FORUSPTO_TRADEMARK_FILING folder contains journey_demo_frog_01_dark_specs_logo.trademark-submission.jpg and two official guidance PDFs. IconEvolver confirmed brand reservation, which prevents Community export of this result.
+## 10. Inspect the icon at a smaller size
 
-## 12. Use Trademark Advisor before filing
+LearnLoot: It’s a hoot. Can you still make out the pointed ears, the dark lenses and the gold bow tie when you shrink the image? The brighter forest makes the edges of the owl easier to see.
+
+The final image comes directly from edited.jpg in the owner's existing Save all export. The image and source checksums matched the export manifest.
+
+![Inspect the icon at a smaller size](screenshots/learnloot-final.jpg)
+
+## 11. Check the source terms for LearnLoot
+
+Type LearnLoot as the brand name and enter the owner’s legal name. Click Check source terms. IconEvolver verified Wikimedia Commons CC0 1.0 for this photograph. If the check fails, review the source before proceeding.
+
+The guide shows the dialog before the owner entered their name. The owner selected the optional TM box when saving. “It’s a hoot” is the catchphrase. The name field contains only LearnLoot.
+
+![Check the source terms for LearnLoot](screenshots/learnloot-brand-terms.jpg)
+
+## 12. Save LearnLoot as a brand asset
+
+After the source check, choose whether to add the TM symbol. Click Choose folder and save and select the parent folder. Open the new folder in File Explorer. Select icon.png to preview the owl. Keep TRADEMARKS.txt and the source records with the artwork.
+
+The saved LearnLoot folder contains 12 files and one filing folder. The notice records the owner’s declaration. The app blocks Community sharing for this artwork on this PC.
+
+![Save LearnLoot as a brand asset](screenshots/learnloot-brand-package.jpg)
+
+## 13. Spot the TM on the app icon
+
+Look at the bottom right of the owl. Selecting the TM option added the badge to icon.png and icon.ico. Use the PNG for app artwork and the ICO for Windows shortcuts. The full-size edited photograph stays unchanged.
+
+LearnLoot / It’s a hoot. This is the 1024 x 1024 PNG from the saved brand package. Its pixels come directly from the export.
+
+![Spot the TM on the app icon](screenshots/learnloot-brand-icon.png)
+
+## 14. Find the separate LearnLoot drawing
+
+Open FORUSPTO_TRADEMARK_FILING and select learnloot_logo.trademark-submission.jpg. Compare the lower-right corner with the icon. The drawing omits the added TM badge. The folder also contains a readme, the pre-filing checklist and the registration toolkit.
+
+File Explorer shows the actual contents of the LearnLoot filing folder. Review the JPEG before using it. The local save did not submit an application.
+
+![Find the separate LearnLoot drawing](screenshots/learnloot-brand-filing.jpg)
+
+## 15. Review the drawing before you file
+
+Check the artwork against the design you intend to use. This drawing shows the owl alone. Neither LearnLoot nor the catchphrase appears in the artwork. If you want the words in the design, review that choice before proceeding.
+
+Exported JPEG, RGB, 944 x 944 pixels at 300 dpi. The app created this separate copy alongside the icon files.
+
+![Review the drawing before you file](screenshots/learnloot-brand-drawing.jpg)
+
+## 16. Use Trademark Advisor before filing
 
 Return to Trademark Advisor for filing guidance. Open the bundled pre-filing checklist or use the live USPTO link. Research similar names, sounds and designs for related goods using the official trademark search. A source license, green preliminary result or local brand reservation cannot establish trademark clearance. Filing is a separate action.
 
@@ -97,10 +147,9 @@ Actual IconEvolver 0.7.4 Trademark Advisor, 21 December 2026, with both the bund
 
 ## Sources and capture notes
 
-Source photograph: https://commons.wikimedia.org/w/index.php?curid=64163635
+Owl photograph on Wikimedia Commons: https://commons.wikimedia.org/w/index.php?curid=136072677
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
-Application edit evidence: source/frog-photoreal-edit-evidence.json.
-Actual local example package: build/journey-help-20261221/frog-candidates/01-dark-specs (documentation example).
+First edit: source/learnloot-owl-evidence.json. Final owl and verified brand files: source/learnloot-brand-evidence.json. Both edits use the same verified photograph.
 Official USPTO pre-filing checklist: https://www.uspto.gov/sites/default/files/documents/TM-Prefiling-Checklist-flyer.pdf
 Official application requirements: https://www.uspto.gov/trademarks/apply/base-application-requirements
 Local naming data: Open English Wordnet 2026, CC BY 4.0. https://en-word.net/downloads

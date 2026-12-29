@@ -3,6 +3,7 @@
 from io import BytesIO
 from pathlib import Path
 import tkinter as tk
+from iconevolver.clients.windows.activity import Activity
 from tkinter import filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
@@ -37,6 +38,7 @@ class InternalWindow:
         self.closed = False
         self.applied = None
         win = self.window = tk.Toplevel(app.root)
+        self.activity = Activity(win)
         win.title("IconEvolver  /  Import image")
         win.transient(parent.window if parent else app.root)
         win.protocol("WM_DELETE_WINDOW", self.close)
@@ -199,7 +201,8 @@ class InternalWindow:
         self.save_button.state(["!disabled" if ready and self.applied is not None else "disabled"])
         self.done.state(["disabled" if self.busy else "!disabled"])
 
-    def _run(self, task, success):
+    def _run(self, task, success, *, message='Working…'):
+        self.activity.set(True, message)
         self.busy = True
         self._controls()
         future = self.app.executor.submit(task)
@@ -211,6 +214,7 @@ class InternalWindow:
                 self.window.after(50, poll)
                 return
             self.busy = False
+            self.activity.set(False)
             try:
                 value = future.result()
             except (InternalError, LibraryError) as exc:
@@ -320,7 +324,8 @@ class InternalWindow:
             InternalWindow(self.app, editor, parent=self)
 
         self._run(lambda: self.editor.edit_with_ai(self.app.edit_service, prompt, config,
-                  upload_confirmed=consent, context_valid=lambda: not self.app.closed and not self.closed), received)
+                  upload_confirmed=consent, context_valid=lambda: not self.app.closed and not self.closed), received,
+                  message='Waiting for AI image edit…')
 
     def save(self):
         if self.busy or not self.applied or self.applied != self._inputs():

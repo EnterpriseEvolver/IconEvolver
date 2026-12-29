@@ -80,6 +80,15 @@ an unpublished name.
 
 ## Interactive naming shortlist (M13)
 
+**Save project** enables local autosave for the brief, themes, preferences, ideas, favorites and evidence. You can also opt in at the first approved check. Choosing No keeps the shortlist in memory. The default location is the app profile's `naming-projects` folder. **Open project** restores a file offline and resumes autosave. Use **Save as** to keep a separate copy. Deleting a researched name also removes its saved history from the active project.
+
+**Last checked** shows the local date and outcome. Complete describes the checks performed, including a review that stops before public lookups. Partial means some evidence remains unresolved. Failed means the assessment was unavailable. Click one row to inspect timestamps, the original brief and previous attempts. When a refresh fails, previous evidence remains labeled and unranked. Changing the description marks earlier evidence and excludes it from the current ranking. Recheck only the names you decide to pay for. Confirm the exact batch, provider and model before a new request.
+
+Guided mode starts with **Describe**. Enter what your app does. Choose **Start an AI round** to authorize up to two requests. Edit the draft, then choose **Generate names** to send the reviewed preferences and shortlist to the same model. Cancel the draft to end the round after the first request. You can also start with local suggestions or manual entry.
+
+In **Shortlist**, check favorites and add ideas of your own. Repeat a round when you want more options. In **Research**, use the Check boxes to choose up to five names independently of favorites. Confirm the batch once. Follow progress in the title and status area as each name is assessed. Click a result to inspect evidence, or go back to your shortlist. **Show all controls** restores the single-page workflow below.
+
+
 Select **Build naming shortlist…** in Trademark Advisor or the single-name research
 window. Describe the application and optionally provide naming themes or metaphors.
 **Suggest names (free, local)** uses the bundled Open English Wordnet 2026 dataset
@@ -89,10 +98,12 @@ excludes existing suggestions. The underlying data is attributed in
 Pinecone request is required for local suggestions. Sense selection and combinations
 are approximate, so the user chooses which ideas are worth pursuing.
 
-Optional **Refine with AI…** sends the description, themes, preferences and current
-shortlist to the configured BYOK text provider after confirmation. The response must
+Enter just the app description and click **Suggest preferences with AI…** to draft guidance. Checked favorites are optional. The confirmed request shares the description, themes, existing preferences and checked names. Review the draft, edit it and click **Use these preferences**, or cancel to keep your current wording. Each request can incur charges.
+
+Optional **Enrich with AI…** sends the description, themes, preferences and current
+shortlist with favorite choices to the configured BYOK text provider after confirmation. The response must
 contain bounded JSON suggestions, and duplicate names and several common tech-brand
-clichés are filtered. Repeat refinement with feedback to add fresh ideas.
+clichés are filtered. Click any heading to sort. Check favorites to guide new additions. Entering Research preselects up to five favorites if the list fits. Change the Check boxes to review a different batch. In Show all controls, checked favorites take priority over highlighted rows. Clear favorites to use highlighted rows. Review the exact names in the confirmation before sending.
 
 Add your own names, then explicitly select one to five rows using Ctrl/Shift-click
 and choose **Check selected names…**. Assessments reuse the existing two-stage service
