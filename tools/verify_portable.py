@@ -42,6 +42,11 @@ def verify(onefile, live, preview=False):
         env = {k: v for k, v in os.environ.items() if k.upper() in
                {"SYSTEMROOT", "WINDIR", "TEMP", "TMP", "USERPROFILE", "LOCALAPPDATA", "APPDATA",
                 "PROGRAMDATA", "COMSPEC", "SYSTEMDRIVE", "PROGRAMFILES", "PUBLIC"}}
+        # Smoke runs must not migrate, write or read the operator's desktop profiles.
+        for key in ("LOCALAPPDATA", "APPDATA"):
+            profile = root / key
+            profile.mkdir()
+            env[key] = str(profile)
         env["PATH"] = str(Path(env["SYSTEMROOT"]) / "System32")
         exe = folder / (RELEASE_NAME + ".exe")
         checks = ["self-test"] + (["live-search-test"] if live else [])

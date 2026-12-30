@@ -7,7 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-from xml.etree import ElementTree as ET
+from defusedxml import ElementTree as ET
 from zipfile import ZipFile
 
 from PIL import Image
@@ -15,6 +15,15 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from iconevolver.version import RELEASE_NAME, VERSION
+
+
+def read_manifest(path):
+    """Validate the same bounded bytes that will be shipped."""
+    with path.open("rb") as source:
+        raw = source.read(65537)
+    if len(raw) > 65536:
+        raise ValueError("Store manifest exceeds 64 KiB.")
+    return raw, ET.fromstring(raw, forbid_dtd=True, forbid_entities=True, forbid_external=True)
 
 
 def main():
@@ -34,7 +43,7 @@ def main():
         raise SystemExit("Frozen input differs from its file manifest or executable is missing.")
     identity = json.loads((ROOT / "packaging/store-identity.json").read_text(encoding="utf-8"))
     manifest_path = ROOT / "packaging/msix/AppxManifest.xml"
-    manifest = ET.parse(manifest_path).getroot()
+    manifest_bytes, manifest = read_manifest(manifest_path)
     ns = {"p": "http://schemas.microsoft.com/appx/manifest/foundation/windows10"}
     package = manifest.find("p:Identity", ns)
     if (package.attrib["Name"] != identity["identity_name"]
@@ -43,7 +52,7 @@ def main():
             or manifest.find("p:Applications/p:Application", ns).attrib["Executable"] != RELEASE_NAME + ".exe"):
         raise SystemExit("Manifest does not match the reserved Store identity and frozen version.")
     shutil.copytree(source, stage)
-    shutil.copy2(manifest_path, stage / "AppxManifest.xml")
+    (stage / "AppxManifest.xml").write_bytes(manifest_bytes)
     assets = stage / "Assets"
     assets.mkdir()
     with Image.open(ROOT / "packaging/iconevolver.ico") as image:
@@ -57,10 +66,17 @@ def main():
     with ZipFile(output) as archive:
         if archive.testzip() is not None:
             raise SystemExit("MSIX CRC verification failed.")
-        if archive.read("AppxManifest.xml") != (stage / "AppxManifest.xml").read_bytes():
+        if archive.read("AppxManifest.xml") != manifest_bytes:
             raise SystemExit("Packaged manifest differs from staged manifest.")
         if "AppxSignature.p7x" in archive.namelist():
             raise SystemExit("This workflow expects an unsigned Store submission candidate.")
+    from security_gate import manifest, verify_archive
+
+    staged_payload = manifest(source)
+    staged_payload["AppxManifest.xml"] = sha256(manifest_bytes).hexdigest()
+    for asset in assets.iterdir():
+        staged_payload["Assets/" + asset.name] = sha256(asset.read_bytes()).hexdigest()
+    verify_archive(output, staged_payload, store=True)
     report = {"package": output.name, "sha256": sha256(output.read_bytes()).hexdigest(),
               "bytes": output.stat().st_size, "identity": identity["identity_name"],
               "publisher": identity["publisher"], "version": VERSION + ".0",

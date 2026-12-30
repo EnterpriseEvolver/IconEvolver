@@ -1,0 +1,32 @@
+{
+  "codeql-bundle-win64.tar.gz": {
+    "folder": "ql",
+    "url": "https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.7/codeql-bundle-win64.tar.gz",
+    "sha256": "567208220678647fa65691b3b697beea6d942c3c751bb3719575a36222929c56"
+  },
+  "shellcheck-v0.12.0.zip": {
+    "folder": "shellcheck",
+    "url": "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.zip",
+    "sha256": "42c9b96f4fe8a066c2895af28eb6ddfc95cc90ec17d0b7ddb8ced40237418507"
+  },
+  "pssa21.zip": {
+    "folder": "PSScriptAnalyzer",
+    "url": "https://www.powershellgallery.com/api/v2/package/PSScriptAnalyzer/1.25.0",
+    "sha256": "14e634c828eb98efb9f40b2918ba90f139ed5eccdf663a2a747736d996995d60"
+  },
+  "syft_1.58.0_windows_amd64.zip": {
+    "folder": "syft",
+    "url": "https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_windows_amd64.zip",
+    "sha256": "ded1dc54ffa38b527ec49d075ae3725ed1b772582c0388a848cfdaebbae73d5f"
+  },
+  "grype_0.124.0_windows_amd64.zip": {
+    "folder": "grype",
+    "url": "https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_windows_amd64.zip",
+    "sha256": "e9d699622f579ee1b0d59b2bac2a1acdde839a47f7fe38226310c694c278bcbb"
+  },
+  "gitleaks_8.30.1_windows_x64.zip": {
+    "folder": "leaks",
+    "url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip",
+    "sha256": "d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e"
+  }
+}

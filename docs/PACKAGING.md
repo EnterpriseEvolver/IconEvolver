@@ -1,5 +1,8 @@
 # IconPress 0.5.0-M6 for Windows x64
 
+Windows builders must first prepare the [pinned native inputs and BUILD-01 checks](BUILD-01.md). Run the release check on the exact final package before publishing.
+
+
 ## E180 - Final Store draft saved
 
 Partner Center now displays only IconEvolver-0.7.2-M6-x64.msix, Validated,

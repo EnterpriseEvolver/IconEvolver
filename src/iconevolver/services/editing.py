@@ -102,7 +102,9 @@ class EditingService:
             original = None
             if asset is not None:
                 guard = GuardedEditor(self.verifier, None, self.policy_loader, self.media_fetch)
-                original, evidence, decision = guard.prepare(asset, evidence, preferences, context_valid=context_valid)
+                original, evidence, decision = guard.prepare(
+                    asset, evidence, preferences, context_valid=context_valid,
+                    media_pin=record.media_pin if record is not None else None)
             input_image = draft.source if saved is not None else original
             if local:
                 from iconevolver.services.raster import local_icon
@@ -434,8 +436,8 @@ class EditingService:
         """Keep the verified source bytes intact and derive each format from them."""
         try:
             guard = GuardedEditor(self.verifier, None, self.policy_loader, self.media_fetch)
-            data, evidence, decision = guard.prepare(record.asset, record.evidence, preferences,
-                                                     context_valid=context_valid)
+            data, evidence, decision = guard.prepare(
+                record.asset, record.evidence, preferences, context_valid=context_valid, media_pin=record.media_pin)
             digest = sha256(data).hexdigest()
             result = ImageResult(data, evidence.media_type, "local", "Original")
             artifact = EditedAsset(record.asset, evidence, preferences, decision, data, digest,

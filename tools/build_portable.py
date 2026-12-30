@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from iconevolver.version import MILESTONE, RELEASE_NAME, VERSION
 from iconevolver.journeys import HELP_JOURNEYS, journey_pdf
+from native_runtime import freeze
 from release_sbom import write_sbom
 
 
@@ -74,6 +75,7 @@ def main():
                "--add-data", f"{ROOT / 'resources' / 'uspto'}:resources/uspto",
                "--add-data", f"{ROOT / 'resources' / 'privacy'}:resources/privacy",
                "--add-data", f"{ROOT / 'resources' / 'wordnet'}:resources/wordnet",
+               "--exclude-module", "PIL.ImageMath", "--exclude-module", "PIL._imagingmath",
                "--hidden-import", "keyring.backends.Windows",
                "--collect-submodules", "tiktoken_ext",
                "--collect-data", "langchain_core",
@@ -81,7 +83,7 @@ def main():
                "--copy-metadata", "langchain-openai", "--copy-metadata", "langchain-anthropic",
                "--copy-metadata", "langchain-google-genai", "--copy-metadata", "google-genai",
                str(ROOT / "packaging" / "windows_entry.py")]
-    subprocess.run(command, cwd=ROOT, check=True)
+    native = freeze(command, work, bundle, RELEASE_NAME, args.onefile)
     shutil.copy2(ROOT / "packaging" / "PORTABLE_README.txt", bundle / "README.txt")
     shutil.copy2(ROOT / "TRADEMARKS.md", bundle / "TRADEMARKS.md")
     journeys = bundle / "DOCUMENTATION" / "customer-journeys"
@@ -120,7 +122,7 @@ def main():
                     target = notices / package / item
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(source, target)
-    info = {"onefile": args.onefile, "product": "IconEvolver", "version": VERSION, "milestone": MILESTONE,
+    info = {"native": native, "onefile": args.onefile, "product": "IconEvolver", "version": VERSION, "milestone": MILESTONE,
             "built_at_utc": datetime.now(timezone.utc).isoformat(), "source_commit": git("rev-parse", "HEAD"),
             "source_tree_dirty": bool(git("status", "--porcelain")),
             "python": sys.version.split()[0], "platform": "windows-x64", "signed": False,
@@ -129,7 +131,8 @@ def main():
             "source_files_sha256": {str(p.relative_to(ROOT)).replace("\\", "/"): sha256(p.read_bytes()).hexdigest()
                                     for folder in ("src", "packaging") for p in (ROOT / folder).rglob("*")
                                     if p.is_file() and "__pycache__" not in p.parts}}
-    for relative in ("tools/build_portable.py", "tools/release_sbom.py", "pyproject.toml", "uv.lock", "TRADEMARKS.md"):
+    for relative in ("tools/build_portable.py", "tools/release_sbom.py", "tools/native_runtime.py",
+                     "tools/native-sources.json", "pyproject.toml", "uv.lock", "TRADEMARKS.md"):
         info["source_files_sha256"][relative] = sha256((ROOT / relative).read_bytes()).hexdigest()
     (bundle / "BUILD-INFO.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
     write_sbom(bundle, VERSION, info["source_commit"], ROOT / "resources/wordnet/english-wordnet-2026.zip")

@@ -1,0 +1,14 @@
+{
+  "ziglang-0.15.2-py3-none-win_amd64.whl": {
+    "url": "https://pypi.org/project/ziglang/0.15.2/#files",
+    "sha256": "ca80dc9c70dbdfdd9ee51d000de3501a95d33d9782ab9ab9b56f700484ebcd83"
+  },
+  "sqlite-amalgamation-3550000.zip": {
+    "url": "https://www.sqlite.org/2026/sqlite-amalgamation-3550000.zip",
+    "sha256": "c3408626159420e3096ff78825648787eb92e3e1250ecbae1ea096cfeb1fd782"
+  },
+  "zlib-1.4.tar.gz": {
+    "url": "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz",
+    "sha256": "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584"
+  }
+}

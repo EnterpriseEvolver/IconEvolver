@@ -2,6 +2,7 @@
 
 from hashlib import sha1, sha256
 from io import BytesIO
+from threading import Lock
 import warnings
 
 from PIL import Image, UnidentifiedImageError
@@ -14,10 +15,28 @@ class AuthorizationError(Exception):
     pass
 
 
+class MediaPin:
+    """Bind one search result to its first verified full raster for this session."""
+
+    def __init__(self):
+        self._lock = Lock()
+        self._digest = None
+
+    def check(self, data: bytes):
+        digest = sha256(data).digest()
+        with self._lock:
+            if self._digest is None:
+                self._digest = digest
+            elif self._digest != digest:
+                raise AuthorizationError("Source bytes changed. Search again to review the new image.")
+
+
 def validate_raster(data: bytes, evidence):
     if not data or len(data) > MAX_MEDIA:
         raise AuthorizationError("Media byte limit exceeded or image missing.")
-    if sha1(data).hexdigest() != evidence.media_sha1:
+    # Legacy source metadata comparison only. Keep rejecting disagreement.
+    # The independent session pin and exported content hashes use SHA-256.
+    if sha1(data, usedforsecurity=False).hexdigest() != evidence.media_sha1:
         raise AuthorizationError("Source media hash mismatch.")
     try:
         with warnings.catch_warnings():
@@ -44,7 +63,7 @@ class GuardedEditor:
         result = self.editor.edit(data, prompt)
         return result, sha256(data).hexdigest(), final
 
-    def prepare(self, asset, evidence, preferences, *, context_valid=lambda: True):
+    def prepare(self, asset, evidence, preferences, *, context_valid=lambda: True, media_pin=None):
         """Return verified material for a core-controlled provider call."""
         # No caller-supplied Decision/approved boolean can authorize this operation.
         policy = self.policy_loader()
@@ -70,6 +89,8 @@ class GuardedEditor:
             raise AuthorizationError(", ".join(final.reason_codes))
         if not context_valid():
             raise AuthorizationError("Editing context changed; reopen the editor.")
+        if media_pin is not None:
+            media_pin.check(data)
         return data, latest, final
 
     @staticmethod

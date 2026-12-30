@@ -29,7 +29,7 @@ def record():
         license_url="https://creativecommons.org/licenses/by-sa/4.0/", license="by-sa", license_version="4.0",
         source="wikimedia", provider="wikimedia", width=80, height=40))
     evidence = Evidence(fingerprint(asset), asset.canonical_source_id, "wikimedia_commons", 123, 456,
-        "2026-01-01T00:00:00+00:00", asset.media_url, sha1(data).hexdigest(), "image/png", 80, 40,
+        "2026-01-01T00:00:00+00:00", asset.media_url, sha1(data, usedforsecurity=False).hexdigest(), "image/png", 80, 40,
         asset.declared_license_uri, "Synthetic Creator", "Synthetic Creator", (), utcnow().isoformat(),
         "{}", sha256(b"{}").hexdigest(), ())
     return AdvisorRecord(asset, evidence), data
@@ -343,3 +343,16 @@ def test_browser_wrapper_rejects_unrelated_or_invalid_response(bad):
     with pytest.raises(AdvisorError):
         svc.import_browser_results(failure.value.recovery, bad)
     verifier.verify.assert_not_called()
+
+def test_preview_binds_record_to_image_bytes_even_if_legacy_metadata_agrees(record):
+    item, data = record
+    verifier = MagicMock()
+    verifier.verify.return_value = item.evidence
+    fetch = MagicMock(return_value=data)
+    service = AdvisorService(verifier=verifier, media_fetch=fetch)
+    prefs = Preferences(accepts_credit=True, accepts_share_alike=True)
+    assert service.preview(item, prefs)
+    assert service.preview(replace(item), prefs)
+    with pytest.raises(AuthorizationError, match="changed"):
+        replace(item).media_pin.check(data + b"changed")
+    assert service.preview(item, prefs)

@@ -24,7 +24,7 @@ def synthetic_service(original, *, blocked=False):
     asset = normalize(synthetic_record())
     snapshot = json.dumps({"synthetic_fixture": True, "notice": "No actual Commons file or third-party artwork is used."})
     evidence = Evidence(fingerprint(asset), asset.canonical_source_id, "wikimedia_commons", 12345, 1,
-        "2026-01-01T00:00:00+00:00", asset.media_url, sha1(original).hexdigest(), "image/png", 320, 180,
+        "2026-01-01T00:00:00+00:00", asset.media_url, sha1(original, usedforsecurity=False).hexdigest(), "image/png", 320, 180,
         asset.declared_license_uri, asset.creator, asset.creator, (), utcnow().isoformat(), snapshot,
         sha256(snapshot.encode()).hexdigest(), ())
     class Discovery:

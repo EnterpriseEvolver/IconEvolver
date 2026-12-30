@@ -46,6 +46,13 @@ def write_sbom(bundle, version, source_commit, wordnet_archive=None):
     components.append({"type": "framework", "bom-ref": "python-runtime",
                        "name": "CPython", "version": platform.python_version(),
                        "licenses": [{"license": {"id": "PSF-2.0"}}]})
+    info = json.loads((bundle / "BUILD-INFO.json").read_text(encoding="utf8")) if (bundle / "BUILD-INFO.json").is_file() else {}
+    for name, item in info.get("native", {}).items():
+        component = {"sqlite3.dll": "SQLite3", "zlib1.dll": "zlib"}[name]
+        components.append({"type": "library", "bom-ref": "native:" + name,
+                           "name": component, "version": item["version"],
+                           "hashes": [{"alg": "SHA-256", "content": item["sha256"]}],
+                           "properties": [{"name": "iconevolver:binary", "value": name}]})
     for path in sorted((bundle / "_internal").rglob("*")):
         if path.suffix.lower() in {".dll", ".pyd"}:
             relative = path.relative_to(bundle).as_posix()

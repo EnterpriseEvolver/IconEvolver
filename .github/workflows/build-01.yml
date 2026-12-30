@@ -1,0 +1,48 @@
+name: BUILD-01
+on:
+  pull_request:
+  push:
+    branches: [master, "feature/m14-*"]
+  schedule:
+    - cron: "38 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: windows-2025
+    timeout-minutes: 75
+    env:
+      PYTHONNOUSERSITE: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+      UV_NO_PROGRESS: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Prepare the scanner kit on the disposable runner
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $scripts = py -3.12 -c "import sysconfig;print(sysconfig.get_path('scripts'))"
+          if ($LASTEXITCODE) { throw 'Missing CPython 3.12' }
+          $env:Path = "$scripts;$env:Path"
+          "$scripts" >> $env:GITHUB_PATH
+          py -3.12 -m pip install --only-binary=:all: --require-hashes --no-deps -r security/uv.txt
+          if ($LASTEXITCODE) { throw 'uv install failed' }
+          uv sync --python 3.12 --locked --group dev --extra ai --extra community
+          if ($LASTEXITCODE) { throw 'Dependency verification failed' }
+          .venv/Scripts/python.exe security/bootstrap.py
+          if ($LASTEXITCODE) { throw 'Scanner bootstrap failed' }
+          .venv/Scripts/python.exe -m venv --without-pip build/build01-tools/extractor
+      - name: Check the exact checkout without release credentials
+        shell: pwsh
+        run: |
+          $env:PATH = "$pwd/build/build01-tools/extractor/Scripts;" + $env:PATH
+          $env:CODEQL_EXTRACTOR_PYTHON_OPTION_PYTHON_EXECUTABLE_NAME = 'python'
+          $env:CODEQL_EXTRACTOR_PYTHON_PYTHON_PATH = "$pwd/build/build01-tools/extractor/Scripts/python.exe"
+          .venv/Scripts/python.exe tools/security_gate.py source
+          if ($LASTEXITCODE) { throw 'BUILD-01 HOLD' }

@@ -230,7 +230,13 @@ def test_brand_export_reserves_existing_library_copies_and_keeps_notice_on_reexp
         path = "FORUSPTO_TRADEMARK_FILING/" + name
         contents = (folder / path).read_bytes()
         assert contents.startswith(b"%PDF-") and hashes[path] == digest(contents)
-    assert "https://trademarkcenter.uspto.gov/" in (folder / "FORUSPTO_TRADEMARK_FILING/READ-ME.txt").read_text()
+    import re
+
+    guide = (folder / "FORUSPTO_TRADEMARK_FILING/READ-ME.txt").read_text()
+    from urllib.parse import urlsplit
+    expected = urlsplit("https://trademarkcenter.uspto.gov/")
+    links = {urlsplit(token.rstrip(".,)")) for token in guide.split() if token.startswith("https:")}
+    assert expected in links
     assert service.brand_reserved(result.handle) and library.recent()[0][-1] == -1
     with pytest.raises(EditingError, match="brand asset"):
         service.export_community(result.handle, prefs, source.with_name("forbidden.zip"), consent=True)

@@ -2125,3 +2125,8 @@ E191 - User requested larger text and deterministic restoration of step bullets 
 ## E302 - M14 security hardening
 
 - E302 - Hosted guidance now verifies retrieval against an independent snapshot and applies shared and per-network quotas. Added scheduled checks and encrypted catalog recovery tools. Keep operator-specific assessment material outside the repository.
+
+## E305 - BUILD-01 workflow and packaged component review
+
+- Prepared a Windows source check with read-only permissions and a separate promotion gate. Added tool and dependency pins, component inventory, runtime checks, negative controls and threat-model mapping. Restrict distribution to approved bytes.
+- Reviewed the isolated Windows preview, locked dependencies and scanner outputs locally. Verified frozen module exclusions and native probes, archive correspondence, and targeted negative controls. Local diagnostic material and operator evidence are excluded from the public change. Await branch check and maintainer review before merging.

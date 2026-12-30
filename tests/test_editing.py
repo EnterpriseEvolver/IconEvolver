@@ -334,3 +334,14 @@ def test_text_creation_rejects_ineligible_context(editing):
     with pytest.raises(EditingError):
         service.generate(None, prefs, "cartoon", config)
     factory.assert_not_called()
+
+def test_changed_bytes_do_not_reach_editor_or_export(editing, tmp_path):
+    """Hold legacy metadata constant and independently enforce the reviewed bytes."""
+    service, item, prefs, config, editor, fetch, _ = editing
+    item.media_pin.check(b"previously reviewed bytes")
+    with pytest.raises(EditingError, match="changed"):
+        service.generate(replace(item), prefs, "Add a circle", config)
+    editor.edit.assert_not_called()
+    with pytest.raises(EditingError, match="verify the original"):
+        service.export_original(item, prefs, tmp_path / "unverified")
+    assert not list(tmp_path.iterdir())

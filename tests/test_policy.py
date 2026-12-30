@@ -44,7 +44,7 @@ def sample():
     page = {"pageid": 1234, "ns": 6, "title": "File:Synthetic square.png",
             "revisions": [{"revid": 4567, "timestamp": "2026-01-01T00:00:00Z"}],
             "imageinfo": [{"url": record["url"], "descriptionurl": record["foreign_landing_url"],
-                           "width": 8, "height": 8, "sha1": sha1(image).hexdigest(),
+                           "width": 8, "height": 8, "sha1": sha1(image, usedforsecurity=False).hexdigest(),
                            "mime": "image/png", "timestamp": "2025-01-01T00:00:00Z", "extmetadata": metadata}]}
     return record, {"query": {"pages": [page]}}, image
 
@@ -291,7 +291,7 @@ def test_change_during_download_blocks(sample):
 def test_bad_image_content(sample, data):
     _, _, evidence, _ = ready(sample)
     with pytest.raises(AuthorizationError):
-        validate_raster(data, replace(evidence, media_sha1=sha1(data).hexdigest()))
+        validate_raster(data, replace(evidence, media_sha1=sha1(data, usedforsecurity=False).hexdigest()))
 
 
 def test_pixel_and_byte_limits(sample):
@@ -312,12 +312,12 @@ def test_jpeg_supported_and_animation_rejected(sample):
     image = BytesIO()
     Image.new("RGB", (8, 8), "green").save(image, format="JPEG")
     data = image.getvalue()
-    validate_raster(data, replace(evidence, media_sha1=sha1(data).hexdigest(), media_type="image/jpeg"))
+    validate_raster(data, replace(evidence, media_sha1=sha1(data, usedforsecurity=False).hexdigest(), media_type="image/jpeg"))
     animated = BytesIO()
     Image.new("RGB", (8, 8), "green").save(animated, format="PNG", save_all=True, append_images=[Image.new("RGB", (8, 8), "red")])
     data = animated.getvalue()
     with pytest.raises(AuthorizationError):
-        validate_raster(data, replace(evidence, media_sha1=sha1(data).hexdigest()))
+        validate_raster(data, replace(evidence, media_sha1=sha1(data, usedforsecurity=False).hexdigest()))
 
 
 def test_cli_policy_counts_and_preferences(sample, capsys):

@@ -1,6 +1,6 @@
 """UI-independent search, reclassification and bounded verified previews."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from io import BytesIO
 
@@ -16,7 +16,7 @@ from iconevolver.domain.licenses import BY_VERSIONS
 from iconevolver.domain.verification import Evidence, Preferences, utcnow
 from iconevolver.policy.engine import Policy, evaluate
 from iconevolver.services.search_plan import variants, title_score, graphic_score
-from iconevolver.services.guard import AuthorizationError, validate_raster
+from iconevolver.services.guard import AuthorizationError, MediaPin, validate_raster
 
 
 @dataclass(frozen=True)
@@ -62,6 +62,7 @@ class AdvisorError(Exception):
 class AdvisorRecord:
     asset: Asset
     evidence: Evidence | None
+    media_pin: MediaPin = field(default_factory=MediaPin, compare=False, repr=False)
 
 
 @dataclass(frozen=True)
@@ -344,7 +345,7 @@ class AdvisorService:
         decision = evaluate(record.asset, fresh, preferences, self.policy_loader())
         if decision.status != "eligible":
             raise AdvisorError("The source check could not confirm current evidence. Review the source.")
-        return AdvisorRecord(record.asset, fresh)
+        return replace(record, evidence=fresh)
 
     def viewing_preview(self, record):
         """Display-only thumbnail, never evidence or input to edit/export."""
@@ -376,6 +377,7 @@ class AdvisorService:
             raise AuthorizationError("Source changed; search again before previewing.")
         data = self.media_fetch(fresh.media_url, media=True)
         validate_raster(data, fresh)
+        record.media_pin.check(data)
         if (self.policy_loader().digest != policy.digest
                 or evaluate(record.asset, fresh, preferences, policy).status != "eligible"):
             raise AuthorizationError("Policy or eligibility changed; refresh the search.")

@@ -39,3 +39,19 @@ GitHub holds public listing metadata and checksums. itch.io holds the artwork ZI
 - Verify that declining the installer option produces zero Community requests. Confirm that an unavailable publisher or an older GitHub snapshot cannot bring a hidden listing back.
 
 The branch exercises the opt-in, authorization and catalog behaviors offline with synthetic artwork and mocked providers. Live hosting controls and provider behavior need deployment verification.
+
+
+## BUILD-01 — software supply chain and release integrity
+
+**Owner** — release maintainer. **Implementation** — local checks and a read-only workflow. Required repository checks and independent promotion review remain administrative controls. [Runbook and policy](BUILD-01.md).
+
+A public contributor, a compromised dependency or a changed package can cross the boundary from source to a trusted Windows executable or hosted service. A valid signature alone cannot identify vulnerable dependencies. A clean lockfile alone cannot describe what PyInstaller shipped.
+
+| Boundary and failure | Controls and tools | Evidence and remaining risk |
+|---|---|---|
+| Public code → builder. Embedded credential, malicious or unsafe first-party change | Gitleaks redacted snapshot scan. Bandit on Python, CodeQL security-and-quality for Python and JavaScript, PSScriptAnalyzer for PowerShell, ShellCheck for shell, pytest and Tk behavior tests. Manual review covers authorization, paths, hostile input, logging and secret boundaries. | Require complete extraction and valid reports. Review warnings and new trust boundaries. Static analysis cannot demonstrate business-logic correctness or complete repository history. |
+| Registries → dependency lock → installed programs. Vulnerable or substituted package | SCA uses uv lock verification and SHA-256 pins, pip-audit for Python, Syft for inventory, Grype for advisory matching, CycloneDX for release, native, nested Rust and host evidence. Review pinned tool and compiler inputs separately. | Refresh feeds and check the exact packaged DLLs and feature probes. Collect installed Ubuntu and service dependencies separately. Public feeds can lag or misclassify a private build. |
+| Windows builder → ZIP and Store. Replaced bytes, invalid signature or missing inventory | PyInstaller input and output verification, SHA-256 file manifest, CycloneDX coverage, signed executable chain and timestamp check, offline packaged checks, ZIP/MSIX member verification. | Reject payload drift, missing evidence and unresolved blocking issues. Publish only approved digests. Isolate signing permissions from PRs. Store certification remains separate. |
+| Release → Azure publisher, retrieval service and recovery | Review deployed inventory and configuration drift. Independently prove health, access boundaries, backup freshness, integrity, alert delivery and restore behavior. | Recheck on deployment, after advisories and at monthly recovery drills. CI cannot prove the VM is configured correctly, that the Pinecone key has minimum rights or that recovery works. |
+
+**Review rule.** The release owner retains sensitive evidence privately and records the reviewed tree and candidate digests. Missing coverage or unresolved blocking findings keep the release on hold. Product security exceptions require independent, time-limited review and a new check after a relevant change. The repository ships no blanket rule or advisory waiver.
