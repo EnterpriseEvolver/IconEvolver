@@ -22,7 +22,13 @@ def validated_allowance(value):
         return None
     limit, remaining = value.get("limit"), value.get("remaining")
     if type(limit) is int and type(remaining) is int and 0 < limit <= 1_000_000 and 0 <= remaining <= limit:
-        return {"limit": limit, "remaining": remaining}
+        result = {"limit": limit, "remaining": remaining}
+        local = value.get("network")
+        if isinstance(local, dict):
+            cap, left = local.get("limit"), local.get("remaining")
+            if type(cap) is int and type(left) is int and 0 < cap <= 1_000_000 and 0 <= left <= cap:
+                result["network"] = {"limit": cap, "remaining": left}
+        return result
     return None
 
 

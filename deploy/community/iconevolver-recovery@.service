@@ -1,0 +1,20 @@
+[Unit]
+Description=Upload IconEvolver %i recovery evidence
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+ExecStart=/usr/bin/python3 -IB /opt/iconevolver-recovery/recovery.py %i
+TimeoutStartSec=120
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_INET AF_UNIX AF_INET6
+CapabilityBoundingSet=
+LimitCORE=0
+UMask=0077
+MemoryMax=128M

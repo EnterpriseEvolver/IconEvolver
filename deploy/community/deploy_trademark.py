@@ -6,6 +6,8 @@ prints only the HTTP result and deployment identifier, never request bodies.
 
 import argparse
 import base64
+from hashlib import sha256
+import os
 from io import BytesIO
 import json
 from pathlib import Path
@@ -26,18 +28,29 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def install_script():
+def install_script(snapshot=None):
+    from iconevolver.services.guidance_integrity import trusted_records, SNAPSHOT_SHA256
+    if snapshot is None:
+        snapshot = (Path(os.environ["LOCALAPPDATA"]) / "IconEvolver" / "Backups" / "Pinecone"
+                    / "uspto-guidance-v1-20261229" / "guidance.json")
+    trusted_records(snapshot)
     files = [ROOT / "src/iconevolver" / name for name in (
-        "__init__.py", "version.py", "trademark_server.py", "domain/__init__.py", "domain/intent.py",
+        "__init__.py", "version.py", "trademark_server.py", "guidance_audit.py", "domain/__init__.py", "domain/intent.py",
         "credentials/__init__.py", "credentials/store.py", "discovery/__init__.py", "discovery/network.py",
         "providers/__init__.py", "providers/pinecone_trademark.py", "services/__init__.py",
-        "services/trademark_corpus.py", "services/trademark_retrieval.py",
+        "services/guidance_integrity.py", "services/trademark_corpus.py", "services/trademark_retrieval.py",
     )]
     files += [ROOT / "deploy/community" / name for name in (
-        "install-trademark.sh", "iconevolver-trademark.service", "trademark.nginx.conf",
+        "iconevolver-guidance-audit.service", "iconevolver-guidance-audit.timer", "install-trademark.sh", "iconevolver-trademark.service", "trademark.nginx.conf",
     )]
     archive = BytesIO()
     with tarfile.open(fileobj=archive, mode="w:gz") as tar:
+        member = tarfile.TarInfo("guidance.json")
+        raw = snapshot.read_bytes()
+        if sha256(raw).hexdigest() != SNAPSHOT_SHA256:
+            raise ValueError("Backup changed during packaging.")
+        member.size, member.mode = len(raw), 0o644
+        tar.addfile(member, BytesIO(raw))
         for source in sorted(files):
             data = source.read_bytes().replace(b"\r\n", b"\n")
             member = tarfile.TarInfo(source.relative_to(ROOT).as_posix())

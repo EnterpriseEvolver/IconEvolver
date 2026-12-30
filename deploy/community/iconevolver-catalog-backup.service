@@ -1,0 +1,28 @@
+[Unit]
+Description=Encrypt consistent Community and verified guidance copies off host
+Wants=network-online.target
+After=network-online.target
+OnFailure=iconevolver-recovery@backup-fail.service
+
+[Service]
+Type=oneshot
+User=iconpress-community
+Group=iconpress-community
+ExecStart=/usr/bin/python3 -IB /opt/iconevolver-recovery/recovery.py backup
+TimeoutStartSec=150
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+# An idle WAL database can have neither sidecar. SQLite needs to open
+# -wal and -shm even with mode=ro. Keep the catalog itself read-only.
+ReadWritePaths=/var/lib/iconpress-community
+ReadOnlyPaths=/var/lib/iconpress-community/catalog.sqlite3
+ProtectHome=yes
+RestrictAddressFamilies=AF_INET AF_UNIX AF_INET6
+CapabilityBoundingSet=
+LimitCORE=0
+UMask=0077
+MemoryMax=175M
+CPUQuota=35%
+Nice=10

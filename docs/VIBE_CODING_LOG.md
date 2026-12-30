@@ -2121,3 +2121,7 @@ E191 - User requested larger text and deterministic restoration of step bullets 
 ## E290 - Signed release and Store submission 11
 
 - E290 - Released 0.7.14 from master 5222cc0. Tk-enabled .venv/Scripts/python.exe -m pytest -q --tb=short --basetemp=build/pytest-288-release14 passed 698. Used build/m6-env with tools/build_portable.py and tools/verify_portable.py --preview, staged and signed with Azure Artifact Signing, then verified the extracted ZIP with build/verify-signed-0714.py. Authenticode timestamp verified with no warnings or errors. All 19 packaged checks passed on the development PC. Included SBOM.cdx.json. Atomic master and v0.7.14 push and public GitHub release confirmed via gh release view. ZIP digest afcf938f8657a33af1d9e5792e283e19f87c34867817640836f2ac75d770a89b and checksum asset digest matched. tools/build_msix.py and build/verify-msix-0714.py verified 1501 payload files, MSIX SHA256 a7b867ebfeac70ea89bc83c80878327cbcb3273095baffc32986aca2fab56e3f. Updated English listing and validated x64 package. Owner approved continuing with existing runFullTrust advisory. Partner Center confirmed submission 11 In certification on Dec 29. Next check Store approval and availability. No clean machine installation tested.
+
+## E302 - M14 security hardening
+
+- E302 - Hosted guidance now verifies retrieval against an independent snapshot and applies shared and per-network quotas. Added scheduled checks and encrypted catalog recovery tools. Keep operator-specific assessment material outside the repository.

@@ -109,6 +109,12 @@ class TrademarkDialog:
             self.allowance_text.set("Shared daily trademark allowance unavailable. Refresh to check again.")
             return
         remaining, limit = allowance["remaining"], allowance["limit"]
+        network = allowance.get("network")
+        if network:
+            self.allowance_text.set(
+                f"This network: {min(network['remaining'], remaining)}/{network['limit']} available  |  "
+                f"Shared: {remaining * 100 // limit}% left ({remaining}/{limit})  |  Resets at midnight UTC")
+            return
         self.allowance_text.set(f"Shared daily trademark allowance: {remaining * 100 // limit}% left ({remaining}/{limit} searches) · resets midnight UTC")
 
     def set_busy(self, busy):

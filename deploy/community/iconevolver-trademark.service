@@ -12,6 +12,7 @@ EnvironmentFile=/etc/iconevolver-trademark/retrieval.env
 Environment=PYTHONPATH=/opt/iconevolver-trademark/src
 Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=ICONEVOLVER_TRADEMARK_BUDGET_DB=/var/lib/iconevolver-trademark/usage.sqlite3
+Environment=ICONEVOLVER_GUIDANCE_BACKUP=/opt/iconevolver-trademark/guidance.json
 LoadCredential=pinecone-key:/etc/iconevolver-trademark/pinecone-key
 StateDirectory=iconevolver-trademark
 StateDirectoryMode=0700

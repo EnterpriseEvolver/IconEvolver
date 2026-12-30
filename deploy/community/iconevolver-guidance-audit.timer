@@ -1,0 +1,10 @@
+[Unit]
+Description=Verify Pinecone guidance once each UTC day
+
+[Timer]
+OnCalendar=*-*-* 04:15:00 UTC
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

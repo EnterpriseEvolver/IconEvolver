@@ -29,15 +29,17 @@ printf 'ICONEVOLVER_PINECONE_HOST=%s\n' "$host" > "$config/retrieval.env"
 chmod 0600 "$config/retrieval.env"
 cp -a "$bundle/src/iconevolver" "$runtime/src/"
 chmod -R a+rX "$runtime/src"
+install -m 0444 "$bundle/guidance.json" "$runtime/guidance.json"
+install -m 0644 "$bundle/deploy/community/iconevolver-guidance-audit."{service,timer} /etc/systemd/system/
 install -m 0644 "$bundle/deploy/community/iconevolver-trademark.service" /etc/systemd/system/iconevolver-trademark.service
 systemctl daemon-reload
-systemctl enable --now iconevolver-trademark.service
+systemctl enable --now iconevolver-trademark.service iconevolver-guidance-audit.timer
 systemctl restart iconevolver-trademark.service
 for attempt in {1..20}; do
-    if curl --fail --silent --max-time 2 http://127.0.0.1:8082/api/trademark/v1/health >/dev/null; then break; fi
+    if curl --fail --silent --max-time 2 -H "X-IconEvolver-Client-IP: 127.0.0.1" http://127.0.0.1:8082/api/trademark/v1/health >/dev/null; then break; fi
     sleep 1
 done
-curl --fail --silent --max-time 2 http://127.0.0.1:8082/api/trademark/v1/health >/dev/null
+curl --fail --silent --max-time 2 -H "X-IconEvolver-Client-IP: 127.0.0.1" http://127.0.0.1:8082/api/trademark/v1/health >/dev/null
 
 backup=$(mktemp "$config/community-nginx.XXXXXX")
 cp -L "$site" "$backup"

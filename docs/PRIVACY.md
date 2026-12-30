@@ -31,7 +31,7 @@ the workflow you select.
 
 Trademark Advisor sends your question to the IconEvolver-hosted Azure gateway,
 which forwards it to Pinecone to search public USPTO guidance. The gateway does
-not store question text and keeps a daily aggregate request count. Hosting and
+not store question text and counts searches across the service and per public network (one IPv4 address or IPv6 /64). People sharing a connection share its allowance. The quota database holds a daily keyed digest of the network and counts. It discards the previous network entries and key on the first quota check of the new UTC day. Hosting and
 retrieval providers process normal connection and service data. Avoid private
 details in questions. Optional AI answers also send your question and retrieved
 passages to your selected BYOK AI provider.
@@ -94,6 +94,12 @@ prompts and API keys. Review the public ZIP and listing before posting. The
 publisher retains account IDs, listing ownership, state and moderation audit
 records in private server storage, including records needed after a listing is
 hidden or withdrawn. Hosting providers also process operational connection data.
+
+The Azure pilot saves an encrypted daily copy of the Community database,
+including ownership and moderation records, in separate Azure storage.
+Cloud copies are scheduled for deletion after 30 days. Restricted recovery
+copies may last longer. Operational alerts use storage write events.
+The archive excludes OAuth sessions, API keys and private AI prompts.
 
 ## Choices, retention and removal
 

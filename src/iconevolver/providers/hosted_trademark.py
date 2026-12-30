@@ -44,10 +44,15 @@ class HostedTrademarkIndex:
     def _fetch(self, question=None):
         self.allowance = None
         status, data = self.transport(question)
-        self.allowance = validated_allowance(data.get("allowance"))
+        shared = data.get("allowance")
+        if isinstance(shared, dict) and "network" in data:
+            shared = dict(shared, network=data["network"])
+        self.allowance = validated_allowance(shared)
         if status == 429:
             if self.allowance and self.allowance["remaining"] == 0:
                 raise RetrievalError("Today's shared trademark allowance is exhausted. It resets at midnight UTC.")
+            if data.get("error") == "network_limit":
+                raise RetrievalError("This network has used its free guidance searches for today. Resets at midnight UTC.")
             raise RetrievalError("Trademark guidance usage limit reached. Please try again later.")
         if status != 200:
             raise RetrievalError("Hosted trademark guidance is temporarily unavailable. Try again later.")

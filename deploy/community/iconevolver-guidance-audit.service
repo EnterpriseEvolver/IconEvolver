@@ -1,0 +1,25 @@
+[Unit]
+Description=Compare Pinecone public guidance to the reviewed USPTO backup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+WorkingDirectory=/opt/iconevolver-trademark
+EnvironmentFile=/etc/iconevolver-trademark/retrieval.env
+Environment=PYTHONPATH=/opt/iconevolver-trademark/src
+Environment=ICONEVOLVER_GUIDANCE_BACKUP=/opt/iconevolver-trademark/guidance.json
+LoadCredential=pinecone-key:/etc/iconevolver-trademark/pinecone-key
+ExecStart=/opt/iconpress-community/.venv/bin/python -B -m iconevolver.guidance_audit
+TimeoutStartSec=100
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+MemoryMax=90M
+LimitCORE=0
+UMask=0077
