@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   source:
-    runs-on: windows-2025
+    runs-on: windows-2022
     timeout-minutes: 75
     env:
       PYTHONNOUSERSITE: "1"
