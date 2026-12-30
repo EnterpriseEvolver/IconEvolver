@@ -12,6 +12,30 @@ gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gate)
 
 
+def test_codeql_kit_places_verified_archive_at_gate_path(tmp_path, monkeypatch):
+    import io
+    import tarfile
+
+    installer_spec = importlib.util.spec_from_file_location("bootstrap", ROOT / "security/bootstrap.py")
+    bootstrap = importlib.util.module_from_spec(installer_spec)
+    installer_spec.loader.exec_module(bootstrap)
+    monkeypatch.setattr(bootstrap, "TOOLS", tmp_path / "kit")
+    executable = b"synthetic marker only"
+    for name, member in (("valid", "codeql/codeql.exe"), ("invalid", "codeql/readme.txt")):
+        fixture = tmp_path / (name + ".tar.gz")
+        with tarfile.open(fixture, "w:gz") as archive:
+            info = tarfile.TarInfo(member)
+            info.size = len(executable)
+            archive.addfile(info, io.BytesIO(executable))
+        pin = {"folder": name, "sha256": sha256(fixture.read_bytes()).hexdigest()}
+        if name == "valid":
+            bootstrap.install(fixture.name, pin, tmp_path)
+            assert (bootstrap.TOOLS / name / "codeql/codeql.exe").read_bytes() == executable
+        else:
+            with pytest.raises(ValueError, match="CodeQL executable"):
+                bootstrap.install(fixture.name, pin, tmp_path)
+
+
 def test_audit_must_cover_whole_locked_set():
     pins = gate.dependencies(ROOT / "uv.lock")
     rows = [{"name": k, "version": v, "vulns": []} for k, v in pins.items()]

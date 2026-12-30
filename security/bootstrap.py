@@ -30,7 +30,10 @@ def install(name, item, folder):
         target = TOOLS / item["folder"]
         if name.endswith(".tar.gz"):
             # CodeQL bundle has long paths on Windows. Use the system bsdtar.
-            subprocess.run(["tar.exe", "-xf", str(destination), "-C", str(TOOLS)], check=True)
+            target.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["tar.exe", "-xf", str(destination), "-C", str(target)], check=True)
+            if not (target / "codeql/codeql.exe").is_file():
+                raise ValueError("Expected CodeQL executable missing after extraction")
         else:
             with ZipFile(destination) as archive:
                 for member in archive.infolist():
