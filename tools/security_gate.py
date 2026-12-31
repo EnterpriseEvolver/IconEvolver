@@ -247,14 +247,24 @@ class Gate:
             return
         modules = {p.relative_to(tree).as_posix() for p in (tree / "tests").rglob("test_*.py")}
         failed = set()
+        locations = set()
         with log.open(encoding="utf8", errors="replace") as stream:
             for line in stream:
+                # pytest short tracebacks use a relative source location. A
+                # public marker must never include paths, parameters or messages.
+                source, _, rest = line.strip().replace("\\", "/").partition(":")
+                number = rest.partition(":")[0]
+                if source in modules and number.isascii() and number.isdecimal() and len(number) <= 5:
+                    locations.add((sha256(source.encode()).hexdigest()[:12], int(number)))
                 if line.startswith(("FAILED ", "ERROR ")):
                     module = line.split(" ", 1)[1].split("::", 1)[0].strip().replace("\\", "/")
                     if module in modules:
                         failed.add(sha256(module.encode()).hexdigest()[:12])
         if failed:
             print("BUILD-01 test module IDs: " + " ".join(sorted(failed)), flush=True)
+        for token, number in sorted(locations):
+            if token in failed:
+                print(f"BUILD-01 test location: {token}:{number}", flush=True)
 
     def scripts(self, tree, files):
         shells = [f for f in files if f.suffix == ".sh"]

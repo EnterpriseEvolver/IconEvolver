@@ -111,7 +111,8 @@ def test_advisory_only_and_revision_binding(sample, monkeypatch, tmp_path):
 
 
 @pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Desktop Tk")
-def test_license_actions(sample, tmp_path, monkeypatch):
+@pytest.mark.parametrize("short_desktop", [False, True])
+def test_license_actions(sample, tmp_path, monkeypatch, short_desktop):
     import tkinter as tk
     from iconevolver.clients.windows.app import AdvisorApp
     from test_advisor_ui import finish
@@ -120,7 +121,10 @@ def test_license_actions(sample, tmp_path, monkeypatch):
     intent, supplied = model_service()
     service = AdvisorService(verifier=source)
     service.viewing_preview = MagicMock(return_value=image)
-    app = AdvisorApp(tk.Tk(), service, intent)
+    window = tk.Tk()
+    if short_desktop:
+        window.maxsize(1024, 728)
+    app = AdvisorApp(window, service, intent)
     try:
         app.session.results = AdvisorResults("test", (row,), 1, 0, utcnow().isoformat())
         app.render()

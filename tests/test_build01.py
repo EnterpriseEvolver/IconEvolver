@@ -172,6 +172,8 @@ def test_ci_separates_pytest_and_pending_policy_without_printing_logs(tmp_path, 
         check.receipt["commands"][tag] = exit_code
         if exit_code:
             (check.out / "tests.log").write_text(
+                "tests/test_example.py:17: in private_case\n"
+                "tests/test_example.py:4secret: fabricated\n"
                 "FAILED tests/test_example.py::test_one[private fixture]\nERROR tests/untracked.py::secret\n", "utf8")
             raise ValueError("Tool failed: tests")
         return 0
@@ -188,6 +190,8 @@ def test_ci_separates_pytest_and_pending_policy_without_printing_logs(tmp_path, 
     assert "test_example.py" not in result
     if exit_code:
         assert f"pytest HOLD | exit {exit_code}" in result
+        assert "test location: " + sha256(b"tests/test_example.py").hexdigest()[:12] + ":17" in result
+        assert "private_case" not in result
         assert sha256(b"tests/test_example.py").hexdigest()[:12] in result
     else:
         assert "pytest PASS" in result

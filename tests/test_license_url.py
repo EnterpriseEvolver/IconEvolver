@@ -98,7 +98,8 @@ def test_terms_only(monkeypatch, tmp_path):
 
 
 @pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Desktop Tk")
-def test_url_dialog(sample, tmp_path, monkeypatch, tk_root):
+@pytest.mark.parametrize("short_desktop", [False, True])
+def test_url_dialog(sample, tmp_path, monkeypatch, tk_root, short_desktop):
     import tkinter as tk
     from iconevolver.clients.windows.app import AdvisorApp
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
@@ -107,7 +108,10 @@ def test_url_dialog(sample, tmp_path, monkeypatch, tk_root):
     transport = MagicMock(return_value=json.dumps(sample[1]).encode())
     service = AdvisorService(verifier=source, commons_search=CommonsSearch(transport))
     service.viewing_preview = MagicMock(return_value=sample[2])
-    app = AdvisorApp(tk.Toplevel(tk_root), service, intent)
+    window = tk.Toplevel(tk_root)
+    if short_desktop:
+        window.maxsize(1024, 728)
+    app = AdvisorApp(window, service, intent)
     try:
         monkeypatch.setattr("tkinter.messagebox.askyesno", MagicMock(return_value=True))
         monkeypatch.setattr("tkinter.messagebox.showinfo", MagicMock())

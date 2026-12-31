@@ -145,6 +145,12 @@ class AdvisorApp:
     def _build(self):
         root = self.root
         root.title(f"{DISPLAY_NAME} · License Compatibility Advisor - All Licenses")
+        # Keep the license decision and acceptance controls visible on
+        # short Windows work areas without shrinking the text.
+        compact = root.maxsize()[1] < 900
+        self._compact = compact
+        gap = 2 if compact else 8
+        button_pad = (8, 3) if compact else (12, 7)
         root.geometry("1320x920")
         root.minsize(1080, 760)
         root.configure(bg="#eef3f7")
@@ -153,15 +159,15 @@ class AdvisorApp:
         style.configure("TFrame", background="#eef3f7")
         style.configure("TLabel", background="#eef3f7", foreground="#172c40", font=("Segoe UI", 10))
         style.configure("TCheckbutton", background="#eef3f7", font=("Segoe UI", 10))
-        style.configure("TButton", padding=(12, 7), font=("Segoe UI", 10))
+        style.configure("TButton", padding=button_pad, font=("Segoe UI", 10))
         style.configure("TRadiobutton", background="#eef3f7", font=("Segoe UI", 10))
         style.configure("Accent.TButton", foreground="white", background="#126d76")
         style.configure("Accent.TMenubutton", foreground="white", arrowcolor="white", background="#126d76",
-                        padding=(12, 7))
+                        padding=button_pad)
         style.configure("Advisor.TPanedwindow", background=root.cget("background"))
         style.configure("Treeview", font=("Segoe UI", 10), rowheight=64, background="white", fieldbackground="white")
         style.configure("Treeview.Heading", font=("Segoe UI", 10, "bold"), padding=7)
-        top = ttk.Frame(root, padding=(20, 8))
+        top = ttk.Frame(root, padding=(20, gap))
         top.pack(fill="x")
         if os.name == "nt":
             brand_icon = next(image for image in self.window_icons if image.width() == 32)
@@ -185,7 +191,7 @@ class AdvisorApp:
         self.check_name_button.pack(side="right", padx=(12, 0))
         self.policy_label = ttk.Label(top, text="Policy 0.4.1 · Draft")
         self.policy_label.pack(side="right")
-        description = ttk.Frame(root, padding=(20, 0, 20, 8))
+        description = ttk.Frame(root, padding=(20, 0, 20, gap))
         description.pack(fill="x")
         ttk.Label(description, text="Describe your image", font=("Segoe UI", 11, "bold")).pack(side="left", padx=(0, 12))
         self.query_entry = ttk.Entry(description, textvariable=self.query, font=("Segoe UI", 12))
@@ -196,7 +202,7 @@ class AdvisorApp:
                                        command=self.open_brand_shortlist)
         self.brand_button.pack(side="right", padx=(8, 0))
 
-        paths = ttk.Frame(root, padding=(20, 0, 20, 10))
+        paths = ttk.Frame(root, padding=(20, 0, 20, 2 if compact else 10))
         paths.pack(fill="x")
         paths.columnconfigure(0, weight=1)
         paths.columnconfigure(1, weight=1)
@@ -230,7 +236,7 @@ class AdvisorApp:
         self.library_button.pack(side="left")
         ttk.Label(paths, text="Import to edit locally for free. Creating from scratch uses paid AI.").grid(
             row=1, column=1, sticky="w", pady=(4, 0))
-        ai = ttk.Frame(root, padding=(20, 0, 20, 8))
+        ai = ttk.Frame(root, padding=(20, 0, 20, gap))
         ai.pack(fill="x")
         self.ai_settings_button = ttk.Button(ai, text="AI settings", command=self.open_ai_settings)
         self.ai_settings_button.pack(side="left", padx=(0, 8))
@@ -243,8 +249,8 @@ class AdvisorApp:
         self.restore_button.pack(side="left", padx=(0, 8))
         self.update_intent_label()
         ttk.Label(ai, textvariable=self.intent_message, wraplength=445).pack(side="left", fill="x", expand=True)
-        prefs = ttk.LabelFrame(root, text="Your intended use", padding=(12, 6))
-        prefs.pack(fill="x", padx=20, pady=(0, 10))
+        prefs = ttk.LabelFrame(root, text="Your intended use", padding=(12, 2 if compact else 6))
+        prefs.pack(fill="x", padx=20, pady=(0, 2 if compact else 10))
         prefs.columnconfigure(2, weight=1)
         ttk.Combobox(prefs, textvariable=self.use, values=tuple(USES), state="readonly", width=28).grid(
             row=0, column=0, padx=(0, 14), sticky="w")
@@ -292,16 +298,16 @@ class AdvisorApp:
         self.activity = Activity(self.root)
         self.status_label.pack(side="left", fill="x", expand=True)
         split = ttk.Panedwindow(root, orient="horizontal", style="Advisor.TPanedwindow")
-        split.pack(fill="both", expand=True, padx=20, pady=(0, 10))
+        split.pack(fill="both", expand=True, padx=20, pady=(0, 2 if compact else 10))
         left, right_pane = ttk.Frame(split), ttk.Frame(split)
         split.add(left, weight=3)
         split.add(right_pane, weight=2)
         left.columnconfigure(0, weight=1)
         left.rowconfigure(1, weight=1)
-        tools = ttk.Frame(left, padding=(0, 0, 0, 8))
+        tools = ttk.Frame(left, padding=(0, 0, 0, gap))
         tools.grid(row=0, column=0, sticky="ew")
         ttk.Label(tools, text="Show").pack(side="left", padx=(0, 6))
-        self.filter_button = ttk.Menubutton(tools, width=34)
+        self.filter_button = ttk.Menubutton(tools, width=22 if compact else 34)
         self.filter_menu = tk.Menu(self.filter_button, tearoff=False)
         self.filter_button.configure(menu=self.filter_menu)
         self.filter_button.pack(side="left", padx=(0, 12))
@@ -317,13 +323,13 @@ class AdvisorApp:
         self.filter_button.bind("<Enter>", self._schedule_filter_tip)
         for event in ("<Leave>", "<ButtonPress>", "<KeyPress>", "<Destroy>"):
             self.filter_button.bind(event, self._hide_filter_tip, add="+")
-        self.license_url_button = ttk.Button(tools, text="Test license by URL...", command=self.test_url)
+        self.license_url_button = ttk.Button(tools, text="License URL..." if compact else "Test license by URL...", command=self.test_url)
         self.license_url_button.pack(side="right")
-        ttk.Button(tools, text="Trademark Advisor...", command=self.open_trademark_advisor).pack(side="right", padx=4)
+        ttk.Button(tools, text="Trademark..." if compact else "Trademark Advisor...", command=self.open_trademark_advisor).pack(side="right", padx=4)
         self.result_label = ttk.Label(tools, textvariable=self.result_message, width=1)
         self.result_label.pack(side="left", fill="x", expand=True, padx=(0, 8))
         self.result_label.bind("<Configure>", lambda event: self.result_label.configure(wraplength=event.width))
-        pagination = ttk.Frame(right_pane, padding=(0, 0, 0, 8))
+        pagination = ttk.Frame(right_pane, padding=(0, 0, 0, gap))
         pagination.pack(fill="x")
         pagination.pack_propagate(False)
         tools.bind("<Configure>", lambda event: pagination.configure(height=event.height))
@@ -340,7 +346,7 @@ class AdvisorApp:
         self.result_headings = {"#0": "Preview"}
         self.tree.heading("#0", text="Preview", command=lambda: self._sort_results("#0"))
         self.tree.column("#0", width=95, minwidth=78, stretch=False)
-        for name, title, width in (("title", "Image", 235), ("source", "Source", 95), ("license", "License", 105), ("status", "Policy status", 120)):
+        for name, title, width in (("title", "Image", 130 if compact else 235), ("source", "Source", 95), ("license", "License", 105), ("status", "Policy status", 120)):
             self.result_headings[name] = title
             self.tree.heading(name, text=title, command=lambda column=name: self._sort_results(column))
             self.tree.column(name, width=width, minwidth=70)
@@ -355,9 +361,9 @@ class AdvisorApp:
         self.validation_timer = None
         self.preview_source = None
         self.preview = ttk.Label(right, anchor="center")
-        self.preview.pack(fill="x", pady=(0, 4))
+        self.preview.pack(fill="x", pady=(0, 1 if compact else 4))
         ttk.Label(right, textvariable=self.preview_message, wraplength=480).pack(fill="x", padx=10)
-        actions = ttk.Frame(right, padding=(8, 6))
+        actions = ttk.Frame(right, padding=(8, 2 if compact else 6))
         actions.pack(fill="x")
         self.preview_button = ttk.Button(actions, text="Verified preview", width=-1, command=self.load_preview, state="disabled")
         self.preview_button.pack(side="left", padx=(0, 8))
@@ -379,10 +385,10 @@ class AdvisorApp:
         self.edit_button.pack(side="left")
         for button in (self.preview_button, self.source_button, self.verify_license, self.review_license,
                        self.accept_button, self.original_button, self.edit_button):
-            button.configure(padding=(5 if button.master is actions else 10, 4))
+            button.configure(padding=(5 if button.master is actions else 10, 2 if compact else 4))
         self.edit_hint = tk.StringVar(root)
         self.hint_label = ttk.Label(right, textvariable=self.edit_hint, wraplength=390)
-        self.hint_label.pack(fill="x", padx=10, pady=(2, 6))
+        self.hint_label.pack(fill="x", padx=10, pady=(2, 2 if compact else 6))
         right.bind("<Configure>", self._size_preview)
         tabs = ttk.Notebook(right)
         tabs.pack(fill="both", expand=True, padx=(8, 0))
@@ -1267,9 +1273,13 @@ class AdvisorApp:
         elif not rows:
             message = "No matches here. Choose All images found for reasons or search again with different preferences."
         else:
-            message = f"Showing {len(rows)} of {total} evaluated."
+            # The summary above the table already gives the total evaluated.
+            # Wrapping this field to many lines also pushes down the license tabs.
+            message = (f"{len(rows)} of {total}" if self._compact
+                       else f"Showing {len(rows)} of {total} evaluated.")
             if results.catalog_total is not None and results.catalog_total >= total:
-                message += f" {results.catalog_total} catalog matches before filtering."
+                message += (f" · {results.catalog_total} catalog matches" if self._compact
+                            else f" {results.catalog_total} catalog matches before filtering.")
         self.result_message.set(message)
         ids = {str(index) for index, _, _ in rows}
         if selected is not None and str(selected) in ids:
@@ -1309,7 +1319,7 @@ class AdvisorApp:
             reserved += self.accept_button.winfo_reqheight()
         # Keep the license tabs readable even when a full-size preview and
         # per-image acceptance button are both present.
-        height = max(42, min(120, panel.winfo_height() - reserved - 110))
+        height = max(28 if self._compact else 42, min(120, panel.winfo_height() - reserved - 110))
         if photo.height() > height or photo.width() > width:
             thumb = ImageTk.getimage(photo)
             thumb.thumbnail((width, height), Image.Resampling.LANCZOS)
