@@ -218,12 +218,43 @@ class Gate:
             self.codeql(tree, language, [p for p in files if p.suffix == ext])
 
     def tests(self, tree):
+        # Report policy independently of pytest. An interrupted test process
+        # must not conceal an earlier review or expose a private scanner log.
+        self.receipt["holds"] = list(self.holds)
+        self.persist()
+        print("BUILD-01 pending reviews: " + str(len(self.holds)) +
+              " | Python advisory: " + ("HOLD" if "Python advisory review" in self.holds else "clear"),
+              flush=True)
         for name in ("local", "roaming"):
             (self.out / name).mkdir()
-        self.run("tests", [sys.executable, "-m", "pytest", "-q", "--tb=short",
-                           "--basetemp", self.out / "temp"], cwd=tree,
-                 env=dict(self.env, LOCALAPPDATA=str(self.out / "local"), APPDATA=str(self.out / "roaming"),
-                          ICONEVOLVER_TEST_TK="1", ICONPRESS_TEST_TK="1"))
+        try:
+            self.run("tests", [sys.executable, "-m", "pytest", "-q", "--tb=short",
+                               "--basetemp", self.out / "temp"], cwd=tree,
+                     env=dict(self.env, LOCALAPPDATA=str(self.out / "local"), APPDATA=str(self.out / "roaming"),
+                              ICONEVOLVER_TEST_TK="1", ICONPRESS_TEST_TK="1"))
+        finally:
+            code = self.receipt["commands"].get("tests")
+            if code == 0:
+                print("BUILD-01 pytest PASS", flush=True)
+            else:
+                print("BUILD-01 pytest HOLD | exit " + str(code), flush=True)
+                self.report_failed_modules(tree)
+
+    def report_failed_modules(self, tree):
+        """Report only opaque IDs matching tracked test modules, never captured text."""
+        log = self.out / "tests.log"
+        if not log.exists():
+            return
+        modules = {p.relative_to(tree).as_posix() for p in (tree / "tests").rglob("test_*.py")}
+        failed = set()
+        with log.open(encoding="utf8", errors="replace") as stream:
+            for line in stream:
+                if line.startswith(("FAILED ", "ERROR ")):
+                    module = line.split(" ", 1)[1].split("::", 1)[0].strip().replace("\\", "/")
+                    if module in modules:
+                        failed.add(sha256(module.encode()).hexdigest()[:12])
+        if failed:
+            print("BUILD-01 test module IDs: " + " ".join(sorted(failed)), flush=True)
 
     def scripts(self, tree, files):
         shells = [f for f in files if f.suffix == ".sh"]
@@ -417,6 +448,7 @@ def main():
             shutil.copyfile(file, tree / filename)
         gate.source(tree)
         gate.tests(tree)
+        print("BUILD-01 checking source integrity", flush=True)
         require(not git("status", "--porcelain") and git("rev-parse", "HEAD") == gate.receipt["commit"],
                 "Sources changed during review")
     if args.mode == "release":

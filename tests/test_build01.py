@@ -157,3 +157,38 @@ def test_frozen_modules_reject_both_imagemath_paths():
                   r"PIL\_imagingmath.cp312-win_amd64.pyd", "PIL/IMAGEMATH.py"):
         with pytest.raises(ValueError, match="arithmetic module"):
             native.check_pillow_payload([entry])
+
+
+@pytest.mark.parametrize("exit_code", [0, 1, 4])
+def test_ci_separates_pytest_and_pending_policy_without_printing_logs(tmp_path, monkeypatch, capsys, exit_code):
+    check = gate.Gate(tmp_path / "diagnostic")
+    check.holds.extend(["Python advisory review", "unpublished finding"])
+    test_file = tmp_path / "tests/test_example.py"
+    test_file.parent.mkdir()
+    test_file.write_text("# Synthetic module", "utf8")
+
+    def fake_pytest(tag, command, **kwargs):
+        assert tag == "tests"
+        check.receipt["commands"][tag] = exit_code
+        if exit_code:
+            (check.out / "tests.log").write_text(
+                "FAILED tests/test_example.py::test_one[private fixture]\nERROR tests/untracked.py::secret\n", "utf8")
+            raise ValueError("Tool failed: tests")
+        return 0
+
+    monkeypatch.setattr(check, "run", fake_pytest)
+    if exit_code:
+        with pytest.raises(ValueError, match="Tool failed"):
+            check.tests(tmp_path)
+    else:
+        check.tests(tmp_path)
+    result = capsys.readouterr().out
+    assert "Python advisory: HOLD" in result
+    assert "unpublished" not in result and "fixture" not in result and "secret" not in result
+    assert "test_example.py" not in result
+    if exit_code:
+        assert f"pytest HOLD | exit {exit_code}" in result
+        assert sha256(b"tests/test_example.py").hexdigest()[:12] in result
+    else:
+        assert "pytest PASS" in result
+    assert gate.read(check.out / "decision.json")["decision"] == "HOLD"
