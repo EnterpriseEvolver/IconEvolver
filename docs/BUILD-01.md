@@ -1,6 +1,6 @@
 # BUILD-01 — release security checks
 
-**Owner** — release maintainer. **Independent reviewer** — a maintainer other than the change author. A signed release needs evidence for its exact source tree, its actual Windows payload and the applicable operational checks. A preview is never a release approval.
+**Owner** — release maintainer. An independent human maintainer other than the change author is the default reviewer. [BUILD-01 v3](#solo-maintainer-procedure) adds an owner-signed alternative for one named finding. Review the exact source, actual Windows payload and applicable operational evidence. A preview is never a release approval.
 
 ## Windows x64 setup
 
@@ -53,7 +53,7 @@ Replace placeholders with the actual release folder and Ubuntu version. Omit `--
 
 Each run starts at **HOLD**. A missing tool, malformed or skipped scan, stale advisory database, missing first-party language or incomplete inventory must fail the check. Any secret finding, Medium or higher Bandit result, CodeQL security result or error, script analyzer error, Python advisory, or High, Critical or unknown Grype severity requires review. A scanner exit indicating findings is parsed, never silently converted to success. Test failures also block. Warnings and lower-severity findings are retained for review. Review the actual affected component, aliases, threat boundary and reachability. Avoid counting the same issue from two feeds twice.
 
-No automatic waiver is enabled. An exception request must identify the advisory, tool/rule, exact artifact and component version, scope, evidence, compensating controls, accountable owner, independent reviewer, decision and expiry. Initial High review is limited to 30 days. Changed usage, dependencies, packaging, feeds or a missed deadline reopen review. Any future machine exception requires a separate policy change and negative tests. A version match in a build without the affected feature stays visible to reviewers.
+No blanket exception is enabled. An exception request must identify the advisory, tool/rule, exact artifact and component version, scope, evidence, compensating controls, accountable owner, independent reviewer, decision and expiry. Initial High review is limited to 30 days. Changed usage, dependencies, packaging, feeds or a missed deadline reopen review. Expanding the solo route requires a separate policy version and negative tests. A version match in a build without the affected feature stays visible to reviewers.
 
 Locally, use the run ID in `build/build01-private/<run>/decision.json`. Preserve the commit, tree, scanner pins and invocation status, suite coverage, timestamps, private JSON/SARIF, SBOM, relevant advisory feed, hashes, signed release verification, review decision and operational attachments. Never publish the raw folder or include it in an app bundle. A local JSON receipt needs independent custody and is not a signed attestation. Limit access, retain only the required evidence, and refresh advisories before promotion.
 
@@ -67,4 +67,65 @@ Use the build interpreter with the locked build group, including PyInstaller, fo
 
 SQLite feature evidence applies only to the reviewed desktop DLL. The native probe checks compile options, confirms a missing FTS5 module and exercises normal SQL. Recheck for duplicate libraries, update the SBOM and repeat for every candidate. Assess the host independently. A feature probe never automatically exempts a scanner finding.
 
-A branch check can be running correctly and still return HOLD. An advisory review requires a patched pin or the documented independent decision. Public logs show step names and decision categories. Run the same command in the restricted workspace for full evidence.
+A branch check can be running correctly and still return HOLD. An advisory finding requires a patched pin or a decision under the applicable procedure below. Public logs show step names and decision categories. Run the same command in the restricted workspace for full evidence.
+
+### Recording exposure for each environment
+
+Use the [environment-specific threat model](COMMUNITY_THREAT_MODEL.md#build-01-distinguish-a-dependency-finding-from-product-exposure) to decide which artifact and which process the evidence covers. Record one row per advisory and environment in the restricted evidence folder. Include the pin or installed version, component location, affected feature, user-controlled inputs, direct and indirect execution path, impact, evidence digest, product-specific assessment, owner and review trigger. Leave missing evidence under investigation. Record source check and promotion decisions separately.
+
+The procedure below replaces the former solo-review restriction for this one case. The existing human review requirements apply elsewhere.
+
+## Solo-maintainer procedure
+
+**BUILD-01/solo-pillow/v3** covers exactly the single pip-audit finding for Pillow 13.0.0, CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9), with an empty fix list. Refresh the feed and check upstream on decision day. Close this path as soon as a fix appears. No other dependency, advisory, tool, guest OS, host inventory, preview, failure or second blocking finding qualifies. Preserve the original scanner HOLD and raw evidence. The distinct **PASS WITH EXCEPTION** outcome returns success for that exact check. A clean run returns PASS. An incomplete run or a missing signature stays on HOLD.
+
+### Who reviews and decides
+
+1. Record the technical author's assessment. Use separate rows for the full installed interpreter, development, build and CI, and the actual Windows package. Trace untrusted input through direct, indirect and dynamically loaded operations. Check the upstream report, current fix availability, negative tests and residual impact.
+2. Ask a different model in a fresh session to challenge the evidence before seeing the first conclusion. Record provider, exact model ID, timestamp, instructions, what it inspected, what it actually tested, counterexamples, limitations and recommendation. Keep sensitive data out of the request and obtain authorization for the specific destination and costs. An unavailable or inconclusive review, disagreement, wrong scope, outstanding issue or unverified control keeps HOLD. Resolve objections and obtain a fresh challenge when necessary.
+3. The solo maintainer checks both reports, resolves all issues in writing and decides whether to wait or accept the named residual risk. A model cannot sign. This path has one accountable human. It does not claim human separation of duties. The gate verifies the distinct declared model IDs, closed challenge, report digests and trusted owner signature. The owner attests that the two models really differed, that their reports are genuine and that the resolution is accurate.
+
+### What a signature covers
+
+Run the ordinary check on a trusted, clean checkout. When Pillow alone holds an otherwise complete check, use the restricted `solo-context.json` saved beside the run's `decision.json`. Verify the scope independently. Logs, approval files and evidence stay out of the product and repository.
+
+- **Source** binds the exact commit and tree, lock, interpreter platform and version, installed Python package name/version inventory, scanner configuration, vulnerability database build and audited component row including advisory wording. Assess exposure in the full Python environment. Restrict build inputs, use isolated builders and avoid affected arithmetic on untrusted data.
+- **Release** requires a separate decision after normal signature, publisher, timestamp, archive, smoke, SBOM, runtime and inventory checks. It covers the exact signed EXE, ZIP, SBOM and optional MSIX bytes. Both affected ImageMath modules must be absent. The source signature cannot promote artifacts, authorize Azure or replace Store certification. A rebuilt or re-signed package needs fresh review.
+- **Time** is UTC, at most 60 days from the technical review, including time spent obtaining a signature. No automatic renewal. A changed scope, advisory, fix, feed or usage reopens review. Refresh before promotion. Revoke the decision if compensating controls lapse or evidence changes outside automated detection. A past green run is historical evidence only.
+
+### What happens at expiry
+
+The 60-day limit applies to future BUILD-01 checks. At the exact UTC expiry, a recheck with the same outstanding finding returns HOLD. A shorter deadline is valid. Signing later leaves less time. Version 3 uses a new policy ID and signature namespace, so older decisions cannot inherit the longer window.
+
+Recheck before deploying. Previously installed copies continue to run. The desktop app does not read the approval or contact the gate. Expiry does not withdraw a download or remediate installed software.
+
+### How the owner signs on Windows
+
+1. Use a dedicated, passphrase-protected Ed25519 key controlled by the owner, separate from application signing. Provision the trusted public key outside the candidate checkout and confirm its fingerprint independently. Keep the private key off CI and outside chat. Do not accept a verification key from the decision file. Run the verifier from a trusted checkout. The default configuration has no authorized approval.
+2. Place three distinct Markdown reports in a private folder outside Git. `assessment.md` documents the exact controls, remaining risk, artifacts and evidence. `model_review.md` contains the independent challenge. `owner_resolution.md` is your resolution of every finding, reason for accepting the residual availability risk, deadline and upgrade owner. Preserve original bytes.
+3. Replace all placeholders with the actual, reviewed values. Confirm closure only after checking both reports. Use `YYYY-MM-DDTHH:MM:SSZ` for the two timestamps. The preparer writes an **unsigned** record and refuses to overwrite an existing one.
+
+```powershell
+$context = 'FULL-PATH-TO-HELD-RUN\solo-context.json'
+$case = 'FULL-PATH-TO-RESTRICTED-EVIDENCE'
+$ownerKey = Join-Path $env:USERPROFILE '.ssh\build01-owner'
+$env:BUILD01_OWNER_PUBLIC_KEY = (Get-Content "$ownerKey.pub" -Raw).Trim()
+ssh-keygen -lf "$ownerKey.pub"
+.venv/Scripts/python.exe tools/solo_review.py $context $case --author-model AUTHOR-ID --reviewer-model REVIEWER-ID --reviewed REVIEW-UTC --expires EXPIRY-UTC --confirm-closed
+if ($LASTEXITCODE) { throw 'No decision prepared' }
+Get-Content "$case/decision.json" -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 10
+Get-FileHash "$case/*.md" -Algorithm SHA256
+```
+
+4. Compare every field and digest. Only the owner runs the signing command. OpenSSH creates a detached signature for the exact byte stream in a dedicated namespace. Enter any passphrase directly in your terminal. If you decline, leave the request unsigned.
+
+```powershell
+ssh-keygen -Y sign -n iconevolver-build01-solo-v3 -f $ownerKey "$case/decision.json"
+if ($LASTEXITCODE) { throw 'Signing failed' }
+.venv/Scripts/python.exe tools/security_gate.py source --solo $case
+```
+
+5. For release use a separate release context and folder with the full release command above plus `--solo $case`. Local verification checks the three report hashes again. Archive the decision, signature, context, public key fingerprint and restricted evidence together under independent custody.
+6. For a hosted source recheck, the maintainer may provision repository configuration variables `BUILD01_OWNER_PUBLIC_KEY` (one public line), `BUILD01_SOLO_DECISION` (exact single-line ASCII record, no extra newline) and `BUILD01_SOLO_SIGNATURE` (complete detached signature). No signing material or private reports on the runner. CI verifies the signed digests as owner attestations and recalculates its own scope. The same receipt applies only if every field matches. Signature verification uses the protected trust anchor, never an approval-supplied key. Store no personal text in public values. Revoke by clearing the decision and signature, rerunning the gate and retiring all local copies. Protect workflow, key enrollment and branch rules against tampering. A malicious administrator or modified verifier is outside this trust boundary.
+
+[OpenSSH signing and verification](https://man.openbsd.org/ssh-keygen.1) · [GitHub Actions variables](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#vars-context)

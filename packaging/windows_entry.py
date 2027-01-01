@@ -6,6 +6,10 @@ import json
 from pathlib import Path
 import sys
 
+if __name__ == "__main__" and sys.argv[1:] == ["--thumbnail-worker"]:
+    from iconevolver.thumbnail_worker import main as run_thumbnail
+    sys.exit(run_thumbnail())
+
 from iconevolver.clients.windows.app import main
 from iconevolver.policy.engine import DEFAULT_POLICY, Policy
 from iconevolver.version import MILESTONE, VERSION
@@ -60,6 +64,12 @@ def self_test(destination):
         from iconevolver.services.naming_shortlist import suggest_names
         result["checks"]["local_wordnet"] = bool(suggest_names("Protect software from threats", "vigilance"))
         result["policy_file"] = DEFAULT_POLICY.name
+        # Verify real import resolution inside the frozen process as well as the archive inventory.
+        if result["frozen"]:
+            from importlib.util import find_spec
+            result["checks"]["pillow_math_excluded"] = all(
+                find_spec(name) is None for name in ("PIL.ImageMath", "PIL._imagingmath")
+            )
         root = tk.Tk()
         root.withdraw()
         ttk.Label(root, text="Offline bundle check").pack()
@@ -119,6 +129,15 @@ def self_test(destination):
         with TemporaryDirectory() as temp:
             path = Path(temp) / "synthetic.png"
             path.write_bytes(buffer.getvalue())
+            from iconevolver.services.internal_image import InternalEditor, InternalError
+            bad = Path(temp) / "invalid.png"
+            bad.write_bytes(b"synthetic invalid photo")
+            try:
+                InternalEditor(bad, app.session.preferences, app.service.policy_loader)
+            except InternalError:
+                result["checks"]["local_reject_before_retry"] = True
+            else:
+                result["checks"]["local_reject_before_retry"] = False
             local = InternalWindow(app, path)
             wait_until(lambda: not local.busy)
             locked = local.apply_button.instate(["disabled"])
@@ -174,6 +193,10 @@ def self_test(destination):
             paused and app.selected() == 0 and bool(app.preview["image"])
             and str(app.edit_button["state"]) == "normal" and not app.refresh_errors
         )
+        # Exercise the full-size verified route separately from the viewing-only thumbnail.
+        app.preview_button.invoke()
+        wait_until(lambda: not app.preview_busy)
+        result["checks"]["verified_worker_preview"] = app.preview_photo is not None
         editor = app.open_editor()
         if editor is None or editor.provider.get() != "Local":
             raise RuntimeError("Expected eligible local editor")

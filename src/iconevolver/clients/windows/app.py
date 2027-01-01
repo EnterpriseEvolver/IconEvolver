@@ -3,7 +3,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import datetime, timezone
-from io import BytesIO
 import json
 import os
 import sys
@@ -24,6 +23,7 @@ from PIL import Image, ImageTk
 
 from iconevolver.domain.verification import Preferences
 from iconevolver.domain.intent import ReasoningConfig
+from iconevolver.services.thumbnails import PreviewError, PreviewTimeout
 from iconevolver.services.advisor import AdvisorError, AdvisorService, AdvisorSession, display
 from iconevolver.services.community import CommunitySettings
 from iconevolver.services.search_plan import plan_search, variants
@@ -1081,12 +1081,9 @@ class AdvisorApp:
                     if payload.searches:
                         self.intent_message.set("Searched: " + " / ".join(payload.searches) +
                                                 f". Removed {payload.duplicates_removed} duplicates.")
-                    for index, png in payload.previews:
+                    for index, image in payload.previews:
                         if self.session.rows()[index][2].status == "eligible":
-                            with Image.open(BytesIO(png)) as image:
-                                self.photos[index] = ImageTk.PhotoImage(image)
-                                image.thumbnail((56, 56))
-                                self.thumbnails[index] = ImageTk.PhotoImage(image)
+                            self._cache_preview(index, image, self.photos)
                     if self.use.get() == "Brand identity":
                         self.status.set("Brand identity requires separate review. Editing is disabled for this use.")
                     elif self.session.counts()["eligible"]:
@@ -1124,10 +1121,7 @@ class AdvisorApp:
                     kind, value = "preview_error", "Preferences changed or evidence expired. Preview was not displayed."
                 if kind in {"preview", "viewing_preview"}:
                     cache = self.photos if kind == "preview" else self.viewing_photos
-                    with Image.open(BytesIO(value)) as image:
-                        cache[index] = ImageTk.PhotoImage(image)
-                        image.thumbnail((56, 56))
-                        self.thumbnails[index] = ImageTk.PhotoImage(image)
+                    self._cache_preview(index, value, cache)
                     self.preview_errors.pop(index, None)
                 else:
                     self.preview_errors[index] = value
@@ -1444,6 +1438,12 @@ class AdvisorApp:
         for text in self.details.values():
             text.configure(state="disabled")
 
+    def _cache_preview(self, index, image, cache):
+        cache[index] = ImageTk.PhotoImage(image)
+        small = image.copy()
+        small.thumbnail((56, 56))
+        self.thumbnails[index] = ImageTk.PhotoImage(small)
+
     def _auto_preview(self):
         self.preview_timer = None
         index = self.selected()
@@ -1469,6 +1469,8 @@ class AdvisorApp:
                 if verified:
                     try:
                         value = self.service.preview(record, preferences)
+                    except PreviewError:
+                        raise
                     except Exception:
                         # A failed verification may still allow browsing a public thumbnail.
                         pass
@@ -1477,6 +1479,8 @@ class AdvisorApp:
                         return
                 value = self.service.viewing_preview(record)
                 self.events.put((token, "viewing_preview", (index, value)))
+            except PreviewTimeout:
+                self.events.put((token, "preview_error", (index, "Preview skipped. This image took too long. Select another image or retry.")))
             except Exception:
                 self.events.put((token, "preview_error", (index, "Preview unavailable or source changed. Try Source or repeat the search.")))
         self.executor.submit(work)

@@ -40,6 +40,11 @@ jobs:
           .venv/Scripts/python.exe -m venv --without-pip build/build01-tools/extractor
       - name: Check the exact checkout without release credentials
         shell: pwsh
+        env:
+          # Public verification material only. Owned by repository administration.
+          BUILD01_OWNER_PUBLIC_KEY: ${{ vars.BUILD01_OWNER_PUBLIC_KEY }}
+          BUILD01_SOLO_DECISION: ${{ vars.BUILD01_SOLO_DECISION }}
+          BUILD01_SOLO_SIGNATURE: ${{ vars.BUILD01_SOLO_SIGNATURE }}
         run: |
           $env:PATH = "$pwd/build/build01-tools/extractor/Scripts;" + $env:PATH
           $env:CODEQL_EXTRACTOR_PYTHON_OPTION_PYTHON_EXECUTABLE_NAME = 'python'

@@ -100,8 +100,7 @@ def test_verified_preview_is_reduced_locally(record):
     verifier.verify.return_value = item.evidence
     service = AdvisorService(verifier=verifier, media_fetch=fetch)
     output = service.preview(item, Preferences(accepts_credit=True, accepts_share_alike=True))
-    with Image.open(BytesIO(output)) as image:
-        assert image.format == "PNG" and image.size == (80, 40)
+    assert output.mode == "RGB" and output.size == (80, 40)
     fetch.assert_called_once_with(item.evidence.media_url, media=True)
 
 
@@ -151,7 +150,7 @@ def test_rank_matches_before_unrelated_titles(record):
     from iconevolver.services.search_plan import plan_search, title_score, graphic_score
     plan = plan_search("printing press cartoon")
     assert title_score(replace(record[0].asset, title="Vintage printing press"), plan) > title_score(record[0].asset, plan)
-    assert graphic_score(record[1]) == 0
+    assert graphic_score(Image.open(BytesIO(record[1]))) == 0
 
 
 def test_stop_expansion_on_challenge_keep_completed_batch(record):
@@ -174,7 +173,7 @@ def test_view_only_never_downloads_an_original(record):
     original = MagicMock()
     thumbnail = MagicMock(return_value=png)
     service = AdvisorService(media_fetch=original, thumbnail_fetch=thumbnail)
-    assert service.viewing_preview(item).startswith(b"\x89PNG")
+    assert service.viewing_preview(item).size == (80, 40)
     for invalid in (b"<svg/>", b"x" * 2_000_001):
         thumbnail.return_value = invalid
         with pytest.raises((AdvisorError, OSError)):

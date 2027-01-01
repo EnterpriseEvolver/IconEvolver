@@ -6,6 +6,8 @@ import threading
 import time
 from unittest.mock import ANY, MagicMock
 
+from io import BytesIO
+from PIL import Image
 import pytest
 
 from test_advisor import record  # shared synthetic raster/evidence fixture
@@ -32,8 +34,8 @@ def app(record, tk_root):
     root.withdraw()
     service = AdvisorService()
     service.search = MagicMock(return_value=AdvisorResults("synthetic", (record[0],), 1, 0, utcnow().isoformat()))
-    service.preview = MagicMock(return_value=record[1])
-    service.viewing_preview = MagicMock(return_value=record[1])
+    service.preview = MagicMock(return_value=Image.open(BytesIO(record[1])).convert("RGB"))
+    service.viewing_preview = MagicMock(return_value=Image.open(BytesIO(record[1])).convert("RGB"))
     instance = AdvisorApp(root, service)
     yield instance
     instance.close()
@@ -982,6 +984,24 @@ def test_validation_background_work_and_late_events(app):
     app.events.put((app.generation - 1, "error", "stale worker failure"))
     app._poll()
     assert app.status.get() == before
+
+
+def test_worker_timeout_skips_one_row_and_permits_retry(app):
+    from iconevolver.services.thumbnails import PreviewTimeout
+    app.terms_box.current(3)
+    app.search()
+    finish(app, lambda: not app.busy)
+    app.service.preview.side_effect = PreviewTimeout("internal information")
+    app.load_preview()
+    finish(app, lambda: not app.preview_busy)
+    assert "too long" in app.preview_message.get()
+    assert "internal" not in app.preview_message.get()
+    app.service.viewing_preview.assert_not_called()
+    assert str(app.preview_button["state"]) == "normal"
+    app.service.preview.side_effect = None
+    app.preview_button.invoke()
+    finish(app, lambda: not app.preview_busy)
+    assert app.preview_photo is not None
 
 
 def test_preview_failure_is_visible_and_retryable(app):

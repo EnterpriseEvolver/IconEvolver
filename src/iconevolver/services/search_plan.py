@@ -1,10 +1,7 @@
 """Bounded query expansion and local ranking. No licensing authority."""
 
 from dataclasses import replace
-from io import BytesIO
 import re
-
-from PIL import Image
 
 from iconevolver.domain.intent import SearchIntent
 
@@ -59,10 +56,9 @@ def title_score(asset, plan):
     return score
 
 
-def graphic_score(png):
+def graphic_score(image):
     """Prefer large flat color regions and strong outlines for illustration styles."""
-    with Image.open(BytesIO(png), formats=("PNG",)) as image:
-        grey = list(image.convert("L").resize((80, 80)).get_flattened_data())
+    grey = list(image.convert("L").resize((80, 80)).get_flattened_data())
     edges = [abs(a - b) for i, (a, b) in enumerate(zip(grey, grey[1:])) if (i + 1) % 80]
     flat = sum(d < 5 for d in edges) / len(edges)
     contrast = min(1, sum(d > 40 for d in edges) / 300)

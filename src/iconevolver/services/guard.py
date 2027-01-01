@@ -31,24 +31,40 @@ class MediaPin:
                 raise AuthorizationError("Source bytes changed. Search again to review the new image.")
 
 
-def validate_raster(data: bytes, evidence):
+def check_source_bytes(data: bytes, evidence):
     if not data or len(data) > MAX_MEDIA:
         raise AuthorizationError("Media byte limit exceeded or image missing.")
     # Legacy source metadata comparison only. Keep rejecting disagreement.
     # The independent session pin and exported content hashes use SHA-256.
     if sha1(data, usedforsecurity=False).hexdigest() != evidence.media_sha1:
         raise AuthorizationError("Source media hash mismatch.")
+
+
+def validate_raster(data: bytes, evidence):
+    check_source_bytes(data, evidence)
+    expected = (evidence.width, evidence.height, evidence.media_type)
+    load_checked_raster(data, expected).close()
+
+
+def load_checked_raster(data: bytes, expected):
+    """Verify and load once. Preview workers call this before returning pixels."""
+    limit = 16_000_000 if expected is not None else 2_000_000
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
             with Image.open(BytesIO(data), formats=("PNG", "JPEG")) as image:
-                if (image.width * image.height > 16_000_000 or getattr(image, "n_frames", 1) != 1
-                        or (image.width, image.height) != (evidence.width, evidence.height)
-                        or Image.MIME.get(image.format) != evidence.media_type):
+                if (image.width * image.height > limit or getattr(image, "n_frames", 1) != 1
+                        or (expected is not None and
+                            (image.width, image.height, Image.MIME.get(image.format)) != expected)):
                     raise AuthorizationError("Media dimensions, type or frame count rejected.")
                 image.verify()
-            with Image.open(BytesIO(data), formats=("PNG", "JPEG")) as image:
+            image = Image.open(BytesIO(data), formats=("PNG", "JPEG"))
+            try:
                 image.load()
+                return image
+            except Exception:
+                image.close()
+                raise
     except (OSError, ValueError, UnidentifiedImageError, Image.DecompressionBombError, Image.DecompressionBombWarning):
         raise AuthorizationError("Invalid or unsafe raster image.") from None
 

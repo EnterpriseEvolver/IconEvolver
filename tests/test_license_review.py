@@ -5,6 +5,8 @@ import json
 from datetime import datetime, timedelta
 from unittest.mock import MagicMock
 
+from io import BytesIO
+from PIL import Image
 import pytest
 
 from iconevolver.discovery.normalize import normalize
@@ -120,7 +122,7 @@ def test_license_actions(sample, tmp_path, monkeypatch, short_desktop):
     row, source, image = federal(sample)
     intent, supplied = model_service()
     service = AdvisorService(verifier=source)
-    service.viewing_preview = MagicMock(return_value=image)
+    service.viewing_preview = MagicMock(return_value=Image.open(BytesIO(image)).convert("RGB"))
     window = tk.Tk()
     if short_desktop:
         window.maxsize(1024, 728)
@@ -301,7 +303,7 @@ def test_ui_text_grant(sample, tmp_path, monkeypatch, tk_root, initial):
     else:
         row, source, intent, stub = free_file(sample)
     service = AdvisorService(verifier=source)
-    service.viewing_preview = MagicMock(return_value=sample[2])
+    service.viewing_preview = MagicMock(return_value=Image.open(BytesIO(sample[2])).convert("RGB"))
     app = AdvisorApp(tk.Toplevel(tk_root), service, intent)
     try:
         app.session.results = AdvisorResults("test", (row,), 1, 0, utcnow().isoformat())

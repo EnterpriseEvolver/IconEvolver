@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime, timezone
 from hashlib import file_digest, sha256
 import json
+from importlib import metadata
 import os
 from pathlib import Path
 import shutil
@@ -10,6 +11,11 @@ import subprocess
 import sys
 import tomllib
 from zipfile import ZipFile
+
+if __name__ == "__main__":
+    import solo_review
+else:
+    from tools import solo_review
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "security"
@@ -144,6 +150,7 @@ class Gate:
                         GRYPE_DB_VALIDATE_AGE="true", GRYPE_DB_AUTO_UPDATE="false",
                         GRYPE_DB_MAX_ALLOWED_BUILT_AGE="120h", GRYPE_EXTERNAL_SOURCES_ENABLE="false")
         self.holds = []
+        self.solo_scope = None
         self.receipt = {"commit": git("rev-parse", "HEAD"), "tree": git("rev-parse", "HEAD^{tree}"),
                         "started": datetime.now(timezone.utc).isoformat(), "commands": {},
                         "tools": read(POLICY / "scanners.json"), "decision": "HOLD"}
@@ -207,10 +214,16 @@ class Gate:
         audit_file = self.out / "pypi.json"
         exit_code = self.run("pip-audit", [sys.executable, "-m", "pip_audit", "-r", requirements, "--no-deps",
                              "--disable-pip", "--strict", "-f", "json", "-o", audit_file], exits=(0, 1), env=isolated)
-        findings = audit(read(audit_file), pins)
+        report = read(audit_file)
+        findings = audit(report, pins)
         require(bool(exit_code) == bool(findings), "Ambiguous audit exit")
         if findings:
-            self.holds.append("Python advisory review")
+            self.holds.append(solo_review.HOLD)
+            if solo_review.only_pillow(report):
+                # Keep the scanner hold. Only finish() can verify an owner decision.
+                installed = sorted((p.metadata["Name"].lower(), p.version) for p in metadata.distributions())
+                self.solo_scope = (report, digest(tree / "uv.lock"), solo_review.fingerprint(
+                    [sys.platform, list(sys.version_info[:3]), installed]))
         packages = self.inventory("source", tree)
         require(set(pins) <= {p["name"].lower() for p in packages}, "Incomplete Python SBOM")
         self.scripts(tree, files)
@@ -323,15 +336,27 @@ ConvertTo-Json -InputObject @($results | Select-Object RuleName,Severity,Line,Sc
         if sarif(report):
             self.holds.append("CodeQL " + language)
 
-    def finish(self):
-        self.receipt["finished"] = datetime.now(timezone.utc).isoformat()
-        self.receipt["holds"] = self.holds
+    def finish(self, solo_folder=None):
+        # Only after all other checks. A signed exception never removes raw findings.
+        now = datetime.now(timezone.utc)
+        self.receipt["finished"] = now.isoformat()
+        self.receipt["holds"] = list(self.holds)
+        self.receipt["decision"] = "HOLD" if self.holds else "PASS"
+        if self.holds == [solo_review.HOLD] and self.solo_scope is not None:
+            context = solo_review.scope(self.receipt, *self.solo_scope)
+            save(self.out / "solo-context.json", context)
+            try:
+                proof = solo_review.approval(context, solo_folder, now)
+            except (KeyError, ValueError, TypeError, OSError, subprocess.SubprocessError, OverflowError, RecursionError):
+                print("BUILD-01 needs a current, owner-signed decision for this scope.", flush=True)
+            else:
+                self.receipt["solo_review"] = proof
+                self.receipt["decision"] = "PASS WITH EXCEPTION"
         self.receipt["reports"] = {f.name: digest(f) for f in self.out.iterdir()
                                    if f.is_file() and f.name != "decision.json"}
-        self.receipt["decision"] = "HOLD" if self.holds else "PASS"
         self.persist()
         print("BUILD-01 " + self.receipt["decision"] + " | " + ", ".join(self.holds), flush=True)
-        require(not self.holds, "Review required")
+        require(self.receipt["decision"] != "HOLD", "Review required")
 
     def candidate(self, bundle, archive, msix):
         require(not git("status", "--porcelain"), "A clean commit is required for a release")
@@ -440,7 +465,9 @@ def main():
     parser.add_argument("--msix", type=Path)
     parser.add_argument("--inventory", type=Path)
     parser.add_argument("--distro")
+    parser.add_argument("--solo", type=Path, help="External owner decision directory (source or release only)")
     args = parser.parse_args()
+    require(not args.solo or args.mode in ("source", "release"), "Invalid decision scope")
     run = ROOT / "build/build01-private" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     gate = Gate(run)
     print("BUILD-01 " + args.mode + " " + gate.receipt["commit"] + " " + run.name, flush=True)
@@ -468,8 +495,8 @@ def main():
         gate.desktop(args.bundle.resolve())
     if args.mode == "host":
         gate.host(args.inventory.resolve(), args.distro)
-    gate.finish()
-    print("BUILD-01 PASS " + gate.receipt["commit"])
+    gate.finish(args.solo)
+    print("BUILD-01 " + gate.receipt["decision"] + " " + gate.receipt["commit"])
 
 
 if __name__ == "__main__":

@@ -151,14 +151,17 @@ class EditWindow:
         if self.revoked.is_set():
             return
         try:
-            png = preview_png(self.draft.source) if self.draft else self.parent.service.preview(record, self.preferences)
+            original = preview_png(self.draft.source) if self.draft else self.parent.service.preview(record, self.preferences)
         except Exception:
-            png = None
-        self.events.put(("original-preview", png))
+            original = None
+        self.events.put(("original-preview", original))
 
     def _show_photo(self, label, png):
-        with Image.open(BytesIO(png)) as image:
-            photo = ImageTk.PhotoImage(image, master=self.window)
+        if isinstance(png, Image.Image):
+            photo = ImageTk.PhotoImage(png, master=self.window)
+        else:
+            with Image.open(BytesIO(png)) as image:
+                photo = ImageTk.PhotoImage(image, master=self.window)
         self.photos.append(photo)
         label.configure(image=photo, text="")
 

@@ -1,6 +1,7 @@
 """Synthetic company artwork only. No live services."""
 from hashlib import sha256
 from io import BytesIO
+import gc
 import json
 import os
 from unittest.mock import MagicMock
@@ -110,13 +111,24 @@ def test_bad_files(tmp_path):
         InternalEditor(png, Preferences())
 
 
+@pytest.fixture(scope="module")
+def desktop():
+    # One Tcl interpreter for both dialog lifecycles, like the real desktop session.
+    import tkinter as tk
+    root = tk.Tk()
+    root.withdraw()
+    yield root
+    root.destroy()
+    gc.collect()
+
+
 @pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Desktop Tk")
-def test_import_dialog(tmp_path, monkeypatch):
+def test_import_dialog(tmp_path, monkeypatch, desktop):
     import tkinter as tk
     from test_advisor_ui import finish
     from iconevolver.clients.windows import internal_window as ui
     from iconevolver.clients.windows.app import AdvisorApp
-    root = tk.Tk()
+    root = tk.Toplevel(desktop)
     root.report_callback_exception = MagicMock()
     app = AdvisorApp(root)
     try:
@@ -153,13 +165,13 @@ def test_import_dialog(tmp_path, monkeypatch):
 
 
 @pytest.mark.skipif(os.environ.get("ICONEVOLVER_TEST_TK") != "1", reason="Desktop Tk")
-def test_failed_import_shows_dialog(tmp_path, monkeypatch):
+def test_failed_import_shows_dialog(tmp_path, monkeypatch, desktop):
     import tkinter as tk
     from test_advisor_ui import finish
     from iconevolver.clients.windows import internal_window as ui
     from iconevolver.clients.windows.app import AdvisorApp
 
-    root = tk.Tk()
+    root = tk.Toplevel(desktop)
     app = AdvisorApp(root)
     try:
         invalid = tmp_path / "invalid.jpeg"
@@ -173,6 +185,13 @@ def test_failed_import_shows_dialog(tmp_path, monkeypatch):
         error.assert_called_once()
         assert "Image import failed" == error.call_args.args[0]
         window.close()
+        # The same session must accept the next valid photo without restarting.
+        retry = ui.InternalWindow(app, artwork(tmp_path / "next.png"))
+        finish(app, lambda: not retry.busy)
+        assert retry.editor.size == (120, 60)
+        assert retry.apply_button.instate(["disabled"])
+        error.assert_called_once()
+        retry.close()
     finally:
         app.close()
 

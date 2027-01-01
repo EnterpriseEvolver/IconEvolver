@@ -7,6 +7,8 @@ import threading
 from unittest.mock import MagicMock
 from urllib.parse import parse_qs, urlsplit
 
+from io import BytesIO
+from PIL import Image
 import pytest
 
 from iconevolver.discovery.commons_search import CommonsSearch
@@ -98,7 +100,7 @@ def test_stream_and_keep_selection(record):
 
     verifier.verify.side_effect = verify
     service = AdvisorService(client, verifier)
-    service.viewing_preview = MagicMock(return_value=record[1])
+    service.viewing_preview = MagicMock(return_value=Image.open(BytesIO(record[1])).convert("RGB"))
     app = AdvisorApp(tk.Tk(), service)
     try:
         app.source.set("Openverse Commons")

@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass, field, replace
 from datetime import datetime
-from io import BytesIO
 
 from PIL import Image
 
@@ -16,7 +15,9 @@ from iconevolver.domain.licenses import BY_VERSIONS
 from iconevolver.domain.verification import Evidence, Preferences, utcnow
 from iconevolver.policy.engine import Policy, evaluate
 from iconevolver.services.search_plan import variants, title_score, graphic_score
-from iconevolver.services.guard import AuthorizationError, MediaPin, validate_raster
+from iconevolver.services.guard import AuthorizationError, MediaPin
+from iconevolver.services.thumbnails import thumbnail
+from iconevolver.thumbnail_process import run_preview
 
 
 @dataclass(frozen=True)
@@ -73,7 +74,7 @@ class AdvisorResults:
     duplicates_removed: int
     retrieved_at_utc: str
     searches: tuple[str, ...] = ()
-    previews: tuple[tuple[int, bytes], ...] = ()
+    previews: tuple[tuple[int, Image.Image], ...] = ()
     partial_error: str = ""
     recovery: BrowserRecovery | None = None
     imported_count: int = 0
@@ -119,7 +120,8 @@ def merge_searches(query, batches, plan):
 
 class AdvisorService:
     def __init__(self, discovery=None, verifier=None, policy_loader=Policy.load, media_fetch=fetch, commons_search=None,
-                 thumbnail_fetch=fetch_thumbnail):
+                 thumbnail_fetch=fetch_thumbnail, preview_runner=run_preview):
+        self.preview_runner = preview_runner
         self.thumbnail_fetch = thumbnail_fetch
         self.commons_search = commons_search if commons_search is not None else CommonsSearch()
         self.discovery = discovery if discovery is not None else OpenverseClient()
@@ -319,9 +321,9 @@ class AdvisorService:
                 if progress:
                     progress("Comparing verified previews on this PC...")
                 try:
-                    png = self.preview(record, editing_preferences)
-                    scores[id(record)] = graphic_score(png)
-                    previews[id(record)] = png
+                    image = self.preview(record, editing_preferences)
+                    scores[id(record)] = graphic_score(image)
+                    previews[id(record)] = image
                 except (AuthorizationError, OSError, ValueError, NetworkError):
                     continue
             order = sorted(range(len(records)), reverse=True, key=lambda i:
@@ -353,19 +355,13 @@ class AdvisorService:
         data = self.thumbnail_fetch(asset.media_url, asset.discovery_id)
         if not data or len(data) > MAX_METADATA:
             raise AdvisorError("Invalid preview size.")
-        with Image.open(BytesIO(data), formats=("PNG", "JPEG")) as image:
-            if image.width * image.height > 2_000_000 or getattr(image, "n_frames", 1) != 1:
-                raise AdvisorError("Unsupported thumbnail.")
-            image.thumbnail((320, 240))
-            output = BytesIO()
-            image.convert("RGB").save(output, format="PNG")
-            return output.getvalue()
+        return thumbnail(data, run=self.preview_runner)
 
     def preview(self, record, preferences):
         """Preview only policy-eligible exact originals; never use remote thumbnail URLs.
 
         This is a local display operation, not an editor authorization. Images are
-        reverified and checked against the source hash before reducing to a PNG.
+        reverified and checked against the source hash before reducing to RGB pixels.
         """
         policy = self.policy_loader()
         old = record.evidence
@@ -376,16 +372,12 @@ class AdvisorService:
                 or old.snapshot_sha256 != fresh.snapshot_sha256):
             raise AuthorizationError("Source changed; search again before previewing.")
         data = self.media_fetch(fresh.media_url, media=True)
-        validate_raster(data, fresh)
+        image = thumbnail(data, fresh, run=self.preview_runner)
         record.media_pin.check(data)
         if (self.policy_loader().digest != policy.digest
                 or evaluate(record.asset, fresh, preferences, policy).status != "eligible"):
             raise AuthorizationError("Policy or eligibility changed; refresh the search.")
-        with Image.open(BytesIO(data), formats=("PNG", "JPEG")) as image:
-            image.thumbnail((320, 240))
-            output = BytesIO()
-            image.convert("RGB").save(output, format="PNG")
-            return output.getvalue()
+        return image
 
 
 class AdvisorSession:

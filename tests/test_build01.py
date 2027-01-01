@@ -196,3 +196,26 @@ def test_ci_separates_pytest_and_pending_policy_without_printing_logs(tmp_path, 
     else:
         assert "pytest PASS" in result
     assert gate.read(check.out / "decision.json")["decision"] == "HOLD"
+
+
+@pytest.mark.parametrize("names", [[], ["fts5"], ["rtree", "FTS5VOCAB"], ["rtree"]])
+def test_sqlite_feature_probe_requires_positive_inventory_and_missing_module(names):
+    import sqlite3
+    from unittest.mock import Mock
+
+    runtime = importlib.util.spec_from_file_location("native_runtime", ROOT / "tools/native_runtime.py")
+    native = importlib.util.module_from_spec(runtime)
+    runtime.loader.exec_module(native)
+    db = Mock()
+    db.execute.side_effect = [[(name,) for name in names], sqlite3.OperationalError("no such module: fts5")]
+    if names == ["rtree"]:
+        native.check_fts5_absent(db)
+        db.execute.side_effect = [[("rtree",)], sqlite3.OperationalError("database is locked")]
+        with pytest.raises(sqlite3.OperationalError):
+            native.check_fts5_absent(db)
+        db.execute.side_effect = [[("rtree",)], object()]
+        with pytest.raises(ValueError):
+            native.check_fts5_absent(db)
+    else:
+        with pytest.raises(ValueError):
+            native.check_fts5_absent(db)

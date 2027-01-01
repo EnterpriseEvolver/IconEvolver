@@ -110,6 +110,22 @@ END
     return destination
 
 
+def check_fts5_absent(db):
+    """Fail closed on a runtime module, even when compile flags claim it is disabled."""
+    import sqlite3
+
+    modules = {name.casefold() for (name,) in db.execute("SELECT name FROM pragma_module_list")}
+    if not modules or "fts5" in modules or "fts5vocab" in modules:
+        raise ValueError("Missing SQLite module inventory or FTS5 present")
+    try:
+        db.execute("create virtual table probe using fts5(body)")
+    except sqlite3.OperationalError as error:
+        if "no such module: fts5" not in str(error):
+            raise
+    else:
+        raise ValueError("FTS5 is available")
+
+
 def probe(folder):
     # Run in a fresh process so a previously loaded interpreter DLL cannot pass.
     import ctypes
@@ -121,18 +137,16 @@ def probe(folder):
         raise ValueError("Unexpected zlib version")
     import sqlite3
 
+    # Bind Python's SQL probe to the pinned binary, including its upstream source ID.
+    sqlite.sqlite3_sourceid.restype = ctypes.c_char_p
     db = sqlite3.connect(":memory:")
     try:
         if sqlite3.sqlite_version != "3.55.0" or db.execute(
                 "select sqlite_compileoption_used('ENABLE_FTS5')").fetchone() != (0,):
             raise ValueError("Unexpected SQLite version or feature set")
-        try:
-            db.execute("create virtual table probe using fts5(body)")
-        except sqlite3.OperationalError as error:
-            if "no such module: fts5" not in str(error):
-                raise
-        else:
-            raise ValueError("FTS5 is available")
+        if db.execute("SELECT sqlite_source_id()").fetchone() != (sqlite.sqlite3_sourceid().decode("ascii"),):
+            raise ValueError("SQLite runtime source mismatch")
+        check_fts5_absent(db)
         db.execute("create table probe (v text)")
         db.execute("insert into probe values (?)", ("ready",))
         if db.execute("select v from probe").fetchone() != ("ready",):

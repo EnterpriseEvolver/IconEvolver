@@ -11,7 +11,9 @@ from iconevolver.domain.verification import utcnow
 from iconevolver.policy.engine import Policy
 from iconevolver.services import image_library
 from iconevolver.services.export import digest, json_bytes, write_new_bundle
-from iconevolver.services.raster import RasterError, decode_image
+from iconevolver.services.local_raster import local_pixels
+from iconevolver.services.thumbnails import PreviewTimeout, PreviewError
+from iconevolver.services.raster import RasterError
 
 
 DPI = 300
@@ -137,8 +139,8 @@ def render(list_id, name, start, target, width, height, pattern_name, spacing_na
                 saved = json.loads(metadata) if metadata else None
                 if metadata is not None and (not isinstance(saved, dict) or saved.get("sha256") != image_hash):
                     raise ValueError
-                with decode_image(draft.source) as source:
-                    ImageOps.exif_transpose(source, in_place=True)
+                source, _ = local_pixels(draft.source)
+                with source:
                     cell_size = (box[2] - box[0], box[3] - box[1])
                     scales = (cell_size[0] / source.width, cell_size[1] / source.height)
                     if fit == FITTING[0]:
@@ -155,6 +157,10 @@ def render(list_id, name, start, target, width, height, pattern_name, spacing_na
                                     "source_pixels": list(source.size), "cell_pixels": list(box),
                                     "brand_asset": image_library.is_brand(image_hash),
                                     "saved_provenance": saved})
+            except PreviewTimeout:
+                raise CollageError("A photo took too long to open. Retry or choose a smaller copy.") from None
+            except PreviewError:
+                raise CollageError("A photo could not be opened safely. Check it in My images.") from None
             except (ValueError, TypeError, RasterError, RecursionError, OSError):
                 raise CollageError("An image or its saved provenance is damaged. Reopen My images.") from None
         png, jpeg, preview = BytesIO(), BytesIO(), BytesIO()

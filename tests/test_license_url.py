@@ -4,6 +4,8 @@ import os
 from unittest.mock import MagicMock, patch
 from urllib.parse import parse_qs, urlsplit
 
+from io import BytesIO
+from PIL import Image
 import pytest
 
 from iconevolver.discovery.commons_search import CommonsSearch
@@ -107,7 +109,7 @@ def test_url_dialog(sample, tmp_path, monkeypatch, tk_root, short_desktop):
     _, source, intent, model = free_file(sample)
     transport = MagicMock(return_value=json.dumps(sample[1]).encode())
     service = AdvisorService(verifier=source, commons_search=CommonsSearch(transport))
-    service.viewing_preview = MagicMock(return_value=sample[2])
+    service.viewing_preview = MagicMock(return_value=Image.open(BytesIO(sample[2])).convert("RGB"))
     window = tk.Toplevel(tk_root)
     if short_desktop:
         window.maxsize(1024, 728)

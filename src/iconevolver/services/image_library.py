@@ -144,8 +144,10 @@ def community_export(image_hash):
 
 def _load(key):
     with _database() as db:
-        row = db.execute("""SELECT name,source,sha256,settings,provenance FROM drafts
-                            LEFT JOIN community_artwork ON draft_id=id WHERE id=?""", (key,)).fetchone()
+        row = db.execute("""SELECT name,CASE WHEN length(source) BETWEEN 1 AND ? THEN source END,
+                                   sha256,settings,provenance FROM drafts
+                            LEFT JOIN community_artwork ON draft_id=id WHERE id=?""",
+                         (MAX_IMAGE_BYTES, key)).fetchone()
     if row:
         name, source, expected, settings, provenance = row
         if (isinstance(name, str) and isinstance(source, bytes) and isinstance(settings, str)

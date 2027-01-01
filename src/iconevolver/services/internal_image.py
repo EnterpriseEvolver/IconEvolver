@@ -5,7 +5,6 @@ from io import BytesIO
 import json
 from pathlib import Path
 import unicodedata
-import warnings
 
 from PIL import Image, ImageEnhance, ImageOps
 
@@ -15,7 +14,9 @@ from iconevolver.domain.verification import utcnow
 from iconevolver.policy.engine import Policy
 from iconevolver.services import image_library
 from iconevolver.services.export import ICO_SIZES, digest, json_bytes, write_new_bundle
-from iconevolver.services.raster import MAX_IMAGE_BYTES, MAX_PIXELS, RasterError, decode_image, shaped_png
+from iconevolver.services.local_raster import local_pixels
+from iconevolver.services.thumbnails import PreviewTimeout, PreviewError
+from iconevolver.services.raster import MAX_IMAGE_BYTES, RasterError, decode_image, shaped_png
 
 FORMATS = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
 STYLES = ("Fit whole image", *LOCAL_PRESETS)
@@ -105,27 +106,6 @@ def _png(image):
     return output.getvalue()
 
 
-def _decode_private_source(data, mime):
-    """Accept the primary photo of a bounded local JPEG/MPO; other decoders stay strict."""
-    try:
-        return decode_image(data, mime), None
-    except RasterError:
-        if mime != "image/jpeg" or not 0 < len(data) <= MAX_IMAGE_BYTES:
-            raise
-    try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(BytesIO(data), formats=("JPEG",)) as image:
-                if (image.format != "MPO" or image.n_frames < 2
-                        or image.width * image.height > MAX_PIXELS):
-                    raise RasterError("Invalid or unsafe private JPEG/MPO image.")
-                # Do not decode auxiliary depth or alternate photographs.
-                image.load()
-                return image.convert("RGBA"), "MPO"
-    except (OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning):
-        raise RasterError("Invalid or unsafe private JPEG/MPO image.") from None
-
-
 class InternalEditor:
     """One bounded snapshot per window. Editing and export never read the path again."""
 
@@ -160,12 +140,16 @@ class InternalEditor:
                     raise InternalError("Select a regular PNG or JPEG file.")
                 with path.open("rb") as stream:
                     data = stream.read(MAX_IMAGE_BYTES + 1)
-            image, self.source_container = _decode_private_source(data, mime)
-            with image:
-                ImageOps.exif_transpose(image, in_place=True)
-                self.size = image.size
+            # Pin the oriented pixels for all subsequent edits. Keep original bytes for draft/hash only.
+            self._pixels, self.source_container = local_pixels(data, mime)
+            self.size = self._pixels.size
+            with self._pixels.copy() as image:
                 image.thumbnail((330, 270), Image.Resampling.LANCZOS)
                 self.preview = _png(image)
+        except PreviewTimeout:
+            raise InternalError("This photo took too long to open. Try again or choose a smaller copy.") from None
+        except PreviewError:
+            raise InternalError("Could not safely open this photo. Try a valid PNG or JPEG up to 10 MB and 16 megapixels.") from None
         except (OSError, ValueError, RasterError, SyntaxError):
             raise InternalError("Choose a valid PNG, JPEG or primary MPO photo up to 10 MB and 16 megapixels.") from None
         self._data = data
@@ -201,10 +185,7 @@ class InternalEditor:
         if confirmed is not True or not isinstance(options, Options):
             raise InternalError("Confirm your permission before applying changes.")
         owner, reference = _label(owner, required=True), _label(reference)
-        image, _ = _decode_private_source(self._data, self._mime)
-        with image:
-            ImageOps.exif_transpose(image, in_place=True)
-            canvas = _frame(image, options)
+        canvas = _frame(self._pixels, options)
         if options.rotation:
             canvas = canvas.rotate(-options.rotation)
         if options.grayscale:
