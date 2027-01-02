@@ -3,3 +3,21 @@
 *.jpg binary
 *.jpeg binary
 *.zip binary
+
+# Preserve the exact BUILD-01 standing decision inputs across Windows and Linux.
+/packaging/windows_entry.py text eol=crlf
+/security/scanners.json text eol=crlf
+/src/iconevolver/clients/windows/thumbnail_job.py text eol=crlf
+/src/iconevolver/services/local_raster.py text eol=crlf
+/src/iconevolver/services/raster.py text eol=crlf
+/src/iconevolver/services/thumbnails.py text eol=crlf
+/src/iconevolver/thumbnail_process.py text eol=crlf
+/src/iconevolver/thumbnail_worker.py text eol=crlf
+/tests/test_local_raster.py text eol=crlf
+/tests/test_thumbnail_worker.py text eol=crlf
+/tools/build_portable.py text eol=crlf
+/tools/native-sources.json text eol=crlf
+/tools/native_runtime.py text eol=lf
+/tools/security_gate.py text eol=lf
+/tools/solo_review.py text eol=lf
+/tools/standing_review.py text eol=lf

@@ -292,3 +292,23 @@ def test_native_probe_rejects_active_fts5_or_ambiguous_errors(modules):
 
     with pytest.raises((ValueError, sqlite3.OperationalError)):
         native_runtime.check_fts5_absent(Connection())
+
+
+def test_checkout_includes_all_signed_inputs(monkeypatch):
+    """A fresh runner must materialize the same controls even with autocrlf disabled."""
+    base = review.RULES.parents[1]
+    inputs = set()
+    digest = review.digest
+
+    def record(path):
+        inputs.add(path.relative_to(base).as_posix())
+        return digest(path)
+
+    monkeypatch.setattr(review, "digest", record)
+    for tag in ("pillow", "sqlite"):
+        review.reviewed_inputs(base, tag)
+    lines = (base / ".gitattributes").read_text("utf8").splitlines()
+    assert inputs
+    for name in inputs:
+        rules = [line for line in lines if line.startswith("/" + name + " ")]
+        assert rules in ([f"/{name} text eol=lf"], [f"/{name} text eol=crlf"])

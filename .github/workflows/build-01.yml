@@ -45,9 +45,22 @@ jobs:
           BUILD01_OWNER_PUBLIC_KEY: ${{ vars.BUILD01_OWNER_PUBLIC_KEY }}
           BUILD01_SOLO_DECISION: ${{ vars.BUILD01_SOLO_DECISION }}
           BUILD01_SOLO_SIGNATURE: ${{ vars.BUILD01_SOLO_SIGNATURE }}
+          # The hosted source gate accepts the public Pillow decision only.
+          # Nothing from a fork, release key, local report or artifact is enrolled here.
+          BUILD01_STANDING_KEY: ${{ vars.BUILD01_STANDING_KEY }}
+          BUILD01_STANDING_PILLOW: ${{ vars.BUILD01_STANDING_PILLOW }}
+          BUILD01_STANDING_PILLOW_SIG: ${{ vars.BUILD01_STANDING_PILLOW_SIG }}
         run: |
           $env:PATH = "$pwd/build/build01-tools/extractor/Scripts;" + $env:PATH
           $env:CODEQL_EXTRACTOR_PYTHON_OPTION_PYTHON_EXECUTABLE_NAME = 'python'
           $env:CODEQL_EXTRACTOR_PYTHON_PYTHON_PATH = "$pwd/build/build01-tools/extractor/Scripts/python.exe"
+          if ($env:BUILD01_STANDING_KEY -or $env:BUILD01_STANDING_PILLOW -or $env:BUILD01_STANDING_PILLOW_SIG) {
+            $env:BUILD01_OWNER_PUBLIC_KEY = $env:BUILD01_STANDING_KEY
+            $approvals = Join-Path $env:RUNNER_TEMP ("build01-" + [guid]::NewGuid())
+            New-Item -ItemType Directory -Path $approvals -ErrorAction Stop | Out-Null
+            [IO.File]::WriteAllBytes((Join-Path $approvals 'pillow.json'), [Convert]::FromBase64String($env:BUILD01_STANDING_PILLOW))
+            [IO.File]::WriteAllBytes((Join-Path $approvals 'pillow.json.sig'), [Convert]::FromBase64String($env:BUILD01_STANDING_PILLOW_SIG))
+            $env:BUILD01_STANDING_DIR = $approvals
+          }
           .venv/Scripts/python.exe tools/security_gate.py source
           if ($LASTEXITCODE) { throw 'BUILD-01 HOLD' }

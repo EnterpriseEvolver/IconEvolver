@@ -140,7 +140,7 @@ if ($LASTEXITCODE) { throw 'Signing failed' }
 
 ## Standing decisions
 
-Use this local option when a sole maintainer accepts one specific residual risk until the next stable release. Review the [three pins](../security/standing-controls.json). There are two independent decisions. Each stays on HOLD until you sign it once. The older solo procedure keeps its own deadline and signature format. The standard gate, GitHub workflow, host review and installed desktop apps are unchanged.
+Use this option when a sole maintainer accepts one specific residual risk until the next stable release. Review the [three pins](../security/standing-controls.json). There are two independent decisions. Each stays on HOLD until you sign it once. The older solo procedure keeps its own deadline and signature format. The standard gate, GitHub workflow, host review and installed desktop apps are unchanged.
 
 | Decision | What you accept | What BUILD-01 must verify each time |
 |---|---|---|
@@ -165,3 +165,17 @@ ssh-keygen -Y sign -n iconevolver-build01-standing-v1 -f $ownerKey $file
 4. Keep the detached `.json.sig` next to its document. Rerun the checks, then use release mode on the exact signed ZIP and any Store package before promotion. A combined release with both holds needs both signatures. Release checks always include the ordinary signing and smoke requirements. Revoke by removing the decision and signature from trusted use, or retiring the public key. Recheck before promotion. Keep the directory and private build evidence out of source control.
 
 The guard depends on a trusted checkout, verifier, signing identity and live publisher metadata. Protect them separately. The gate verifies approval and evidence at build time. It has no mechanism to disable installed apps.
+
+### Hosted source verification
+
+M14 runs the same source checks on Windows for pushes and pull requests. The source gate can reuse only the reviewed Pillow finding. Keep the owner private key, desktop approvals and raw reports outside GitHub. A repository administrator pins three **public** Actions variables. Anyone able to run workflow code may read these values.
+
+| Repository variable | Value |
+| --- | --- |
+| `BUILD01_STANDING_KEY` | Trusted OpenSSH Ed25519 public key, algorithm and public data only. Verify its fingerprint independently. |
+| `BUILD01_STANDING_PILLOW` | Base64 of the exact approved Pillow JSON bytes. |
+| `BUILD01_STANDING_PILLOW_SIG` | Base64 of the detached SSH signature over those bytes. |
+
+The workflow uses a fresh runner temporary directory outside the checkout. With no standing inputs, the existing standard and single-review procedures apply. Missing, partial, stale or mismatched proof cannot authorize a finding. Git attributes reproduce the exact approved bytes on fresh checkouts. After changing a control, review the new scope. Avoid normalizing line endings in the verifier. Removing the trust anchor disables reuse of its signatures. Recheck before promotion.
+
+Protect the workflow, verifier, repository variables and required checks. Review changes to them before merging. A repository administrator with control of both the key pin and the workflow remains trusted. The hosted job checks source. Run the desktop and final release checks separately on the intended package.
