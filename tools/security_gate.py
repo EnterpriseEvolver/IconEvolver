@@ -123,6 +123,17 @@ def manifest(bundle):
 
 def verify_archive(path, files, prefix="", *, store=False):
     """Every payload member must match the approved bytes including the EXE."""
+    if store:
+        # MakeAppx uses URI spellings in the ZIP directory and logical paths in
+        # the block map. Derive names only from the trusted payload inventory.
+        # Never decode an archive-provided path or accept alternative spellings.
+        encoded = {}
+        for logical, expected_hash in files.items():
+            require("%" not in logical, "Ambiguous percent in Store input")
+            member_name = logical.replace("+", "%2B").replace(" ", "%20")
+            require(member_name not in encoded, "Ambiguous Store filename")
+            encoded[member_name] = expected_hash
+        files = encoded
     with ZipFile(path) as package:
         seen = set()
         for member in package.infolist():

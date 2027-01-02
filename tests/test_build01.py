@@ -219,3 +219,42 @@ def test_sqlite_feature_probe_requires_positive_inventory_and_missing_module(nam
     else:
         with pytest.raises(ValueError):
             native.check_fts5_absent(db)
+
+
+def test_makeappx_paths_are_derived_from_approved_inventory_only(tmp_path):
+    names = {"tz/GMT+1": b"zone", "docs/short sample.txt": b"test"}
+    payload = {name: sha256(data).hexdigest() for name, data in names.items()}
+    store = tmp_path / "preview.msix"
+    with ZipFile(store, "w") as pkg:
+        pkg.writestr("tz/GMT%2B1", b"zone")
+        pkg.writestr("docs/short%20sample.txt", b"test")
+    gate.verify_archive(store, payload, store=True)
+    with pytest.raises(ValueError):
+        gate.verify_archive(store, payload)
+    with pytest.raises(ValueError):
+        gate.verify_archive(store, {"tz/GMT%2B1": payload["tz/GMT+1"], **payload}, store=True)
+    with pytest.raises(ValueError):
+        gate.verify_archive(store, {**payload, "other": payload["tz/GMT+1"]}, store=True)
+
+
+@pytest.mark.parametrize("name", ["GMT+1", "GMT%2b1", "GMT%252B1", "%2E%2E%2FGMT%2B1", "GMT%5C1", "GMT%2F1"])
+def test_unreviewed_store_spellings_block_even_with_correct_payload(tmp_path, name):
+    dest = tmp_path / "review.msix"
+    with ZipFile(dest, "w") as archive:
+        archive.writestr(name, b"expected")
+    with pytest.raises(ValueError):
+        gate.verify_archive(dest, {"GMT+1": sha256(b"expected").hexdigest()}, store=True)
+
+
+def test_escaped_msix_payload_still_requires_exact_bytes_and_uniqueness(tmp_path):
+    payload = {"GMT+1": sha256(b"original").hexdigest()}
+    target = tmp_path / "example.msix"
+    with ZipFile(target, "w") as pkg:
+        pkg.writestr("GMT%2B1", b"wrong")
+    with pytest.raises(ValueError):
+        gate.verify_archive(target, payload, store=True)
+    with ZipFile(target, "w") as pkg:
+        pkg.writestr("GMT%2B1", b"original")
+        pkg.writestr("GMT+1", b"original")
+    with pytest.raises(ValueError):
+        gate.verify_archive(target, payload, store=True)

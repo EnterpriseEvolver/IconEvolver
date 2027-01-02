@@ -70,6 +70,8 @@ def main():
             raise SystemExit("Packaged manifest differs from staged manifest.")
         if "AppxSignature.p7x" in archive.namelist():
             raise SystemExit("This workflow expects an unsigned Store submission candidate.")
+    # security_gate imports the verifier from the repository's tools package.
+    sys.path.insert(0, str(ROOT))
     from security_gate import manifest, verify_archive
 
     staged_payload = manifest(source)

@@ -561,3 +561,5 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E331 - M14 integration. The verified security candidate bc4f5fc3f1 passed the hosted source gate and both Windows preview gates with the scoped owner decisions. EOL rules preserve the reviewed input hashes. Fast-forwarded local master to that tree and isolated the verification log update. The pending trademark work is separate. Check the master push in BUILD-01 before distributing anything.
 
 - E332 - M14 · IconEvolver 0.7.15 security update for Windows. The maintainer requested the version bump, signed portable release on GitHub and Microsoft Store submission. Prepared an isolated release checkout at the verified master tip, keeping the separate trademark workspace out of the build.
+
+- E333 - 0.7.15 local Store verifier review. The Microsoft packer uses %2B and %20 for 15 ZIP names. Derive the exact physical inventory from the trusted file list and preserve the portable check, module checks, SBOM, payload hashes, syntax and duplicate protections. Changed verifier scopes require the owner.
