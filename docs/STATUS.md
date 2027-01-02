@@ -563,3 +563,5 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E332 - M14 · IconEvolver 0.7.15 security update for Windows. The maintainer requested the version bump, signed portable release on GitHub and Microsoft Store submission. Prepared an isolated release checkout at the verified master tip, keeping the separate trademark workspace out of the build.
 
 - E333 - 0.7.15 local Store verifier review. The Microsoft packer uses %2B and %20 for 15 ZIP names. Derive the exact physical inventory from the trusted file list and preserve the portable check, module checks, SBOM, payload hashes, syntax and duplicate protections. Changed verifier scopes require the owner.
+
+- E334 - Windows 0.7.15 preflight. Existing code used the reserved Store publisher GUID as the Authenticode subject for the desktop EXE. Separate the two checks and bind the trusted desktop subject in the reviewed control. Reopen both findings for the owner. No trademark changes.

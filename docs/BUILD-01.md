@@ -179,3 +179,9 @@ M14 runs the same source checks on Windows for pushes and pull requests. The sou
 The workflow uses a fresh runner temporary directory outside the checkout. With no standing inputs, the existing standard and single-review procedures apply. Missing, partial, stale or mismatched proof cannot authorize a finding. Git attributes reproduce the exact approved bytes on fresh checkouts. After changing a control, review the new scope. Avoid normalizing line endings in the verifier. Removing the trust anchor disables reuse of its signatures. Recheck before promotion.
 
 Protect the workflow, verifier, repository variables and required checks. Review changes to them before merging. A repository administrator with control of both the key pin and the workflow remains trusted. The hosted job checks source. Run the desktop and final release checks separately on the intended package.
+
+### Desktop and Store signing identities
+
+Verify the ZIP's executable using Authenticode, a trusted timestamp and the SHA-256 of the DER-encoded subject from the independently verified v0.7.14 portable release. This commitment permits certificate renewal under the same identity. A new identity requires owner review. The Store manifest retains its separately reserved Microsoft publisher, product name, architecture and package version. Keep MakeAppx validation enabled. Microsoft signs the final Store package.
+
+When auditing a Store ZIP directory, compare against the physical names MakeAppx emits for spaces and plus signs. Never unescape untrusted member names. Reject collisions, unapproved alternate path spellings, missing files, changed bytes and additional payload. The portable ZIP follows the original plain-name validation. Verifier changes require fresh decisions for both previously accepted scopes.

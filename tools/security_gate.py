@@ -121,6 +121,12 @@ def manifest(bundle):
     return actual | {"FILES.sha256.json": digest(bundle / "FILES.sha256.json")}
 
 
+# Pin the full DER subject of the valid, timestamped desktop signature in the
+# verified v0.7.14 GitHub ZIP. Microsoft signs the reserved Store GUID separately.
+# Renewing the leaf is fine. A different legal identity requires a fresh review.
+DESKTOP_SUBJECT_SHA256 = "8b0c7912fc7324cd2df85e9bae8adfc0271dc0144b1c2d6131efe169740ffc0d"
+
+
 def verify_archive(path, files, prefix="", *, store=False):
     """Every payload member must match the approved bytes including the EXE."""
     if store:
@@ -433,12 +439,13 @@ ConvertTo-Json -InputObject @($results | Select-Object RuleName,Severity,Line,Sc
         self.run("authenticode", ["pwsh", "-NoProfile", "-NonInteractive", "-Command",
                  """$ErrorActionPreference = 'Stop'
 $s = Get-AuthenticodeSignature -LiteralPath $env:BUILD01_EXE
-if ($s.Status -ne 'Valid' -or !$s.TimeStamperCertificate -or $s.SignerCertificate.Subject -ne $env:BUILD01_OWNER) {
+if ($s.Status -ne 'Valid' -or !$s.TimeStamperCertificate -or !$s.SignerCertificate -or
+    [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($s.SignerCertificate.SubjectName.RawData)) -ne $env:BUILD01_SIGNER_ID) {
     throw 'Verify publisher, chain and timestamp'
 }
 $s.SignerCertificate.Thumbprint; $s.TimeStamperCertificate.Thumbprint"""],
                  env=dict(self.env, BUILD01_EXE=str(bundle / (bundle.name + ".exe")),
-                          BUILD01_OWNER=read(ROOT / "packaging/store-identity.json")["publisher"]))
+                          BUILD01_SIGNER_ID=DESKTOP_SUBJECT_SHA256))
         from importlib.util import module_from_spec, spec_from_file_location
 
         spec = spec_from_file_location("candidate_version", ROOT / "src/iconevolver/version.py")

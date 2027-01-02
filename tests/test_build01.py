@@ -258,3 +258,16 @@ def test_escaped_msix_payload_still_requires_exact_bytes_and_uniqueness(tmp_path
         pkg.writestr("GMT+1", b"original")
     with pytest.raises(ValueError):
         gate.verify_archive(target, payload, store=True)
+
+
+def test_desktop_publisher_is_pinned_separately_from_store_identity():
+    # The reserved MSIX publisher is a GUID, not the Authenticode signer.
+    from inspect import getsource
+
+    assert len(bytes.fromhex(gate.DESKTOP_SUBJECT_SHA256)) == 32
+    assert gate.DESKTOP_SUBJECT_SHA256 == "8b0c7912fc7324cd2df85e9bae8adfc0271dc0144b1c2d6131efe169740ffc0d"
+    body = getsource(gate.Gate.candidate)
+    assert "SignerCertificate.SubjectName.RawData" in body
+    assert "TimeStamperCertificate" in body
+    assert "BUILD01_SIGNER_ID=DESKTOP_SUBJECT_SHA256" in body
+    assert "verify_archive(msix," in body
