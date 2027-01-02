@@ -1,5 +1,5 @@
 IconEvolver privacy notice
-Updated for version 0.7.14. Publisher display name: EnterpriseEvolver.ai.
+Updated for version 0.7.15. Publisher display name: EnterpriseEvolver.ai.
 
 LOCAL DATA AND KEYS
 IconEvolver stores saved images, thumbnails, editing settings, provenance, image lists and license-review notes on your PC. Drafts and review notes are not encrypted by the app. New installations use the IconEvolver application-data directory; existing installations may retain the original IconPress directory. Exports go to your chosen location and can contain prompts, image history and source information. Review them before sharing.
