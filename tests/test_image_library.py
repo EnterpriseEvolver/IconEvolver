@@ -56,7 +56,8 @@ def test_adjustments(source):
     image.paste("blue", (100, 0, 200, 100))
     image.save(source)
     editor = InternalEditor(source, Preferences())
-    for x, color in ((0, (127, 0, 0)), (100, (0, 0, 127))):
+    # Pillow 13.1 rounds 255 at half brightness to 128.
+    for x, color in ((0, (128, 0, 0)), (100, (0, 0, 128))):
         out = editor.apply("Test", "", True, Options(zoom=200, horizontal=x, brightness=50))
         with Image.open(BytesIO(out)) as result:
             assert result.getpixel((512, 512)) == (*color, 255)

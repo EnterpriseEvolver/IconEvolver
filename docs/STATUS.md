@@ -567,3 +567,5 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E334 - Windows 0.7.15 preflight. Existing code used the reserved Store publisher GUID as the Authenticode subject for the desktop EXE. Separate the two checks and bind the trusted desktop subject in the reviewed control. Reopen both findings for the owner. No trademark changes.
 
 - E336 - 0.7.15 Windows dependency refresh. The live PyPI check stopped the earlier candidate when Pillow 13.1.0 became stable. Updated the direct pin and lock. The old Pillow exception is inapplicable. Keep all isolation tests, recheck native SQLite separately and hold promotion until fresh release evidence passes.
+
+- E337 - 0.7.15. Pillow 13.1.0 now rounds a fully saturated channel at half brightness to 128. Updated the exact red and blue edit expectations in tests/test_image_library.py. No change to image ingestion. Rebuild and recheck on this clean commit.
