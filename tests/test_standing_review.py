@@ -185,10 +185,11 @@ def test_only_pillow_exact_advisory_and_no_fix():
 
 
 def test_only_approved_inputs_and_real_coverage(tmp_path):
+    fixture = historical_checkout(tmp_path)
     import ast
 
     for component in ("sqlite", "pillow"):
-        assert len(review.reviewed_inputs(review.RULES.parents[1], component)) == 64
+        assert len(review.reviewed_inputs(fixture, component)) == 64
     import xml.etree.ElementTree as ET
 
     root = ET.Element("testsuites")
@@ -294,9 +295,40 @@ def test_native_probe_rejects_active_fts5_or_ambiguous_errors(modules):
         native_runtime.check_fts5_absent(Connection())
 
 
-def test_checkout_includes_all_signed_inputs(monkeypatch):
-    """A fresh runner must materialize the same controls even with autocrlf disabled."""
+def test_new_pillow_pin_rejects_previous_scope():
+    import tomllib
+
     base = review.RULES.parents[1]
+    lock = tomllib.loads((base / "uv.lock").read_text("utf8"))
+    assert [row["version"] for row in lock["package"] if row["name"] == "pillow"] == ["13.1.0"]
+    with pytest.raises(ValueError):
+        review.reviewed_inputs(base, "pillow")
+
+
+def historical_checkout(tmp_path):
+    """Exercise every original signed file and line-ending rule under the old fixture pin."""
+    import shutil
+
+    root = review.RULES.parents[1]
+    dest = tmp_path / "historical"
+    for folder in ("tools", "packaging", "src", "tests", "security"):
+        for path in (root / folder).rglob("*"):
+            if path.is_file() and path.suffix in {".py", ".json"}:
+                target = dest / path.relative_to(root)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, target)
+    shutil.copyfile(root / ".gitattributes", dest / ".gitattributes")
+    (dest / "uv.lock").write_text(
+        '[[package]]\nname = "pillow"\nversion = "13.0.0"\n'
+        'wheels = [{ hash = "sha256:ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b" }]\n',
+        encoding="utf8",
+    )
+    return dest
+
+
+def test_checkout_includes_all_signed_inputs(monkeypatch, tmp_path):
+    """A fresh runner must materialize the same controls even with autocrlf disabled."""
+    base = historical_checkout(tmp_path)
     inputs = set()
     digest = review.digest
 

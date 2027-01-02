@@ -244,10 +244,18 @@ def test_real_openssh_trust_expiry_tampering_ci_and_local(tmp_path, monkeypatch)
 
 
 def test_real_gate_audit_dispatch_on_synthetic_rows(tmp_path, monkeypatch):
-    """Exercise the source wiring with offline scanner stand-ins and a real lock."""
+    """Exercise the advisory path with a synthetic historical lock and offline scanners."""
     source = tmp_path / "tree"
     source.mkdir()
-    (source / "uv.lock").write_bytes((gate.ROOT / "uv.lock").read_bytes())
+    # The signed historical case needs a vulnerable pin even when the shipping lock advances.
+    (source / "uv.lock").write_text(
+        '[[package]]\nname = "pillow"\nversion = "13.0.0"\n'
+        'source = { registry = "https://pypi.org/simple" }\n'
+        'wheels = [{ hash = "sha256:ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b" }]\n'
+        '[[package]]\nname = "pyinstaller"\nversion = "6.22.3"\n'
+        'source = { registry = "https://pypi.org/simple" }\n'
+        'wheels = [{ hash = "sha256:' + 'a' * 64 + '" }]\n', encoding="utf8",
+    )
     pins = gate.dependencies(source / "uv.lock")
     assert pins["pillow"] == solo.VERSION
     audit = {"dependencies": [example()["dependencies"][0] if package == "pillow" else
