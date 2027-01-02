@@ -565,3 +565,5 @@ E065 - Branch handoff on m7_update_shortcut at 704ed71. Pending shortcut changes
 - E333 - 0.7.15 local Store verifier review. The Microsoft packer uses %2B and %20 for 15 ZIP names. Derive the exact physical inventory from the trusted file list and preserve the portable check, module checks, SBOM, payload hashes, syntax and duplicate protections. Changed verifier scopes require the owner.
 
 - E334 - Windows 0.7.15 preflight. Existing code used the reserved Store publisher GUID as the Authenticode subject for the desktop EXE. Separate the two checks and bind the trusted desktop subject in the reviewed control. Reopen both findings for the owner. No trademark changes.
+
+- E336 - 0.7.15 Windows dependency refresh. The live PyPI check stopped the earlier candidate when Pillow 13.1.0 became stable. Updated the direct pin and lock. The old Pillow exception is inapplicable. Keep all isolation tests, recheck native SQLite separately and hold promotion until fresh release evidence passes.
