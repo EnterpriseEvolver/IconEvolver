@@ -1,6 +1,6 @@
-# BUILD-01 — release security checks
+# BUILD-01 â€” release security checks
 
-**Owner** — release maintainer. An independent human maintainer other than the change author is the default reviewer. [BUILD-01 v3](#solo-maintainer-procedure) adds an owner-signed alternative for one named finding. Review the exact source, actual Windows payload and applicable operational evidence. A preview is never a release approval.
+**Owner** â€” release maintainer. An independent human maintainer other than the change author is the default reviewer. [BUILD-01 v3](#solo-maintainer-procedure) adds an owner-signed alternative for one named finding. Review the exact source, actual Windows payload and applicable operational evidence. A preview is never a release approval. [Standing decisions](#standing-decisions) are an opt-in local alternative for three exact findings.
 
 ## Windows x64 setup
 
@@ -53,7 +53,7 @@ Replace placeholders with the actual release folder and Ubuntu version. Omit `--
 
 Each run starts at **HOLD**. A missing tool, malformed or skipped scan, stale advisory database, missing first-party language or incomplete inventory must fail the check. Any secret finding, Medium or higher Bandit result, CodeQL security result or error, script analyzer error, Python advisory, or High, Critical or unknown Grype severity requires review. A scanner exit indicating findings is parsed, never silently converted to success. Test failures also block. Warnings and lower-severity findings are retained for review. Review the actual affected component, aliases, threat boundary and reachability. Avoid counting the same issue from two feeds twice.
 
-No blanket exception is enabled. An exception request must identify the advisory, tool/rule, exact artifact and component version, scope, evidence, compensating controls, accountable owner, independent reviewer, decision and expiry. Initial High review is limited to 30 days. Changed usage, dependencies, packaging, feeds or a missed deadline reopen review. Expanding the solo route requires a separate policy version and negative tests. A version match in a build without the affected feature stays visible to reviewers.
+No blanket exception is enabled. Under the default procedure, an exception request must identify the advisory, tool/rule, exact artifact and component version, scope, evidence, compensating controls, accountable owner, independent reviewer, decision and expiry. Initial High review on the default path is limited to 30 days. The separately versioned standing path uses explicit stop conditions. Changed usage, dependencies, packaging, feeds or a missed deadline reopen review. Expanding the solo route requires a separate policy version and negative tests. A version match in a build without the affected feature stays visible to reviewers.
 
 Locally, use the run ID in `build/build01-private/<run>/decision.json`. Preserve the commit, tree, scanner pins and invocation status, suite coverage, timestamps, private JSON/SARIF, SBOM, relevant advisory feed, hashes, signed release verification, review decision and operational attachments. Never publish the raw folder or include it in an app bundle. A local JSON receipt needs independent custody and is not a signed attestation. Limit access, retain only the required evidence, and refresh advisories before promotion.
 
@@ -65,7 +65,7 @@ Run `python -m pytest tests/test_build01.py tests/test_store_manifest.py`. These
 
 Use the build interpreter with the locked build group, including PyInstaller, for desktop and release checks. The frozen application excludes Pillow's optional ImageMath wrapper and native module. Both the freezer and the desktop review inspect the actual executable archive, its Python module table and loose files. The review rejects missing inventory coverage or a reintroduced module. The source dependency check continues to report advisories against the full Python distribution.
 
-SQLite feature evidence applies only to the reviewed desktop DLL. The native probe checks compile options, confirms a missing FTS5 module and exercises normal SQL. Recheck for duplicate libraries, update the SBOM and repeat for every candidate. Assess the host independently. A feature probe never automatically exempts a scanner finding.
+SQLite feature evidence applies only to the reviewed desktop DLL. The native probe checks compile options, confirms a missing FTS5 module and exercises normal SQL. Recheck for duplicate libraries, update the SBOM and repeat for every candidate. Assess the host independently. Only the signed standing procedure below can reuse the two SQLite decisions.
 
 A branch check can be running correctly and still return HOLD. An advisory finding requires a patched pin or a decision under the applicable procedure below. Public logs show step names and decision categories. Run the same command in the restricted workspace for full evidence.
 
@@ -73,7 +73,15 @@ A branch check can be running correctly and still return HOLD. An advisory findi
 
 Use the [environment-specific threat model](COMMUNITY_THREAT_MODEL.md#build-01-distinguish-a-dependency-finding-from-product-exposure) to decide which artifact and which process the evidence covers. Record one row per advisory and environment in the restricted evidence folder. Include the pin or installed version, component location, affected feature, user-controlled inputs, direct and indirect execution path, impact, evidence digest, product-specific assessment, owner and review trigger. Leave missing evidence under investigation. Record source check and promotion decisions separately.
 
-The procedure below replaces the former solo-review restriction for this one case. The existing human review requirements apply elsewhere.
+The procedure below replaces the former solo-review restriction for this one case. The default review requirements apply outside the named procedures.
+
+### Advisory-only Bandit and ShellCheck reports
+
+BUILD-01 records raw exit codes and keeps full scanner output in the restricted evidence directory. Exit 1 can mean that a scan completed and reported diagnostics. Validate both the report and its exit. Only Bandit Low results with complete Python file coverage, consistent counts and no scanner errors, or ShellCheck warning, info and style results against the supplied scripts, are nonblocking. Unknown levels, inconsistent exit codes, unreadable or missing reports, incomplete Bandit coverage and scanner failures block. Bandit Medium or High results and ShellCheck errors still block. All other command requirements continue to apply.
+
+When Pillow alone requires review, the unsigned context binds the nonblocking counts and a digest of scanner rule, relative path, line and severity. Raw paths and snippets stay private. Changed diagnostics require a matching new decision. An unsigned request stays on HOLD. A historical replay is for diagnosis only. Run a clean source check on the corrected commit for the owner packet. Independently check the final package in release mode.
+
+[SQLite review background](BUILD-01-SQLITE-PROPOSAL.md) records the earlier proposal. Use the standing procedure below for the current desktop feature checks.
 
 ## Solo-maintainer procedure
 
@@ -128,4 +136,32 @@ if ($LASTEXITCODE) { throw 'Signing failed' }
 5. For release use a separate release context and folder with the full release command above plus `--solo $case`. Local verification checks the three report hashes again. Archive the decision, signature, context, public key fingerprint and restricted evidence together under independent custody.
 6. For a hosted source recheck, the maintainer may provision repository configuration variables `BUILD01_OWNER_PUBLIC_KEY` (one public line), `BUILD01_SOLO_DECISION` (exact single-line ASCII record, no extra newline) and `BUILD01_SOLO_SIGNATURE` (complete detached signature). No signing material or private reports on the runner. CI verifies the signed digests as owner attestations and recalculates its own scope. The same receipt applies only if every field matches. Signature verification uses the protected trust anchor, never an approval-supplied key. Store no personal text in public values. Revoke by clearing the decision and signature, rerunning the gate and retiring all local copies. Protect workflow, key enrollment and branch rules against tampering. A malicious administrator or modified verifier is outside this trust boundary.
 
-[OpenSSH signing and verification](https://man.openbsd.org/ssh-keygen.1) · [GitHub Actions variables](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#vars-context)
+[OpenSSH signing and verification](https://man.openbsd.org/ssh-keygen.1) Â· [GitHub Actions variables](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#vars-context)
+
+## Standing decisions
+
+Use this local option when a sole maintainer accepts one specific residual risk until the next stable release. Review the [three pins](../security/standing-controls.json). There are two independent decisions. Each stays on HOLD until you sign it once. The older solo procedure keeps its own deadline and signature format. The standard gate, GitHub workflow, host review and installed desktop apps are unchanged.
+
+| Decision | What you accept | What BUILD-01 must verify each time |
+|---|---|---|
+| Pillow | The complete Python environment contains the advisory. The packaged app excludes the affected arithmetic implementation. Process isolation also limits crashes and slow decodes on the covered input paths. | Exact locked distribution and single unfixed advisory. Check usage, pinned control files and passing decoder tests. Check the frozen payload during desktop inspection and again with the final release smoke test. |
+| SQLite | The two desktop version matches require FTS5. The reviewed Windows DLL omits it. | Exactly both reviewed High findings, same wording, component, version, path and no known fix. Require the reviewed PE section hashes, one manifest-bound DLL, SQL read/write, matching loaded source ID, disabled compile option, no FTS5 modules and exactly the expected missing-module error when creating an FTS5 table. |
+
+A fresh run keeps all scanner results. A qualifying run records **PASS WITH EXCEPTION**, its original holds, the scope and signer fingerprints and the upstream version checked. Ordinary app changes can reuse the decision. A changed pin, relevant control, missing evidence, unrelated blocking result, additional advisory requiring review, available fix, or different stable release stops reuse. Each affected component requires a successful live HTTPS check of [PyPI](https://pypi.org/pypi/pillow/json) or the [SQLite download index](https://www.sqlite.org/download.html). Offline and ambiguous results stay on HOLD. Even a stable release that might still be affected prompts review. Upgrade and reassess before accepting a changed scope. If scans are clean, the ordinary PASS path applies.
+
+### One-time local setup
+
+1. Start with a reviewed, clean, isolated commit. Use a trusted local worker and the locked interpreters from the runbook. Set `BUILD01_STANDING_DIR` to a private folder outside the checkout. Set `BUILD01_OWNER_PUBLIC_KEY` from your separately protected, trusted Ed25519 public key. Keep the private key away from untrusted runners. Use the local option only on a worker you trust with access to the approvals.
+2. Run the normal source and preview desktop commands above with that environment, or add `--standing <private-folder>` to each command. The first eligible runs stop on HOLD and write unsigned `pillow.request.json` and `sqlite.request.json` respectively under their own `build/build01-private/<run>/`. Check each receipt, scanner reports, latest versions, feature evidence and request before deciding. A request alone is insufficient. Review any missing stage before signing.
+3. For each accepted scope, copy the exact request bytes to `pillow.json` or `sqlite.json` in the private folder. Sign only the decision you accept. For example, with `$ownerKey` pointing to your own protected key, run this once per accepted component, changing `$component` for the other decision.
+
+```powershell
+$component = 'pillow'
+$file = Join-Path $env:BUILD01_STANDING_DIR "$component.json"
+Get-Content -Raw $file
+ssh-keygen -Y sign -n iconevolver-build01-standing-v1 -f $ownerKey $file
+```
+
+4. Keep the detached `.json.sig` next to its document. Rerun the checks, then use release mode on the exact signed ZIP and any Store package before promotion. A combined release with both holds needs both signatures. Release checks always include the ordinary signing and smoke requirements. Revoke by removing the decision and signature from trusted use, or retiring the public key. Recheck before promotion. Keep the directory and private build evidence out of source control.
+
+The guard depends on a trusted checkout, verifier, signing identity and live publisher metadata. Protect them separately. The gate verifies approval and evidence at build time. It has no mechanism to disable installed apps.

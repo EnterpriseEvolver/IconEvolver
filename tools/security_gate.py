@@ -14,8 +14,9 @@ from zipfile import ZipFile
 
 if __name__ == "__main__":
     import solo_review
+    import standing_review
 else:
-    from tools import solo_review
+    from tools import solo_review, standing_review
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "security"
@@ -151,6 +152,10 @@ class Gate:
                         GRYPE_DB_MAX_ALLOWED_BUILT_AGE="120h", GRYPE_EXTERNAL_SOURCES_ENABLE="false")
         self.holds = []
         self.solo_scope = None
+        self.diagnostics = {}
+        self.package_controls = {}
+        self.desktop_report = None
+        self.standing = None
         self.receipt = {"commit": git("rev-parse", "HEAD"), "tree": git("rev-parse", "HEAD^{tree}"),
                         "started": datetime.now(timezone.utc).isoformat(), "commands": {},
                         "tools": read(POLICY / "scanners.json"), "decision": "HOLD"}
@@ -186,12 +191,24 @@ class Gate:
         path = self.out / (label + ".grype.json")
         self.run(label + "-advisories", [KIT / "grype/grype.exe", "sbom:" + str(sbom), "-q",
                                          *extra, "-o", "json", "--file", path])
-        data = read(path)
+        raw = path.read_bytes()
+        data = json.loads(raw)
         alerts = check_grype(data)
+        if label == "desktop":
+            self.desktop_report = sha256(raw).hexdigest()
         self.receipt[label + "_feed"] = data["descriptor"]["db"]["status"]["built"]
         verify_feed(self.receipt[label + "_feed"], datetime.now(timezone.utc))
         if alerts:
             self.holds.append(label + " dependency review")
+
+    def record_scan(self, name, exit_code, report, root, files):
+        inputs = {p.resolve(): p.relative_to(root).as_posix() for p in files}
+        result = solo_review.diagnostic_summary(name, exit_code, read(report), inputs)
+        self.diagnostics[name] = result
+        self.receipt["diagnostics"] = self.diagnostics
+        self.persist()
+        if result["blocking"]:
+            self.holds.append({"bandit": "Bandit", "shell": "ShellCheck"}[name])
 
     def source(self, tree):
         files = list(tree.rglob("*"))
@@ -202,12 +219,9 @@ class Gate:
         require(read(leaks) == [], "Secret finding")
         isolated = dict(self.env, PYTHONPATH=str(KIT / "python"))
         bandit = self.out / "bandit.json"
-        self.run("bandit", [sys.executable, "-m", "bandit", "-r", tree, "-f", "json", "-o", bandit],
-                 exits=(0, 1), env=isolated)
-        scan = read(bandit)
-        require(not scan["errors"] and len(scan["metrics"]) - 1 >= len(python), "Incomplete Bandit coverage")
-        if any(r["issue_severity"] != "LOW" for r in scan["results"]):
-            self.holds.append("Bandit")
+        bandit_exit = self.run("bandit", [sys.executable, "-m", "bandit", "-r", tree, "-f", "json", "-o", bandit],
+                               exits=(0, 1), env=isolated)
+        self.record_scan("bandit", bandit_exit, bandit, tree, python)
         pins = dependencies(tree / "uv.lock")
         requirements = self.out / "pins.txt"
         requirements.write_text("".join(f"{k}=={v}\n" for k, v in sorted(pins.items())), "utf8")
@@ -241,7 +255,8 @@ class Gate:
         for name in ("local", "roaming"):
             (self.out / name).mkdir()
         try:
-            self.run("tests", [sys.executable, "-m", "pytest", "-q", "--tb=short",
+            xml = ["--junitxml", self.out / "isolation.xml"] if self.standing is not None else []
+            self.run("tests", [sys.executable, "-m", "pytest", "-q", "--tb=short", *xml,
                                "--basetemp", self.out / "temp"], cwd=tree,
                      env=dict(self.env, LOCALAPPDATA=str(self.out / "local"), APPDATA=str(self.out / "roaming"),
                               ICONEVOLVER_TEST_TK="1", ICONPRESS_TEST_TK="1"))
@@ -295,10 +310,9 @@ class Gate:
             target.write_bytes(canonical)
             shells[i] = target
         shell = self.out / "shell.json"
-        self.run("shell", [KIT / "shellcheck/shellcheck.exe", "--format=json", *shells],
-                 exits=(0, 1), output=shell)
-        if any(i["level"] == "error" for i in read(shell)):
-            self.holds.append("ShellCheck")
+        shell_exit = self.run("shell", [KIT / "shellcheck/shellcheck.exe", "--format=json", *shells],
+                              exits=(0, 1), output=shell)
+        self.record_scan("shell", shell_exit, shell, script_dir, shells)
         script = """$ErrorActionPreference = 'Stop'
 Import-Module $env:BUILD01_PSSA
 $results = foreach ($item in (Get-Content -Raw $env:BUILD01_SCRIPTS | ConvertFrom-Json)) {
@@ -336,14 +350,30 @@ ConvertTo-Json -InputObject @($results | Select-Object RuleName,Severity,Line,Sc
         if sarif(report):
             self.holds.append("CodeQL " + language)
 
+    def standing_decision(self, folder, now):
+        try:
+            decisions = standing_review.evaluate(self, folder)
+        except (ValueError, SyntaxError, KeyError, TypeError, OSError, subprocess.SubprocessError, ImportError,
+                RecursionError, OverflowError, IndexError, AttributeError):
+            # Only the named policy step is public. Keep input bytes and credentials private.
+            self.receipt["standing_hold"] = self.receipt.pop("checking", "eligibility")
+            print("BUILD-01 standing review HOLD | " + self.receipt["standing_hold"], flush=True)
+        else:
+            self.receipt["standing_review"] = {
+                "policy": standing_review.VERSION, "rechecked": now.isoformat(), "approvals": decisions,
+            }
+            self.receipt["decision"] = "PASS WITH EXCEPTION"
+
     def finish(self, solo_folder=None):
         # Only after all other checks. A signed exception never removes raw findings.
         now = datetime.now(timezone.utc)
         self.receipt["finished"] = now.isoformat()
         self.receipt["holds"] = list(self.holds)
         self.receipt["decision"] = "HOLD" if self.holds else "PASS"
-        if self.holds == [solo_review.HOLD] and self.solo_scope is not None:
-            context = solo_review.scope(self.receipt, *self.solo_scope)
+        if self.standing is not None and self.holds:
+            self.standing_decision(self.standing, now)
+        elif self.holds == [solo_review.HOLD] and self.solo_scope is not None:
+            context = solo_review.scope(self.receipt, *self.solo_scope, diagnostics=self.diagnostics)
             save(self.out / "solo-context.json", context)
             try:
                 proof = solo_review.approval(context, solo_folder, now)
@@ -416,9 +446,12 @@ $s.SignerCertificate.Thumbprint; $s.TimeStamperCertificate.Thumbprint"""],
         require(self.receipt["zip"] == digest(archive) and files == manifest(bundle), "Candidate changed during scan")
 
     def desktop(self, bundle):
-        from native_runtime import TARGETS, inspect_frozen
+        if __name__ == "__main__":
+            from native_runtime import TARGETS, inspect_frozen
+        else:
+            from tools.native_runtime import TARGETS, inspect_frozen
         internal = bundle / "_internal"
-        manifest(bundle)
+        initial = manifest(bundle)
         info = read(bundle / "BUILD-INFO.json")
         actual = [p for p in bundle.rglob("*") if p.name.lower() in TARGETS]
         require(len(actual) == 2 and set(info["native"]) == set(TARGETS), "Incomplete native evidence")
@@ -449,6 +482,17 @@ $s.SignerCertificate.Thumbprint; $s.TimeStamperCertificate.Thumbprint"""],
         cargo = self.out / "cargo.cdx.json"
         save(cargo, {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1, "components": embedded})
         self.grype("cargo", cargo)
+        if self.standing is not None:
+            require(manifest(bundle) == initial, "Candidate changed during desktop inspection")
+            sql = internal / "sqlite3.dll"
+            runtime = read(self.out / "runtime.log")
+            require(runtime["sqlite_sha256"] == digest(sql) and
+                    runtime["sqlite_version"] == TARGETS["sqlite3.dll"], "Unexpected runtime identity")
+            self.package_controls = {
+                **runtime, "manifest": digest(bundle / "FILES.sha256.json"),
+                "single_sqlite": True, "code_sha256": standing_review.sqlite_code(sql),
+            }
+            self.receipt["desktop_controls"] = self.package_controls
 
     def host(self, inventory, distro):
         require(distro.startswith("ubuntu:") and distro[7:].replace(".", "").isdigit(), "Ubuntu release required")
@@ -466,10 +510,19 @@ def main():
     parser.add_argument("--inventory", type=Path)
     parser.add_argument("--distro")
     parser.add_argument("--solo", type=Path, help="External owner decision directory (source or release only)")
+    parser.add_argument("--standing", type=Path, default=os.getenv("BUILD01_STANDING_DIR") or None,
+                        help="Local standing decision folder. Missing signatures keep HOLD.")
     args = parser.parse_args()
     require(not args.solo or args.mode in ("source", "release"), "Invalid decision scope")
     run = ROOT / "build/build01-private" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    require(not args.standing or (args.mode in ("desktop", "source", "release") and not args.solo),
+            "Standing decisions are local desktop, source or release only. Select one procedure.")
     gate = Gate(run)
+    if args.standing:
+        require(not git("status", "--porcelain") and Path(git("rev-parse", "--show-toplevel")).resolve() == ROOT,
+                "Standing decisions require a clean checkout")
+        gate.standing = args.standing.resolve()
+        require(not gate.standing.is_relative_to(ROOT), "Use a private owner folder outside the checkout")
     print("BUILD-01 " + args.mode + " " + gate.receipt["commit"] + " " + run.name, flush=True)
     gate.receipt["mode"] = args.mode
     gate.persist()

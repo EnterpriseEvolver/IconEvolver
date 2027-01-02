@@ -130,10 +130,19 @@ flowchart LR
 
 **Local verification.** The offline Windows suite checked stalled and failed imports, the next valid photo in the same session, storage and collage recovery, primary-photo selection, rotation, transparency, malformed results, pixel caps and byte caps. An unsigned extracted Windows preview rejected a corrupt local photo and completed a subsequent synthetic import, edit and export. Direct tests of the windowed worker accepted synthetic PNG and JPEG files at both limits simultaneously. The test package used previously checked native libraries. Recheck an independently built final package before promotion.
 
-## M14 · BUILD-01 v3 owner exception
+## M14 · BUILD-01 v3 owner exception (one-off path)
 
 | Risk | Enforced control | Remaining trust |
 |---|---|---|
 | Incomplete or misleading second opinion | Require distinct declared model names, three evidence hashes, a completed challenge, no open questions and an owner-signed decision. | The owner independently checks the evidence and actual reviewer identity. The model can make mistakes or share biases with the author. The signature establishes accountability for a human assertion. |
 | Replayed or stale exception | Bind the finding, environment, code, feeds and final package separately. Limit validity to 60 days from review and rerun before promotion. | Protect the key, clock, verifier and workflow. Revoke on changed evidence or fix availability. |
 | Broader suppression | Retain findings and allow only the single known Python advisory under [BUILD-01 v3](BUILD-01.md#solo-maintainer-procedure). Keep other findings, tools, runtime and host checks blocking. | Review signed Windows and full Python environments separately. Decoder resource controls address availability only. No dependency patch or release permission follows from the worker alone. |
+
+
+## M14 · BUILD-01 standing decisions (local option)
+
+A single owner's signed scope can be reused across builds. The risk is that an old decision could hide a new exposure. [Standing decisions](BUILD-01.md#standing-decisions) retains raw findings, verifies separate signatures and rechecks the exact advisory identities, pinned controls and upstream releases. Feed outages, changed findings or a new stable release require review while an exception is needed. This route replaces calendar renewal with evidence checks. The owner protects the verifier and signing key and withdraws decisions if usage changes.
+
+- **Pillow** — The full interpreter still contains the affected code. Require the isolated image tests and confirm the arithmetic modules are absent from the frozen app. Residual decoder and worker-privilege risks remain as described above.
+- **SQLite** — Apply only to the two pinned FTS5 advisories in the reviewed Windows payload. Verify DLL identity and exercise the missing feature in a new process on every candidate. Treat host SQLite, different payloads and new matches separately.
+- **Trust boundary** — A compromised builder or owner key can invalidate this assurance. Keep the local trust anchor and decisions outside the checkout. Preserve signed-package checks and release evidence. These controls govern promotion only.

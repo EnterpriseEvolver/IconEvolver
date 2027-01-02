@@ -53,18 +53,84 @@ def only_pillow(report):
             and isinstance(advisory.get("description"), str) and bool(advisory["description"].strip()))
 
 
-def scope(receipt, advisory, lock_hash, inventory_hash):
-    """Called only after normal source tests and, in release mode, final candidate verification."""
+def diagnostic_summary(tag, exit_code, report, inputs):
+    """Classify scanner output against the existing thresholds, including exit consistency."""
+    ensure(tag in ("bandit", "shell") and type(exit_code) is int and exit_code in (0, 1))
+    if tag == "bandit":
+        ensure(isinstance(report, dict) and report["errors"] == [] and isinstance(report["metrics"], dict))
+        metrics = report["metrics"]
+        ensure("_totals" in metrics and isinstance(metrics["_totals"], dict))
+        covered = {Path(name).resolve() for name in metrics if name != "_totals"}
+        ensure(covered == {path.resolve() for path in inputs})
+        rows = report["results"]
+        severity, location, line, rule = "issue_severity", "filename", "line_number", "test_id"
+        allowed = {"LOW", "MEDIUM", "HIGH"}
+        blocking = {"MEDIUM", "HIGH"}
+    else:
+        rows = report
+        severity, location, line, rule = "level", "file", "line", "code"
+        allowed = {"style", "info", "warning", "error"}
+        blocking = {"error"}
+
+    ensure(isinstance(rows, list) and exit_code == int(bool(rows)))
+    # Bind findings to project paths, never to checkout-specific absolute paths or snippets.
+    findings = []
+    for row in rows:
+        ensure(isinstance(row, dict) and row[severity] in allowed)
+        ensure(type(row[line]) is int and row[line] > 0)
+        if tag == "bandit":
+            ensure(isinstance(row[rule], str) and re.fullmatch(r"B[0-9]{3}", row[rule]))
+        else:
+            ensure(type(row[rule]) is int and row[rule] > 0)
+        path = Path(row[location]).resolve()
+        ensure(path in inputs)
+        findings.append((inputs[path], row[line], row[rule], row[severity]))
+    counts = {level: sum(item[3] == level for item in findings) for level in sorted(allowed)}
+    if tag == "bandit" and inputs:
+        totals = metrics["_totals"]
+        ensure(totals.get("SEVERITY.UNDEFINED") == 0)
+        ensure(all(totals.get("SEVERITY." + k) == v for k, v in counts.items()))
+    return {"levels": counts, "findings_sha256": fingerprint(sorted(findings)),
+            "blocking": any(counts[level] for level in blocking)}
+
+
+def completed_checks(receipt, diagnostics, *, audit_exit=1):
+    """Both Pillow paths require all ordinary source/release stages."""
     mode = receipt["mode"]
-    ensure(mode in ("source", "release") and only_pillow(advisory))
+    ensure(mode in ("source", "release"))
     commands = receipt["commands"]
     stages = {"lock", "secrets", "bandit", "tests", "shell", "powershell", "source-inventory",
               "source-advisories", "python-extract", "python-analyze", "javascript-extract", "javascript-analyze"}
     if mode == "release":
         stages.update({"authenticode", "smoke", "runtime", "desktop-inventory",
                        "desktop-advisories", "cyclonedx-advisories", "cargo-advisories"})
-    ensure(set(commands) == stages | {"pip-audit"} and commands["pip-audit"] == 1)
-    ensure(all(commands[stage] == 0 for stage in stages))
+    ensure(set(commands) == stages | {"pip-audit"} and audit_exit in (0, 1) and commands["pip-audit"] == audit_exit)
+    # Gate supplies summaries of the actual, validated scanner reports in memory.
+    # Approval documents and build environment variables cannot supply them.
+    diagnostics = {} if diagnostics is None else diagnostics
+    ensure(all(type(value) is int for value in commands.values()))
+    notices = {}
+    for name in stages:
+        code = commands[name]
+        if code == 0:
+            continue
+        ensure(name in ("bandit", "shell") and code == 1)
+        summary = diagnostics.get(name)
+        ensure(isinstance(summary, dict) and summary.get("blocking") is False)
+        levels = summary["levels"]
+        expected_levels = {"LOW", "MEDIUM", "HIGH"} if name == "bandit" else {"style", "info", "warning", "error"}
+        ensure(set(levels) == expected_levels and all(type(n) is int and n >= 0 for n in levels.values()))
+        ensure(sum(levels.values()) > 0 and not any(levels.get(k) for k in ("MEDIUM", "HIGH", "error")))
+        ensure(re.fullmatch("[a-f0-9]{64}", summary["findings_sha256"]))
+        notices[name] = summary
+    return notices
+
+
+def scope(receipt, advisory, lock_hash, inventory_hash, *, diagnostics=None):
+    """Called only after normal source tests and, in release mode, final candidate verification."""
+    mode = receipt["mode"]
+    ensure(mode in ("source", "release") and only_pillow(advisory))
+    notices = completed_checks(receipt, diagnostics)
     result = {
         "policy": POLICY, "mode": mode, "commit": receipt["commit"], "tree": receipt["tree"],
         "lock_sha256": lock_hash, "python_inventory_sha256": inventory_hash,
@@ -89,6 +155,8 @@ def scope(receipt, advisory, lock_hash, inventory_hash):
             ensure(re.fullmatch("[0-9a-f]{64}", value))
     for k in ("lock_sha256", "python_inventory_sha256"):
         ensure(re.fullmatch("[0-9a-f]{64}", result[k]))
+    if notices:
+        result["nonblocking_findings"] = notices
     return result
 
 
@@ -119,12 +187,9 @@ def ssh_keygen():
     return Path("/usr/bin/ssh-keygen")
 
 
-def verify(expected, document, signature, trusted_key, now):
-    """Trust the configured public key only. This code never loads a private key."""
+def verify_owner(document, signature, trusted_key, namespace):
+    """Verify a detached signature with a caller-selected, policy-specific SSH namespace."""
     ensure(0 < len(document) <= 8192 and 0 < len(signature) <= 2048)
-    record = json.loads(document)
-    validate(record, expected, now)
-    ensure(document == canonical(record))
     ensure(isinstance(trusted_key, str) and len(trusted_key) <= 1024)
     ensure(len(trusted_key.strip().splitlines()) == 1)
     parts = trusted_key.strip().split()
@@ -143,10 +208,20 @@ def verify(expected, document, signature, trusted_key, now):
         signers, detached = Path(tmp) / "signers", Path(tmp) / "owner.sig"
         signers.write_bytes(b"release-maintainer " + line + b"\n")
         detached.write_bytes(signature)
-        verified = subprocess.run([str(ssh_keygen()), "-Y", "verify", "-n", NAMESPACE, "-I", "release-maintainer",
+        verified = subprocess.run([str(ssh_keygen()), "-Y", "verify", "-n", namespace, "-I", "release-maintainer",
                                    "-f", str(signers), "-s", str(detached)], input=document,
                                   capture_output=True, timeout=10, check=False)
         ensure(verified.returncode == 0)
+    return public
+
+
+def verify(expected, document, signature, trusted_key, now):
+    """Trust the configured public key only. This code never loads a private key."""
+    ensure(0 < len(document) <= 8192 and 0 < len(signature) <= 2048)
+    record = json.loads(document)
+    validate(record, expected, now)
+    ensure(document == canonical(record))
+    public = verify_owner(document, signature, trusted_key, NAMESPACE)
     return {"policy": POLICY, "finding": FINDING, "owner_key_sha256": sha256(public).hexdigest(),
             "decision_sha256": sha256(document).hexdigest(), "expires": record["expires"],
             "reviewer_model": record["reviewer_model"], "evidence": record["evidence"]}

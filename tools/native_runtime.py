@@ -120,8 +120,9 @@ def check_fts5_absent(db):
     try:
         db.execute("create virtual table probe using fts5(body)")
     except sqlite3.OperationalError as error:
-        if "no such module: fts5" not in str(error):
+        if str(error) != "no such module: fts5":
             raise
+        return {"fts5": "absent", "fts5_creation": str(error), "modules": sorted(modules)}
     else:
         raise ValueError("FTS5 is available")
 
@@ -146,13 +147,17 @@ def probe(folder):
             raise ValueError("Unexpected SQLite version or feature set")
         if db.execute("SELECT sqlite_source_id()").fetchone() != (sqlite.sqlite3_sourceid().decode("ascii"),):
             raise ValueError("SQLite runtime source mismatch")
-        check_fts5_absent(db)
+        outcome = check_fts5_absent(db)
         db.execute("create table probe (v text)")
         db.execute("insert into probe values (?)", ("ready",))
         if db.execute("select v from probe").fetchone() != ("ready",):
             raise ValueError("SQLite readback failed")
         if not sqlite.sqlite3_threadsafe():
             raise ValueError("SQLite requires thread safety")
+        outcome.update(fts5_compile_option=False, sqlite_version=sqlite3.sqlite_version,
+                       source_id=db.execute("select sqlite_source_id()").fetchone()[0],
+                       sqlite_sha256=digest(folder / "sqlite3.dll"))
+        print(json.dumps(outcome, sort_keys=True))
     finally:
         db.close()
 

@@ -316,3 +316,100 @@ def test_ordinary_clean_gate_stays_clean_without_an_approval(tmp_path, monkeypat
     check.finish()
     assert gate.read(check.out / "decision.json")["decision"] == "PASS"
     assert not (check.out / "solo-context.json").exists()
+
+def scanner_input(name, file, level):
+    if name == "shell":
+        return [{"file": str(file), "code": 2034, "level": level, "line": 5}]
+    totals = {"SEVERITY." + label: int(label == level) for label in ("LOW", "MEDIUM", "HIGH", "UNDEFINED")}
+    return {"metrics": {"_totals": totals, str(file): totals}, "errors": [],
+            "results": [{"issue_severity": level, "filename": str(file), "test_id": "B101", "line_number": 2}]}
+
+
+def test_reported_low_and_warning_exits_allow_unsigned_pillow_review_only(tmp_path, monkeypatch):
+    def request(directory, level):
+        check = check_instance(directory)
+        for name, filename, severity in [("bandit", "main.py", "LOW"), ("shell", "run.sh", level)]:
+            file = directory / filename
+            report = directory / (name + ".json")
+            gate.save(report, scanner_input(name, file, severity))
+            check.receipt["commands"][name] = 1
+            check.record_scan(name, 1, report, directory, [file])
+        with pytest.raises(ValueError):
+            check.finish()
+        saved = gate.read(directory / "decision.json")
+        assert saved["decision"] == "HOLD" and saved["holds"] == [solo.HOLD]
+        assert saved["commands"]["shell"] == saved["commands"]["bandit"] == 1
+        return gate.read(directory / "solo-context.json")
+
+    monkeypatch.delenv("BUILD01_OWNER_PUBLIC_KEY", raising=False)
+    first = request(tmp_path / "first", "warning")
+    assert first == request(tmp_path / "moved", "warning")
+    assert first != request(tmp_path / "changed", "style")
+    assert first["nonblocking_findings"]["bandit"]["levels"]["LOW"] == 1
+    assert first["nonblocking_findings"]["shell"]["levels"]["warning"] == 1
+
+
+@pytest.mark.parametrize("name,level", [("bandit", "HIGH"), ("bandit", "MEDIUM"), ("shell", "error")])
+def test_blocking_report_never_opens_owner_path(tmp_path, monkeypatch, name, level):
+    trial = check_instance(tmp_path / "run")
+    file = tmp_path / "sample"
+    data = tmp_path / "scan.json"
+    gate.save(data, scanner_input(name, file, level))
+    trial.receipt["commands"][name] = 1
+    trial.record_scan(name, 1, data, tmp_path, [file])
+    verify = Mock()
+    monkeypatch.setattr(solo, "approval", verify)
+    with pytest.raises(ValueError):
+        trial.finish()
+    assert len(trial.holds) == 2
+    assert not (trial.out / "solo-context.json").exists()
+    verify.assert_not_called()
+
+
+@pytest.mark.parametrize("name,level", [("bandit", "LOW"), ("shell", "info")])
+def test_diagnostics_fail_closed(tmp_path, name, level):
+    file = tmp_path / "sample"
+    inputs = {file.resolve(): file.name}
+    report = scanner_input(name, file, level)
+    for bad in (-1, 0, 2, True, None):
+        with pytest.raises(ValueError):
+            solo.diagnostic_summary(name, bad, report, inputs)
+    candidate = receipt()
+    candidate["commands"][name] = 1
+    for bad in (None, {}, {name: {"blocking": False, "levels": {}}}):
+        with pytest.raises((ValueError, KeyError)):
+            solo.scope(candidate, example(), "5"*64, "6"*64, diagnostics=bad)
+    row = report["results"][0] if name == "bandit" else report[0]
+    field = "issue_severity" if name == "bandit" else "level"
+    path = "filename" if name == "bandit" else "file"
+    for key, value in ((field, "unknown"), (path, str(tmp_path / "foreign"))):
+        before = row[key]
+        row[key] = value
+        with pytest.raises(ValueError):
+            solo.diagnostic_summary(name, 1, report, inputs)
+        row[key] = before
+    if name == "bandit":
+        for change in ({"errors": ["incomplete"]}, {"metrics": {"_totals": {}}}, {"results": []}):
+            with pytest.raises(ValueError):
+                solo.diagnostic_summary(name, 1, report | change, inputs)
+        report["metrics"]["_totals"]["SEVERITY.MEDIUM"] = 1
+        with pytest.raises(ValueError):
+            solo.diagnostic_summary(name, 1, report, inputs)
+    else:
+        for bad in ([], {}, [None]):
+            with pytest.raises(ValueError):
+                solo.diagnostic_summary(name, 1, bad, inputs)
+
+
+def test_warning_scope_never_authorizes_another_step_or_another_release(tmp_path):
+    sample = tmp_path / "sample.sh"
+    summary = solo.diagnostic_summary("shell", 1, scanner_input("shell", sample, "info"), {sample: sample.name})
+    r = receipt("release")
+    r["commands"]["shell"] = 1
+    with_warnings = solo.scope(r, example(), "5"*64, "6"*64, diagnostics={"shell": summary})
+    assert with_warnings != binding("release")
+    assert with_warnings["nonblocking_findings"]["shell"]["levels"]["info"] == 1
+    for stage in ("tests", "secrets", "powershell", "runtime", "smoke", "authenticode", "desktop-advisories"):
+        with pytest.raises(ValueError):
+            other = r | {"commands": r["commands"] | {stage: 1}}
+            solo.scope(other, example(), "5"*64, "6"*64, diagnostics={"shell": summary, stage: summary})

@@ -1,0 +1,20 @@
+{
+  "policy": "BUILD-01/standing-controls/v1",
+  "pillow": {
+    "component": "pillow",
+    "version": "13.0.0",
+    "advisory_sha256": "a073d6fa95b5dfe8f6d961a0fdb735dfb16cfd66e713857bd233e7cb401933ff",
+    "id": "CVE-2026-137940",
+    "alias": "GHSA-rr9w-vmjp-9cg9"
+  },
+  "sqlite": {
+    "path": "/_internal/sqlite3.dll",
+    "version": "3.55.0",
+    "component": "SQLite",
+    "findings": {
+      "CVE-2026-154739": "ce3f67f91c89ca6676d5ff54fa0105cac864c4767de31ffa13258d814b4a4218",
+      "CVE-2026-154740": "d60923d656aa55be10e212bb0edc09b5b271cd6047eb941c1a03c7606e6118f0"
+    },
+    "code_sha256": "db9ad8d357e1b5e570bf9b31e7825e93e65dadf2ab7c588704144ca919a9845c"
+  }
+}
